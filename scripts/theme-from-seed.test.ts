@@ -1,5 +1,6 @@
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { colors } from '../src/configs/colors.ts';
+import { colorThemeSeeds } from '../src/configs/themes.ts';
 import {
     AA,
     checkContrast,
@@ -13,7 +14,7 @@ import {
 } from './theme-from-seed.ts';
 
 /* Seeds across the hue circle at three chromas, the corners of sRGB, greys,
-   and the built-in themes' primaries. */
+   and the built-in themes' seeds. */
 const seeds = [
     ...Array.from({ length: 24 }, (_, i) => i * 15).flatMap((hue) =>
         [0.05, 0.12, 0.3].map((chroma) => tone({ hue, chroma }, 55)),
@@ -27,27 +28,23 @@ const seeds = [
     '#000000',
     '#ffffff',
     '#808080',
-    '#e87a5d',
-    '#2f7e8f',
-    '#3f7d5c',
+    ...Object.values(colorThemeSeeds),
 ];
-
-const tokensOf = (css: string) =>
-    new Set([...css.matchAll(/(--[a-z0-9-]+):/g)].map(([, name]) => name));
 
 describe('generateTheme', () => {
     it.each(seeds)('%s meets AA in every pair, light and dark', (seed) => {
         expect(checkContrast(generateTheme(seed))).toEqual([]);
     });
 
-    it('defines every token a built-in colour theme does, and no other', () => {
-        const ocean = readFileSync(
-            new URL('../public/css/themes/color/ocean.css', import.meta.url),
-            'utf8',
-        );
+    it('defines every colour role, the two reference tones the elements read, and no other', () => {
+        const expected = new Set([
+            ...Object.values(colors),
+            '--ref-primary-40',
+            '--ref-neutral-60',
+        ]);
         const { light, dark } = generateTheme('#3a6ea5');
-        expect(new Set(Object.keys(light))).toEqual(tokensOf(ocean));
-        expect(new Set(Object.keys(dark))).toEqual(tokensOf(ocean));
+        expect(new Set(Object.keys(light))).toEqual(expected);
+        expect(new Set(Object.keys(dark))).toEqual(expected);
     });
 
     it('keeps the seed hue in the primary role', () => {

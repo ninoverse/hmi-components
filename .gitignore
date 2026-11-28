@@ -12,6 +12,10 @@
 /dist
 /dist-site
 
+# The colour themes, generated from their seeds in src/configs/themes.ts by
+# scripts/color-themes-plugin.ts whenever Vite or Vitest starts.
+/public/css/themes/color/
+
 # misc
 .DS_Store
 *.pem

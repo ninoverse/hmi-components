@@ -712,9 +712,14 @@ pnpm generate:theme '#3a6ea5' --name brand --out brand.css
 ```
 
 It writes `[data-theme='brand']`, light and dark, with every token a built-in colour
-theme defines, and nothing else. Without `--out` it prints the stylesheet. The
-three built-in colour themes, `default`, `ocean` and `forest`, are picked by hand,
-and the generator did not make them.
+theme defines, and nothing else. Without `--out` it prints the stylesheet.
+
+The three built-in colour themes are made the same way, and kept only as seeds:
+`colorThemeSeeds` in `src/configs/themes.ts` gives `default` coral `#e87a5d`, `ocean`
+teal `#2f7e8f` and `forest` green `#2d8a50`. Each Vite and Vitest config generates
+`public/css/themes/color/<name>.css` from them when it starts, and `pnpm build` ships
+the files in `dist/themes/color/`, so the package still holds ready-made CSS. No
+colour theme is kept as CSS in the repository: to change one, change its seed.
 
 - **The seed sets the hue and the colourfulness.** The primary palette keeps both; the
   secondary is the same hue, muted; the neutrals carry a trace of the hue; and
@@ -732,7 +737,8 @@ and the generator did not make them.
 - **It checks WCAG AA before writing.** Every text role, the link, placeholder and
   accent tones included, must reach 4.5:1 on every surface, and each `--on-*` role on
   its own fill, in both schemes. A pair below that fails the command, and nothing is
-  written. `src/elements/shared/themes.test.ts` also paints a generated theme in every
+  written, and a built-in seed that fails stops the build.
+  `src/elements/shared/themes.test.ts` also paints the built-in themes in every
   structure and material, light and dark, so a change to an element that breaks
   generated themes fails the tests.
 

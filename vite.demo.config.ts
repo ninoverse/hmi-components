@@ -3,6 +3,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig, type Plugin } from 'vite';
+import { colorThemes } from './scripts/color-themes-plugin';
 
 const dirname = fileURLToPath(new URL('.', import.meta.url));
 const outDir = resolve(dirname, 'dist-site/demo');
@@ -52,7 +53,7 @@ export default defineConfig({
     // esbuild before Rollup parses the output.
     esbuild: { target: 'es2022' },
     // React only for the pages written with the wrappers, which are .tsx.
-    plugins: [react({ include: /\.tsx$/ }), allElementsPage()],
+    plugins: [colorThemes(), react({ include: /\.tsx$/ }), allElementsPage()],
     build: {
         outDir,
         emptyOutDir: true,

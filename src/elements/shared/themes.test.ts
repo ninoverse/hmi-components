@@ -21,12 +21,12 @@ import '../heading/heading.js';
 import '../link/link.js';
 import '../stat/stat.js';
 import '../text/text.js';
-import { generateTheme, themeCss } from '../../../scripts/theme-from-seed.ts';
 import { renderLiquidFilter } from './panel.js';
 
-/* Text contrast in every look: 4 colours x 5 structures x 3 materials, light
-   and dark. The fourth colour is one `pnpm generate:theme` builds from a seed,
-   so a generated theme is held to every look as the built-in ones are. contrast.ssr.test.ts reads hex values from the colour files, so it
+/* Text contrast in every look: 3 colours x 5 structures x 3 materials, light
+   and dark. The colours are generated from their seeds, as any theme
+   `pnpm generate:theme` writes is, so this holds generated themes to every
+   look. contrast.ssr.test.ts reads hex values from the colour files, so it
    sees the text tokens on the surface tokens alone. This loads the real theme
    files, paints each pair, and measures what the page shows: the panels' own
    text roles, the translucent glass and liquid surfaces blended over the page
@@ -42,8 +42,7 @@ import { renderLiquidFilter } from './panel.js';
    viewport, in a second screenshot with the fixture hidden. Large text (24px, or 18.66px at 700) needs 3:1,
    the rest 4.5:1: WCAG AA. */
 
-const colours = ['default', 'ocean', 'forest', 'generated'] as const;
-const seed = '#7b3fbf';
+const colours = ['default', 'ocean', 'forest'] as const;
 const structures = ['default', 'rounded', 'sharp', 'pixel', 'journal'] as const;
 const materials = ['solid', 'glass', 'liquid'] as const;
 const schemes = ['light', 'dark'] as const;
@@ -303,7 +302,6 @@ beforeAll(async () => {
         defaultColour,
         oceanColour,
         forestColour,
-        themeCss('generated', seed, generateTheme(seed)),
         defaultStructure,
         roundedStructure,
         sharpStructure,

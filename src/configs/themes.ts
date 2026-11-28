@@ -2,10 +2,23 @@
    (src/theme.tsx). The active color theme drives the html[data-theme] attribute
    (its light/dark variant is resolved automatically via prefers-color-scheme);
    the active structure drives html[data-structure] (shape, density, motion,
-   typography). Token values live in public/css/themes/. */
+   typography). Token values live in public/css/themes/, but for the colour
+   themes', which are generated from the seeds below. */
 
 /** Available color themes, driving `html[data-theme]`. */
 export const colorThemes = ['default', 'ocean', 'forest'] as const;
+
+/**
+ * The seed colour of each built-in colour theme. Every role, light and dark,
+ * derives from it, as `pnpm generate:theme` derives a custom theme: the build
+ * generates `themes/color/<name>.css` from these, and no colour theme is kept
+ * as CSS. `default` is warm coral, `ocean` teal and `forest` green.
+ */
+export const colorThemeSeeds: Readonly<Record<ColorTheme, string>> = {
+    default: '#e87a5d',
+    ocean: '#2f7e8f',
+    forest: '#2d8a50',
+};
 /** Available structure themes, driving `html[data-structure]` (shape/density/motion/type). */
 export const structures = [
     'default',

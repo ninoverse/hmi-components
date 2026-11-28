@@ -316,8 +316,18 @@ export function checkContrast(theme: Theme): ContrastFailure[] {
     );
 }
 
-/* The theme as a stylesheet, laid out as the built-in colour themes are. */
-export function themeCss(name: string, seed: string, theme: Theme): string {
+/* The theme as a stylesheet, light then dark. `root` also applies it where
+   no data-theme is set, as the default theme is, and `source` says what wrote
+   it, for its header. */
+export function themeCss(
+    name: string,
+    seed: string,
+    theme: Theme,
+    {
+        root = false,
+        source = `\`pnpm generate:theme ${seed.toLowerCase()} --name ${name}\``,
+    }: { root?: boolean; source?: string } = {},
+): string {
     if (!/^[a-z][a-z0-9-]*$/.test(name)) {
         throw new Error(
             `theme names are lowercase letters, digits and hyphens: ${name}`,
@@ -327,18 +337,18 @@ export function themeCss(name: string, seed: string, theme: Theme): string {
         Object.entries(scheme)
             .map(([token, value]) => `${indent}${token}: ${value};`)
             .join('\n');
-    const selector = `[data-theme='${name}']`;
-    return `/* The ${name} colour theme, generated from ${seed.toLowerCase()} by
-   \`pnpm generate:theme ${seed.toLowerCase()} --name ${name}\`. Every text role
-   meets WCAG AA, 4.5:1, on every surface, light and dark: run the command
-   again rather than edit a value by hand. */
+    const selector = (indent: string) =>
+        `${root ? `${indent}:where(:root),\n` : ''}${indent}[data-theme='${name}']`;
+    return `/* The ${name} colour theme, generated from ${seed.toLowerCase()} by ${source}.
+   Every text role meets WCAG AA, 4.5:1, on every surface, light and dark.
+   Change the seed rather than a value here. */
 
-${selector} {
+${selector('')} {
 ${block(theme.light, '    ')}
 }
 
 @media (prefers-color-scheme: dark) {
-    ${selector} {
+${selector('    ')} {
 ${block(theme.dark, '        ')}
     }
 }

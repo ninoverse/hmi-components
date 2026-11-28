@@ -3,12 +3,14 @@ import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 import dts from 'vite-plugin-dts';
+import { colorThemes } from './scripts/color-themes-plugin';
 import { copyCss } from './scripts/copy-css-plugin';
 
 const dirname = fileURLToPath(new URL('.', import.meta.url));
 
 export default defineConfig({
     plugins: [
+        colorThemes(),
         react(),
         dts({
             tsconfigPath: './tsconfig.app.json',

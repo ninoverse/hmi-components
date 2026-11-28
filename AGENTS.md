@@ -23,7 +23,10 @@ fragments, not here.
 - Colours, radii, shadows and spacing are CSS custom properties named after
   Material Design 3's color roles (`--primary`, `--surface-variant`). The theme
   files in `public/css/themes/` define custom properties and nothing else, and
-  `src/configs/colors.ts` holds the token names for code. `docs/theming.md`
+  `src/configs/colors.ts` holds the token names for code. The colour themes are
+  only seeds, `colorThemeSeeds` in `src/configs/themes.ts`: every Vite and
+  Vitest config generates their CSS, gitignored, from them. Change a seed,
+  never a generated file. `docs/theming.md`
   explains the theme axes.
 - Sizes derive from `--hmi-base`, 8px by default, as `calc(var(--_base) * N)`,
   with `--_base` from `baseStyles`. Never `rem`.
