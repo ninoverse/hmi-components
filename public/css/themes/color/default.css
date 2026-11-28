@@ -7,7 +7,8 @@
 :where(:root),
 [data-theme='default'] {
     /* Reference palette (tonal source colors) */
-    --ref-primary-40: #c25636;
+    /* The link colour: 4.5:1 or more on every light surface. */
+    --ref-primary-40: #a8452a;
     --ref-primary-50: #e87a5d;
     --ref-primary-80: #f5b5a0;
     --ref-primary-90: #fbe4db;

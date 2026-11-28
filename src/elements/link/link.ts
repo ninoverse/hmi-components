@@ -6,28 +6,63 @@ import { styles } from './link.styles.js';
 
 export type LinkUnderline = 'always' | 'hover' | 'none';
 export type LinkTone = 'primary' | 'muted';
+export type LinkCurrent =
+    | 'page'
+    | 'step'
+    | 'location'
+    | 'date'
+    | 'time'
+    | 'true';
 
 /**
- * Inline anchor in the primary accent with a thick, offset underline that
- * fades when idle and solidifies on hover. The underline can be always on,
- * hover-only or off, and the muted tone reuses the secondary text role.
+ * Inline anchor in the link colour, with a solid underline that thickens on
+ * hover. The underline can be always on, hover-only or off, and the muted
+ * tone reuses the secondary text role.
  *
- * The anchor is an inner `<a part="base">` and the element mirrors `href`,
- * `target`, `rel` and `download` onto it. With `target="_blank"` and no `rel`,
- * `rel` becomes `noopener noreferrer`. Other anchor attributes are not
- * mirrored, and `aria-*` on the host does not name the inner anchor, so an
- * icon-only link takes its accessible name from `label`. Focus is delegated:
- * `el.focus()` focuses the anchor. A click is native, and `click` is composed,
- * so a plain listener sees it.
+ * The link colour is under 3:1 against body text in every theme, so in
+ * running text the underline is what marks a link: keep `underline="always"`
+ * there. `hover` and `none` are for links whose place already says they are
+ * links, such as a navigation list or a card's footer.
+ *
+ * The host carries the link's colour and its underline's colour, thickness and
+ * offset, and the anchor inherits them, so the host's `style` and `class` (and
+ * React's `style`) restyle the link: `color`, `font`, `text-decoration-color`,
+ * `text-decoration-thickness`, `text-underline-offset`. Whether the line shows
+ * is `underline`: `text-decoration: none` on the host can't remove it. A long
+ * word, such as a URL, breaks rather than overflow (`overflow-wrap`, which a
+ * consumer can override on the host).
+ *
+ * The anchor is an inner `<a part="base">`. The element forwards `href`,
+ * `target`, `rel`, `download`, `hreflang`, `referrerpolicy`, `ping` and `type`
+ * to it as given, `current` as `aria-current`, and `label` as `aria-label`.
+ * `aria-*` on the host does not reach the anchor, so an icon-only link takes
+ * its accessible name from `label`. Without `href` the anchor is a
+ * placeholder: not focusable, not a link to assistive technology, and drawn
+ * without an underline or a pointer. Focus is delegated: `el.focus()` focuses
+ * the anchor.
+ *
+ * A click is native, and `click` is composed, so a plain listener sees it. A
+ * client-side router takes it there: skip a modified click, so "open in a new
+ * tab" keeps working, then cancel it and navigate.
  *
  * @tag hmi-link
  * @slot - The link content.
  * @csspart base - The inner `<a>`.
- * @cssprop --on-panel-link - The link colour inside a panel that sets it, such as an ink card; else `--ref-primary-40`.
+ * @cssprop --on-panel-link - The link colour inside a panel that sets it, such as an ink or accent card; else `--ref-primary-40`.
  * @cssprop --on-panel-variant - The muted tone inside a panel that sets it; else `--on-surface-variant`.
  *
  * @example
- * <hmi-link href="/docs" underline="hover">Read the docs</hmi-link>
+ * <hmi-link href="/docs">Read the docs</hmi-link>
+ *
+ * @example
+ * <hmi-link href="/settings" current="page" underline="none">Settings</hmi-link>
+ *
+ * @example
+ * link.addEventListener('click', (event) => {
+ *     if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+ *     event.preventDefault();
+ *     router.push(link.href);
+ * });
  */
 @customElement('hmi-link')
 export class HmiLink extends LitElement {
@@ -38,39 +73,57 @@ export class HmiLink extends LitElement {
         delegatesFocus: true,
     };
 
-    /** When the underline shows. @default 'always' */
+    /** When the underline shows; any other value draws it always. @default 'always' */
     @property({ reflect: true }) accessor underline: LinkUnderline = 'always';
 
-    /** Colour role. @default 'primary' */
+    /** Colour role; any other value is `primary`. @default 'primary' */
     @property({ reflect: true }) accessor tone: LinkTone = 'primary';
 
-    /** Destination, forwarded to the anchor. Without it the anchor is a placeholder, not a link. */
+    /** Destination, forwarded to the anchor. Without it the anchor is a placeholder, not a link. @default undefined */
     @property() accessor href: string | undefined;
 
-    /** Where to open the destination, forwarded to the anchor. */
+    /** Where to open the destination, forwarded to the anchor. @default undefined */
     @property() accessor target: string | undefined;
 
-    /** Relationship, forwarded to the anchor. Defaults to `noopener noreferrer` when `target` is `_blank`. */
+    /** Relationship, forwarded to the anchor as given: add `noreferrer` to keep the referrer from the destination. @default undefined */
     @property() accessor rel: string | undefined;
 
-    /** Downloads the destination instead of navigating; the value is the file name. */
+    /** Downloads the destination instead of navigating; the value is the file name, empty for the server's. @default undefined */
     @property() accessor download: string | undefined;
 
-    /** Accessible name, forwarded to `aria-label` on the inner anchor. */
+    /** Language of the destination, forwarded to the anchor. @default undefined */
+    @property() accessor hreflang: string | undefined;
+
+    /** Referrer policy for the navigation, forwarded to the anchor as `referrerpolicy`. @default undefined */
+    @property({ attribute: 'referrerpolicy' }) accessor referrerPolicy:
+        | string
+        | undefined;
+
+    /** URLs to ping when the link is followed, forwarded to the anchor. @default undefined */
+    @property() accessor ping: string | undefined;
+
+    /** MIME type of the destination, forwarded to the anchor. @default undefined */
+    @property() accessor type: string | undefined;
+
+    /** Marks the link as the current item of a set, forwarded as `aria-current`: `page` in a navigation. @default undefined */
+    @property() accessor current: LinkCurrent | undefined;
+
+    /** Accessible name, forwarded to `aria-label` on the inner anchor. @default undefined */
     @property() accessor label: string | undefined;
 
     override render() {
-        const rel =
-            this.target === '_blank'
-                ? (this.rel ?? 'noopener noreferrer')
-                : this.rel;
         return html`<a
             part="base"
             class="base"
             href=${ifDefined(this.href)}
             target=${ifDefined(this.target)}
-            rel=${ifDefined(rel)}
+            rel=${ifDefined(this.rel)}
             download=${ifDefined(this.download)}
+            hreflang=${ifDefined(this.hreflang)}
+            referrerpolicy=${ifDefined(this.referrerPolicy)}
+            ping=${ifDefined(this.ping)}
+            type=${ifDefined(this.type)}
+            aria-current=${ifDefined(this.current)}
             aria-label=${ifDefined(this.label)}
             ><slot></slot
         ></a>`;

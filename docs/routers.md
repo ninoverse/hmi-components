@@ -107,6 +107,32 @@ props to its anchor. Check your framework's link component the same way.
 </Navbar>
 ```
 
+## `hmi-link`
+
+`hmi-link` renders a real `<a href>` too, in its shadow root, and fires no event of
+its own: its `click` is native and composed, so a router takes it from a plain
+listener. Skip a modified click, as the elements above do, so "open in a new tab"
+keeps working:
+
+```tsx
+// Next.js, in a Client Component
+<Link
+    href="/docs"
+    current={pathname === '/docs' ? 'page' : undefined}
+    onClick={(e) => {
+        if (e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        router.push('/docs');
+    }}
+>
+    Docs
+</Link>
+```
+
+`aria-current` on the host does not reach the inner anchor: set `current`, which the
+element forwards as `aria-current`. That also holds when you slot an `hmi-link` into
+a navbar or sidebar.
+
 ## Notes
 
 - **`'use client'`:** every file of `.../react` starts with `'use client'`, so a Server

@@ -1,68 +1,46 @@
 import { css } from 'lit';
 
-/* Link — inline anchor matching the Button `link` variant: the primary accent
-   with a thick, offset underline that fades when idle and solidifies on hover.
-   The underline can be always on, hover-only or off; the muted tone reuses the
-   on-surface-variant role for secondary links. The accent is --ref-primary-40,
-   as Button's link variant uses. Inside a panel that sets them, such as an
-   ink card, the link takes --on-panel-link and --on-panel-variant. Ported from
-   src/components/styled/link.styled.css. */
+/* Link: an inline anchor in the link colour with a solid underline that
+   thickens on hover, the cue that isn't colour. The host carries the colour
+   and the underline's colour, thickness and offset, which the anchor inherits,
+   so the host's style and class restyle the link; the host draws no line of
+   its own, so forced colours keep the underline in LinkText. The underline's
+   size follows the font. Only a real link (:any-link) is underlined: a
+   placeholder without href is not. Inside a panel that sets them, such as an
+   ink or accent card, the link takes --on-panel-link and --on-panel-variant.
+   Ported from src/components/styled/link.styled.css. */
 export const styles = css`
     :host {
         display: inline;
+        color: var(--on-panel-link, var(--ref-primary-40));
+        overflow-wrap: break-word;
+        text-decoration-color: currentColor;
+        text-decoration-thickness: max(1px, 0.0625em);
+        text-underline-offset: 0.1875em;
+    }
+
+    :host([tone='muted']) {
+        color: var(--on-panel-variant, var(--on-surface-variant));
     }
 
     .base {
-        color: var(--on-panel-link, var(--ref-primary-40));
+        color: inherit;
         font: inherit;
-        cursor: pointer;
-        text-decoration-thickness: calc(var(--_base) * 0.125);
-        text-underline-offset: calc(var(--_base) * 0.375);
-        transition: text-decoration-color 0.15s ease;
+        text-decoration: none;
     }
 
-    :host([underline='always']) .base,
-    :host([underline='hover']) .base:hover {
+    .base:any-link {
         text-decoration-line: underline;
+        text-decoration-color: inherit;
+        text-decoration-thickness: inherit;
     }
 
-    :host([underline='always']) .base {
-        text-decoration-color: color-mix(
-            in oklab,
-            var(--on-panel-link, var(--ref-primary-40)) 40%,
-            transparent
-        );
+    .base:any-link:hover {
+        text-decoration-thickness: max(2px, 0.125em);
     }
 
-    :host([underline='hover']) .base,
+    :host([underline='hover']) .base:not(:hover),
     :host([underline='none']) .base {
         text-decoration-line: none;
-    }
-    :host([underline='hover']) .base:hover {
-        text-decoration-line: underline;
-    }
-
-    .base:hover {
-        text-decoration-color: var(--on-panel-link, var(--ref-primary-40));
-    }
-
-    :host([tone='muted']) .base {
-        color: var(--on-panel-variant, var(--on-surface-variant));
-    }
-    :host([tone='muted'][underline='always']) .base {
-        text-decoration-color: color-mix(
-            in oklab,
-            var(--on-panel-variant, var(--on-surface-variant)) 40%,
-            transparent
-        );
-    }
-    :host([tone='muted']) .base:hover {
-        text-decoration-color: var(--on-panel-variant, var(--on-surface-variant));
-    }
-
-    .base:focus-visible {
-        outline: calc(var(--_base) * 0.25) solid var(--ring);
-        outline-offset: calc(var(--_base) * 0.25);
-        border-radius: var(--corner-extra-small);
     }
 `;

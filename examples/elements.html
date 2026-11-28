@@ -673,8 +673,12 @@ export function Example() {
                     <p style="margin: 0"><hmi-link href="#d">Primary link</hmi-link> · <hmi-link href="#e" tone="muted">Muted link</hmi-link></p>
                 </div>
                 <div>
-                    <p style="margin: 0 0 0.25rem; font-size: 0.875rem"><code>target="_blank"</code> opens in a new tab; rel becomes noopener noreferrer</p>
+                    <p style="margin: 0 0 0.25rem; font-size: 0.875rem"><code>target="_blank"</code> opens in a new tab; <code>rel</code> is forwarded as given</p>
                     <p style="margin: 0">A sentence with <hmi-link href="https://example.com" target="_blank">an external link</hmi-link> inside it, which keeps wrapping like text when the line is long enough to need a second line.</p>
+                </div>
+                <div>
+                    <p style="margin: 0 0 0.25rem; font-size: 0.875rem"><code>current="page"</code> the current page of a navigation, announced as current</p>
+                    <nav aria-label="Example" style="display: flex; gap: 1rem"><hmi-link href="#f" underline="hover">Overview</hmi-link><hmi-link href="#g" underline="hover" current="page" style="font-weight: 700">Settings</hmi-link><hmi-link href="#h" underline="hover">Billing</hmi-link></nav>
                 </div>
                 <div>
                     <p style="margin: 0 0 0.25rem; font-size: 0.875rem"><code>label="Home"</code> an icon-only link, named for assistive technology</p>

@@ -192,6 +192,25 @@ const cases: ReadonlyArray<{ name: string; template: TemplateResult }> = [
         </p>`,
     },
     {
+        name: 'hmi-link',
+        template: html`<p>
+            Read <hmi-link href="#docs">the docs</hmi-link> or
+            <hmi-link href="#guide" tone="muted" underline="hover"
+                >the guide</hmi-link
+            >.
+        </p>`,
+    },
+    {
+        name: 'hmi-link, current, icon-only and a placeholder',
+        template: html`<nav aria-label="Main">
+            <hmi-link href="#home" label="Home" underline="none"
+                ><svg width="16" height="16" aria-hidden="true"></svg></hmi-link
+            >
+            <hmi-link href="#settings" current="page">Settings</hmi-link>
+            <hmi-link>Coming soon</hmi-link>
+        </nav>`,
+    },
+    {
         name: 'hmi-meter',
         template: html`<hmi-meter value="0.8" low="0.3" high="0.7" show-value
             ><span slot="label">Disk</span></hmi-meter
