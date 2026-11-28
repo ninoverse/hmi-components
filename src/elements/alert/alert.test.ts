@@ -176,6 +176,63 @@ describe('hmi-alert', () => {
         }
     });
 
+    it("flows its body's text and inline elements as one paragraph", async () => {
+        const el = await fixture(
+            html`<hmi-alert style="width: 600px"
+                >Upload failed. <a href="#">Try again</a> or press <b>F5</b>.</hmi-alert
+            >`,
+        );
+        const range = document.createRange();
+        const tops = [...el.childNodes].map((node) => {
+            range.selectNodeContents(node);
+            return Math.round(range.getClientRects()[0]?.top ?? Number.NaN);
+        });
+        /* Each text run and inline element on the same line, not one each. */
+        expect(new Set(tops).size, tops.join(', ')).toBe(1);
+        const plain = await fixture(
+            html`<hmi-alert style="width: 600px"
+                >Upload failed. Try again or press F5.</hmi-alert
+            >`,
+        );
+        expect(el.getBoundingClientRect().height).toBe(
+            plain.getBoundingClientRect().height,
+        );
+    });
+
+    it('wraps the default slot in its body part', async () => {
+        const el = await fixture(html`<hmi-alert>Saved</hmi-alert>`);
+        const body =
+            el.shadowRoot?.querySelector<HTMLElement>('[part~="body"]');
+        expect(body?.querySelector('slot:not([name])')).not.toBeNull();
+        expect(getComputedStyle(body as HTMLElement).display).toBe('block');
+    });
+
+    it('sets a paragraph or list body without its block margins', async () => {
+        const el = await fixture(
+            html`<hmi-alert><p>Fix these:</p><ul><li>Name</li></ul><ol><li>Email</li></ol></hmi-alert>`,
+        );
+        for (const node of el.querySelectorAll<HTMLElement>('p, ul, ol')) {
+            const style = getComputedStyle(node);
+            expect(style.marginTop, node.localName).toBe('0px');
+            expect(style.marginBottom, node.localName).toBe('0px');
+        }
+    });
+
+    it('lets the page space the paragraphs of its body', async () => {
+        const sheet = document.createElement('style');
+        sheet.textContent = '.spaced p + p { margin-top: 8px; }';
+        document.head.append(sheet);
+        try {
+            const el = await fixture(
+                html`<hmi-alert class="spaced"><p>One.</p><p>Two.</p></hmi-alert>`,
+            );
+            const second = el.querySelector('p + p') as HTMLElement;
+            expect(getComputedStyle(second).marginTop).toBe('8px');
+        } finally {
+            sheet.remove();
+        }
+    });
+
     it('mounts through the React wrapper', async () => {
         const mount = document.createElement('div');
         document.body.append(mount);

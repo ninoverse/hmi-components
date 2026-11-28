@@ -25,12 +25,13 @@ const VARIANT_LABELS: Record<AlertVariant, string> = {
  * icon and the colour only show it.
  *
  * @tag hmi-alert
- * @slot - Message body.
+ * @slot - Message body. Its text and inline elements, such as a link, flow as one paragraph; a paragraph or list in it loses its block margins.
  * @slot icon - Replaces the built-in status icon.
  * @slot title - Bold heading above the body.
  * @slot action - Trailing action, such as a button or dismiss control.
  * @csspart base - The alert container.
  * @csspart icon - The icon wrapper.
+ * @csspart body - The message body, around the default slot.
  *
  * @example
  * <hmi-alert variant="warning"><span slot="title">Heads up</span>Disk almost full.</hmi-alert>
@@ -57,7 +58,7 @@ export class HmiAlert extends LitElement {
                 <div class="content">
                     <span class="tone">${tone}</span>
                     <slot name="title"></slot>
-                    <slot></slot>
+                    <div part="body" class="body"><slot></slot></div>
                 </div>
                 <slot name="action"></slot>
             </div>

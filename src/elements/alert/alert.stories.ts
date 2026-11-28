@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
 import '../button/button.js';
+import '../link/link.js';
 import './alert.js';
 import type { HmiAlert } from './alert.js';
 
@@ -69,6 +70,17 @@ export const WithAction: Story = {
             <span slot="title">Upload failed</span>
             The file could not be sent.
             <hmi-button slot="action" size="small" variant="danger">Retry</hmi-button>
+        </hmi-alert>`,
+};
+
+/** The body's text and inline elements, such as a link, flow as one paragraph. */
+export const WithALink: Story = {
+    args: { variant: 'danger' },
+    render: (args) =>
+        html`<hmi-alert variant=${args.variant}>
+            <span slot="title">Upload failed</span>
+            The file could not be sent.
+            <hmi-link href="#">Try again</hmi-link> or check your connection.
         </hmi-alert>`,
 };
 

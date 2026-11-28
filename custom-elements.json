@@ -198,11 +198,15 @@
             {
               "description": "The icon wrapper.",
               "name": "icon"
+            },
+            {
+              "description": "The message body, around the default slot.",
+              "name": "body"
             }
           ],
           "slots": [
             {
-              "description": "Message body.",
+              "description": "Message body. Its text and inline elements, such as a link, flow as one paragraph; a paragraph or list in it loses its block margins.",
               "name": ""
             },
             {
@@ -996,13 +1000,17 @@
               "name": "icon"
             },
             {
+              "description": "The message body, around the default slot.",
+              "name": "body"
+            },
+            {
               "description": "The dismiss button.",
               "name": "dismiss"
             }
           ],
           "slots": [
             {
-              "description": "Message body.",
+              "description": "Message body. Its text and inline elements, such as a link, flow as one paragraph; a paragraph or list in it loses its block margins.",
               "name": ""
             },
             {

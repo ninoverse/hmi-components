@@ -14,7 +14,8 @@ const cases: ReadonlyArray<{ name: string; template: TemplateResult }> = [
     {
         name: 'hmi-alert',
         template: html`<hmi-alert variant="danger"
-            ><span slot="title">Upload failed</span>The file could not be sent.<button
+            ><span slot="title">Upload failed</span>The file could not be sent.
+            <a href="#">Try again</a> later.<button
                 slot="action"
             >
                 Retry
@@ -61,7 +62,8 @@ const cases: ReadonlyArray<{ name: string; template: TemplateResult }> = [
     {
         name: 'hmi-banner',
         template: html`<hmi-banner variant="warning" dismissible
-            ><span slot="title">Update available</span>A new version is ready.<button
+            ><span slot="title">Update available</span>A new version is ready.
+            <a href="#">Read the notes</a> first.<button
                 slot="action"
             >
                 Update
