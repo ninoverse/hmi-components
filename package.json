@@ -1115,6 +1115,7 @@
         "check:subpaths": "node scripts/check-subpaths.mjs",
         "check:use-client": "node scripts/check-use-client.mjs",
         "cem": "cem analyze && node scripts/gen-base-css.mjs",
+        "generate:theme": "node scripts/generate-theme.ts",
         "docs": "typedoc",
         "agentcfg": "sh scripts/agentcfg.sh",
         "ci": "pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm check:subpaths && pnpm check:use-client"

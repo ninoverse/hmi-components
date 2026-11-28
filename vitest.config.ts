@@ -1,6 +1,7 @@
 import { playwright } from '@vitest/browser-playwright';
 import { defineConfig } from 'vitest/config';
 import type { BrowserCommand } from 'vitest/node';
+import { colorThemes } from './scripts/color-themes-plugin';
 
 /* `renderOnServer(strings, values, modules)`, for the browser tests: renders
    the template `strings` and `values` would make with @lit-labs/ssr in Node,
@@ -23,9 +24,12 @@ const renderOnServer: BrowserCommand<
 /* Two projects:
    - browser: `*.test.ts` under src/elements and src/react run in real Chromium
      (Playwright).
-   - ssr: `*.ssr.test.ts` run in Node against @lit-labs/ssr.
+   - ssr: `*.ssr.test.ts` run in Node against @lit-labs/ssr, and the tests
+     of the scripts in scripts/, which run in Node too.
    `pnpm test` / `pnpm test:ssr` select one project each. */
 export default defineConfig({
+    // The colour themes' CSS, generated from their seeds, which the tests read.
+    plugins: [colorThemes()],
     test: {
         passWithNoTests: true,
         projects: [
@@ -70,6 +74,7 @@ export default defineConfig({
                     include: [
                         'src/elements/**/*.ssr.test.ts',
                         'src/react/**/*.ssr.test.ts',
+                        'scripts/*.test.ts',
                     ],
                     environment: 'node',
                 },

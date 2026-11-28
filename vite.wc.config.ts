@@ -2,6 +2,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
+import { colorThemes } from './scripts/color-themes-plugin';
 import { copyCss } from './scripts/copy-css-plugin';
 
 const dirname = fileURLToPath(new URL('.', import.meta.url));
@@ -10,7 +11,7 @@ const dirname = fileURLToPath(new URL('.', import.meta.url));
    that auto-registers every <hmi-*> custom element on load. Built alongside the
    main ESM library (emptyOutDir: false) so it sits next to dist/index.js. */
 export default defineConfig({
-    plugins: [react(), copyCss()],
+    plugins: [colorThemes(), react(), copyCss()],
     resolve: {
         alias: {
             '@': resolve(dirname, 'src'),

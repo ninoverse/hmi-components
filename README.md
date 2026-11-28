@@ -199,7 +199,7 @@ Every component and prop also ships JSDoc, so your editor shows the same descrip
 
 ## Design system
 
-Color tokens follow Material Design 3 naming (`--primary`, `--surface-variant`, `--on-surface`, etc.) and are defined as CSS custom properties in `public/css/themes/`. Import `src/configs/colors.ts` to reference them from TypeScript. See the **[theming guide](./docs/theming.md)** for the complete token reference and runtime theme switching.
+Color tokens follow Material Design 3 naming (`--primary`, `--surface-variant`, `--on-surface`, etc.) and are defined as CSS custom properties in `public/css/themes/`; the colour themes are generated there from their seeds in `src/configs/themes.ts`. Import `src/configs/colors.ts` to reference them from TypeScript. See the **[theming guide](./docs/theming.md)** for the complete token reference and runtime theme switching.
 
 **Typography and scale.** The v5 React components size in `rem` against `html { font-size: 8px }` (set by `globals.css`); the Lit elements size from the `--hmi-base` token (8px by default) instead, so they need no root font-size. Available font families:
 

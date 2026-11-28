@@ -24,7 +24,9 @@ import '../text/text.js';
 import { renderLiquidFilter } from './panel.js';
 
 /* Text contrast in every look: 3 colours x 5 structures x 3 materials, light
-   and dark. contrast.ssr.test.ts reads hex values from the colour files, so it
+   and dark. The colours are generated from their seeds, as any theme
+   `pnpm generate:theme` writes is, so this holds generated themes to every
+   look. contrast.ssr.test.ts reads hex values from the colour files, so it
    sees the text tokens on the surface tokens alone. This loads the real theme
    files, paints each pair, and measures what the page shows: the panels' own
    text roles, the translucent glass and liquid surfaces blended over the page
