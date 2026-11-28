@@ -50,22 +50,7 @@ const schemes = ['light', 'dark'] as const;
 const expected: ReadonlyArray<{
     why: string;
     matches: (f: Failure) => boolean;
-}> = [
-    {
-        why: 'card finding 8: --ref-primary-40 on the default colour, until HMI-23',
-        matches: (f) =>
-            f.colour === 'default' &&
-            f.target.endsWith(' hmi-link') &&
-            !f.target.startsWith('ink '),
-    },
-    {
-        why: "card finding 8: the primary heading paints the link's --ref-primary-40, until HMI-23",
-        matches: (f) =>
-            f.colour === 'default' &&
-            f.target.endsWith(' hmi-heading primary') &&
-            !f.target.startsWith('ink '),
-    },
-];
+}> = [];
 
 type Failure = {
     look: string;

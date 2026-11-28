@@ -115,6 +115,11 @@ export const styles = css`
 
     :host([variant='accent']) .panel {
         --on-panel: var(--on-primary-container);
+        --on-panel-link: color-mix(
+            in oklab,
+            var(--primary) 20%,
+            var(--on-primary-container)
+        );
         --on-panel-variant: color-mix(
             in oklab,
             var(--on-primary-container) 92%,
