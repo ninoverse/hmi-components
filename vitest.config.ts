@@ -23,7 +23,8 @@ const renderOnServer: BrowserCommand<
 /* Two projects:
    - browser: `*.test.ts` under src/elements and src/react run in real Chromium
      (Playwright).
-   - ssr: `*.ssr.test.ts` run in Node against @lit-labs/ssr.
+   - ssr: `*.ssr.test.ts` run in Node against @lit-labs/ssr, and the tests
+     of the scripts in scripts/, which run in Node too.
    `pnpm test` / `pnpm test:ssr` select one project each. */
 export default defineConfig({
     test: {
@@ -70,6 +71,7 @@ export default defineConfig({
                     include: [
                         'src/elements/**/*.ssr.test.ts',
                         'src/react/**/*.ssr.test.ts',
+                        'scripts/*.test.ts',
                     ],
                     environment: 'node',
                 },

@@ -689,7 +689,7 @@ const uiFont = styles.getPropertyValue(fonts.quicksand).trim();
 Because theming is pure CSS, a custom theme is just a stylesheet that overrides the
 relevant token set:
 
-- **Custom color theme:** copy a file from `public/css/themes/color/` and redefine the color roles under `[data-theme='your-name']`, then load it and set `data-theme="your-name"`.
+- **Custom color theme:** generate it from one colour, as [below](#generating-a-colour-theme-from-one-colour), then load it and set `data-theme="your-name"`.
 - **Custom structure theme:** copy a file from `public/css/themes/structure/` and redefine the shape/density/motion/type tokens under `[data-structure='your-name']`.
 - **Custom material:** copy a file from `public/css/themes/material/` and redefine the `--panel-*` tokens under `[data-material='your-name']`. Do not add component selectors — they will not reach into the elements.
 
@@ -699,3 +699,51 @@ Pure-CSS / Web Component consumers can point at your stylesheet directly. In Rea
 applied by setting the `data-*` attribute yourself. In v6, a custom colour theme is
 added with `registerColorTheme()`, and a custom structure or material is applied by
 setting the attribute.
+
+### Generating a colour theme from one colour
+
+A colour theme is about 50 roles in two schemes, and the roles depend on each other:
+a text role is only readable at a certain distance in lightness from every surface it
+sits on. Rather than pick them by hand, give one colour, the seed, to the generator in
+this repository:
+
+```bash
+pnpm generate:theme '#3a6ea5' --name brand --out brand.css
+```
+
+It writes `[data-theme='brand']`, light and dark, with every token a built-in colour
+theme defines, and nothing else. Without `--out` it prints the stylesheet. The
+three built-in colour themes, `default`, `ocean` and `forest`, are picked by hand,
+and the generator did not make them.
+
+- **The seed sets the hue and the colourfulness.** The primary palette keeps both; the
+  secondary is the same hue, muted; the neutrals carry a trace of the hue; and
+  `--error`, `--success` and `--warning` keep red, green and amber in every theme, so
+  their meaning never changes. The tertiary is also the info tone of alerts and
+  banners, so it takes blue, the hue farthest from those three, or, for a seed within
+  60° of blue, the hue at least 60° from the seed that sits farthest from them.
+- **Lightness comes from tones.** As in Material Design 3, each role sits at a tone
+  from 0, black, to 100, white: `--primary` at 40 in light and 80 in dark, its text at
+  100 and 20, the surface containers between 90 and 100 in light and 4 and 22 in
+  dark. A tone fixes a colour's luminance whatever its hue, so the contrast of two
+  roles follows from their tones alone. The colour of each tone is found in OKLCH,
+  with its chroma reduced until it fits sRGB. So `--primary` is the seed's hue and
+  colourfulness at the lightness its contrast needs, not the seed itself.
+- **It checks WCAG AA before writing.** Every text role, the link, placeholder and
+  accent tones included, must reach 4.5:1 on every surface, and each `--on-*` role on
+  its own fill, in both schemes. A pair below that fails the command, and nothing is
+  written. `src/elements/shared/themes.test.ts` also paints a generated theme in every
+  structure and material, light and dark, so a change to an element that breaks
+  generated themes fails the tests.
+
+Treat the file as output: to change the theme, run the command again with another
+seed rather than editing a value, which the check no longer covers. Load the file
+beside the other theme stylesheets, then register the name, as for any custom colour
+theme:
+
+```ts
+import { registerColorTheme, setTheme } from '@ninoverse/hmi-components/wc/theme';
+
+registerColorTheme('brand');
+setTheme({ theme: 'brand' });
+```
