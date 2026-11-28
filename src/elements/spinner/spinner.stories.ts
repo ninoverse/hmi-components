@@ -55,13 +55,13 @@ export const Sizes: Story = {
 /**
  * The ring is drawn from `currentColor`, so it takes the colour it sits in.
  * The arc shows the spin, so the colour needs 3:1 against what it sits on:
- * on the default light page `--secondary` is 4.55:1, `--tertiary` 3.43:1 and
- * `--error` 4.29:1, while `--primary` is 2.65:1.
+ * a generated colour theme's accent and status colours are 4.5:1 or more on
+ * its surfaces.
  */
 export const Inherited: Story = {
     render: (args) => html`
         <div style="display: flex; gap: ${base(3)}; align-items: center">
-            <span style="color: var(--secondary)">
+            <span style="color: var(--primary)">
                 <hmi-spinner label=${args.label}></hmi-spinner>
             </span>
             <span style="color: var(--error)">

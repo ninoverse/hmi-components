@@ -1347,12 +1347,6 @@
           "kind": "class",
           "description": "Block quotation with a primary accent rule on the leading edge and an\noptional attribution below. The quote is the default slot, and may hold\ntext or block content such as several `<p>`.\n\nThe element is a `<figure>`: the quote is its `<blockquote>`, and the `cite`\nslot sits in its `<figcaption>`, outside the quotation, so assistive\ntechnology does not read the attribution as quoted words. Slot a `<span>`\nthere, not a `<footer>`: a footer slotted into the element is a page-level\nlandmark, so each quote would add one.\n\nThe attribution is the `cite` slot. The URL of the quote's source, the native\n`cite` attribute of `<blockquote>`, is the `source` property.\n\nScripts without a true italic, such as Arabic, Hebrew and CJK, are set\nupright, read from the host's `lang`.",
           "name": "HmiBlockquote",
-          "cssProperties": [
-            {
-              "description": "The accent rule's colour: `--ref-primary-40` from the theme constants, else `--primary`.",
-              "name": "--blockquote-accent"
-            }
-          ],
           "cssParts": [
             {
               "description": "The `<figure>` that paints the quote.",
@@ -11676,7 +11670,7 @@
               "name": "--on-panel-variant"
             },
             {
-              "description": "The primary tone inside a panel that sets it; else `--ref-primary-40`.",
+              "description": "The primary tone inside a panel that sets it; else `--primary`.",
               "name": "--on-panel-link"
             }
           ],
@@ -14311,7 +14305,7 @@
           "name": "HmiLink",
           "cssProperties": [
             {
-              "description": "The link colour inside a panel that sets it, such as an ink or accent card; else `--ref-primary-40`.",
+              "description": "The link colour inside a panel that sets it, such as an ink or accent card; else `--primary`.",
               "name": "--on-panel-link"
             },
             {
@@ -15247,24 +15241,12 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Scalar measurement bar within a known range, such as disk usage. For task\ncompletion use `hmi-progress`.\n\nThe fill's colour tells the value's quality. `low` and `high` split the\nrange into three bands: up to and including `low`, between them, and from\n`high` up. The band `optimum` falls in is optimal (`--success`), the band\nnext to it suboptimal (`--warning`) and the band two away poor (`--error`).\n`low` and `high` default to `min` and `max`, and `optimum` to `max`, so a\nmeter without thresholds is optimal only at `max`, poor at `min` and\nsuboptimal in between: set the thresholds its quality depends on. This is\nhmi's own rule, not the native `<meter>`'s, whose `optimum` defaults to the\nmiddle of the range and whose middle band takes in `low` and `high`.\n\nThe colour is all that tells the quality. When it matters, say it in words\ntoo, with `value-text`: `value-text=\"92%, nearly full\"`. In light schemes\nthe default green and amber fills are under 3:1 against the track; a theme that needs 3:1\ndeepens them through `--meter-optimal`, `--meter-suboptimal` and\n`--meter-poor`, and gives the track an edge through `--meter-track-border`\n(`docs/theming.md` has values).\n\nThe `label` slot is shown above the track and names it. A meter with no\nvisible label takes its name from `label` instead.\n\nA value that isn't a number is read as 0, then kept in the range, as the\nnative `<meter>` does; so is a `max` below `min`, read as `min`.",
+          "description": "Scalar measurement bar within a known range, such as disk usage. For task\ncompletion use `hmi-progress`.\n\nThe fill's colour tells the value's quality. `low` and `high` split the\nrange into three bands: up to and including `low`, between them, and from\n`high` up. The band `optimum` falls in is optimal (`--success`), the band\nnext to it suboptimal (`--warning`) and the band two away poor (`--error`).\n`low` and `high` default to `min` and `max`, and `optimum` to `max`, so a\nmeter without thresholds is optimal only at `max`, poor at `min` and\nsuboptimal in between: set the thresholds its quality depends on. This is\nhmi's own rule, not the native `<meter>`'s, whose `optimum` defaults to the\nmiddle of the range and whose middle band takes in `low` and `high`.\n\nThe colour is all that tells the quality. When it matters, say it in words\ntoo, with `value-text`: `value-text=\"92%, nearly full\"`. Each fill is 5:1\nor more against the track in a generated colour theme, light and dark.\n\nThe `label` slot is shown above the track and names it. A meter with no\nvisible label takes its name from `label` instead.\n\nA value that isn't a number is read as 0, then kept in the range, as the\nnative `<meter>` does; so is a `max` below `min`, read as `min`.",
           "name": "HmiMeter",
           "cssProperties": [
             {
               "description": "The track's edge. `none` by default; the journal structure sets an `--outline` line.",
               "name": "--meter-track-border"
-            },
-            {
-              "description": "The optimal fill. Falls back to `--success`.",
-              "name": "--meter-optimal"
-            },
-            {
-              "description": "The suboptimal fill. Falls back to `--warning`.",
-              "name": "--meter-suboptimal"
-            },
-            {
-              "description": "The poor fill. Falls back to `--error`.",
-              "name": "--meter-poor"
             }
           ],
           "cssParts": [
@@ -19793,16 +19775,12 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Linear progress bar for a known or indeterminate task. For a scalar\nmeasurement within a range, use `hmi-meter`.\n\n`value` counts from 0 to `max`, 100 by default, so `value=\"64\"` is 64% and\n`value=\"3\" max=\"7\"` is three of seven. A value that isn't a number is read as\n0, then kept between 0 and `max`; a `max` that isn't a number above 0 is read\nas 100. With `indeterminate` the bar loops across the track, `value` is\nignored and `aria-valuenow` is omitted.\n\nThe `label` slot is shown above the track and names it; `show-value` shows\nthe percentage beside it. A bar with no visible label takes its name from\n`label`, else from the host's `aria-label`: `aria-labelledby` on the host and\n`<label for>` don't reach the bar inside. `value-text` replaces the\npercentage, shown and read out: `value-text=\"3 of 7 files\"`.\n\nThe host is a block with no width of its own: in a flex row, give it one, or\nit shrinks to nothing. The track's thickness is set through `::part(base)`.\n\nIn the default light scheme the bar is 2.4:1 against the track and the empty\ntrack barely shows against the page; a theme that needs 3:1 deepens the bar\nthrough `--progress-indicator` and gives the track an edge through\n`--progress-track-border` (`docs/theming.md` has values).",
+          "description": "Linear progress bar for a known or indeterminate task. For a scalar\nmeasurement within a range, use `hmi-meter`.\n\n`value` counts from 0 to `max`, 100 by default, so `value=\"64\"` is 64% and\n`value=\"3\" max=\"7\"` is three of seven. A value that isn't a number is read as\n0, then kept between 0 and `max`; a `max` that isn't a number above 0 is read\nas 100. With `indeterminate` the bar loops across the track, `value` is\nignored and `aria-valuenow` is omitted.\n\nThe `label` slot is shown above the track and names it; `show-value` shows\nthe percentage beside it. A bar with no visible label takes its name from\n`label`, else from the host's `aria-label`: `aria-labelledby` on the host and\n`<label for>` don't reach the bar inside. `value-text` replaces the\npercentage, shown and read out: `value-text=\"3 of 7 files\"`.\n\nThe host is a block with no width of its own: in a flex row, give it one, or\nit shrinks to nothing. The track's thickness is set through `::part(base)`.\n\nThe bar is 5:1 or more against the track in a generated colour theme, light\nand dark. The empty track barely shows against the page; a theme that wants\nit seen gives it an edge through `--progress-track-border`.",
           "name": "HmiProgress",
           "cssProperties": [
             {
               "description": "The track's edge. `none` by default; the journal structure sets an `--outline` line.",
               "name": "--progress-track-border"
-            },
-            {
-              "description": "The bar's colour. Falls back to `--primary`.",
-              "name": "--progress-indicator"
             }
           ],
           "cssParts": [
@@ -28706,7 +28684,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Indeterminate loading spinner: a ring with one solid arc, in a\n`role=\"status\"` live region.\n\n`label` is announced, never drawn. It is text inside the status, hidden from\nview, and joins it one frame after the spinner connects: a live region\nannounces a change to its text, so the empty region exists first and then\ngains its label, and a later change to `label` is announced too. Name the\nspinner with `label`: an `aria-label` on the host does nothing, and\n`aria-hidden=\"true\"` on the host hides it.\n\n`label=\"\"` makes the spinner decorative: no status, and hidden from\nassistive technology. Use it where something else says what is busy, such\nas a button whose own text reads \"Saving\", or a region with `aria-busy`.\n\nThe arc is drawn in `currentColor` and the track in `currentColor` at 18%.\nThe arc is what shows the spin, so a colour set around the spinner needs\n3:1 against what it sits on: on the default light page `--primary` is\n2.65:1, `--secondary` 4.55:1.\n\nThe ring is exactly the host's box, and sits on the text's baseline in a\nline. `size` picks 14, 20 or 32px at the default `--hmi-base`; another size\nsets `width`, `height` and `border-width` on `::part(base)`.\n\nUnder `prefers-reduced-motion: reduce` the spin slows from 0.8s to 2.4s a\nturn rather than stopping, since a still ring reads as a frozen page. In\nforced colours the arc is drawn in `CanvasText` and the track drops out. It\nturns clockwise in right-to-left text too, as a clock does.",
+          "description": "Indeterminate loading spinner: a ring with one solid arc, in a\n`role=\"status\"` live region.\n\n`label` is announced, never drawn. It is text inside the status, hidden from\nview, and joins it one frame after the spinner connects: a live region\nannounces a change to its text, so the empty region exists first and then\ngains its label, and a later change to `label` is announced too. Name the\nspinner with `label`: an `aria-label` on the host does nothing, and\n`aria-hidden=\"true\"` on the host hides it.\n\n`label=\"\"` makes the spinner decorative: no status, and hidden from\nassistive technology. Use it where something else says what is busy, such\nas a button whose own text reads \"Saving\", or a region with `aria-busy`.\n\nThe arc is drawn in `currentColor` and the track in `currentColor` at 18%.\nThe arc is what shows the spin, so a colour set around the spinner needs\n3:1 against what it sits on: a generated colour theme's accent and status\ncolours are 4.5:1 or more on its surfaces.\n\nThe ring is exactly the host's box, and sits on the text's baseline in a\nline. `size` picks 14, 20 or 32px at the default `--hmi-base`; another size\nsets `width`, `height` and `border-width` on `::part(base)`.\n\nUnder `prefers-reduced-motion: reduce` the spin slows from 0.8s to 2.4s a\nturn rather than stopping, since a still ring reads as a frozen page. In\nforced colours the arc is drawn in `CanvasText` and the track drops out. It\nturns clockwise in right-to-left text too, as a clock does.",
           "name": "HmiSpinner",
           "cssParts": [
             {

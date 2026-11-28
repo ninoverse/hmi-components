@@ -194,12 +194,11 @@ describe('hmi-card', () => {
     const roles = [
         '--on-surface: rgb(1, 0, 0)',
         '--on-surface-variant: rgb(2, 0, 0)',
-        '--ref-primary-40: rgb(3, 0, 0)',
+        '--primary: rgb(3, 0, 0)',
         '--inverse-on-surface: rgb(0, 1, 0)',
         '--inverse-surface: rgb(0, 1, 0)',
         '--inverse-primary: rgb(0, 1, 0)',
         '--on-primary-container: rgb(0, 0, 1)',
-        '--primary: rgb(0, 0, 1)',
         '--primary-container: rgb(0, 0, 1)',
         '--outline: rgb(9, 9, 9)',
         '--card-flat-border: rgb(8, 8, 8)',
@@ -269,7 +268,7 @@ describe('hmi-card', () => {
             'rgb(0, 0, 1)',
         );
         expect(inCard('accent', 'hmi-text[tone="muted"]')).toBe('rgb(0, 0, 1)');
-        expect(inCard('accent', 'hmi-link')).toBe('rgb(0, 0, 1)');
+        expect(inCard('accent', 'hmi-link')).toBe('rgb(3, 0, 0)');
     });
 
     it('outlines an active card and edges a flat one', async () => {

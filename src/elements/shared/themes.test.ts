@@ -19,6 +19,8 @@ import sharpStructure from '../../../public/css/themes/structure/sharp.css?inlin
 import '../card/card.js';
 import '../heading/heading.js';
 import '../link/link.js';
+import '../meter/meter.js';
+import '../progress/progress.js';
 import '../stat/stat.js';
 import '../text/text.js';
 import { renderLiquidFilter } from './panel.js';
@@ -134,6 +136,12 @@ const fixture = html`
         ${stat('down', 'positive')} ${stat('up', 'negative')}
         <hmi-card variant="ink">${stat('down', undefined, 'ink card ')}</hmi-card>
     </div>
+    <hmi-card variant="ink" class="bars">
+        <hmi-meter value="80" low="30" high="70" data-bar="optimal meter"></hmi-meter>
+        <hmi-meter value="50" low="30" high="70" data-bar="suboptimal meter"></hmi-meter>
+        <hmi-meter value="20" low="30" high="70" data-bar="poor meter"></hmi-meter>
+        <hmi-progress value="50" data-bar="progress"></hmi-progress>
+    </hmi-card>
 `;
 
 const fixtureCss = `
@@ -318,7 +326,7 @@ beforeAll(async () => {
     await Promise.all(
         [
             ...root.querySelectorAll(
-                'hmi-card, hmi-text, hmi-heading, hmi-link, hmi-stat',
+                'hmi-card, hmi-text, hmi-heading, hmi-link, hmi-stat, hmi-meter, hmi-progress',
             ),
         ].map(
             (el) =>
@@ -387,4 +395,47 @@ describe('text meets AA in every look', () => {
             .map((e) => e.why);
         expect(fixed).toEqual([]);
     });
+});
+
+/* The bars in an ink card take the card's colours, --on-panel-track and the
+   fills the card mixes. The track is opaque, so a fill against it is the
+   same in every material: 3:1, WCAG 1.4.11, in each colour and scheme. */
+describe('bars in an ink card reach 3:1 against their track', () => {
+    for (const scheme of schemes) {
+        it(scheme, async () => {
+            await cdp().send('Emulation.setEmulatedMedia', {
+                features: [{ name: 'prefers-color-scheme', value: scheme }],
+            });
+            const html = document.documentElement;
+            html.setAttribute('data-structure', 'default');
+            html.setAttribute('data-material', 'solid');
+            const low: string[] = [];
+            for (const colour of colours) {
+                html.setAttribute('data-theme', colour);
+                await frame();
+                for (const bar of root.querySelectorAll<HTMLElement>(
+                    '[data-bar]',
+                )) {
+                    const part = (name: string) =>
+                        getComputedStyle(
+                            bar.shadowRoot?.querySelector(
+                                `[part~="${name}"]`,
+                            ) as Element,
+                        ).backgroundColor;
+                    const [fr, fg, fb] = rgba(part('indicator'));
+                    const [tr, tg, tb] = rgba(part('base'));
+                    const r = ratio(
+                        luminance(fr, fg, fb),
+                        luminance(tr, tg, tb),
+                    );
+                    if (r < 3) {
+                        low.push(
+                            `${bar.dataset.bar} in ${colour} ${scheme}: ${r.toFixed(2)}:1`,
+                        );
+                    }
+                }
+            }
+            expect(low).toEqual([]);
+        });
+    }
 });

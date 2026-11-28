@@ -157,14 +157,9 @@ stem (`AreaChart`), the tag is `hmi-<kebab>`, the class is `Hmi<Pascal>`,
   file. The hooks defined so far, with defaults in `constants.css` and overrides
   in `structure/journal.css`: `--list-divider-style`, `--progress-track-border`,
   `--meter-track-border`, `--switch-thumb-shadow`, and `--stat-divider`, a
-  `0` or `1` the stat multiplies its rule and the rule's spacing by. The meter's fills,
-  `--meter-optimal`, `--meter-suboptimal` and `--meter-poor`, have no default:
-  the element falls back to `--success`, `--warning` and `--error`, and an app
-  that wants them deeper sets them. So does the progress bar's,
-  `--progress-indicator`, which falls back to `--primary`. The skeleton's
+  `0` or `1` the stat multiplies its rule and the rule's spacing by. The skeleton's
   `--skeleton-bg` and `--skeleton-highlight` have no default either: it falls
-  back to `--surface-container-high` and `--surface-container-highest`. `--blockquote-accent`, the blockquote's rule, defaults
-  in `constants.css` to the deeper `--ref-primary-40`. `--kbd-font`, the key
+  back to `--surface-container-high` and `--surface-container-highest`. `--kbd-font`, the key
   cap's font, has no default: the element falls back to `--font-display`, and
   `journal` and `pixel` set it to `--font-default`. `--card-flat-border`, a flat card's edge, defaults
   in `constants.css` to a mix of `--outline` and `--outline-variant`; `glass` and

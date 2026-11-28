@@ -48,10 +48,7 @@ export const styles = css`
 
     .bar {
         height: 100%;
-        background: var(
-            --on-panel-fill,
-            var(--progress-indicator, var(--primary))
-        );
+        background: var(--on-panel-fill, var(--primary));
         border-radius: var(--corner-full);
         transition: width var(--duration-long-1) var(--easing-standard);
     }

@@ -253,7 +253,7 @@ describe('hmi-progress', () => {
         expect(getComputedStyle(part(el, 'value')).color).toBe('rgb(4, 5, 6)');
     });
 
-    it('takes the bar colour from --progress-indicator', async () => {
+    it('takes the bar colour from --primary', async () => {
         const el = await fixture(
             html`<hmi-progress
                 style="--primary: rgb(1, 2, 3)"
@@ -261,8 +261,6 @@ describe('hmi-progress', () => {
             ></hmi-progress>`,
         );
         expect(getComputedStyle(bar(el)).backgroundColor).toBe('rgb(1, 2, 3)');
-        el.style.setProperty('--progress-indicator', 'rgb(4, 5, 6)');
-        expect(getComputedStyle(bar(el)).backgroundColor).toBe('rgb(4, 5, 6)');
     });
 
     it('runs the indeterminate loop toward the inline end in right-to-left', async () => {

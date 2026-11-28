@@ -25,7 +25,6 @@ import { styles } from './blockquote.styles.js';
  * @slot cite - Attribution shown below the quote.
  * @csspart base - The `<figure>` that paints the quote.
  * @csspart body - The `<blockquote>` around the quotation.
- * @cssprop --blockquote-accent - The accent rule's colour: `--ref-primary-40` from the theme constants, else `--primary`.
  *
  * @example
  * <hmi-blockquote>That brain of mine is something more than mortal.<span slot="cite">Ada Lovelace</span></hmi-blockquote>

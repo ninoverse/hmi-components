@@ -507,7 +507,7 @@ do **not** cross the boundary, which changes how themes may be written:
   a token cannot express: `hmi-card::part(panel) { … }`.
 - **Text on a panel.** `hmi-text`, `hmi-heading` and `hmi-link` read
   `--on-panel`, `--on-panel-variant` and `--on-panel-link`, and fall back to
-  `--on-surface`, `--on-surface-variant` and `--ref-primary-40`. `hmi-card`
+  `--on-surface`, `--on-surface-variant` and `--primary`. `hmi-card`
   sets them for what it holds: the inverse text roles on `ink`, and
   `--on-primary-container` on `accent`, so text from those elements stays
   readable on the card's surface. A default card sets them back.
@@ -516,17 +516,17 @@ do **not** cross the boundary, which changes how themes may be written:
   slider's fill, and `--on-panel-success`, `--on-panel-warning` and
   `--on-panel-error` for meter's levels and slider's error, before their own
   colours and hooks. `hmi-skeleton` reads `--on-panel-track` for its surface,
-  and the track mixed 8% toward `--on-panel` for its highlight: 1.9:1 against
+  and the track mixed 8% toward `--on-panel` for its highlight: 1.8:1 against
   the ink card in light and 1.5:1 in dark, where `--surface-container-high`
-  was a slab 5.6:1 to 13.9:1 against it. Only the `ink` card sets them: the track is its text at
+  was a pale slab on it. Only the `ink` card sets them: the track is its text at
   20% over the inverse surface, the fill `--inverse-primary`, and the levels
-  the status colours mixed 55% toward its text. Under the solid material the
-  fills are 3.6:1 to 5.2:1 against the track in the light schemes, and, where
-  the ink card is light, 2.3:1 to 3.4:1 against the track and 3.4:1 to 5:1
-  against the card in the dark ones; glass thins the dark card further, to
-  2.2:1 against it. Without them the empty track drew in
-  `--surface-container-high`, a bar 5.6:1 to 13:1 against the card that read
-  as full.
+  the status colours mixed 35% toward its text. Every fill is 3.6:1 or more
+  against the track, in every look, light and dark, and
+  `src/elements/shared/themes.test.ts` holds them to 3:1. Against the card
+  they are 5.2:1 or more under the solid material; the glass and liquid
+  materials thin the card, to as little as 2.8:1 under liquid's sheen.
+  Without them the empty track drew in `--surface-container-high`, a bar that
+  read as full.
 - **Dark elevation.** In the dark scheme, `constants.css` casts `--elevation-1`
   to `--elevation-5` in the `--shadow` role at 30 to 50%, since the light
   shadows don't show on a near-black page. Journal, glass and liquid keep their
@@ -535,19 +535,12 @@ do **not** cross the boundary, which changes how themes may be written:
   component CSS: `--list-divider-style`, `--progress-track-border`,
   `--meter-track-border`, `--switch-thumb-shadow`, and `--stat-divider`, `1`
   or `0`, which draws the stat's dashed rule over its footer, with its spacing
-  (defaults in `constants.css`, overridden by `structure/journal.css`). The meter's fills, `--meter-optimal`,
-  `--meter-suboptimal` and `--meter-poor`, have no default: the element falls
-  back to `--success`, `--warning` and `--error`; in the light schemes the first
-  two are 2.1:1 to 2.9:1 against the track. An app that needs 3:1 opts in with
-  `--meter-track-border: 1px solid var(--outline)` and the fills mixed toward
-  `--on-surface`, `color-mix(in srgb, var(--success) 70%, var(--on-surface))`,
-  the same for `--warning`, and 85% for `--error`: 3.5:1 to 4.8:1 in light,
-  7.4:1 to 9.6:1 in dark. The progress bar's colour, `--progress-indicator`,
-  has no default either: the element falls back to `--primary`, which in the
-  default light scheme is 2.45:1 against the track. An app that needs 3:1 sets
-  `--progress-indicator: var(--ref-primary-40)`, 3.9:1 to 5.4:1 against the
-  track in light and 6.8:1 to 8:1 in dark, and draws the track's edge with
-  `--progress-track-border: 1px solid var(--outline)`, as journal does.
+  (defaults in `constants.css`, overridden by `structure/journal.css`). The
+  meter's fills are `--success`, `--warning` and `--error`, and the progress
+  bar's `--primary`: 5.2:1 or more against the track in light and 8.4:1 or more
+  in dark, in a generated colour theme. The empty track barely shows against
+  the page, 1.05:1 to 1.3:1; journal draws its edge with `--meter-track-border` and
+  `--progress-track-border`, an `--outline` line, and an app can too.
   `--card-flat-border` is a flat card's edge, a step deeper than
   `--outline-variant` under the solid material, and the material's stroke under
   `glass` and `liquid`. `--kbd-font` is the key cap's font: it has no default,
@@ -557,17 +550,15 @@ do **not** cross the boundary, which changes how themes may be written:
   are the skeleton's surface and sweeping highlight. They have no default: the
   element falls back to `--surface-container-high` and
   `--surface-container-highest`, as v5 painted, which is 1.0:1 against a
-  `--surface-container-high` container in every look and 1.03:1 to 1.7:1
+  `--surface-container-high` container in every look and 1.05:1 to 1.3:1
   against the page. On such a container, set `--skeleton-bg:
   var(--surface-container-highest)`; for a placeholder that shows on any
   surface, `--skeleton-bg: color-mix(in srgb, var(--on-surface) 12%,
   var(--surface-container-high))` and `--skeleton-highlight: color-mix(in
-  srgb, var(--on-surface) 6%, var(--surface-container-highest))`, 1.25:1 to
-  1.4:1 against the container in the default theme. The cap's arrows and key symbols
+  srgb, var(--on-surface) 6%, var(--surface-container-highest))`, 1.26:1 to
+  1.38:1 against the container. The cap's arrows and key symbols
   come from `hmi-key-symbols`, an `@font-face` in `base.css` limited to those
-  glyphs and drawn from the system's own symbol font. `--blockquote-accent` is the blockquote's accent rule:
-  the deeper `--ref-primary-40` (default in `constants.css`), since `--primary`
-  is under 3:1 on the default theme's light surfaces. `--drawer-bg`, `--listbox-bg` and `--palette-bg` are the
+  glyphs and drawn from the system's own symbol font. `--drawer-bg`, `--listbox-bg` and `--palette-bg` are the
   drawer's, the combobox listbox's and the command palette's surfaces: the lowest
   surface under the solid material, as in v5, and the strong panel surface under
   `glass` and `liquid`.

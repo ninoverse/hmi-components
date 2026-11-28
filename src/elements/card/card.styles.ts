@@ -32,7 +32,7 @@ export const styles = css`
     .panel {
         --on-panel: var(--on-surface);
         --on-panel-variant: var(--on-surface-variant);
-        --on-panel-link: var(--ref-primary-40);
+        --on-panel-link: var(--primary);
         --on-panel-track: initial;
         --on-panel-fill: initial;
         --on-panel-success: initial;
@@ -86,17 +86,17 @@ export const styles = css`
         --on-panel-fill: var(--inverse-primary);
         --on-panel-success: color-mix(
             in oklab,
-            var(--success) 55%,
+            var(--success) 35%,
             var(--inverse-on-surface)
         );
         --on-panel-warning: color-mix(
             in oklab,
-            var(--warning) 55%,
+            var(--warning) 35%,
             var(--inverse-on-surface)
         );
         --on-panel-error: color-mix(
             in oklab,
-            var(--error) 55%,
+            var(--error) 35%,
             var(--inverse-on-surface)
         );
         background: var(--panel-ink-bg);
@@ -115,11 +115,7 @@ export const styles = css`
 
     :host([variant='accent']) .panel {
         --on-panel: var(--on-primary-container);
-        --on-panel-link: color-mix(
-            in oklab,
-            var(--primary) 20%,
-            var(--on-primary-container)
-        );
+        --on-panel-link: var(--primary);
         --on-panel-variant: color-mix(
             in oklab,
             var(--on-primary-container) 92%,

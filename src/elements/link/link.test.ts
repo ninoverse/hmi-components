@@ -230,7 +230,7 @@ describe('hmi-link', () => {
                 <hmi-link href="#x">Docs</hmi-link>
             </p>`,
         );
-        el.style.setProperty('--ref-primary-40', 'rgb(1, 2, 3)');
+        el.style.setProperty('--primary', 'rgb(1, 2, 3)');
         expect(rgb(style(el).textDecorationColor)).toBe('rgb(1, 2, 3)');
         expect(style(el).textDecorationThickness).toBe('1px');
         await userEvent.hover(anchor(el));
@@ -252,7 +252,7 @@ describe('hmi-link', () => {
     it('takes the accent, and the muted role for the muted tone', async () => {
         const el = await fixture(html`<hmi-link href="#x">Docs</hmi-link>`);
         el.style.cssText =
-            '--ref-primary-40: rgb(1, 2, 3); --on-surface-variant: rgb(4, 5, 6)';
+            '--primary: rgb(1, 2, 3); --on-surface-variant: rgb(4, 5, 6)';
         expect(style(el).color).toBe('rgb(1, 2, 3)');
         el.tone = 'muted';
         await el.updateComplete;
@@ -266,7 +266,7 @@ describe('hmi-link', () => {
     it('takes a panel link colour before the accent', async () => {
         const el = await fixture(html`<hmi-link href="#x">Docs</hmi-link>`);
         el.style.cssText =
-            '--ref-primary-40: rgb(1, 2, 3); --on-panel-link: rgb(7, 8, 9)';
+            '--primary: rgb(1, 2, 3); --on-panel-link: rgb(7, 8, 9)';
         expect(style(el).color).toBe('rgb(7, 8, 9)');
     });
 

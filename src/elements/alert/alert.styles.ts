@@ -26,8 +26,8 @@ export const styles = css`
         color: var(--on-background);
     }
 
-    /* The icon takes the text's colour, the variant's own: its accent
-       colour fell under 3:1 on the container in the light palettes. */
+    /* The icon takes the text's colour, the variant's own, so it reads
+       wherever the text does. */
     .icon {
         display: inline-flex;
         flex: none;
