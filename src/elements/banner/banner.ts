@@ -38,13 +38,14 @@ export type BannerDismissDetail = Record<string, never>;
  * content the banner sat above.
  *
  * @tag hmi-banner
- * @slot - Message body.
+ * @slot - Message body. Its text and inline elements, such as a link, flow as one paragraph; a paragraph or list in it loses its block margins.
  * @slot icon - Replaces the built-in status icon.
  * @slot title - Bold heading above the body.
  * @slot action - Trailing action, such as a button.
  * @fires {CustomEvent<BannerDismissDetail>} hmi-dismiss - The dismiss button was clicked. Cancelable: without `preventDefault()` the banner hides itself.
  * @csspart base - The banner container.
  * @csspart icon - The icon wrapper.
+ * @csspart body - The message body, around the default slot.
  * @csspart dismiss - The dismiss button.
  *
  * @example
@@ -95,7 +96,7 @@ export class HmiBanner extends LitElement {
                 <div class="content">
                     <span class="tone">${tone}</span>
                     <slot name="title"></slot>
-                    <slot></slot>
+                    <div part="body" class="body"><slot></slot></div>
                 </div>
                 <slot name="action"></slot>
                 ${

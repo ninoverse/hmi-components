@@ -18,6 +18,7 @@ it('renders declarative shadow DOM on the server', async () => {
     );
     expect(out).toContain('<template shadowroot');
     expect(out).toContain('part="base"');
+    expect(out).toContain('part="body"');
     expect(out).toContain('<svg');
     expect(out).toContain('Disk almost full.');
 });

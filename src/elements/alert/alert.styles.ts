@@ -1,9 +1,11 @@
 import { css } from 'lit';
 
 /* Alert — banner with a variant icon, title/body stack, and an optional
-   action pinned right. The title, body and action need no wrappers: a slot
-   with nothing assigned has no box, so an unused one adds no flex gap. Ported
-   from src/components/styled/alert.styled.css. */
+   action pinned right. The title and action need no wrappers: a slot with
+   nothing assigned has no box, so an unused one adds no flex gap. The body
+   has one, a block, so its text and inline elements flow as one paragraph
+   rather than each becoming a line of the column. Ported from
+   src/components/styled/alert.styled.css. */
 export const styles = css`
     :host {
         display: block;
@@ -60,6 +62,12 @@ export const styles = css`
         overflow: hidden;
         clip-path: inset(50%);
         white-space: nowrap;
+    }
+
+    /* A paragraph or list in the body sits as bare text does: the page's own
+       rules, such as one on p + p, still space them, since they win over these. */
+    ::slotted(:is(p, ul, ol)) {
+        margin-block: 0;
     }
 
     ::slotted([slot='title']) {

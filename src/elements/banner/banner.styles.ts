@@ -1,9 +1,10 @@
 import { css } from 'lit';
 
 /* Banner — full-width persistent notification that spans the layout it sits
-   in (unlike Alert, which fits its content). The title, body and action need no
+   in (unlike Alert, which fits its content). The title and action need no
    wrappers: a slot with nothing assigned has no box, so an unused one adds no
-   flex gap. Ported from src/components/styled/banner.styled.css. Info's
+   flex gap. The body has one, a block, so its text and inline elements flow
+   as one paragraph rather than each becoming a line of the column. Ported from src/components/styled/banner.styled.css. Info's
    colours are the default, so a variant outside the four looks like info, as
    its icon, tone and role already are. */
 export const styles = css`
@@ -66,9 +67,10 @@ export const styles = css`
         white-space: nowrap;
     }
 
-    /* A body in a paragraph sits as bare text does, as v5's own <p> did. */
-    ::slotted(p) {
-        margin: 0;
+    /* A paragraph or list in the body sits as bare text does: the page's own
+       rules, such as one on p + p, still space them, since they win over these. */
+    ::slotted(:is(p, ul, ol)) {
+        margin-block: 0;
     }
 
     ::slotted([slot='title']) {

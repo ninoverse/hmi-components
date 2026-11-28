@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
 import '../button/button.js';
+import '../link/link.js';
 import './banner.js';
 import type { HmiBanner } from './banner.js';
 
@@ -72,6 +73,17 @@ export const WithAction: Story = {
             <span slot="title">Update available</span>
             A new version is ready to install.
             <hmi-button slot="action" size="small">Update</hmi-button>
+        </hmi-banner>`,
+};
+
+/** The body's text and inline elements, such as a link, flow as one paragraph. */
+export const WithALink: Story = {
+    args: { variant: 'info' },
+    render: (args) =>
+        html`<hmi-banner variant=${args.variant}>
+            <span slot="title">Maintenance at 16:30</span>
+            Filter change, about 20 minutes.
+            <hmi-link href="#">See the schedule</hmi-link> to plan around it.
         </hmi-banner>`,
 };
 
