@@ -28356,7 +28356,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Inserts empty space between siblings. A fixed `size` applies on the chosen\n`axis` (height when vertical, width when horizontal); `grow` instead\nexpands to fill the free space of a flex container, pushing its neighbours\napart. Purely presentational: the host sets `aria-hidden=\"true\"` unless you\nset `aria-hidden` yourself.",
+          "description": "Inserts empty space between siblings. Its sizes are the structure's spacing\nsteps, `--space-4`, `--space-8` and `--space-11`, the ones `hmi-flex`'s and\n`hmi-grid`'s `gap` use, so they follow the structure as a gap does. An\nunknown `size` or `axis` keeps the medium vertical default.\n\nIn a flex container the spacer takes its size along the container's\ndirection, whatever `axis` says. Elsewhere `axis` picks height (vertical) or\nwidth (horizontal); a horizontal spacer is inline-block, so it also spaces\ninline content without breaking the line. `grow` instead takes the free\nspace of a flex container, pushing its neighbours apart; outside flex it does\nnothing.\n\nFor even spacing, a `gap` on the container is usually the better tool; a\nspacer inside a gap adds to it. A size of your own is the host's `height` or\n`width`, with `flex-basis` too inside a flex container.\n\nPurely presentational: the host sets `aria-hidden=\"true\"` unless you set\n`aria-hidden` yourself.",
           "name": "HmiSpacer",
           "members": [
             {
@@ -28366,7 +28366,7 @@
                 "text": "SpacerSize"
               },
               "default": "'medium'",
-              "description": "Length of the gap: 1, 2 or 3 base units. Ignored with `grow`.",
+              "description": "Length of the gap: the structure's `--space-4`, `--space-8` or `--space-11`. Ignored with `grow`.",
               "attribute": "size",
               "reflects": true
             },
@@ -28377,7 +28377,7 @@
                 "text": "SpacerAxis"
               },
               "default": "'vertical'",
-              "description": "Direction the space applies along. Ignored with `grow`.",
+              "description": "Direction the space applies along outside a flex container. Ignored with `grow`.",
               "attribute": "axis",
               "reflects": true
             },
@@ -28400,7 +28400,7 @@
                 "text": "SpacerSize"
               },
               "default": "'medium'",
-              "description": "Length of the gap: 1, 2 or 3 base units. Ignored with `grow`.",
+              "description": "Length of the gap: the structure's `--space-4`, `--space-8` or `--space-11`. Ignored with `grow`.",
               "fieldName": "size"
             },
             {
@@ -28409,7 +28409,7 @@
                 "text": "SpacerAxis"
               },
               "default": "'vertical'",
-              "description": "Direction the space applies along. Ignored with `grow`.",
+              "description": "Direction the space applies along outside a flex container. Ignored with `grow`.",
               "fieldName": "axis"
             },
             {

@@ -269,6 +269,13 @@ const cases: ReadonlyArray<{ name: string; template: TemplateResult }> = [
         ></section>`,
     },
     {
+        name: 'hmi-spacer, between two paragraphs and in a row',
+        template: html`<p>Above</p>
+            <hmi-spacer size="large"></hmi-spacer>
+            <p>Below</p>
+            <div style="display: flex"><span>Start</span><hmi-spacer grow></hmi-spacer><span>End</span></div>`,
+    },
+    {
         name: 'hmi-spinner',
         template: html`<hmi-spinner label="Fetching"></hmi-spinner>`,
     },

@@ -286,6 +286,8 @@ instead, through `styleMap`, so the server writes it and a string cannot
 escape into a stylesheet: grid's template as `--_columns`, aspect-ratio's
 `aspect-ratio`. Grid's base inherits the host's grid properties, so the host's
 `style` and `class` still lay it out.
+Spacer's sizes are the structure's `--space-*` steps, as flex's and grid's
+`gap`, and its `flex-basis` spaces along a flex container whatever its `axis`.
 Scroll-area's host is itself the scroll container, so a height, a flex or grid
 track, padding and the native scroll API apply to it; `maxHeight` reaches it
 as `--_max-height`, set in the browser, so a server render holds the limit
