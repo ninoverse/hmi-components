@@ -22151,11 +22151,11 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A constrained, scrollable container with themed scrollbars. `orientation`\npicks the axis that scrolls (the other is hidden). Limit its size with\n`maxHeight` or a CSS `max-height` on the host for a vertical area, or with a\n`width` or `max-width` on the host for a horizontal one.\n\nThe scroller is an inner `base` element that inherits the host's\n`max-height`, so both routes work. A `height` on the host does not make it\nscroll: use `max-height`.",
+          "description": "A scrollable container with themed scrollbars. The host itself is the scroll\ncontainer, so it scrolls as a `<div>` with `overflow: auto` would.\n`orientation` picks the axis that scrolls; the other is hidden. Any other\nvalue scrolls vertically.\n\nLimit its size as any box: `maxHeight`, or `max-height`, `height` or\n`flex: 1` (with `min-height: 0`) on the host for a vertical area, and its\nwidth for a horizontal one. In a flex row or a grid track it shrinks to fit\nand scrolls, rather than widen its track. The host is `box-sizing:\nborder-box`, so its padding and border count within the limit, and its\npadding scrolls with the content.\n\n`maxHeight` is set on the host when the element runs in the browser, and a\n`max-height` in the page's CSS or the host's `style` wins over it. A server\nrender holds the limit only as CSS, so give it there as `style` (React's\n`style` included).\n\nThe host's scroll API and events are the native ones: `scrollTop`,\n`scrollTo()`, `scroll` and `scrollend`, and `scroll-snap-type`,\n`scroll-padding`, `overscroll-behavior` and `scrollbar-gutter` set on the\nhost. The thumb is `--outline`; the scrollbars of the content's own\nscrollers, such as a code block's, stay native.\n\nKeyboard: when the content holds something focusable, Tab reaches that.\nWhen it holds nothing focusable, Chrome and Firefox make the host itself a\ntab stop that the arrow keys scroll; Safari doesn't, so give the host\n`tabindex=\"0\"`. A focusable area needs a name: `role=\"region\"` and\n`aria-label` on the host.",
           "name": "HmiScrollArea",
           "cssParts": [
             {
-              "description": "The scroll container.",
+              "description": "The block that holds the content, inside the scrolling host.",
               "name": "base"
             }
           ],
@@ -22183,7 +22183,8 @@
               "type": {
                 "text": "number | string | undefined"
               },
-              "description": "Height at which a vertical area starts to scroll: a number is pixels, a string is any CSS length.",
+              "description": "Height at which the area starts to scroll: a number is pixels, a string is any CSS length.",
+              "default": "undefined",
               "attribute": "max-height"
             }
           ],
@@ -22202,7 +22203,8 @@
               "type": {
                 "text": "number | string | undefined"
               },
-              "description": "Height at which a vertical area starts to scroll: a number is pixels, a string is any CSS length.",
+              "description": "Height at which the area starts to scroll: a number is pixels, a string is any CSS length.",
+              "default": "undefined",
               "fieldName": "maxHeight"
             }
           ],
