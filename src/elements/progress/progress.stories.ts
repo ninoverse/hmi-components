@@ -43,7 +43,7 @@ const meta = {
         docs: {
             description: {
                 component:
-                    'React: `import { Progress } from \'@ninoverse/hmi-components/react/progress\'` — `<Progress value={3} max={7} showValue valueText="3 of 7 files"><span slot="label">Backup</span></Progress>`. The visible label is a slot; `label`, else the host\'s `aria-label`, names a bar that shows none. Give the bar a width in a flex row, and set its thickness through `::part(base)`. The Field Journal border is the `--progress-track-border` token; `--progress-indicator` deepens the bar.',
+                    'React: `import { Progress } from \'@ninoverse/hmi-components/react/progress\'` — `<Progress value={3} max={7} showValue valueText="3 of 7 files"><span slot="label">Backup</span></Progress>`. The visible label is a slot; `label`, else the host\'s `aria-label`, names a bar that shows none. Give the bar a width in a flex row, and set its thickness through `::part(base)`. The Field Journal border is the `--progress-track-border` token.',
             },
         },
     },

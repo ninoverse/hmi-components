@@ -48,7 +48,7 @@ export type LinkCurrent =
  * @tag hmi-link
  * @slot - The link content.
  * @csspart base - The inner `<a>`.
- * @cssprop --on-panel-link - The link colour inside a panel that sets it, such as an ink or accent card; else `--ref-primary-40`.
+ * @cssprop --on-panel-link - The link colour inside a panel that sets it, such as an ink or accent card; else `--primary`.
  * @cssprop --on-panel-variant - The muted tone inside a panel that sets it; else `--on-surface-variant`.
  *
  * @example

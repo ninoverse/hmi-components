@@ -51,10 +51,9 @@ export const styles = css`
     :host([tone='muted']) {
         color: var(--on-panel-variant, var(--on-surface-variant));
     }
-    /* The link's text colour, which each surface sets for itself: --primary
-       is a fill, too light to read as text. */
+    /* The link's text colour, which each surface sets for itself. */
     :host([tone='primary']) {
-        color: var(--on-panel-link, var(--ref-primary-40));
+        color: var(--on-panel-link, var(--primary));
     }
     :host([tone='inherit']) {
         color: inherit;

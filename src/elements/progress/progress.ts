@@ -23,10 +23,9 @@ import { styles } from './progress.styles.js';
  * The host is a block with no width of its own: in a flex row, give it one, or
  * it shrinks to nothing. The track's thickness is set through `::part(base)`.
  *
- * In the default light scheme the bar is 2.4:1 against the track and the empty
- * track barely shows against the page; a theme that needs 3:1 deepens the bar
- * through `--progress-indicator` and gives the track an edge through
- * `--progress-track-border` (`docs/theming.md` has values).
+ * The bar is 5:1 or more against the track in a generated colour theme, light
+ * and dark. The empty track barely shows against the page; a theme that wants
+ * it seen gives it an edge through `--progress-track-border`.
  *
  * @tag hmi-progress
  * @slot label - Text shown above the bar; also its accessible name.
@@ -35,7 +34,6 @@ import { styles } from './progress.styles.js';
  * @csspart label - The label wrapper.
  * @csspart value - The percentage or `value-text`, shown with `show-value`.
  * @cssprop --progress-track-border - The track's edge. `none` by default; the journal structure sets an `--outline` line.
- * @cssprop --progress-indicator - The bar's colour. Falls back to `--primary`.
  *
  * @example
  * <hmi-progress value="64" label="Uploading"></hmi-progress>

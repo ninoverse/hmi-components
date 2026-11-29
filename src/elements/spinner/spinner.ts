@@ -22,8 +22,8 @@ export type SpinnerSize = 'small' | 'medium' | 'large';
  *
  * The arc is drawn in `currentColor` and the track in `currentColor` at 18%.
  * The arc is what shows the spin, so a colour set around the spinner needs
- * 3:1 against what it sits on: on the default light page `--primary` is
- * 2.65:1, `--secondary` 4.55:1.
+ * 3:1 against what it sits on: a generated colour theme's accent and status
+ * colours are 4.5:1 or more on its surfaces.
  *
  * The ring is exactly the host's box, and sits on the text's baseline in a
  * line. `size` picks 14, 20 or 32px at the default `--hmi-base`; another size

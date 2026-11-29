@@ -12,7 +12,7 @@ import { css } from 'lit';
 export const styles = css`
     :host {
         display: inline;
-        color: var(--on-panel-link, var(--ref-primary-40));
+        color: var(--on-panel-link, var(--primary));
         overflow-wrap: break-word;
         text-decoration-color: currentColor;
         text-decoration-thickness: max(1px, 0.0625em);

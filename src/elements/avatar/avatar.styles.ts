@@ -76,10 +76,9 @@ export const styles = css`
 
     /* Each presence has its own shape as well as its own colour (WCAG 1.4.1):
        online is filled, away half filled, offline a hollow ring. The colours
-       reach 3:1 against the surface in every palette (WCAG 1.4.11): --warning
-       and --outline alone fall to 2.3, so away is darkened towards the ink,
-       and offline takes the variant ink. It sits at the inline end, so it
-       follows the text direction. */
+       reach 3:1 against the surface (WCAG 1.4.11): the status colours of a
+       generated colour theme are 6:1 or more, and offline takes the variant
+       ink. It sits at the inline end, so it follows the text direction. */
     .status {
         position: absolute;
         bottom: 0;
@@ -93,7 +92,7 @@ export const styles = css`
     }
 
     :host([status='away']) .status {
-        color: color-mix(in srgb, var(--warning) 70%, var(--on-surface));
+        color: var(--warning);
         background: linear-gradient(to top, currentColor 50%, var(--surface) 50%);
         box-shadow: inset 0 0 0 var(--_dot-ring) currentColor;
     }

@@ -53,16 +53,13 @@ export const styles = css`
     }
 
     .optimal {
-        background: var(--on-panel-success, var(--meter-optimal, var(--success)));
+        background: var(--on-panel-success, var(--success));
     }
     .suboptimal {
-        background: var(
-            --on-panel-warning,
-            var(--meter-suboptimal, var(--warning))
-        );
+        background: var(--on-panel-warning, var(--warning));
     }
     .poor {
-        background: var(--on-panel-error, var(--meter-poor, var(--error)));
+        background: var(--on-panel-error, var(--error));
     }
 
     @media (prefers-reduced-motion: reduce) {

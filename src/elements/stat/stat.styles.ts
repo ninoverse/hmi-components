@@ -108,8 +108,7 @@ export const styles = css`
         height: calc(var(--_base) * 1.625);
     }
 
-    /* The container text roles that badge and alert use: --success and
-       --error are under 4.5:1 for this size of text on the light surfaces. */
+    /* The container text roles, as badge and alert colour their text. */
     .delta[data-tone='positive'] {
         color: var(--on-success-container);
     }

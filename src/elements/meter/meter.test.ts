@@ -207,10 +207,10 @@ describe('hmi-meter', () => {
         expect(getComputedStyle(part(el, 'value')).color).toBe('rgb(4, 5, 6)');
     });
 
-    it('reads the theme hooks for the track edge and fills', async () => {
+    it('reads the theme hook for the track edge, and the status colours for the fills', async () => {
         const el = await fixture(
             html`<hmi-meter
-                style="--meter-track-border: 1px solid rgb(1, 2, 3); --meter-suboptimal: rgb(4, 5, 6)"
+                style="--meter-track-border: 1px solid rgb(1, 2, 3); --warning: rgb(4, 5, 6)"
                 value="0.5"
                 low="0.3"
                 high="0.7"
@@ -224,10 +224,10 @@ describe('hmi-meter', () => {
         expect(getComputedStyle(part(el, 'base')).borderTopStyle).toBe('none');
     });
 
-    it("takes an ink card's colours before its own hooks", async () => {
+    it("takes an ink card's colours before the status colours", async () => {
         const el = await fixture(
             html`<hmi-meter
-                style="--meter-suboptimal: rgb(4, 5, 6); --on-panel-warning: rgb(7, 8, 9); --on-panel-track: rgb(1, 2, 3)"
+                style="--warning: rgb(4, 5, 6); --on-panel-warning: rgb(7, 8, 9); --on-panel-track: rgb(1, 2, 3)"
                 value="0.5"
                 low="0.3"
                 high="0.7"

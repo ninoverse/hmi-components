@@ -35,11 +35,8 @@ function resolveLevel(
  * middle of the range and whose middle band takes in `low` and `high`.
  *
  * The colour is all that tells the quality. When it matters, say it in words
- * too, with `value-text`: `value-text="92%, nearly full"`. In light schemes
- * the default green and amber fills are under 3:1 against the track; a theme that needs 3:1
- * deepens them through `--meter-optimal`, `--meter-suboptimal` and
- * `--meter-poor`, and gives the track an edge through `--meter-track-border`
- * (`docs/theming.md` has values).
+ * too, with `value-text`: `value-text="92%, nearly full"`. Each fill is 5:1
+ * or more against the track in a generated colour theme, light and dark.
  *
  * The `label` slot is shown above the track and names it. A meter with no
  * visible label takes its name from `label` instead.
@@ -54,9 +51,6 @@ function resolveLevel(
  * @csspart label - The label wrapper.
  * @csspart value - The number or `value-text`, shown with `show-value`.
  * @cssprop --meter-track-border - The track's edge. `none` by default; the journal structure sets an `--outline` line.
- * @cssprop --meter-optimal - The optimal fill. Falls back to `--success`.
- * @cssprop --meter-suboptimal - The suboptimal fill. Falls back to `--warning`.
- * @cssprop --meter-poor - The poor fill. Falls back to `--error`.
  *
  * @example
  * <hmi-meter value="0.8" low="0.3" high="0.7" optimum="0.2" show-value><span slot="label">Disk</span></hmi-meter>

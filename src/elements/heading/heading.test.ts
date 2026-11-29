@@ -184,7 +184,7 @@ describe('hmi-heading', () => {
     it('maps the tones to the text roles', async () => {
         const el = await fixture(html`<hmi-heading>Title</hmi-heading>`);
         el.style.cssText =
-            '--on-surface: rgb(1, 1, 1); --on-surface-variant: rgb(2, 2, 2); --primary: rgb(3, 3, 3); --ref-primary-40: rgb(5, 5, 5)';
+            '--on-surface: rgb(1, 1, 1); --on-surface-variant: rgb(2, 2, 2); --primary: rgb(3, 3, 3)';
         el.parentElement?.style.setProperty('color', 'rgb(4, 4, 4)');
         const color = () => style(el).color;
         expect(color()).toBe('rgb(1, 1, 1)');
@@ -200,11 +200,11 @@ describe('hmi-heading', () => {
         const el = await fixture(
             html`<hmi-heading
                 tone="primary"
-                style="--primary: rgb(3, 3, 3); --ref-primary-40: rgb(5, 5, 5)"
+                style="--primary: rgb(3, 3, 3)"
                 >Title</hmi-heading
             >`,
         );
-        expect(style(el).color).toBe('rgb(5, 5, 5)');
+        expect(style(el).color).toBe('rgb(3, 3, 3)');
         el.style.setProperty('--on-panel-link', 'rgb(6, 6, 6)');
         expect(style(el).color).toBe('rgb(6, 6, 6)');
     });

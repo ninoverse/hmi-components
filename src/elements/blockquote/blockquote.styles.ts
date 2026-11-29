@@ -13,8 +13,7 @@ export const styles = css`
     .base {
         margin: 0;
         padding: var(--space-6) var(--space-8);
-        border-inline-start: calc(var(--_base) * 0.375) solid
-            var(--blockquote-accent, var(--primary));
+        border-inline-start: calc(var(--_base) * 0.375) solid var(--primary);
         border-radius: var(--corner-medium);
         border-start-start-radius: 0;
         border-end-start-radius: 0;
