@@ -9,6 +9,7 @@ type Args = Pick<HmiSpacer, 'size' | 'axis' | 'grow'>;
 
 const sizes = ['small', 'medium', 'large'] as const;
 const axes = ['vertical', 'horizontal'] as const;
+const unit = (n: number) => `calc(var(--hmi-base, 8px) * ${n})`;
 
 const meta = {
     title: 'Components/Layout/Spacer',
@@ -48,7 +49,7 @@ export const Default: Story = {};
 
 export const Sizes: Story = {
     render: () => html`
-        <div style="display: flex; flex-direction: column; gap: 1rem">
+        <div style="display: flex; flex-direction: column; gap: ${unit(2)}">
             ${sizes.map(
                 (size) =>
                     html`<div style="outline: 1px dashed var(--outline-variant)">
@@ -83,4 +84,28 @@ export const Grow: Story = {
             <hmi-spacer grow></hmi-spacer>
             <hmi-badge>Right</hmi-badge>
         </hmi-flex>`,
+};
+
+/** In a flex container the spacer spaces along the container's direction, so
+    the default vertical spacer gives its size as width in a row. */
+export const InAFlexRow: Story = {
+    name: 'In a flex row',
+    render: () =>
+        html`<hmi-flex align="center" style="outline: 1px dashed var(--outline-variant)">
+            <hmi-badge>Left</hmi-badge>
+            <hmi-spacer size="large" style="background: var(--primary-container)"></hmi-spacer>
+            <hmi-badge>Right</hmi-badge>
+        </hmi-flex>`,
+};
+
+/** A horizontal spacer is inline-block, so it spaces inline content on its line. */
+export const Inline: Story = {
+    render: () =>
+        html`<p style="outline: 1px dashed var(--outline-variant)">
+            Some text<hmi-spacer
+                axis="horizontal"
+                size="large"
+                style="background: var(--primary-container)"
+            ></hmi-spacer>and more on the same line.
+        </p>`,
 };
