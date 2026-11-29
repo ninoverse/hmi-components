@@ -286,6 +286,10 @@ instead, through `styleMap`, so the server writes it and a string cannot
 escape into a stylesheet: grid's template as `--_columns`, aspect-ratio's
 `aspect-ratio`. Grid's base inherits the host's grid properties, so the host's
 `style` and `class` still lay it out.
+Scroll-area's host is itself the scroll container, so a height, a flex or grid
+track, padding and the native scroll API apply to it; `maxHeight` reaches it
+as `--_max-height`, set in the browser, so a server render holds the limit
+only as CSS.
 
 ## R10 — React wrapper
 

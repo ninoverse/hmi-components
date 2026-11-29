@@ -241,6 +241,24 @@ const cases: ReadonlyArray<{ name: string; template: TemplateResult }> = [
         template: html`<hmi-progress value="abc" max="0" label="Upload"></hmi-progress>`,
     },
     {
+        name: 'hmi-scroll-area, a labelled region',
+        template: html`<hmi-scroll-area
+            max-height="80"
+            tabindex="0"
+            role="region"
+            aria-label="Release notes"
+            >${Array.from({ length: 8 }, (_, i) => html`<p>Change ${i + 1}</p>`)}</hmi-scroll-area
+        >`,
+    },
+    {
+        name: 'hmi-scroll-area with focusable content',
+        template: html`<hmi-scroll-area orientation="horizontal" style="width: 120px"
+            ><div style="display: flex; gap: 8px; width: max-content">
+                ${Array.from({ length: 6 }, (_, i) => html`<button type="button">Item ${i + 1}</button>`)}
+            </div></hmi-scroll-area
+        >`,
+    },
+    {
         name: 'hmi-skeleton',
         template: html`<hmi-skeleton variant="circle" width="40"></hmi-skeleton>`,
     },
