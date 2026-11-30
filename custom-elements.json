@@ -1987,7 +1987,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Interactive button styled with MD3 tokens. `type=\"submit\"` and\n`type=\"reset\"` act on the host form through `ElementInternals`, after the\nclick handlers have run, so a handler's `preventDefault()` cancels them as\non a native button. That costs one timer tick.\n\n`ignore-prevent-default` opts out: the button then submits or resets during\nthe click itself, without that tick, and a handler's `preventDefault()` can\nno longer cancel it. Set it only where nothing cancels the click and the\nsubmit must be synchronous.\nA disabled `<fieldset>` around the button disables it.\n\n`aria-label` set on the host does not name the inner `<button>`, so an\nicon-only button takes its accessible name from `label`.",
+          "description": "Interactive button styled with MD3 tokens, a native `<button>` inside its\nshadow root.\n\nARIA set on the host reaches the inner button: `aria-label`,\n`aria-description`, `aria-expanded`, `aria-haspopup`, `aria-pressed` and\n`aria-current` as they are, and `aria-labelledby`, `aria-describedby` and\n`aria-controls` as references to the elements they name in the host's own\ndocument or shadow root. So `aria-pressed` makes a toggle button, and a\npopover or tooltip marks a button trigger as it would a native one. `label`\nnames the button too, before `aria-label`.\n\n`type=\"submit\"` and `type=\"reset\"` act on the host form through\n`ElementInternals` once the click has reached every listener, so a click\nhandler's `preventDefault()` cancels them as on a native button; `el.click()`\nacts as a click does. A submit adds `name=value` to the form data when\n`name` is set; the submit event's `submitter` is `null`, since only a native\nbutton in the form can be one. Enter in a field submits the form through\nits first submit button, as a native default button does, when that is an\n`hmi-button`. A disabled `<fieldset>` around the button disables it.\n\nThe button fills its host, so `style=\"width: 100%\"`, a grid cell or a\nstretching flex parent size it, and a label too long for its container\nwraps. Its colours come from the theme's roles, which can be set on the\nhost (`--primary` and `--on-primary` for a primary button), or from\n`::part(base)`. An `<svg>` slotted directly is sized to two base units;\nanything else slotted as an icon sizes itself.",
           "name": "HmiButton",
           "cssParts": [
             {
@@ -2035,7 +2035,7 @@
                 "text": "ButtonVariant"
               },
               "default": "'primary'",
-              "description": "Visual style.",
+              "description": "Visual style. An unknown value draws as `primary`.",
               "attribute": "variant",
               "reflects": true
             },
@@ -2046,7 +2046,7 @@
                 "text": "ButtonSize"
               },
               "default": "'medium'",
-              "description": "Control height.",
+              "description": "Control height; a `link` button takes only its font size.",
               "attribute": "size",
               "reflects": true
             },
@@ -2088,19 +2088,30 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "Accessible name, forwarded to `aria-label` on the inner button.",
+              "description": "Accessible name, before the host's `aria-label`.",
+              "default": "undefined",
               "attribute": "label"
             },
             {
               "kind": "field",
-              "name": "ignorePreventDefault",
+              "name": "name",
               "type": {
-                "text": "boolean"
+                "text": "string"
               },
-              "default": "false",
-              "description": "Submit or reset during the click, ignoring `preventDefault()` in click\nhandlers, instead of one timer tick later.",
-              "attribute": "ignore-prevent-default",
+              "default": "''",
+              "description": "Name under which a submit adds `value` to the form data.",
+              "attribute": "name",
               "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Value a submit adds to the form data under `name`.",
+              "attribute": "value"
             },
             {
               "kind": "field",
@@ -2110,12 +2121,36 @@
             },
             {
               "kind": "field",
+              "name": "#aria",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new HostAriaController(this, () => this.renderRoot?.querySelector('button'), )"
+            },
+            {
+              "kind": "field",
               "name": "#fieldsetDisabled",
               "privacy": "private",
               "type": {
                 "text": "boolean"
               },
               "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "#abort",
+              "privacy": "private",
+              "type": {
+                "text": "AbortController | undefined"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "form",
+              "type": {
+                "text": "HTMLFormElement | null"
+              },
+              "description": "The form the button submits or resets, as a native button's `form`.",
+              "readonly": true
             },
             {
               "kind": "method",
@@ -2135,22 +2170,23 @@
               ]
             },
             {
-              "kind": "method",
-              "name": "#onClick",
+              "kind": "field",
+              "name": "#inactive",
               "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
+              "type": {
+                "text": "boolean"
               },
-              "parameters": [
-                {
-                  "name": "event",
-                  "type": {
-                    "text": "MouseEvent"
-                  }
-                }
-              ]
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "#onKey",
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "#onClick",
+              "privacy": "private"
             },
             {
               "kind": "method",
@@ -2170,7 +2206,7 @@
                 "text": "ButtonVariant"
               },
               "default": "'primary'",
-              "description": "Visual style.",
+              "description": "Visual style. An unknown value draws as `primary`.",
               "fieldName": "variant"
             },
             {
@@ -2179,7 +2215,7 @@
                 "text": "ButtonSize"
               },
               "default": "'medium'",
-              "description": "Control height.",
+              "description": "Control height; a `link` button takes only its font size.",
               "fieldName": "size"
             },
             {
@@ -2214,17 +2250,27 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "Accessible name, forwarded to `aria-label` on the inner button.",
+              "description": "Accessible name, before the host's `aria-label`.",
+              "default": "undefined",
               "fieldName": "label"
             },
             {
-              "name": "ignore-prevent-default",
+              "name": "name",
               "type": {
-                "text": "boolean"
+                "text": "string"
               },
-              "default": "false",
-              "description": "Submit or reset during the click, ignoring `preventDefault()` in click\nhandlers, instead of one timer tick later.",
-              "fieldName": "ignorePreventDefault"
+              "default": "''",
+              "description": "Name under which a submit adds `value` to the form data.",
+              "fieldName": "name"
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Value a submit adds to the form data under `name`.",
+              "fieldName": "value"
             }
           ],
           "superclass": {

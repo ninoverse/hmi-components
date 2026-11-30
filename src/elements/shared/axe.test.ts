@@ -94,6 +94,37 @@ const cases: ReadonlyArray<{ name: string; template: TemplateResult }> = [
         >`,
     },
     {
+        name: 'hmi-button, each variant',
+        template: html`<hmi-button>Save</hmi-button
+            ><hmi-button variant="secondary">Cancel</hmi-button
+            ><hmi-button variant="ghost">More</hmi-button
+            ><hmi-button variant="soft">Draft</hmi-button
+            ><hmi-button variant="danger" type="submit">Delete</hmi-button
+            ><hmi-button variant="link">Details</hmi-button
+            ><hmi-button disabled>Locked</hmi-button>`,
+    },
+    {
+        name: 'hmi-button icon-only, named by the host aria-label',
+        template: html`<hmi-button as-icon variant="ghost" aria-label="Close"
+            ><svg slot="left-icon" viewBox="0 0 16 16" aria-hidden="true">
+                <path d="M3 3l10 10M13 3L3 13" /></svg
+        ></hmi-button>`,
+    },
+    {
+        name: 'hmi-button as a toggle and as a menu trigger',
+        template: html`<hmi-button aria-pressed="true">Bold</hmi-button
+            ><hmi-button
+                aria-haspopup="menu"
+                aria-expanded="false"
+                aria-controls="axe-menu"
+                aria-describedby="axe-help"
+                >Actions</hmi-button
+            ><ul id="axe-menu" hidden>
+                <li>Rename</li>
+            </ul>
+            <p id="axe-help">Acts on the selection.</p>`,
+    },
+    {
         name: 'hmi-card',
         template: html`<hmi-card active
             ><hmi-heading slot="header" level="2" size="small">Line 3</hmi-heading
