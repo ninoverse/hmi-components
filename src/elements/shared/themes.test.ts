@@ -19,6 +19,7 @@ import sharpStructure from '../../../public/css/themes/structure/sharp.css?inlin
 import '../button/button.js';
 import '../card/card.js';
 import '../heading/heading.js';
+import '../input/input.js';
 import '../link/link.js';
 import '../meter/meter.js';
 import '../progress/progress.js';
@@ -34,10 +35,11 @@ import { renderLiquidFilter } from './panel.js';
    files, paints each pair, and measures what the page shows: the panels' own
    text roles, the translucent glass and liquid surfaces blended over the page
    (liquid's carries a gradient sheen and a refraction filter), and hmi-text
-   in each tone, hmi-heading, hmi-link and hmi-button's ghost and link
-   variants inside a card, the primary tones of hmi-heading and hmi-text and
-   hmi-text's error tone on the page, the panels and each card, and
-   hmi-stat's text, its delta in each tone.
+   in each tone, hmi-heading, hmi-link, hmi-button's ghost and link
+   variants and a form element's label, hint and error inside a card, the
+   primary tones of hmi-heading and hmi-text and hmi-text's error tone on the
+   page, the panels and each card, and hmi-stat's text, its delta in each
+   tone.
 
    For each look it takes one screenshot with the text hidden, then compares
    each text's computed colour with every background pixel under its line
@@ -125,6 +127,16 @@ const card = (variant: string) => html`
     </hmi-card>
 `;
 
+/* A form element's label, hint and error, which every form element shares,
+   in a card. */
+const formCard = (variant: string) => html`
+    <hmi-card variant=${variant}>
+        <hmi-input label="Label" data-t="${variant} card form label" data-part="label"></hmi-input>
+        <hmi-input hint="Hint" data-t="${variant} card form hint" data-part="hint"></hmi-input>
+        <hmi-input error="Error" data-t="${variant} card form error" data-part="error"></hmi-input>
+    </hmi-card>
+`;
+
 const stat = (trend: string, tone?: string, where = '') => {
     const t = `${where}stat ${trend}${tone ? ` ${tone}` : ''}`;
     return html`
@@ -153,6 +165,7 @@ const fixture = html`
         ${['--panel-bg', '--panel-bg-strong', '--drawer-bg', '--listbox-bg', '--palette-bg'].map(panel)}
     </div>
     <div class="row">${['default', 'flat', 'active', 'ink', 'accent'].map(card)}</div>
+    <div class="row">${['default', 'flat', 'ink', 'accent'].map(formCard)}</div>
     <div class="row">
         ${stat('up')} ${stat('down')} ${stat('neutral')}
         ${stat('down', 'positive')} ${stat('up', 'negative')}
@@ -207,6 +220,13 @@ function ratio(a: number, b: number): number {
     return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 }
 
+/* The node that holds the text: the part `data-part` names in the element's
+   shadow root, such as a form element's label, or the element itself. */
+function textNode(el: HTMLElement): Element {
+    const part = el.dataset.part;
+    return (part && el.shadowRoot?.querySelector(`[part~="${part}"]`)) || el;
+}
+
 /* The node whose style the text takes: a slotted text inherits from its slot. */
 function textStyle(el: Element): CSSStyleDeclaration {
     const slot = el.shadowRoot?.querySelector('slot:not([name])');
@@ -243,12 +263,13 @@ async function measure(
     const targets = [...root.querySelectorAll<HTMLElement>('[data-t]')];
     const origin = root.getBoundingClientRect();
     const measured = targets.map((el) => {
-        const style = textStyle(el);
+        const node = textNode(el);
+        const style = textStyle(node);
         const size = Number.parseFloat(style.fontSize);
         const large =
             size >= 24 || (size >= 18.66 && Number(style.fontWeight) >= 700);
         const range = document.createRange();
-        range.selectNodeContents(el);
+        range.selectNodeContents(node);
         return {
             target: el.dataset.t as string,
             colour: rgba(style.color),
@@ -329,7 +350,7 @@ const backdrop = document.createElement('div');
 backdrop.id = 'backdrop';
 
 beforeAll(async () => {
-    await page.viewport(1240, 1100);
+    await page.viewport(1240, 1400);
     style.textContent = [
         constantsCss,
         defaultColour,
@@ -351,7 +372,7 @@ beforeAll(async () => {
     await Promise.all(
         [
             ...root.querySelectorAll(
-                'hmi-card, hmi-text, hmi-heading, hmi-link, hmi-button, hmi-stat, hmi-meter, hmi-progress',
+                'hmi-card, hmi-text, hmi-heading, hmi-link, hmi-button, hmi-input, hmi-stat, hmi-meter, hmi-progress',
             ),
         ].map(
             (el) =>
