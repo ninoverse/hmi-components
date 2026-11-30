@@ -1,6 +1,6 @@
-import { html, LitElement } from 'lit';
+import { html, isServer, LitElement } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
-import { ifDefined } from 'lit/directives/if-defined.js';
+import { HostAriaController } from '../shared/aria.js';
 import { baseStyles } from '../shared/base.styles.js';
 import { styles } from './button.styles.js';
 
@@ -14,20 +14,50 @@ export type ButtonVariant =
 export type ButtonSize = 'small' | 'medium' | 'large';
 export type ButtonType = 'button' | 'submit' | 'reset';
 
+/* The fields whose Enter submits their form, as native implicit submission
+   has it. */
+const submitsOnEnter = new Set([
+    'text',
+    'search',
+    'url',
+    'tel',
+    'email',
+    'password',
+    'date',
+    'month',
+    'week',
+    'time',
+    'datetime-local',
+    'number',
+]);
+
 /**
- * Interactive button styled with MD3 tokens. `type="submit"` and
- * `type="reset"` act on the host form through `ElementInternals`, after the
- * click handlers have run, so a handler's `preventDefault()` cancels them as
- * on a native button. That costs one timer tick.
+ * Interactive button styled with MD3 tokens, a native `<button>` inside its
+ * shadow root.
  *
- * `ignore-prevent-default` opts out: the button then submits or resets during
- * the click itself, without that tick, and a handler's `preventDefault()` can
- * no longer cancel it. Set it only where nothing cancels the click and the
- * submit must be synchronous.
- * A disabled `<fieldset>` around the button disables it.
+ * ARIA set on the host reaches the inner button: `aria-label`,
+ * `aria-description`, `aria-expanded`, `aria-haspopup`, `aria-pressed` and
+ * `aria-current` as they are, and `aria-labelledby`, `aria-describedby` and
+ * `aria-controls` as references to the elements they name in the host's own
+ * document or shadow root. So `aria-pressed` makes a toggle button, and a
+ * popover or tooltip marks a button trigger as it would a native one. `label`
+ * names the button too, before `aria-label`.
  *
- * `aria-label` set on the host does not name the inner `<button>`, so an
- * icon-only button takes its accessible name from `label`.
+ * `type="submit"` and `type="reset"` act on the host form through
+ * `ElementInternals` once the click has reached every listener, so a click
+ * handler's `preventDefault()` cancels them as on a native button; `el.click()`
+ * acts as a click does. A submit adds `name=value` to the form data when
+ * `name` is set; the submit event's `submitter` is `null`, since only a native
+ * button in the form can be one. Enter in a field submits the form through
+ * its first submit button, as a native default button does, when that is an
+ * `hmi-button`. A disabled `<fieldset>` around the button disables it.
+ *
+ * The button fills its host, so `style="width: 100%"`, a grid cell or a
+ * stretching flex parent size it, and a label too long for its container
+ * wraps. Its colours come from the theme's roles, which can be set on the
+ * host (`--primary` and `--on-primary` for a primary button), or from
+ * `::part(base)`. An `<svg>` slotted directly is sized to two base units;
+ * anything else slotted as an icon sizes itself.
  *
  * @tag hmi-button
  * @slot - Label.
@@ -47,10 +77,10 @@ export class HmiButton extends LitElement {
         delegatesFocus: true,
     };
 
-    /** Visual style. @default 'primary' */
+    /** Visual style. An unknown value draws as `primary`. @default 'primary' */
     @property({ reflect: true }) accessor variant: ButtonVariant = 'primary';
 
-    /** Control height. @default 'medium' */
+    /** Control height; a `link` button takes only its font size. @default 'medium' */
     @property({ reflect: true }) accessor size: ButtonSize = 'medium';
 
     /** Square, icon-only button. @default false */
@@ -63,22 +93,51 @@ export class HmiButton extends LitElement {
     /** Native button type. @default 'button' */
     @property() accessor type: ButtonType = 'button';
 
-    /** Accessible name, forwarded to `aria-label` on the inner button. */
+    /** Accessible name, before the host's `aria-label`. @default undefined */
     @property() accessor label: string | undefined;
 
-    /**
-     * Submit or reset during the click, ignoring `preventDefault()` in click
-     * handlers, instead of one timer tick later. @default false
-     */
-    @property({
-        type: Boolean,
-        reflect: true,
-        attribute: 'ignore-prevent-default',
-    })
-    accessor ignorePreventDefault = false;
+    /** Name under which a submit adds `value` to the form data. @default '' */
+    @property({ reflect: true }) accessor name = '';
+
+    /** Value a submit adds to the form data under `name`. @default '' */
+    @property() accessor value = '';
 
     readonly #internals = this.attachInternals();
+    readonly #aria = new HostAriaController(this, () =>
+        this.renderRoot?.querySelector('button'),
+    );
     #fieldsetDisabled = false;
+    #abort: AbortController | undefined;
+
+    constructor() {
+        super();
+        /* On the host, so `el.click()` acts as a click on the button does. */
+        if (!isServer) this.addEventListener('click', this.#onClick);
+    }
+
+    /** The form the button submits or resets, as a native button's `form`. */
+    get form(): HTMLFormElement | null {
+        return this.#internals.form;
+    }
+
+    override connectedCallback(): void {
+        super.connectedCallback();
+        if (isServer) return;
+        this.#abort = new AbortController();
+        const { signal } = this.#abort;
+        /* The form is known once the element is in it. */
+        queueMicrotask(() => {
+            if (signal.aborted) return;
+            this.#internals.form?.addEventListener('keydown', this.#onKey, {
+                signal,
+            });
+        });
+    }
+
+    override disconnectedCallback(): void {
+        super.disconnectedCallback();
+        this.#abort?.abort();
+    }
 
     /* Kept apart from `disabled`: re-enabling the fieldset must not clear a
        `disabled` the author set. */
@@ -87,31 +146,87 @@ export class HmiButton extends LitElement {
         this.requestUpdate();
     }
 
-    #onClick(event: MouseEvent): void {
-        if (this.type === 'button') return;
-        if (this.ignorePreventDefault) this.#act();
-        else
-            setTimeout(() => {
-                if (!event.defaultPrevented) this.#act();
-            });
+    get #inactive(): boolean {
+        return this.disabled || this.#fieldsetDisabled;
     }
 
-    #act(): void {
-        if (!this.isConnected || this.disabled || this.#fieldsetDisabled) {
+    /* Implicit submission: the browser counts only native submit buttons, so
+       Enter in a field of a form with two fields submits nothing when its
+       submit is an hmi-button. The form's first submit button takes it, and
+       stops the browser's own, which a form with one field would make too.
+       Enter inside another element, such as hmi-input, comes from its shadow
+       root, so the field is read from the composed path. */
+    #onKey = (event: KeyboardEvent): void => {
+        if (event.key !== 'Enter' || event.defaultPrevented) return;
+        if (event.isComposing || this.type !== 'submit') return;
+        const field = event.composedPath()[0];
+        if (
+            !(field instanceof HTMLInputElement) ||
+            !submitsOnEnter.has(field.type)
+        ) {
             return;
         }
-        if (this.type === 'submit') this.#internals.form?.requestSubmit();
-        else if (this.type === 'reset') this.#internals.form?.reset();
+        const first = [...(this.#internals.form?.elements ?? [])].find(
+            (el) =>
+                ((el instanceof HTMLButtonElement ||
+                    el instanceof HTMLInputElement) &&
+                    (el.type === 'submit' || el.type === 'image')) ||
+                (el instanceof HmiButton && el.type === 'submit'),
+        );
+        if (first !== this) return;
+        event.preventDefault();
+        if (!this.#inactive) this.click();
+    };
+
+    /* Submit and reset act once every listener has seen the click, so a
+       handler's preventDefault() cancels them: at window, the click's last
+       stop, during the click as a native button acts. A timer catches a click
+       whose propagation a handler stopped, which still acts, as native. */
+    #onClick = (event: MouseEvent): void => {
+        if (this.type !== 'submit' && this.type !== 'reset') return;
+        let done = false;
+        const act = () => {
+            if (done) return;
+            done = true;
+            if (!event.defaultPrevented) this.#act();
+        };
+        window.addEventListener('click', (e) => e === event && act(), {
+            once: true,
+        });
+        setTimeout(act);
+    };
+
+    #act(): void {
+        if (!this.isConnected || this.#inactive) return;
+        const form = this.#internals.form;
+        if (this.type === 'reset') {
+            form?.reset();
+            return;
+        }
+        /* Its value is in the form data only for this submission. */
+        if (this.name) this.#internals.setFormValue(this.value);
+        try {
+            form?.requestSubmit();
+        } finally {
+            this.#internals.setFormValue(null);
+        }
     }
 
     override render() {
+        const aria = (name: Parameters<HostAriaController['aria']>[0]) =>
+            this.#aria.aria(name);
         return html`
             <button
                 part="base"
+                class="base"
                 type=${this.type}
-                aria-label=${ifDefined(this.label)}
-                ?disabled=${this.disabled || this.#fieldsetDisabled}
-                @click=${this.#onClick}
+                aria-label=${this.label ?? aria('aria-label')}
+                aria-description=${aria('aria-description')}
+                aria-expanded=${aria('aria-expanded')}
+                aria-haspopup=${aria('aria-haspopup')}
+                aria-pressed=${aria('aria-pressed')}
+                aria-current=${aria('aria-current')}
+                ?disabled=${this.#inactive}
             >
                 <slot name="left-icon"></slot>
                 <slot></slot>

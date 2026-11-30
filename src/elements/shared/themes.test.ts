@@ -16,6 +16,7 @@ import journalStructure from '../../../public/css/themes/structure/journal.css?i
 import pixelStructure from '../../../public/css/themes/structure/pixel.css?inline';
 import roundedStructure from '../../../public/css/themes/structure/rounded.css?inline';
 import sharpStructure from '../../../public/css/themes/structure/sharp.css?inline';
+import '../button/button.js';
 import '../card/card.js';
 import '../heading/heading.js';
 import '../link/link.js';
@@ -33,9 +34,10 @@ import { renderLiquidFilter } from './panel.js';
    files, paints each pair, and measures what the page shows: the panels' own
    text roles, the translucent glass and liquid surfaces blended over the page
    (liquid's carries a gradient sheen and a refraction filter), and hmi-text
-   in each tone, hmi-heading and hmi-link inside a card, the primary tones of
-   hmi-heading and hmi-text and hmi-text's error tone on the page, the panels
-   and each card, and hmi-stat's text, its delta in each tone.
+   in each tone, hmi-heading, hmi-link and hmi-button's ghost and link
+   variants inside a card, the primary tones of hmi-heading and hmi-text and
+   hmi-text's error tone on the page, the panels and each card, and
+   hmi-stat's text, its delta in each tone.
 
    For each look it takes one screenshot with the text hidden, then compares
    each text's computed colour with every background pixel under its line
@@ -111,9 +113,15 @@ const card = (variant: string) => html`
         <hmi-text tone="error" data-t="${variant} card hmi-text error"
             >Error hmi-text</hmi-text
         >
-        <hmi-link slot="footer" href="#" data-t="${variant} card hmi-link"
-            >A link</hmi-link
-        >
+        <div slot="footer">
+            <hmi-link href="#" data-t="${variant} card hmi-link">A link</hmi-link>
+            <hmi-button variant="ghost" size="small" data-t="${variant} card hmi-button ghost"
+                >Ghost</hmi-button
+            >
+            <hmi-button variant="link" size="small" data-t="${variant} card hmi-button link"
+                >Link</hmi-button
+            >
+        </div>
     </hmi-card>
 `;
 
@@ -160,6 +168,9 @@ const fixture = html`
 
 const fixtureCss = `
     #themes { display: grid; gap: 16px; padding: 16px; width: 1200px; }
+    /* A colour that transitions, such as a button's, would be read halfway
+       from the last look's. */
+    #themes { --duration-short-1: 0s; --duration-short-3: 0s; }
     #themes .row { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; }
     #themes .panel { padding: 16px; color: var(--on-surface); }
     #themes p { margin: 0 0 8px; }
@@ -340,7 +351,7 @@ beforeAll(async () => {
     await Promise.all(
         [
             ...root.querySelectorAll(
-                'hmi-card, hmi-text, hmi-heading, hmi-link, hmi-stat, hmi-meter, hmi-progress',
+                'hmi-card, hmi-text, hmi-heading, hmi-link, hmi-button, hmi-stat, hmi-meter, hmi-progress',
             ),
         ].map(
             (el) =>
