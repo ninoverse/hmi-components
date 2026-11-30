@@ -4,6 +4,7 @@ import { baseStyles } from '../shared/base.styles.js';
 import { HmiCheckable } from '../shared/checkable.js';
 import { checkableStyles } from '../shared/checkable.styles.js';
 import { formStyles } from '../shared/form.styles.js';
+import { visuallyHiddenStyles } from '../shared/visually-hidden.styles.js';
 import { styles } from './checkbox.styles.js';
 
 export type { CheckedDetail as CheckboxChangeDetail } from '../shared/checkable.js';
@@ -33,7 +34,13 @@ export type { CheckedDetail as CheckboxChangeDetail } from '../shared/checkable.
  */
 @customElement('hmi-checkbox')
 export class HmiCheckbox extends HmiCheckable {
-    static override styles = [baseStyles, formStyles, checkableStyles, styles];
+    static override styles = [
+        baseStyles,
+        formStyles,
+        checkableStyles,
+        visuallyHiddenStyles,
+        styles,
+    ];
 
     protected renderIndicator(): TemplateResult {
         return html`<span part="box" class="box" aria-hidden="true">

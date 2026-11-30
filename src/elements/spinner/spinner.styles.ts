@@ -36,19 +36,6 @@ export const styles = css`
         border-width: calc(var(--_base) * 0.5);
     }
 
-    /* Read by assistive tech, never seen. */
-    .label {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        margin: -1px;
-        padding: 0;
-        border: 0;
-        overflow: hidden;
-        clip-path: inset(50%);
-        white-space: nowrap;
-    }
-
     @keyframes spinner-rotate {
         to {
             transform: rotate(360deg);

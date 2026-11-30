@@ -2,6 +2,7 @@ import { html, LitElement } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { baseStyles } from '../shared/base.styles.js';
 import { type StatusVariant, statusIcon } from '../shared/status-icon.js';
+import { visuallyHiddenStyles } from '../shared/visually-hidden.styles.js';
 import { styles } from './alert.styles.js';
 
 export type AlertVariant = StatusVariant;
@@ -38,7 +39,7 @@ const VARIANT_LABELS: Record<AlertVariant, string> = {
  */
 @customElement('hmi-alert')
 export class HmiAlert extends LitElement {
-    static override styles = [baseStyles, styles];
+    static override styles = [baseStyles, visuallyHiddenStyles, styles];
 
     /** Tone, which also selects the built-in status icon. @default 'info' */
     @property({ reflect: true }) accessor variant: AlertVariant = 'info';
@@ -56,7 +57,7 @@ export class HmiAlert extends LitElement {
                     <slot name="icon">${statusIcon(this.variant)}</slot>
                 </span>
                 <div class="content">
-                    <span class="tone">${tone}</span>
+                    <span class="tone visually-hidden">${tone}</span>
                     <slot name="title"></slot>
                     <div part="body" class="body"><slot></slot></div>
                 </div>

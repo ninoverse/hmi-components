@@ -40,19 +40,6 @@ export const styles = css`
         display: contents;
     }
 
-    /* The label, heard in place of the glyph and never seen. */
-    .name {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        margin: -1px;
-        padding: 0;
-        border: 0;
-        overflow: hidden;
-        clip-path: inset(50%);
-        white-space: nowrap;
-    }
-
     :host([size='small']) .base {
         min-width: calc(var(--_base) * 2);
         padding: calc(var(--_base) * 0.125) var(--space-2);

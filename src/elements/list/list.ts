@@ -6,6 +6,7 @@ import '../avatar/avatar.js';
 import { baseStyles } from '../shared/base.styles.js';
 import { readSlots } from '../shared/dom.js';
 import { emit } from '../shared/events.js';
+import { visuallyHiddenStyles } from '../shared/visually-hidden.styles.js';
 import { styles } from './list.styles.js';
 
 /** One row of a list. */
@@ -79,7 +80,7 @@ const move = (items: ListItem[], from: number, to: number): ListItem[] => {
  */
 @customElement('hmi-list')
 export class HmiList extends LitElement {
-    static override styles = [baseStyles, styles];
+    static override styles = [baseStyles, visuallyHiddenStyles, styles];
 
     /** The rows. A property only: there is no attribute. @default [] */
     @property({ type: Array, attribute: false }) accessor items: ListItem[] =
@@ -175,7 +176,7 @@ export class HmiList extends LitElement {
                     (item, index) => this.#renderItem(item, index),
                 )}
             </ul>
-            <div part="status" class="status" role="status" aria-live="polite">
+            <div part="status" class="status visually-hidden" role="status" aria-live="polite">
                 ${this.announcement}
             </div>`;
     }

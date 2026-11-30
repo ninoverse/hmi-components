@@ -5,6 +5,7 @@
 import { readFileSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { visuallyHidden } from '../src/elements/shared/visually-hidden.styles.ts';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
 const manifestPath = resolve(root, 'custom-elements.json');
@@ -25,19 +26,10 @@ for (const module of manifest.modules ?? []) {
 
 /* hmi-visually-hidden is hidden from sight only: `visibility` would also take
    its text out of the accessibility tree, and leave its width in the line,
-   until the module loads. It gets its own clip rule instead. */
+   until the module loads. It gets the element's own clip instead, from the
+   shared module its host's styles use. */
 const CLIPPED = 'hmi-visually-hidden';
-const clipRule = `${CLIPPED}:not(:defined) {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    border: 0;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-}`;
+const clipRule = `${CLIPPED}:not(:defined) {${visuallyHidden.cssText}}`;
 
 const sorted = [...tags].sort();
 const hidden = sorted.filter((tag) => tag !== CLIPPED);

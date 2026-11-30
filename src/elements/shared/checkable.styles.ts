@@ -22,18 +22,6 @@ export const checkableStyles = css`
         color: var(--on-background);
     }
 
-    .input {
-        position: absolute;
-        width: calc(var(--_base) * 0.125);
-        height: calc(var(--_base) * 0.125);
-        margin: calc(var(--_base) * -0.125);
-        padding: 0;
-        border: 0;
-        overflow: hidden;
-        clip-path: inset(50%);
-        white-space: nowrap;
-    }
-
     .label {
         line-height: 1.4;
     }

@@ -117,18 +117,6 @@ export const styles = css`
         color: var(--on-error-container);
     }
 
-    .trend {
-        position: absolute;
-        width: 1px;
-        height: 1px;
-        margin: -1px;
-        padding: 0;
-        border: 0;
-        overflow: hidden;
-        clip-path: inset(50%);
-        white-space: nowrap;
-    }
-
     .help {
         font-size: calc(var(--_base) * 1.5);
         color: var(--on-surface-variant);

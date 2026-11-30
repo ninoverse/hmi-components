@@ -252,14 +252,12 @@ export class HmiFileUpload extends HmiFormField {
         return html`
             <div part="base" class=${this.dragOver ? 'base drag-over' : 'base'}>
                 <input
-                    class="picker"
+                    hidden
                     type="file"
                     accept=${ifDefined(this.accept)}
                     ?multiple=${this.multiple}
                     ?required=${this.required && this.files.length === 0}
                     ?disabled=${this.isDisabled}
-                    aria-hidden="true"
-                    tabindex="-1"
                     @change=${this.#onPick}
                 />
                 <button

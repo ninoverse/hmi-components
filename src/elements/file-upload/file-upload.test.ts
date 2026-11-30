@@ -96,6 +96,14 @@ describe('hmi-file-upload', () => {
         expect(clicked).toBe(1);
     });
 
+    /* The picker is for no one: the zone is the control, so the input takes
+       no box and is left out of the accessibility tree. */
+    it('keeps the picker out of the layout', async () => {
+        const el = await fixture(html`<hmi-file-upload></hmi-file-upload>`);
+        expect(picker(el).hidden).toBe(true);
+        expect(getComputedStyle(picker(el)).display).toBe('none');
+    });
+
     it('names the zone by the host aria-label, else by its text', async () => {
         const named = await fixture(
             html`<hmi-file-upload aria-label="Attachments"></hmi-file-upload>`,

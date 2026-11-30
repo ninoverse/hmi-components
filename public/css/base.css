@@ -184,6 +184,7 @@ hmi-value-scale-selector:not(:defined) {
 }
 
 hmi-visually-hidden:not(:defined) {
+    display: inline-block;
     position: absolute;
     width: 1px;
     height: 1px;

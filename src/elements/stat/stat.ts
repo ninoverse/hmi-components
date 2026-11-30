@@ -2,6 +2,7 @@ import { html, LitElement, nothing, svg } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { baseStyles } from '../shared/base.styles.js';
 import { renderLiquidFilter } from '../shared/panel.js';
+import { visuallyHiddenStyles } from '../shared/visually-hidden.styles.js';
 import { styles } from './stat.styles.js';
 
 export type StatTrend = 'up' | 'down' | 'neutral';
@@ -77,7 +78,7 @@ const trendWords: Record<StatTrend, string> = {
  */
 @customElement('hmi-stat')
 export class HmiStat extends LitElement {
-    static override styles = [baseStyles, styles];
+    static override styles = [baseStyles, visuallyHiddenStyles, styles];
 
     /** Direction of change; draws the delta's arrow and, unless `tone` is set, its colour. An unknown value draws as `neutral`. @default undefined */
     @property({ reflect: true }) accessor trend: StatTrend | undefined;
@@ -171,7 +172,7 @@ export class HmiStat extends LitElement {
                                       aria-hidden="true"
                                   >
                                       <path d=${trendPaths[trend]} />
-                                  </svg>`}<span class="trend"
+                                  </svg>`}<span class="trend visually-hidden"
                                       >${this.trendLabel ?? trendWords[trend]} </span
                                   >`
                                 : nothing

@@ -51,19 +51,6 @@ export const styles = css`
         color: inherit;
     }
 
-    /* Read before the message, never seen: the icon and colour show it. */
-    .tone {
-        position: absolute;
-        width: calc(var(--_base) * 0.125);
-        height: calc(var(--_base) * 0.125);
-        margin: calc(var(--_base) * -0.125);
-        padding: 0;
-        border: 0;
-        overflow: hidden;
-        clip-path: inset(50%);
-        white-space: nowrap;
-    }
-
     /* A paragraph or list in the body sits as bare text does: the page's own
        rules, such as one on p + p, still space them, since they win over these. */
     ::slotted(:is(p, ul, ol)) {

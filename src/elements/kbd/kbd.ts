@@ -1,6 +1,7 @@
 import { html, LitElement, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { baseStyles } from '../shared/base.styles.js';
+import { visuallyHiddenStyles } from '../shared/visually-hidden.styles.js';
 import { styles } from './kbd.styles.js';
 
 export type KbdSize = 'small' | 'medium';
@@ -30,7 +31,7 @@ const SIZES: readonly string[] = ['small', 'medium'];
  */
 @customElement('hmi-kbd')
 export class HmiKbd extends LitElement {
-    static override styles = [baseStyles, styles];
+    static override styles = [baseStyles, visuallyHiddenStyles, styles];
 
     /** Key cap size; any other value is medium, with a console warning. @default 'medium' */
     @property({ reflect: true }) accessor size: KbdSize = 'medium';
@@ -70,7 +71,7 @@ export class HmiKbd extends LitElement {
                 ><slot @slotchange=${this.#read}></slot></span
             >${
                 named
-                    ? html`<span class=${this.empty ? 'text' : 'name'}>${this.label}</span>`
+                    ? html`<span class=${this.empty ? 'text' : 'name visually-hidden'}>${this.label}</span>`
                     : nothing
             }</kbd
         >`;

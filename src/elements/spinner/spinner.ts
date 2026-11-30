@@ -1,6 +1,7 @@
 import { html, isServer, LitElement } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { baseStyles } from '../shared/base.styles.js';
+import { visuallyHiddenStyles } from '../shared/visually-hidden.styles.js';
 import { styles } from './spinner.styles.js';
 
 export type SpinnerSize = 'small' | 'medium' | 'large';
@@ -39,7 +40,7 @@ export type SpinnerSize = 'small' | 'medium' | 'large';
  */
 @customElement('hmi-spinner')
 export class HmiSpinner extends LitElement {
-    static override styles = [baseStyles, styles];
+    static override styles = [baseStyles, visuallyHiddenStyles, styles];
 
     /** Diameter preset. @default 'medium' */
     @property({ reflect: true }) accessor size: SpinnerSize = 'medium';
@@ -75,7 +76,7 @@ export class HmiSpinner extends LitElement {
             ></span>`;
         }
         return html`<span part="base" class="base" role="status"
-            ><span class="label">${this.announced ? this.label : ''}</span></span
+            ><span class="label visually-hidden">${this.announced ? this.label : ''}</span></span
         >`;
     }
 }

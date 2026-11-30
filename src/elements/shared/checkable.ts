@@ -140,7 +140,7 @@ export abstract class HmiCheckable extends HmiFormField {
                 <input
                     id="control"
                     name="control"
-                    class="input"
+                    class="input visually-hidden"
                     type=${this.inputType}
                     .checked=${live(this.checked)}
                     tabindex=${ifDefined(this.inputTabindex)}
