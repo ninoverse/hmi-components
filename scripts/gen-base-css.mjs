@@ -23,11 +23,28 @@ for (const module of manifest.modules ?? []) {
     }
 }
 
+/* hmi-visually-hidden is hidden from sight only: `visibility` would also take
+   its text out of the accessibility tree, and leave its width in the line,
+   until the module loads. It gets its own clip rule instead. */
+const CLIPPED = 'hmi-visually-hidden';
+const clipRule = `${CLIPPED}:not(:defined) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    border: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}`;
+
 const sorted = [...tags].sort();
+const hidden = sorted.filter((tag) => tag !== CLIPPED);
 const body =
     sorted.length === 0
         ? '/* no elements declared yet */'
-        : `${sorted.map((tag) => `${tag}:not(:defined)`).join(',\n')} {\n    visibility: hidden;\n}`;
+        : `${hidden.map((tag) => `${tag}:not(:defined)`).join(',\n')} {\n    visibility: hidden;\n}${tags.has(CLIPPED) ? `\n\n${clipRule}` : ''}`;
 
 const css = readFileSync(cssPath, 'utf8');
 const start = css.indexOf(START);

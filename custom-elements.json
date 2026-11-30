@@ -33865,7 +33865,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Hides its content visually while keeping it available to assistive\ntechnology (the standard `sr-only` clip technique). Use it for labels,\nheadings and live-region text that sighted users don't need.\n\nThe host is the hidden box. There is no `as` property: wrap the host in the\nelement you need, such as `<h2><hmi-visually-hidden>Title</hmi-visually-hidden></h2>`,\nso the heading or label keeps its semantics.",
+          "description": "Hides its content visually while keeping it available to assistive\ntechnology (the standard `sr-only` clip technique). Use it for labels,\nheadings and live-region text that sighted users don't need.\n\nThe host is the hidden box: a one-pixel box out of the flow, which takes no\nroom in a line, a flex row or a grid. There is no `as` property: wrap the\nhost in the element you need, such as\n`<h2><hmi-visually-hidden>Title</hmi-visually-hidden></h2>`, so the heading\nor label keeps its semantics. For a live region, put the role on the host:\n`<hmi-visually-hidden role=\"status\">3 results found</hmi-visually-hidden>`.\n\nContent that takes focus is shown where it sits while it has focus, so a\nskip link is seen by the keyboard users who reach it. To show it somewhere\nelse, such as pinned to a corner, position the host from the page: its own\n`style` and `class` win over the element's styles. To hide a native control\nbehind a custom-drawn one, use `opacity: 0` instead.\n\nBefore the module loads, `base.css` hides it with the same clip, so the text\nis read and takes no room from the first paint.",
           "name": "HmiVisuallyHidden",
           "slots": [
             {

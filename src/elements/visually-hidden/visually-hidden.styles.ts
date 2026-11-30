@@ -1,19 +1,30 @@
 import { css } from 'lit';
 
-/* VisuallyHidden — hides content visually while keeping it available to
-   assistive technology (the standard sr-only clip technique). The host is the
-   hidden box. Ported from src/components/styled/visuallyHidden.styled.css. */
+/* The host is the hidden box: clipped to one pixel and out of the flow, its
+   content still read by assistive technology. `inline-block` keeps it a
+   one-pixel box in its line when an outside rule changes its position.
+   Content with focus is shown where it sits, so a skip link is seen. */
 export const styles = css`
     :host {
+        display: inline-block;
         position: absolute;
         width: 1px;
         height: 1px;
         padding: 0;
         margin: -1px;
+        border: 0;
         overflow: hidden;
-        clip: rect(0, 0, 0, 0);
         clip-path: inset(50%);
         white-space: nowrap;
-        border: 0;
+    }
+
+    :host(:focus-within) {
+        position: static;
+        width: auto;
+        height: auto;
+        margin: 0;
+        overflow: visible;
+        clip-path: none;
+        white-space: normal;
     }
 `;

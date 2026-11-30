@@ -43,3 +43,23 @@ export const InsideHeading: Story = {
         html`<h2><hmi-visually-hidden>Account settings</hmi-visually-hidden></h2>
             <p>The heading above is in the page outline but draws nothing.</p>`,
 };
+
+/** Focused content shows where it sits: Tab onto the link. */
+export const SkipLink: Story = {
+    render: () =>
+        html`<p>
+            <hmi-visually-hidden><a href="#main">Skip to content</a></hmi-visually-hidden>
+            Press Tab: the skip link shows while it has focus, and hides again
+            when focus moves on.
+        </p>`,
+};
+
+/** A live region: the role goes on the host, and a screen reader announces
+ * the text when it changes. */
+export const LiveRegion: Story = {
+    render: () =>
+        html`<p>
+            Results
+            <hmi-visually-hidden role="status">3 results found</hmi-visually-hidden>
+        </p>`,
+};
