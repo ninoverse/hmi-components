@@ -38,7 +38,10 @@
     --drawer-bg: var(--glass-surface-strong);
     --listbox-bg: var(--glass-surface-strong);
     --palette-bg: var(--glass-surface-strong);
-    --panel-ink-bg: color-mix(in srgb, var(--inverse-surface) 72%, transparent);
+    /* Deeper than the other glass surfaces, as liquid's ink is: a thinner ink
+       turns mid grey on a light page, and its text, muted text and error tone
+       lose contrast with it. */
+    --panel-ink-bg: color-mix(in srgb, var(--inverse-surface) 85%, transparent);
     --panel-accent-bg: color-mix(in srgb, var(--primary-container) 72%, transparent);
     --panel-border: var(--glass-stroke);
     --card-flat-border: var(--glass-stroke);

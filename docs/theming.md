@@ -510,7 +510,9 @@ do **not** cross the boundary, which changes how themes may be written:
   `--on-surface`, `--on-surface-variant` and `--primary`. `hmi-card`
   sets them for what it holds: the inverse text roles on `ink`, and
   `--on-primary-container` on `accent`, so text from those elements stays
-  readable on the card's surface. A default card sets them back.
+  readable on the card's surface. A default card sets them back. `hmi-text`'s
+  error tone reads `--on-panel-error`, which only the `ink` card sets: 65% of
+  `--inverse-error` toward its text, 5.3:1 or more in every look.
 - **Bars on an ink card.** `hmi-progress`, `hmi-meter` and `hmi-slider` read
   `--on-panel-track` for the empty track, `--on-panel-fill` for progress's and
   slider's fill, and `--on-panel-success`, `--on-panel-warning` and
@@ -520,7 +522,8 @@ do **not** cross the boundary, which changes how themes may be written:
   the ink card in light and 1.5:1 in dark, where `--surface-container-high`
   was a pale slab on it. Only the `ink` card sets them: the track is its text at
   20% over the inverse surface, the fill `--inverse-primary`, and the levels
-  the status colours mixed 35% toward its text. Every fill is 3.6:1 or more
+  the status colours mixed toward its text: 35% of `--success` and `--warning`,
+  and 65% of `--inverse-error`. Every fill is 3.6:1 or more
   against the track, in every look, light and dark, and
   `src/elements/shared/themes.test.ts` holds them to 3:1. Against the card
   they are 5.2:1 or more under the solid material; the glass and liquid
@@ -596,7 +599,7 @@ content drawn on top of it.
 - **Accents:** `--primary` / `--on-primary` (+ `--primary-container` / `--on-primary-container`), and the same shape for `--secondary`, `--tertiary`, `--error`, `--success`, `--warning`.
 - **Surfaces:** `--background` / `--on-background`, `--surface` / `--on-surface`, `--surface-variant` / `--on-surface-variant`, and the tonal tiers `--surface-container-lowest` → `--surface-container-low` → `--surface-container` → `--surface-container-high` → `--surface-container-highest`.
 - **Lines & effects:** `--outline`, `--outline-variant`, `--shadow`, `--scrim`.
-- **Inverse:** `--inverse-surface`, `--inverse-on-surface`, `--inverse-primary`.
+- **Inverse:** `--inverse-surface`, `--inverse-on-surface`, `--inverse-primary`, `--inverse-error`. The last two are the primary and error tones the other scheme uses, for text and fills on the inverse surface.
 - **Focus ring:** `--ring` (derived from the active `--primary`).
 
 The complete role → property map is exported as `colors` for imperative use

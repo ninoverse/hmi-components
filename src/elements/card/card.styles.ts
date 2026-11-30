@@ -23,7 +23,13 @@ import { css } from 'lit';
    --on-panel-fill for progress's and slider's fill, and --on-panel-success,
    --on-panel-warning and --on-panel-error for meter's levels and slider's
    error, each blended toward the card's text. Progress, meter and slider
-   read them before their own colours, and skeleton its surface from the track. Every other card leaves them unset. */
+   read them before their own colours, and skeleton its surface from the track. Every other card leaves them unset.
+
+   --on-panel-error is also hmi-text's error tone, so it is text: it mixes
+   --inverse-error, the error tone the other scheme uses, as --on-panel-link
+   mixes --inverse-primary. --error itself is the wrong tone for the inverse
+   surface, a light pink on the pale dark-scheme ink. A theme from before
+   --inverse-error falls back to --error. */
 export const styles = css`
     :host {
         display: block;
@@ -96,7 +102,7 @@ export const styles = css`
         );
         --on-panel-error: color-mix(
             in oklab,
-            var(--error) 35%,
+            var(--inverse-error, var(--error)) 65%,
             var(--inverse-on-surface)
         );
         background: var(--panel-ink-bg);

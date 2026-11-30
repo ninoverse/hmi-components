@@ -217,6 +217,7 @@ const ROLES: ReadonlyArray<readonly [string, keyof Roles, Tones]> = [
     ['inverse-surface', 'neutral', t(12, 92)],
     ['inverse-on-surface', 'neutral', t(95, 15)],
     ['inverse-primary', 'primary', t(80, 40)],
+    ['inverse-error', 'error', t(80, 40)],
     ...(['success', 'warning'] as const).flatMap((p) =>
         accent(p).map(([name, tones]) => [name, p, tones] as const),
     ),
@@ -300,6 +301,7 @@ export const PAIRS: ReadonlyArray<readonly [string, string]> = [
     ['--on-background', '--background'],
     ['--inverse-on-surface', '--inverse-surface'],
     ['--inverse-primary', '--inverse-surface'],
+    ['--inverse-error', '--inverse-surface'],
 ];
 
 export const AA = 4.5;

@@ -53,6 +53,7 @@ export const colors = {
     inverseSurface: '--inverse-surface',
     inverseOnSurface: '--inverse-on-surface',
     inversePrimary: '--inverse-primary',
+    inverseError: '--inverse-error',
 
     success: '--success',
     onSuccess: '--on-success',

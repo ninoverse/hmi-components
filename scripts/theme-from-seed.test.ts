@@ -47,6 +47,14 @@ describe('generateTheme', () => {
         expect(new Set(Object.keys(dark))).toEqual(expected);
     });
 
+    it('gives the inverse roles the other scheme’s primary and error tones', () => {
+        const { light, dark } = generateTheme('#3a6ea5');
+        expect(light['--inverse-primary']).toBe(dark['--primary']);
+        expect(dark['--inverse-primary']).toBe(light['--primary']);
+        expect(light['--inverse-error']).toBe(dark['--error']);
+        expect(dark['--inverse-error']).toBe(light['--error']);
+    });
+
     it('keeps the seed hue in the primary role', () => {
         for (const seed of ['#e87a5d', '#2f7e8f', '#7b3fbf', '#c49a00']) {
             const { light, dark } = generateTheme(seed);
