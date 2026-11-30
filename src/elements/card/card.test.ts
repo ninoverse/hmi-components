@@ -249,24 +249,20 @@ describe('hmi-card', () => {
             colourOf(card(v)?.querySelector(`:scope > ${selector}`));
 
         expect(inCard('default', 'hmi-heading')).toBe('rgb(1, 0, 0)');
-        expect(inCard('default', 'hmi-text[tone="default"]')).toBe(
-            'rgb(1, 0, 0)',
-        );
+        expect(inCard('default', 'hmi-text:not([tone])')).toBe('rgb(1, 0, 0)');
         expect(inCard('default', 'hmi-text[tone="muted"]')).toBe(
             'rgb(2, 0, 0)',
         );
         expect(inCard('default', 'hmi-link')).toBe('rgb(3, 0, 0)');
 
         expect(inCard('ink', 'hmi-heading')).toBe('rgb(0, 1, 0)');
-        expect(inCard('ink', 'hmi-text[tone="default"]')).toBe('rgb(0, 1, 0)');
+        expect(inCard('ink', 'hmi-text:not([tone])')).toBe('rgb(0, 1, 0)');
         expect(inCard('ink', 'hmi-text[tone="muted"]')).toBe('rgb(0, 1, 0)');
         expect(inCard('ink', 'hmi-link')).toBe('rgb(0, 1, 0)');
         expect(inCard('nested', 'hmi-text')).toBe('rgb(1, 0, 0)');
 
         expect(inCard('accent', 'hmi-heading')).toBe('rgb(0, 0, 1)');
-        expect(inCard('accent', 'hmi-text[tone="default"]')).toBe(
-            'rgb(0, 0, 1)',
-        );
+        expect(inCard('accent', 'hmi-text:not([tone])')).toBe('rgb(0, 0, 1)');
         expect(inCard('accent', 'hmi-text[tone="muted"]')).toBe('rgb(0, 0, 1)');
         expect(inCard('accent', 'hmi-link')).toBe('rgb(3, 0, 0)');
     });

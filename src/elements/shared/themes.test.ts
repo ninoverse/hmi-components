@@ -32,10 +32,10 @@ import { renderLiquidFilter } from './panel.js';
    sees the text tokens on the surface tokens alone. This loads the real theme
    files, paints each pair, and measures what the page shows: the panels' own
    text roles, the translucent glass and liquid surfaces blended over the page
-   (liquid's carries a gradient sheen and a refraction filter), and hmi-text,
-   hmi-heading and hmi-link inside a card, hmi-heading's primary tone on the
-   page, the panels and each card, and hmi-stat's text, its delta in each
-   tone.
+   (liquid's carries a gradient sheen and a refraction filter), and hmi-text
+   in each tone, hmi-heading and hmi-link inside a card, the primary tones of
+   hmi-heading and hmi-text and hmi-text's error tone on the page, the panels
+   and each card, and hmi-stat's text, its delta in each tone.
 
    For each look it takes one screenshot with the text hidden, then compares
    each text's computed colour with every background pixel under its line
@@ -54,7 +54,15 @@ const schemes = ['light', 'dark'] as const;
 const expected: ReadonlyArray<{
     why: string;
     matches: (f: Failure) => boolean;
-}> = [];
+}> = [
+    {
+        why: 'The ink card’s --on-panel-error, 35% of --error, falls to 3.1:1 over the translucent glass ink surface, and 4.2:1 over liquid’s in dark: a card item of its own.',
+        matches: (f) =>
+            f.target === 'ink card hmi-text error' &&
+            (f.material === 'glass' ||
+                (f.material === 'liquid' && f.scheme === 'dark')),
+    },
+];
 
 type Failure = {
     look: string;
@@ -79,6 +87,12 @@ const panel = (token: string) => html`
         <hmi-text tone="muted" data-t="${token} hmi-text muted"
             >Muted hmi-text</hmi-text
         >
+        <hmi-text tone="primary" data-t="${token} hmi-text primary"
+            >Primary hmi-text</hmi-text
+        >
+        <hmi-text tone="error" data-t="${token} hmi-text error"
+            >Error hmi-text</hmi-text
+        >
         <hmi-link href="#" data-t="${token} hmi-link">A link</hmi-link>
         <hmi-heading level="3" size="small" tone="primary" data-t="${token} hmi-heading primary"
             >Primary heading</hmi-heading
@@ -98,6 +112,12 @@ const card = (variant: string) => html`
         <hmi-text data-t="${variant} card hmi-text">hmi-text copy</hmi-text>
         <hmi-text tone="muted" data-t="${variant} card hmi-text muted"
             >Muted hmi-text</hmi-text
+        >
+        <hmi-text tone="primary" data-t="${variant} card hmi-text primary"
+            >Primary hmi-text</hmi-text
+        >
+        <hmi-text tone="error" data-t="${variant} card hmi-text error"
+            >Error hmi-text</hmi-text
         >
         <hmi-link slot="footer" href="#" data-t="${variant} card hmi-link"
             >A link</hmi-link
@@ -126,6 +146,8 @@ const fixture = html`
         <hmi-heading level="3" size="small" tone="primary" data-t="page hmi-heading primary"
             >Primary heading</hmi-heading
         >
+        <hmi-text tone="primary" data-t="page hmi-text primary">Primary hmi-text</hmi-text>
+        <hmi-text tone="error" data-t="page hmi-text error">Error hmi-text</hmi-text>
     </div>
     <div class="row">
         ${['--panel-bg', '--panel-bg-strong', '--drawer-bg', '--listbox-bg', '--palette-bg'].map(panel)}
@@ -304,7 +326,7 @@ const backdrop = document.createElement('div');
 backdrop.id = 'backdrop';
 
 beforeAll(async () => {
-    await page.viewport(1240, 900);
+    await page.viewport(1240, 1100);
     style.textContent = [
         constantsCss,
         defaultColour,

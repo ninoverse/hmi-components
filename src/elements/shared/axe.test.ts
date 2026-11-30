@@ -302,6 +302,15 @@ const cases: ReadonlyArray<{ name: string; template: TemplateResult }> = [
             ></hmi-stat
         >`,
     },
+    {
+        name: 'hmi-text, a paragraph with an inline run and a truncated line',
+        template: html`<hmi-text role="paragraph"
+                >Updated <hmi-text inline tone="muted">2 minutes ago</hmi-text> by
+                <a href="#">Ada</a>.</hmi-text
+            ><hmi-text truncate size="small" style="width: 120px"
+                >A line far too long to fit in its box</hmi-text
+            >`,
+    },
 ];
 
 afterEach(() => {
