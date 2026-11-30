@@ -2264,6 +2264,10 @@
           "name": "HmiCard",
           "cssProperties": [
             {
+              "description": "The error tone and error fills in an `ink` card, set by the glass and liquid materials in dark; else 35% of `--error` toward the card's text.",
+              "name": "--panel-ink-error"
+            },
+            {
               "description": "A flat card's edge: a mix of `--outline` and `--outline-variant` from the theme constants, the material's stroke under glass and liquid, else `--panel-border`.",
               "name": "--card-flat-border"
             }

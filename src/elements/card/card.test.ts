@@ -267,6 +267,33 @@ describe('hmi-card', () => {
         expect(inCard('accent', 'hmi-link')).toBe('rgb(3, 0, 0)');
     });
 
+    /* A material sets --panel-ink-error where the card's own mix of --error
+       doesn't read on its ink; without it the card mixes --error toward its
+       text, set here to the same colour, so the colour names the role read. */
+    it("takes an ink card's error tone from --panel-ink-error, else --error", async () => {
+        const el = await fixture(html`
+            <div>
+                <hmi-card
+                    variant="ink"
+                    style="--panel-ink-error: rgb(0, 200, 0); --error: rgb(200, 0, 0)"
+                    ><hmi-text tone="error">Error</hmi-text></hmi-card
+                >
+                <hmi-card
+                    variant="ink"
+                    style="--inverse-on-surface: rgb(0, 0, 200); --error: rgb(0, 0, 200)"
+                    ><hmi-text tone="error">Error</hmi-text></hmi-card
+                >
+            </div>
+        `);
+        const cards = [...el.querySelectorAll('hmi-card')];
+        await Promise.all(cards.map((c) => c.updateComplete));
+        const [material, fallback] = cards.map((c) =>
+            colourOf(c.querySelector('hmi-text')),
+        );
+        expect(material).toBe('rgb(0, 200, 0)');
+        expect(fallback).toBe('rgb(0, 0, 200)');
+    });
+
     it('outlines an active card and edges a flat one', async () => {
         const el = await fixture(html`
             <div style=${roles}>

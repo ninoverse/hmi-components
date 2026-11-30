@@ -54,15 +54,7 @@ const schemes = ['light', 'dark'] as const;
 const expected: ReadonlyArray<{
     why: string;
     matches: (f: Failure) => boolean;
-}> = [
-    {
-        why: 'The ink card’s --on-panel-error, 35% of --error, falls to 3.1:1 over the translucent glass ink surface, and 4.2:1 over liquid’s in dark: a card item of its own.',
-        matches: (f) =>
-            f.target === 'ink card hmi-text error' &&
-            (f.material === 'glass' ||
-                (f.material === 'liquid' && f.scheme === 'dark')),
-    },
-];
+}> = [];
 
 type Failure = {
     look: string;

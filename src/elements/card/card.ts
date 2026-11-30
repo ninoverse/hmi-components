@@ -38,6 +38,7 @@ export type CardVariant = 'default' | 'flat' | 'ink' | 'accent';
  * @csspart panel - The card surface, under its panel-group name.
  * @csspart header - The header slot.
  * @csspart footer - The footer slot.
+ * @cssprop --panel-ink-error - The error tone and error fills in an `ink` card, set by the glass and liquid materials in dark; else 35% of `--error` toward the card's text.
  * @cssprop --card-flat-border - A flat card's edge: a mix of `--outline` and `--outline-variant` from the theme constants, the material's stroke under glass and liquid, else `--panel-border`.
  *
  * @example

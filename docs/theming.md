@@ -503,7 +503,10 @@ do **not** cross the boundary, which changes how themes may be written:
   drawers and listboxes), `--panel-border`, `--panel-filter` (a `backdrop-filter`
   value), `--panel-ink-bg` and `--panel-accent-bg`; shadows keep coming from
   `--elevation-*`. Defaults live in `constants.css`; `glass` and `liquid`
-  override them. Each of those elements also exposes `part="panel"` for anything
+  override them. `--panel-ink-error` is the ink card's error tone, for
+  `hmi-text` and the meter and slider fills in it: the card's own mix of
+  `--error` by default, and `--error-container`, the deep error red, under
+  `glass` and `liquid` in dark, where their see-through ink is darker. Each of those elements also exposes `part="panel"` for anything
   a token cannot express: `hmi-card::part(panel) { … }`.
 - **Text on a panel.** `hmi-text`, `hmi-heading` and `hmi-link` read
   `--on-panel`, `--on-panel-variant` and `--on-panel-link`, and fall back to
