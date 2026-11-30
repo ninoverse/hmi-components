@@ -190,8 +190,9 @@ stem (`AreaChart`), the tag is `hmi-<kebab>`, the class is `Hmi<Pascal>`,
   for glass's or liquid's sake. Where a see-through material breaks it, the
   fix goes in `material/glass.css` or `material/liquid.css`: they set a token
   the element reads, whose default, in `constants.css` or the element's
-  `var()` fallback, is solid's value, as `--panel-ink-bg` and the ink card's
-  `--panel-ink-error` are. Never change solid's look, add a theme role, or
+  `var()` fallback, is solid's value, as `--panel-ink-bg`, the ink card's
+  `--panel-ink-link` and `--panel-ink-error`, and the `--panel-in-ink-*`
+  surfaces of a panel inside it are. Never change solid's look, add a theme role, or
   write one material's case into an element's styles for a material's
   problem. `shared/themes.test.ts` measures every material; a review also
   lists whatever in the element's styles exists only for glass or liquid,

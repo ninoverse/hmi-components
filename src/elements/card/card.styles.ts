@@ -25,9 +25,10 @@ import { css } from 'lit';
    error, each blended toward the card's text. Progress, meter and slider
    read them before their own colours, and skeleton its surface from the track. Every other card leaves them unset.
 
-   --on-panel-error is also hmi-text's error tone. It takes --panel-ink-error
-   where a material sets it: glass and liquid do in dark, where their
-   see-through ink is too dark for the mix. */
+   --on-panel-link and --on-panel-error are also hmi-text's primary and error
+   tones. They take --panel-ink-link and --panel-ink-error where a material
+   sets them, since the see-through glass and liquid inks need other colours;
+   else the theme's --inverse-primary and the card's mix of --error. */
 export const styles = css`
     :host {
         display: block;
@@ -77,11 +78,7 @@ export const styles = css`
             var(--inverse-on-surface) 90%,
             var(--inverse-surface)
         );
-        --on-panel-link: color-mix(
-            in oklab,
-            var(--inverse-primary) 35%,
-            var(--inverse-on-surface)
-        );
+        --on-panel-link: var(--panel-ink-link, var(--inverse-primary));
         --on-panel-track: color-mix(
             in srgb,
             var(--inverse-on-surface) 20%,
@@ -107,13 +104,15 @@ export const styles = css`
         border-color: transparent;
     }
 
-    /* Glass can't lift text off the ink surface: a panel-like element inside
-       an ink card, such as a stat, paints the solid surface instead. */
+    /* A panel-like element inside an ink card, such as a stat, paints from
+       the --panel-in-ink-* tokens: the panel tokens by default, the solid
+       surface under glass and liquid, whose see-through panel can't lift
+       text off the ink. */
     :host([variant='ink']) slot {
-        --panel-bg: var(--surface-container-low);
-        --panel-bg-strong: var(--surface-container-low);
-        --panel-border: var(--outline-variant);
-        --panel-filter: none;
+        --panel-bg: var(--panel-in-ink-bg);
+        --panel-bg-strong: var(--panel-in-ink-bg-strong);
+        --panel-border: var(--panel-in-ink-border);
+        --panel-filter: var(--panel-in-ink-filter);
     }
 
     :host([variant='accent']) .panel {

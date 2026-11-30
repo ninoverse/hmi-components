@@ -82,6 +82,21 @@
     --panel-border: var(--liquid-stroke);
     --card-flat-border: var(--liquid-stroke);
     --panel-filter: var(--liquid-refract);
+
+    /* A see-through panel can't lift text off the ink: a panel inside an ink
+       card paints the solid surface. */
+    --panel-in-ink-bg: var(--surface-container-low);
+    --panel-in-ink-bg-strong: var(--surface-container-low);
+    --panel-in-ink-border: var(--outline-variant);
+    --panel-in-ink-filter: none;
+    /* Under the sheen and over the page, the plain inverse primary falls
+       under 4.5:1 on the ink, in light and dark: the ink card's links mix it
+       toward the card's text. */
+    --panel-ink-link: color-mix(
+        in oklab,
+        var(--inverse-primary) 35%,
+        var(--inverse-on-surface)
+    );
 }
 
 @media (prefers-color-scheme: dark) {
