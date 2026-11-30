@@ -30661,7 +30661,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "The body-copy primitive. Defaults to medium size, regular weight and the\nstandard on-surface tone in the UI font; size, weight, tone, alignment and\nsingle-line truncation are opt-in.\n\nThe host is the text: a block by default, or inline with `inline`, with no\ninner element and so no paragraph semantics. Wrap it in a `<p>`, or set\n`role=\"paragraph\"` on the host, where the text is a paragraph. There is no\n`as` property. `truncate` needs a block, so it has no effect with `inline`.",
+          "description": "The body-copy primitive. A block of text in the structure's UI font, medium\nsize, regular weight and the standard text colour; size, weight, tone,\nalignment and single-line truncation are opt-in.\n\nThe host is the text, with no inner element, so the host's `style` and\n`class` (and a React `style`) set its colour, font, size, line height and\nspacing as on any element. It has no paragraph semantics: wrap it in a\n`<p>`, or set `role=\"paragraph\"` on the host, where the text is a\nparagraph. There is no `as` property.\n\nWith `inline` the text is a run inside a sentence: it takes the sentence's\nfont, size, weight, line height and colour, and changes only what `size`,\n`weight` and `tone` set, so `<hmi-text inline tone=\"muted\">` mutes a few\nwords and keeps the rest of the sentence's type.\n\nA word too long for its line, such as a URL or an id, breaks rather than\noverflowing; set `overflow-wrap: normal` on the host to keep it whole.\n`truncate` keeps the text on one line and ends it with an ellipsis; it\nshrinks in a flex row or a grid track, and an inline run that truncates is\nclipped to its line.\n\nInside a panel that sets them, such as an ink card, the tones read the\npanel's own colours, so they stay legible on its surface.",
           "name": "HmiText",
           "cssProperties": [
             {
@@ -30671,6 +30671,14 @@
             {
               "description": "The muted tone inside a panel that sets it; else `--on-surface-variant`.",
               "name": "--on-panel-variant"
+            },
+            {
+              "description": "The primary tone inside a panel that sets it; else `--primary`.",
+              "name": "--on-panel-link"
+            },
+            {
+              "description": "The error tone inside a panel that sets it; else `--error`.",
+              "name": "--on-panel-error"
             }
           ],
           "slots": [
@@ -30684,10 +30692,9 @@
               "kind": "field",
               "name": "size",
               "type": {
-                "text": "TextSize"
+                "text": "TextSize | undefined"
               },
-              "default": "'medium'",
-              "description": "Font size.",
+              "description": "Font size. Unset, a block is medium and an inline run keeps its sentence's.",
               "attribute": "size",
               "reflects": true
             },
@@ -30695,10 +30702,9 @@
               "kind": "field",
               "name": "weight",
               "type": {
-                "text": "TextWeight"
+                "text": "TextWeight | undefined"
               },
-              "default": "'regular'",
-              "description": "Font weight.",
+              "description": "Font weight. Unset, a block is regular and an inline run keeps its sentence's.",
               "attribute": "weight",
               "reflects": true
             },
@@ -30706,10 +30712,9 @@
               "kind": "field",
               "name": "tone",
               "type": {
-                "text": "TextTone"
+                "text": "TextTone | undefined"
               },
-              "default": "'default'",
-              "description": "Colour role.",
+              "description": "Colour role. Unset, a block is `default` and an inline run keeps its sentence's colour.",
               "attribute": "tone",
               "reflects": true
             },
@@ -30741,7 +30746,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Lays the text out inline instead of as a block.",
+              "description": "Lays the text out as a run inside a sentence, in the sentence's type.",
               "attribute": "inline",
               "reflects": true
             }
@@ -30750,28 +30755,25 @@
             {
               "name": "size",
               "type": {
-                "text": "TextSize"
+                "text": "TextSize | undefined"
               },
-              "default": "'medium'",
-              "description": "Font size.",
+              "description": "Font size. Unset, a block is medium and an inline run keeps its sentence's.",
               "fieldName": "size"
             },
             {
               "name": "weight",
               "type": {
-                "text": "TextWeight"
+                "text": "TextWeight | undefined"
               },
-              "default": "'regular'",
-              "description": "Font weight.",
+              "description": "Font weight. Unset, a block is regular and an inline run keeps its sentence's.",
               "fieldName": "weight"
             },
             {
               "name": "tone",
               "type": {
-                "text": "TextTone"
+                "text": "TextTone | undefined"
               },
-              "default": "'default'",
-              "description": "Colour role.",
+              "description": "Colour role. Unset, a block is `default` and an inline run keeps its sentence's colour.",
               "fieldName": "tone"
             },
             {
@@ -30797,7 +30799,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Lays the text out inline instead of as a block.",
+              "description": "Lays the text out as a run inside a sentence, in the sentence's type.",
               "fieldName": "inline"
             }
           ],
