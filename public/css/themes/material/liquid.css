@@ -97,6 +97,9 @@
             transparent
         );
         --liquid-stroke: color-mix(in srgb, white 20%, transparent);
+        /* As glass's: the ink card's error tone in the deep error red, which
+           reads on the see-through pale ink. */
+        --panel-ink-error: var(--error-container);
         /* In dark the ink is pale, and the streak only deepens its contrast. */
         --liquid-ink-sheen: var(--liquid-sheen);
         --liquid-sheen: linear-gradient(

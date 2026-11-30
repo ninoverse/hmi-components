@@ -267,16 +267,15 @@ describe('hmi-card', () => {
         expect(inCard('accent', 'hmi-link')).toBe('rgb(3, 0, 0)');
     });
 
-    /* --error is the wrong tone on the inverse surface: the ink card mixes
-       --inverse-error, and falls back to --error for a theme without it. The
-       mix's other side is the card's text, set to the same colour, so the
-       colour hmi-text ends up with names the error role it read. */
-    it("mixes an ink card's error tone from --inverse-error, else --error", async () => {
+    /* A material sets --panel-ink-error where the card's own mix of --error
+       doesn't read on its ink; without it the card mixes --error toward its
+       text, set here to the same colour, so the colour names the role read. */
+    it("takes an ink card's error tone from --panel-ink-error, else --error", async () => {
         const el = await fixture(html`
             <div>
                 <hmi-card
                     variant="ink"
-                    style="--inverse-on-surface: rgb(0, 200, 0); --inverse-error: rgb(0, 200, 0); --error: rgb(200, 0, 0)"
+                    style="--panel-ink-error: rgb(0, 200, 0); --error: rgb(200, 0, 0)"
                     ><hmi-text tone="error">Error</hmi-text></hmi-card
                 >
                 <hmi-card
@@ -288,10 +287,10 @@ describe('hmi-card', () => {
         `);
         const cards = [...el.querySelectorAll('hmi-card')];
         await Promise.all(cards.map((c) => c.updateComplete));
-        const [inverse, fallback] = cards.map((c) =>
+        const [material, fallback] = cards.map((c) =>
             colourOf(c.querySelector('hmi-text')),
         );
-        expect(inverse).toBe('rgb(0, 200, 0)');
+        expect(material).toBe('rgb(0, 200, 0)');
         expect(fallback).toBe('rgb(0, 0, 200)');
     });
 

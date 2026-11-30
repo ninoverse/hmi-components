@@ -41,10 +41,6 @@ read theme colours imperatively in JS/TS.
 
 > `readonly` **errorContainer**: `"--error-container"` = `'--error-container'`
 
-##### inverseError
-
-> `readonly` **inverseError**: `"--inverse-error"` = `'--inverse-error'`
-
 ##### inverseOnSurface
 
 > `readonly` **inverseOnSurface**: `"--inverse-on-surface"` = `'--inverse-on-surface'`
