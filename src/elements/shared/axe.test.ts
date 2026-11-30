@@ -311,6 +311,18 @@ const cases: ReadonlyArray<{ name: string; template: TemplateResult }> = [
                 >A line far too long to fit in its box</hmi-text
             >`,
     },
+    {
+        name: 'hmi-visually-hidden, naming an icon button and holding a skip link',
+        template: html`<hmi-visually-hidden
+                ><a href="#main">Skip to content</a></hmi-visually-hidden
+            ><button type="button">
+                <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
+                    <circle cx="9" cy="9" r="5" />
+                </svg>
+                <hmi-visually-hidden>Search</hmi-visually-hidden>
+            </button>
+            <h2><hmi-visually-hidden>Account settings</hmi-visually-hidden></h2>`,
+    },
 ];
 
 afterEach(() => {
