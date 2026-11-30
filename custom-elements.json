@@ -2260,9 +2260,17 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Elevated surface container for grouping related content.\n\nThe three slots flow in normal block order inside the card's padding; an\nunused `header` or `footer` takes up no space and carries no rule or spacing\nof its own. Each is a box, so `::part(header)` and `::part(footer)` take a\nmargin, a padding or a rule.\n\nOn the `ink` and `accent` surfaces the card sets `--on-panel`,\n`--on-panel-variant` and `--on-panel-link`, so `hmi-text`, `hmi-heading` and\n`hmi-link` inside it take the card's text colours.\n\nThe `ink` card also sets `--on-panel-track`, `--on-panel-fill`,\n`--on-panel-success`, `--on-panel-warning` and `--on-panel-error`, so the\nbars of `hmi-progress`, `hmi-meter` and `hmi-slider` inside it draw an empty\ntrack that reads as empty and fills that show on the inverse surface, and\n`hmi-skeleton` takes its surface from the track. Other cards leave them unset.\nA panel-like element inside an ink card, such as `hmi-stat`, paints the\nsolid surface under every material, since glass can't lift text off ink.\n\n`active` is visual only: the card raises and outlines itself, and takes a\nring in forced colours, but tells assistive technology nothing. The control\nthat selects the card says so, with `aria-current` or `aria-selected`.",
+          "description": "Elevated surface container for grouping related content.\n\nThe three slots flow in normal block order inside the card's padding; an\nunused `header` or `footer` takes up no space and carries no rule or spacing\nof its own. Each is a box, so `::part(header)` and `::part(footer)` take a\nmargin, a padding or a rule.\n\nOn the `ink` and `accent` surfaces the card sets `--on-panel`,\n`--on-panel-variant` and `--on-panel-link`, so `hmi-text`, `hmi-heading` and\n`hmi-link` inside it take the card's text colours.\n\nThe `ink` card also sets `--on-panel-track`, `--on-panel-fill`,\n`--on-panel-success`, `--on-panel-warning` and `--on-panel-error`, so the\nbars of `hmi-progress`, `hmi-meter` and `hmi-slider` inside it draw an empty\ntrack that reads as empty and fills that show on the inverse surface, and\n`hmi-skeleton` takes its surface from the track. Other cards leave them unset.\nA panel-like element inside an ink card, such as `hmi-stat`, paints from\nthe `--panel-in-ink-*` tokens, which the glass and liquid materials set to\nthe solid surface, since a see-through panel can't lift text off ink.\n\n`active` is visual only: the card raises and outlines itself, and takes a\nring in forced colours, but tells assistive technology nothing. The control\nthat selects the card says so, with `aria-current` or `aria-selected`.",
           "name": "HmiCard",
           "cssProperties": [
+            {
+              "description": "The link and primary tone in an `ink` card, set by the glass and liquid materials; else `--inverse-primary`.",
+              "name": "--panel-ink-link"
+            },
+            {
+              "description": "The surface of a panel inside an `ink` card, from the theme constants: `--panel-bg`, or the solid surface under glass and liquid. With `--panel-in-ink-bg-strong`, `--panel-in-ink-border` and `--panel-in-ink-filter` likewise.",
+              "name": "--panel-in-ink-bg"
+            },
             {
               "description": "The error tone and error fills in an `ink` card, set by the glass and liquid materials in dark; else 35% of `--error` toward the card's text.",
               "name": "--panel-ink-error"

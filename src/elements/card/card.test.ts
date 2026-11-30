@@ -7,6 +7,7 @@ import '../link/link.js';
 import '../meter/meter.js';
 import '../progress/progress.js';
 import '../slider/slider.js';
+import '../stat/stat.js';
 import '../text/text.js';
 import './card.js';
 import type { HmiCard } from './card.js';
@@ -292,6 +293,56 @@ describe('hmi-card', () => {
         );
         expect(material).toBe('rgb(0, 200, 0)');
         expect(fallback).toBe('rgb(0, 0, 200)');
+    });
+
+    /* The same for the link colour: a material's --panel-ink-link, else the
+       theme's --inverse-primary, unmixed. */
+    it("takes an ink card's link colour from --panel-ink-link, else --inverse-primary", async () => {
+        const el = await fixture(html`
+            <div>
+                <hmi-card
+                    variant="ink"
+                    style="--panel-ink-link: rgb(0, 200, 0); --inverse-primary: rgb(200, 0, 0)"
+                    ><hmi-link href="#">Link</hmi-link></hmi-card
+                >
+                <hmi-card
+                    variant="ink"
+                    style="--inverse-primary: rgb(0, 0, 200); --inverse-on-surface: rgb(250, 250, 250)"
+                    ><hmi-link href="#">Link</hmi-link></hmi-card
+                >
+            </div>
+        `);
+        const cards = [...el.querySelectorAll('hmi-card')];
+        await Promise.all(cards.map((c) => c.updateComplete));
+        const [material, plain] = cards.map((c) =>
+            colourOf(c.querySelector('hmi-link')),
+        );
+        expect(material).toBe('rgb(0, 200, 0)');
+        expect(plain).toBe('rgb(0, 0, 200)');
+    });
+
+    /* What an ink card holds paints from the --panel-in-ink-* tokens, which
+       glass and liquid set to the solid surface; the card itself holds no
+       material's value. */
+    it('gives a panel inside an ink card the --panel-in-ink-* surface', async () => {
+        const el = await fixture(html`
+            <div
+                style="--panel-in-ink-bg: rgb(0, 200, 0); --panel-in-ink-border: rgb(0, 0, 200); --panel-in-ink-filter: none; --surface-container-low: rgb(200, 0, 0)"
+            >
+                <hmi-card variant="ink"><hmi-stat>
+                    <span slot="label">Label</span><span slot="value">1</span>
+                </hmi-stat></hmi-card>
+            </div>
+        `);
+        const stat = el.querySelector('hmi-stat') as HTMLElement & {
+            updateComplete: Promise<unknown>;
+        };
+        await stat.updateComplete;
+        const panel = stat.shadowRoot?.querySelector(
+            '[part~="panel"]',
+        ) as Element;
+        expect(getComputedStyle(panel).backgroundColor).toBe('rgb(0, 200, 0)');
+        expect(getComputedStyle(panel).borderTopColor).toBe('rgb(0, 0, 200)');
     });
 
     it('outlines an active card and edges a flat one', async () => {

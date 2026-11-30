@@ -23,8 +23,9 @@ export type CardVariant = 'default' | 'flat' | 'ink' | 'accent';
  * bars of `hmi-progress`, `hmi-meter` and `hmi-slider` inside it draw an empty
  * track that reads as empty and fills that show on the inverse surface, and
  * `hmi-skeleton` takes its surface from the track. Other cards leave them unset.
- * A panel-like element inside an ink card, such as `hmi-stat`, paints the
- * solid surface under every material, since glass can't lift text off ink.
+ * A panel-like element inside an ink card, such as `hmi-stat`, paints from
+ * the `--panel-in-ink-*` tokens, which the glass and liquid materials set to
+ * the solid surface, since a see-through panel can't lift text off ink.
  *
  * `active` is visual only: the card raises and outlines itself, and takes a
  * ring in forced colours, but tells assistive technology nothing. The control
@@ -38,6 +39,8 @@ export type CardVariant = 'default' | 'flat' | 'ink' | 'accent';
  * @csspart panel - The card surface, under its panel-group name.
  * @csspart header - The header slot.
  * @csspart footer - The footer slot.
+ * @cssprop --panel-ink-link - The link and primary tone in an `ink` card, set by the glass and liquid materials; else `--inverse-primary`.
+ * @cssprop --panel-in-ink-bg - The surface of a panel inside an `ink` card, from the theme constants: `--panel-bg`, or the solid surface under glass and liquid. With `--panel-in-ink-bg-strong`, `--panel-in-ink-border` and `--panel-in-ink-filter` likewise.
  * @cssprop --panel-ink-error - The error tone and error fills in an `ink` card, set by the glass and liquid materials in dark; else 35% of `--error` toward the card's text.
  * @cssprop --card-flat-border - A flat card's edge: a mix of `--outline` and `--outline-variant` from the theme constants, the material's stroke under glass and liquid, else `--panel-border`.
  *

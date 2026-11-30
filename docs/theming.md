@@ -503,11 +503,21 @@ do **not** cross the boundary, which changes how themes may be written:
   drawers and listboxes), `--panel-border`, `--panel-filter` (a `backdrop-filter`
   value), `--panel-ink-bg` and `--panel-accent-bg`; shadows keep coming from
   `--elevation-*`. Defaults live in `constants.css`; `glass` and `liquid`
-  override them. `--panel-ink-error` is the ink card's error tone, for
-  `hmi-text` and the meter and slider fills in it: the card's own mix of
-  `--error` by default, and `--error-container`, the deep error red, under
-  `glass` and `liquid` in dark, where their see-through ink is darker. Each of those elements also exposes `part="panel"` for anything
-  a token cannot express: `hmi-card::part(panel) { … }`.
+  override them. Each of those elements also exposes `part="panel"` for
+  anything a token cannot express: `hmi-card::part(panel) { … }`.
+- **The ink card under glass and liquid.** Their ink is see-through, so the
+  materials set what the solid ink doesn't need, and solid keeps the card's
+  defaults:
+  - `--panel-ink-link`, the link and primary tone in the card: the theme's
+    `--inverse-primary` by default, 35% of it toward the card's text under
+    `liquid`, and under `glass` in dark;
+  - `--panel-ink-error`, its error tone and the meter and slider error fills:
+    the card's mix of `--error` by default, `--error-container`, the deep
+    error red, under `glass` and `liquid` in dark;
+  - `--panel-in-ink-bg`, `--panel-in-ink-bg-strong`, `--panel-in-ink-border`
+    and `--panel-in-ink-filter`, what a panel inside the card, such as a stat,
+    paints from: the panel tokens by default, the solid surface under `glass`
+    and `liquid`, since a see-through panel can't lift text off the ink.
 - **Text on a panel.** `hmi-text`, `hmi-heading` and `hmi-link` read
   `--on-panel`, `--on-panel-variant` and `--on-panel-link`, and fall back to
   `--on-surface`, `--on-surface-variant` and `--primary`. `hmi-card`

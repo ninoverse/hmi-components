@@ -77,6 +77,12 @@
     --panel-bg: var(--surface-container-low);
     --panel-bg-strong: var(--surface-container-low);
     --panel-ink-bg: var(--inverse-surface);
+    /* What a panel inside an ink card paints from: the panel tokens, unless
+       a material sets them. */
+    --panel-in-ink-bg: var(--panel-bg);
+    --panel-in-ink-bg-strong: var(--panel-bg-strong);
+    --panel-in-ink-border: var(--panel-border);
+    --panel-in-ink-filter: var(--panel-filter);
     --panel-accent-bg: var(--primary-container);
     --panel-border: var(--outline-variant);
     --panel-filter: none;

@@ -46,6 +46,13 @@
     --panel-border: var(--glass-stroke);
     --card-flat-border: var(--glass-stroke);
     --panel-filter: var(--glass-blur);
+
+    /* A see-through panel can't lift text off the ink: a panel inside an ink
+       card paints the solid surface. */
+    --panel-in-ink-bg: var(--surface-container-low);
+    --panel-in-ink-bg-strong: var(--surface-container-low);
+    --panel-in-ink-border: var(--outline-variant);
+    --panel-in-ink-filter: none;
 }
 
 @media (prefers-color-scheme: dark) {
@@ -65,5 +72,12 @@
            card's error tone, a mix of the light dark-scheme --error, falls
            under 4.5:1: the deep error red reads on it. */
         --panel-ink-error: var(--error-container);
+        /* For the same reason the ink card's links mix the inverse primary
+           toward its text, which lifts them off the darkened ink. */
+        --panel-ink-link: color-mix(
+            in oklab,
+            var(--inverse-primary) 35%,
+            var(--inverse-on-surface)
+        );
     }
 }
