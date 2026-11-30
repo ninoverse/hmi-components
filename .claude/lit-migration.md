@@ -185,6 +185,17 @@ stem (`AreaChart`), the tag is `hmi-<kebab>`, the class is `Hmi<Pascal>`,
   liquid filter template (`renderLiquidFilter()` from
   `src/elements/shared/panel.ts`) so the liquid material's
   `--panel-filter: url('#liquid-glass') …` resolves inside the root.
+- **Solid first; materials override.** An element is right under the solid
+  material with the theme's colour roles, and nothing in its solid look exists
+  for glass's or liquid's sake. Where a see-through material breaks it, the
+  fix goes in `material/glass.css` or `material/liquid.css`: they set a token
+  the element reads, whose default, in `constants.css` or the element's
+  `var()` fallback, is solid's value, as `--panel-ink-bg` and the ink card's
+  `--panel-ink-error` are. Never change solid's look, add a theme role, or
+  write one material's case into an element's styles for a material's
+  problem. `shared/themes.test.ts` measures every material; a review also
+  lists whatever in the element's styles exists only for glass or liquid,
+  and moves it to the material files.
 - Part names are the role of the node. Reach for these first: `base`, `label`,
   `icon`, `panel`, `control`, `input`, `list`, `item`, `header`, `body`, `footer`.
   Where none fits, name the part for its role (`trigger`, `title`, `description`,
