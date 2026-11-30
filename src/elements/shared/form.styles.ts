@@ -2,7 +2,9 @@ import { css } from 'lit';
 
 /* Layout and text of the pieces every form element renders around its control:
    the label, the required marker, and the hint or error below. Ported from
-   src/components/styled/formControl.styled.css, whose job these now do. */
+   src/components/styled/formControl.styled.css, whose job these now do.
+   Inside a panel, such as an ink card, they read the panel's text colours,
+   which the panel sets; elsewhere the page's. */
 export const formStyles = css`
     :host {
         display: flex;
@@ -14,7 +16,7 @@ export const formStyles = css`
         font-family: var(--font-default);
         font-size: calc(var(--_base) * 1.75);
         font-weight: 600;
-        color: var(--on-background);
+        color: var(--on-panel, var(--on-background));
         letter-spacing: -0.005em;
     }
 
@@ -29,10 +31,10 @@ export const formStyles = css`
     }
 
     .hint {
-        color: var(--on-surface-variant);
+        color: var(--on-panel-variant, var(--on-surface-variant));
     }
 
     .error {
-        color: var(--error);
+        color: var(--on-panel-error, var(--error));
     }
 `;
