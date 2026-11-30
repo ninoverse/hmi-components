@@ -3,6 +3,7 @@ import { customElement, property } from 'lit/decorators.js';
 import { baseStyles } from '../shared/base.styles.js';
 import { emit } from '../shared/events.js';
 import { type StatusVariant, statusIcon } from '../shared/status-icon.js';
+import { visuallyHiddenStyles } from '../shared/visually-hidden.styles.js';
 import { styles } from './banner.styles.js';
 
 export type BannerVariant = StatusVariant;
@@ -53,7 +54,7 @@ export type BannerDismissDetail = Record<string, never>;
  */
 @customElement('hmi-banner')
 export class HmiBanner extends LitElement {
-    static override styles = [baseStyles, styles];
+    static override styles = [baseStyles, visuallyHiddenStyles, styles];
 
     /** Tone, which also selects the built-in icon and the ARIA role. @default 'info' */
     @property({ reflect: true }) accessor variant: BannerVariant = 'info';
@@ -94,7 +95,7 @@ export class HmiBanner extends LitElement {
                     <slot name="icon">${statusIcon(this.variant)}</slot>
                 </span>
                 <div class="content">
-                    <span class="tone">${tone}</span>
+                    <span class="tone visually-hidden">${tone}</span>
                     <slot name="title"></slot>
                     <div part="body" class="body"><slot></slot></div>
                 </div>

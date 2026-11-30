@@ -26,7 +26,7 @@ it('renders declarative shadow DOM on the server', async () => {
     expect(out).toMatch(/part="footer"[^>]*hidden/);
     expect(out).not.toMatch(/part="icon"[^>]*hidden/);
     /* The direction in words is server-rendered with the arrow. */
-    expect(out).toMatch(/class="trend"[^>]*>(<!--[^>]*-->)*up/);
+    expect(out).toMatch(/class="trend visually-hidden"[^>]*>(<!--[^>]*-->)*up/);
 });
 
 it('draws an unknown trend as neutral on the server', async () => {

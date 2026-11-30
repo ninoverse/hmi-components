@@ -4,6 +4,7 @@ import { baseStyles } from '../shared/base.styles.js';
 import { HmiCheckable } from '../shared/checkable.js';
 import { checkableStyles } from '../shared/checkable.styles.js';
 import { formStyles } from '../shared/form.styles.js';
+import { visuallyHiddenStyles } from '../shared/visually-hidden.styles.js';
 import { styles } from './radio.styles.js';
 
 export type { CheckedDetail as RadioChangeDetail } from '../shared/checkable.js';
@@ -47,7 +48,13 @@ const STEP: Record<string, number> = {
  */
 @customElement('hmi-radio')
 export class HmiRadio extends HmiCheckable {
-    static override styles = [baseStyles, formStyles, checkableStyles, styles];
+    static override styles = [
+        baseStyles,
+        formStyles,
+        checkableStyles,
+        visuallyHiddenStyles,
+        styles,
+    ];
 
     /** The radios of this group, in document order, this one included. */
     #peers(): HmiRadio[] {

@@ -135,6 +135,11 @@ stem (`AreaChart`), the tag is `hmi-<kebab>`, the class is `Hmi<Pascal>`,
   `*, *::before, *::after { box-sizing: border-box; }`,
   `:host([hidden]) { display: none !important; }` and the `:focus-visible`
   ring. Elements never repeat these.
+- **Hidden from sight only.** A node read by assistive technology and never
+  seen, such as a tone word, a live region or a checkable control's native
+  input, takes `visuallyHiddenStyles` from
+  `src/elements/shared/visually-hidden.styles.ts` and
+  `class="visually-hidden"`. It never gets a clip rule of its own.
 - **Units.** `rem` is forbidden in `src/elements/`. Translate `Nrem` to
   `calc(var(--_base) * N)` (`0.125rem` → `calc(var(--_base) * 0.125)`);
   font-relative values use `em`. Theme tokens (`--space-*`, `--corner-*`) are
