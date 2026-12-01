@@ -26,6 +26,13 @@ const references = {
 
 type ReferenceProperty = (typeof references)[keyof typeof references];
 
+type ReferenceAttribute = keyof typeof references;
+
+/** Elements of the host's own that go before the host's references. */
+export type OwnReferences = () => Partial<
+    Record<ReferenceAttribute, readonly Element[]>
+>;
+
 type Host = HTMLElement & {
     addController(controller: ReactiveController): void;
     requestUpdate(): void;
@@ -36,17 +43,26 @@ type Host = HTMLElement & {
  * {@link hostAriaAttributes} through `aria(name)`; the controller renders
  * again when one changes, and after each update gives the control the
  * elements the host's `aria-labelledby`, `aria-describedby` and
- * `aria-controls` name. Those are read when the host updates: an element
- * added later under a named ID is found at the next update.
+ * `aria-controls` name, after the element's own, from `own`, such as its
+ * hint. Those are read when the host updates, and again once the page has
+ * been parsed: an element added later under a named ID is found at the next
+ * update.
  */
 export class HostAriaController implements ReactiveController {
     readonly #host: Host;
     readonly #control: () => Element | null | undefined;
+    readonly #own: OwnReferences | undefined;
     #observer: MutationObserver | undefined;
+    #abort: AbortController | undefined;
 
-    constructor(host: Host, control: () => Element | null | undefined) {
+    constructor(
+        host: Host,
+        control: () => Element | null | undefined,
+        own?: OwnReferences,
+    ) {
         this.#host = host;
         this.#control = control;
+        this.#own = own;
         host.addController(this);
     }
 
@@ -65,10 +81,21 @@ export class HostAriaController implements ReactiveController {
                 ...Object.keys(references),
             ],
         });
+        /* An element the page names after the host, such as a hint below
+           it, may not be parsed yet when the host first updates. */
+        if (document.readyState === 'loading') {
+            this.#abort = new AbortController();
+            document.addEventListener(
+                'DOMContentLoaded',
+                () => this.#host.requestUpdate(),
+                { once: true, signal: this.#abort.signal },
+            );
+        }
     }
 
     hostDisconnected(): void {
         this.#observer?.disconnect();
+        this.#abort?.abort();
     }
 
     hostUpdated(): void {
@@ -78,17 +105,22 @@ export class HostAriaController implements ReactiveController {
             | undefined;
         if (!control) return;
         const root = this.#host.getRootNode() as Document | ShadowRoot;
+        const own = this.#own?.() ?? {};
         for (const [name, property] of Object.entries(references) as [
-            string,
+            ReferenceAttribute,
             ReferenceProperty,
         ][]) {
             const ids = this.#host.getAttribute(name)?.trim();
-            control[property] = ids
-                ? ids
-                      .split(/\s+/)
-                      .map((id) => root.getElementById(id))
-                      .filter((el): el is HTMLElement => el !== null)
-                : null;
+            const elements = [
+                ...(own[name] ?? []),
+                ...(ids
+                    ? ids
+                          .split(/\s+/)
+                          .map((id) => root.getElementById(id))
+                          .filter((el): el is HTMLElement => el !== null)
+                    : []),
+            ];
+            control[property] = elements.length ? elements : null;
         }
     }
 }

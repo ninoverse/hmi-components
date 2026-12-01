@@ -3,7 +3,9 @@ import { css } from 'lit';
 /* Input — the bordered field: a flex row with optional left and right icon
    slots around the native input, and an error state. The label, hint and error
    around it come from the shared form styles. An unused icon slot has no box,
-   so it adds no gap. Ported from src/components/styled/input.styled.css. */
+   so it adds no gap. The native input is as wide as the box allows and no
+   wider, so a narrow grid cell or card can hold the field. Ported from
+   src/components/styled/input.styled.css. */
 export const styles = css`
     .base {
         display: flex;
@@ -19,26 +21,35 @@ export const styles = css`
         border-end-start-radius: var(--corner-bl);
         transition:
             border-color var(--duration-short-3) var(--easing-standard),
-            box-shadow var(--duration-short-3) var(--easing-standard),
+            outline-color var(--duration-short-3) var(--easing-standard),
             background var(--duration-short-3) var(--easing-standard);
     }
 
-    .base:hover {
+    .base:hover:not(.disabled, .readonly) {
         border-color: var(--outline);
     }
 
-    .base:focus-within {
+    /* The focused field is the native input, but the box shows it: the
+       library's ring, drawn as an outline, so forced colours keep it. */
+    .base:has(> .control:focus-visible) {
         border-color: var(--primary);
-        box-shadow: 0 0 0 calc(var(--_base) * 0.5) var(--ring);
+        outline: calc(var(--_base) * 0.25) solid var(--ring);
+        outline-offset: calc(var(--_base) * 0.25);
     }
 
-    .invalid {
+    .invalid,
+    .invalid:hover:not(.disabled, .readonly) {
         border-color: var(--error);
     }
 
-    .invalid:focus-within {
-        box-shadow: 0 0 0 calc(var(--_base) * 0.5)
-            color-mix(in oklab, var(--error) 35%, transparent);
+    .invalid:has(> .control:focus-visible) {
+        border-color: var(--error);
+        outline-color: color-mix(in oklab, var(--error) 50%, transparent);
+    }
+
+    /* Read-only: muted, and no hover, so it doesn't invite an edit. */
+    .readonly {
+        background: var(--surface-container);
     }
 
     ::slotted([slot='left-icon']),
@@ -56,6 +67,7 @@ export const styles = css`
     .control {
         flex: 1;
         min-width: 0;
+        width: 100%;
         border: 0;
         background: transparent;
         font: inherit;
@@ -80,11 +92,13 @@ export const styles = css`
         cursor: not-allowed;
     }
 
-    .disabled:hover {
-        border-color: var(--outline-variant);
-    }
-
     .control:disabled {
         cursor: not-allowed;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .base {
+            transition: none;
+        }
     }
 `;
