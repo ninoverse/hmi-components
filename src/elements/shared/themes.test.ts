@@ -182,24 +182,27 @@ const fixture = html`
         ${stat('down', 'positive')} ${stat('up', 'negative')}
         <hmi-card variant="ink">${stat('down', undefined, 'ink card ')}</hmi-card>
     </div>
-    <div class="row fields">
-        <span class="page-colour"></span>
-        <hmi-input data-edge="hmi-input" data-edge-part="base"></hmi-input>
-        <hmi-textarea data-edge="hmi-textarea" data-edge-part="base"></hmi-textarea>
-        <hmi-number-input data-edge="hmi-number-input" data-edge-part="base"></hmi-number-input>
-        <hmi-multi-input length="2" data-edge="hmi-multi-input" data-edge-part="cell"></hmi-multi-input>
-        <hmi-select data-edge="hmi-select" data-edge-part="base"></hmi-select>
-        <hmi-combobox data-edge="hmi-combobox" data-edge-part="base"></hmi-combobox>
-        <hmi-date-picker data-edge="hmi-date-picker" data-edge-part="base"></hmi-date-picker>
-        <hmi-color-picker data-edge="hmi-color-picker" data-edge-part="base"></hmi-color-picker>
-        <hmi-file-upload data-edge="hmi-file-upload" data-edge-part="zone"></hmi-file-upload>
-    </div>
     <hmi-card variant="ink" class="bars">
         <hmi-meter value="80" low="30" high="70" data-bar="optimal meter"></hmi-meter>
         <hmi-meter value="50" low="30" high="70" data-bar="suboptimal meter"></hmi-meter>
         <hmi-meter value="20" low="30" high="70" data-bar="poor meter"></hmi-meter>
         <hmi-progress value="50" data-bar="progress"></hmi-progress>
     </hmi-card>
+`;
+
+/* The field elements, for their edges: apart from the text fixture, whose
+   screenshots they would only slow. */
+const fields = html`
+    <span class="page-colour"></span>
+    <hmi-input data-edge="hmi-input" data-edge-part="base"></hmi-input>
+    <hmi-textarea data-edge="hmi-textarea" data-edge-part="base"></hmi-textarea>
+    <hmi-number-input data-edge="hmi-number-input" data-edge-part="base"></hmi-number-input>
+    <hmi-multi-input data-edge="hmi-multi-input" data-edge-part="cell"></hmi-multi-input>
+    <hmi-select data-edge="hmi-select" data-edge-part="base"></hmi-select>
+    <hmi-combobox data-edge="hmi-combobox" data-edge-part="base"></hmi-combobox>
+    <hmi-date-picker data-edge="hmi-date-picker" data-edge-part="base"></hmi-date-picker>
+    <hmi-color-picker data-edge="hmi-color-picker" data-edge-part="base"></hmi-color-picker>
+    <hmi-file-upload data-edge="hmi-file-upload" data-edge-part="zone"></hmi-file-upload>
 `;
 
 const fixtureCss = `
@@ -214,7 +217,7 @@ const fixtureCss = `
     #themes.hide-text [data-t] { visibility: hidden; }
     #themes.hide-all { visibility: hidden; }
     #backdrop { position: fixed; inset: 0; pointer-events: none; }
-    #themes .page-colour { background: var(--background); }
+    #fields .page-colour { background: var(--background); }
 `;
 
 /* An sRGB colour as the page paints it, read back through a canvas, which
@@ -398,7 +401,7 @@ beforeAll(async () => {
     await Promise.all(
         [
             ...root.querySelectorAll(
-                'hmi-card, hmi-text, hmi-heading, hmi-link, hmi-button, hmi-input, hmi-stat, hmi-meter, hmi-progress, [data-edge]',
+                'hmi-card, hmi-text, hmi-heading, hmi-link, hmi-button, hmi-input, hmi-stat, hmi-meter, hmi-progress',
             ),
         ].map(
             (el) =>
@@ -516,6 +519,23 @@ describe('bars in an ink card reach 3:1 against their track', () => {
    WCAG 1.4.11, in each colour and scheme. In solid the page is
    --background; the structures change no colour. */
 describe('field edges reach 3:1 against the page', () => {
+    const host = document.createElement('div');
+    host.id = 'fields';
+
+    beforeAll(async () => {
+        document.body.append(host);
+        render(fields, host);
+        await Promise.all(
+            [...host.querySelectorAll('[data-edge]')].map(
+                (el) =>
+                    (el as HTMLElement & { updateComplete: Promise<unknown> })
+                        .updateComplete,
+            ),
+        );
+    });
+
+    afterAll(() => host.remove());
+
     for (const scheme of schemes) {
         it(scheme, async () => {
             await cdp().send('Emulation.setEmulatedMedia', {
@@ -529,10 +549,10 @@ describe('field edges reach 3:1 against the page', () => {
                 html.setAttribute('data-theme', colour);
                 await frame();
                 const pageColour = getComputedStyle(
-                    root.querySelector('.page-colour') as Element,
+                    host.querySelector('.page-colour') as Element,
                 ).backgroundColor;
                 const [pr, pg, pb] = rgba(pageColour);
-                for (const field of root.querySelectorAll<HTMLElement>(
+                for (const field of host.querySelectorAll<HTMLElement>(
                     '[data-edge]',
                 )) {
                     const box = field.shadowRoot?.querySelector(
