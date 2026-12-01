@@ -19,6 +19,10 @@ type Args = Pick<
 
 const types = ['text', 'email', 'url', 'tel', 'search', 'password'] as const;
 
+/* Sizes in multiples of --hmi-base, as the elements size themselves. */
+const space = (n: number) => `calc(var(--hmi-base, 8px) * ${n})`;
+const column = `display: flex; flex-direction: column; gap: ${space(2)}; width: ${space(44)}; max-width: 100%`;
+
 const searchIcon = html`<svg slot="left-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="7" cy="7" r="4.5" /><path d="M10.5 10.5L14 14" /></svg>`;
 
 const meta = {
@@ -46,7 +50,7 @@ const meta = {
     },
     render: (args) =>
         html`<hmi-input
-            style="width: 22rem; max-width: 100%"
+            style="width: ${space(44)}; max-width: 100%"
             label=${args.label}
             hint=${ifDefined(args.hint)}
             error=${ifDefined(args.error)}
@@ -61,7 +65,7 @@ const meta = {
         docs: {
             description: {
                 component:
-                    'React: `import { Input } from \'@ninoverse/hmi-components/react/input\'` — `<Input name="email" label="Email" value={email} onInput={(e) => setEmail(e.detail.value)} />`. `onInput` is the per-keystroke callback (v5\'s `onChange`) and gets the event, so read `e.detail.value`; `onChange` fires on commit. `error` is the message text, not a boolean. A native form control: `name` and `value` reach `FormData`.',
+                    'React: `import { Input } from \'@ninoverse/hmi-components/react/input\'` — `<Input name="email" label="Email" value={email} onInput={(e) => setEmail(e.detail.value)} />`. `onInput` is the per-keystroke callback (v5\'s `onChange`) and gets the event, so read `e.detail.value`; `onChange` fires on commit. `error` is the message text, not a boolean. A native form control: `name` and `value` reach `FormData`, and Enter submits the form. Named by `label`, or by `aria-label`, `aria-labelledby` or a `<label>` on the page.',
             },
         },
     },
@@ -100,23 +104,37 @@ export const Readonly: Story = {
 export const WithIcon: Story = {
     args: { label: 'Search', placeholder: 'Search…' },
     render: (args) =>
-        html`<hmi-input style="width: 22rem" label=${args.label} placeholder=${ifDefined(args.placeholder)}>
+        html`<hmi-input style="width: ${space(44)}; max-width: 100%" label=${args.label} placeholder=${ifDefined(args.placeholder)}>
             ${searchIcon}
         </hmi-input>`,
 };
 
 export const Types: Story = {
     render: () =>
-        html`<div style="display: flex; flex-direction: column; gap: 1rem; width: 22rem">
+        html`<div style=${column}>
             ${types.map((type) => html`<hmi-input type=${type} label=${type} placeholder=${type}></hmi-input>`)}
         </div>`,
 };
 
-/** In a form: values reach FormData, `required` blocks the submit, reset restores. */
+/** Named as a native field: by `aria-label` or `aria-labelledby` on the host, or by a `<label>` on the page. */
+export const NamedByThePage: Story = {
+    render: () =>
+        html`<div style=${column}>
+            <hmi-input aria-label="Search the catalogue" placeholder="Search…">${searchIcon}</hmi-input>
+            <label for="story-postcode">Postcode</label>
+            <hmi-input id="story-postcode"></hmi-input>
+        </div>`,
+};
+
+/**
+ * In a form: values reach FormData, and Enter in a field submits through the
+ * form's first submit button. A failed submit draws the empty required fields as
+ * invalid until they are filled; reset restores the values and clears it.
+ */
 export const InAForm: Story = {
     render: () =>
         html`<form
-            style="display: flex; flex-direction: column; gap: 1rem; width: 22rem"
+            style=${column}
             @submit=${(e: SubmitEvent) => {
                 e.preventDefault();
                 console.log(
@@ -128,7 +146,7 @@ export const InAForm: Story = {
         >
             <hmi-input name="name" label="Name" value="Ada" required></hmi-input>
             <hmi-input name="email" type="email" label="Email" required></hmi-input>
-            <div style="display: flex; gap: 0.5rem">
+            <div style="display: flex; gap: ${space(1)}">
                 <button type="submit">Submit</button>
                 <button type="reset">Reset</button>
             </div>

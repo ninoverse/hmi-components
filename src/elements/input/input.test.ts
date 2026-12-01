@@ -2,6 +2,8 @@ import { html, render } from 'lit';
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, describe, expect, it } from 'vitest';
+import { cdp } from 'vitest/browser';
+import '../button/button.js';
 import './input.js';
 import type { HmiInput, InputValueDetail } from './input.js';
 import { Input } from './input.react.js';
@@ -31,6 +33,51 @@ async function type(el: HmiInput, value: string): Promise<void> {
 
 function commit(el: HmiInput): void {
     field(el).dispatchEvent(new Event('change', { bubbles: true }));
+}
+
+/** Enter in the field, as a keyboard sends it. */
+function enter(el: HmiInput): void {
+    field(el).dispatchEvent(
+        new KeyboardEvent('keydown', {
+            key: 'Enter',
+            bubbles: true,
+            composed: true,
+            cancelable: true,
+        }),
+    );
+}
+
+async function mount(template: ReturnType<typeof html>): Promise<HTMLElement> {
+    const host = document.createElement('div');
+    document.body.append(host);
+    render(template, host);
+    for (const el of host.querySelectorAll<HmiInput>('hmi-input')) {
+        await el.updateComplete;
+    }
+    return host;
+}
+
+/** The submissions of a form, prevented so the page stays. */
+function submissions(form: HTMLFormElement): (string | null)[] {
+    const log: (string | null)[] = [];
+    form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        log.push(event.submitter?.id ?? null);
+    });
+    return log;
+}
+
+async function withMedia(
+    features: { name: string; value: string }[],
+    check: () => void | Promise<void>,
+) {
+    const session = cdp();
+    await session.send('Emulation.setEmulatedMedia', { features });
+    try {
+        await check();
+    } finally {
+        await session.send('Emulation.setEmulatedMedia', { features: [] });
+    }
 }
 
 afterEach(() => {
@@ -326,7 +373,7 @@ describe('hmi-input', () => {
         const message = part(el, 'error');
         expect(message.textContent?.trim()).toBe('Already taken');
         expect(message.getAttribute('role')).toBe('alert');
-        expect(field(el).getAttribute('aria-describedby')).toBe('error');
+        expect(field(el).ariaDescribedByElements).toEqual([message]);
         el.error = '';
         await el.updateComplete;
         expect(el.validity.valid).toBe(true);
@@ -351,7 +398,7 @@ describe('hmi-input', () => {
             html`<hmi-input hint="As on documents"></hmi-input>`,
         );
         expect(part(el, 'hint').textContent?.trim()).toBe('As on documents');
-        expect(field(el).getAttribute('aria-describedby')).toBe('hint');
+        expect(field(el).ariaDescribedByElements).toEqual([part(el, 'hint')]);
         el.error = 'Required';
         await el.updateComplete;
         expect(el.shadowRoot?.querySelector('[part~="hint"]')).toBeNull();
@@ -362,7 +409,7 @@ describe('hmi-input', () => {
         const el = await fixture(html`<hmi-input></hmi-input>`);
         expect(el.shadowRoot?.querySelector('[part~="label"]')).toBeNull();
         expect(el.shadowRoot?.querySelector('[part~="hint"]')).toBeNull();
-        expect(field(el).hasAttribute('aria-describedby')).toBe(false);
+        expect(field(el).ariaDescribedByElements).toBeNull();
     });
 
     it('is labelled by a label outside the element', async () => {
@@ -421,6 +468,238 @@ describe('hmi-input', () => {
         el.style.setProperty('--state-disabled-opacity', '0.4');
         await el.updateComplete;
         expect(getComputedStyle(part(el, 'base')).opacity).toBe('0.4');
+    });
+
+    /* IN1 */
+    it('is named and described by ARIA on the host', async () => {
+        const host = await mount(
+            html`<span id="in1-name">Country</span
+                ><span id="in1-help">Sent by SMS</span>
+                <hmi-input id="by-label" aria-label="Email address"></hmi-input>
+                <hmi-input id="by-ref" aria-labelledby="in1-name"></hmi-input>
+                <hmi-input
+                    id="described"
+                    label="Code"
+                    hint="Six digits"
+                    aria-describedby="in1-help"
+                    aria-description="Optional"
+                ></hmi-input>`,
+        );
+        const get = (id: string) =>
+            host.querySelector<HmiInput>(`#${id}`) as HmiInput;
+        expect(field(get('by-label')).getAttribute('aria-label')).toBe(
+            'Email address',
+        );
+        expect(field(get('by-ref')).ariaLabelledByElements).toEqual([
+            host.querySelector('#in1-name'),
+        ]);
+        const described = get('described');
+        expect(field(described).ariaDescribedByElements).toEqual([
+            part(described, 'hint'),
+            host.querySelector('#in1-help'),
+        ]);
+        expect(field(described).getAttribute('aria-description')).toBe(
+            'Optional',
+        );
+        described.removeAttribute('aria-describedby');
+        await new Promise((resolve) => setTimeout(resolve));
+        await described.updateComplete;
+        expect(field(described).ariaDescribedByElements).toEqual([
+            part(described, 'hint'),
+        ]);
+    });
+
+    /* IN1 */
+    it('is named by a label on the page when it has no label of its own', async () => {
+        const host = await mount(
+            html`<label for="in1-for">Postcode</label
+                ><hmi-input id="in1-for"></hmi-input>
+                <label id="wrap">City <hmi-input id="in1-wrap"></hmi-input></label>
+                <label for="in1-own">Ignored</label
+                ><hmi-input id="in1-own" label="Own"></hmi-input>`,
+        );
+        const get = (id: string) =>
+            host.querySelector<HmiInput>(`#${id}`) as HmiInput;
+        expect(field(get('in1-for')).ariaLabelledByElements).toEqual([
+            host.querySelector('label[for="in1-for"]'),
+        ]);
+        expect(field(get('in1-wrap')).ariaLabelledByElements).toEqual([
+            host.querySelector('#wrap'),
+        ]);
+        expect(field(get('in1-own')).ariaLabelledByElements).toBeNull();
+    });
+
+    /* IN2 */
+    it('submits a form of one field on Enter', async () => {
+        const host = await mount(
+            html`<form><hmi-input name="q" value="hats"></hmi-input></form>`,
+        );
+        const log = submissions(host.querySelector('form') as HTMLFormElement);
+        enter(host.querySelector('hmi-input') as HmiInput);
+        expect(log).toEqual([null]);
+    });
+
+    /* IN2 */
+    it('submits on Enter through the first submit button, unless it is disabled', async () => {
+        const host = await mount(
+            html`<form id="a">
+                    <hmi-input name="a"></hmi-input><hmi-input name="b"></hmi-input>
+                    <button id="go">Go</button><button id="later">Later</button>
+                </form>
+                <form id="b">
+                    <hmi-input name="a"></hmi-input><button disabled>Go</button>
+                </form>
+                <form id="c">
+                    <hmi-input name="a"></hmi-input><hmi-input name="b"></hmi-input>
+                </form>`,
+        );
+        const logs = ['a', 'b', 'c'].map((id) =>
+            submissions(host.querySelector(`#${id}`) as HTMLFormElement),
+        );
+        for (const id of ['a', 'b', 'c']) {
+            enter(host.querySelector(`#${id} hmi-input`) as HmiInput);
+        }
+        expect(logs).toEqual([['go'], [], []]);
+    });
+
+    /* IN2 */
+    it('leaves Enter to an hmi-button submit, so the form submits once', async () => {
+        const host = await mount(
+            html`<form>
+                <hmi-input name="a"></hmi-input>
+                <hmi-button type="submit">Go</hmi-button>
+            </form>`,
+        );
+        const form = host.querySelector('form') as HTMLFormElement;
+        await (
+            host.querySelector('hmi-button') as HTMLElement & {
+                updateComplete: Promise<unknown>;
+            }
+        ).updateComplete;
+        await new Promise((resolve) => setTimeout(resolve));
+        const log = submissions(form);
+        enter(host.querySelector('hmi-input') as HmiInput);
+        await new Promise((resolve) => setTimeout(resolve));
+        expect(log).toHaveLength(1);
+    });
+
+    /* IN3 */
+    it('draws the focus ring as an outline on the box', async () => {
+        const el = await fixture(html`<hmi-input></hmi-input>`);
+        el.style.setProperty('--ring', 'rgb(7, 8, 9)');
+        field(el).focus();
+        const box = getComputedStyle(part(el, 'base'));
+        expect(box.outlineStyle).toBe('solid');
+        expect(box.outlineColor).toBe('rgb(7, 8, 9)');
+        expect(box.boxShadow).toBe('none');
+    });
+
+    /* IN5 */
+    it('fits a grid cell narrower than the native field', async () => {
+        const host = await mount(
+            html`<div style="display: grid; grid-template-columns: 1fr 1fr; width: 240px">
+                <hmi-input value="Ada"></hmi-input><hmi-input value="Lovelace"></hmi-input>
+            </div>`,
+        );
+        for (const el of host.querySelectorAll<HmiInput>('hmi-input')) {
+            expect(el.getBoundingClientRect().width).toBe(120);
+            expect(part(el, 'base').getBoundingClientRect().width).toBe(120);
+        }
+    });
+
+    /* IN6 */
+    it('dims a disabled field that has an error', async () => {
+        const el = await fixture(
+            html`<hmi-input disabled error="Too short"></hmi-input>`,
+        );
+        el.style.setProperty('--state-disabled-opacity', '0.4');
+        el.style.setProperty('--error', 'rgb(1, 2, 3)');
+        await el.updateComplete;
+        const box = getComputedStyle(part(el, 'base'));
+        expect(box.opacity).toBe('0.4');
+        expect(box.borderTopColor).toBe('rgb(1, 2, 3)');
+    });
+
+    /* IN7 */
+    it('mutes a read-only field', async () => {
+        const el = await fixture(html`<hmi-input readonly></hmi-input>`);
+        el.style.setProperty('--surface-container', 'rgb(4, 5, 6)');
+        expect(getComputedStyle(part(el, 'base')).backgroundColor).toBe(
+            'rgb(4, 5, 6)',
+        );
+    });
+
+    /* IN8 */
+    it('reads and draws invalid after a failed submit until its value is valid', async () => {
+        const host = await mount(
+            html`<form><hmi-input name="email" type="email" required></hmi-input></form>`,
+        );
+        const el = host.querySelector('hmi-input') as HmiInput;
+        const form = host.querySelector('form') as HTMLFormElement;
+        el.style.setProperty('--error', 'rgb(1, 2, 3)');
+        expect(field(el).hasAttribute('aria-invalid')).toBe(false);
+        form.requestSubmit();
+        await el.updateComplete;
+        expect(field(el).getAttribute('aria-invalid')).toBe('true');
+        expect(getComputedStyle(part(el, 'base')).borderTopColor).toBe(
+            'rgb(1, 2, 3)',
+        );
+        expect(el.matches(':state(user-invalid)')).toBe(true);
+        await type(el, 'nope');
+        expect(field(el).getAttribute('aria-invalid')).toBe('true');
+        await type(el, 'a@b.co');
+        expect(field(el).hasAttribute('aria-invalid')).toBe(false);
+        expect(el.matches(':state(user-invalid)')).toBe(false);
+        await type(el, '');
+        commit(el);
+        await el.updateComplete;
+        expect(field(el).getAttribute('aria-invalid')).toBe('true');
+        form.reset();
+        await el.updateComplete;
+        expect(field(el).hasAttribute('aria-invalid')).toBe(false);
+    });
+
+    /* IN9 */
+    it('renders a type outside its six as text', async () => {
+        const el = await fixture(
+            html`<hmi-input type=${'checkbox' as 'text'}></hmi-input>`,
+        );
+        expect(field(el).type).toBe('text');
+        el.type = 'number' as 'text';
+        await el.updateComplete;
+        expect(field(el).type).toBe('text');
+        el.type = 'url';
+        await el.updateComplete;
+        expect(field(el).type).toBe('url');
+    });
+
+    /* IN10 */
+    it('stops its transitions under reduced motion', async () => {
+        const el = await fixture(html`<hmi-input></hmi-input>`);
+        await withMedia(
+            [{ name: 'prefers-reduced-motion', value: 'reduce' }],
+            () => {
+                expect(
+                    getComputedStyle(part(el, 'base')).transitionProperty,
+                ).toBe('none');
+            },
+        );
+    });
+
+    /* IN11 */
+    it('selects text as a native field does', async () => {
+        const el = await fixture(
+            html`<hmi-input value="Lovelace"></hmi-input>`,
+        );
+        el.focus();
+        el.select();
+        expect([el.selectionStart, el.selectionEnd]).toEqual([0, 8]);
+        el.setSelectionRange(2, 4);
+        expect([field(el).selectionStart, field(el).selectionEnd]).toEqual([
+            2, 4,
+        ]);
+        el.selectionStart = 1;
+        expect(el.selectionStart).toBe(1);
     });
 
     it('mounts through the React wrapper', async () => {

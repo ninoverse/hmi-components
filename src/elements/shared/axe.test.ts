@@ -211,6 +211,27 @@ const cases: ReadonlyArray<{ name: string; template: TemplateResult }> = [
         >`,
     },
     {
+        name: 'hmi-input with a label, a hint, an error, and read-only',
+        template: html`<hmi-input
+                label="Email"
+                type="email"
+                hint="Your work address"
+                required
+            ></hmi-input
+            ><hmi-input label="Code" value="12" error="Six digits"></hmi-input
+            ><hmi-input label="Plan" value="Team" readonly></hmi-input
+            ><hmi-input label="Seat" value="4" disabled></hmi-input>`,
+    },
+    {
+        name: 'hmi-input named by the host ARIA or by a label on the page',
+        template: html`<hmi-input aria-label="Search"></hmi-input
+            ><span id="axe-country">Country</span
+            ><hmi-input aria-labelledby="axe-country"></hmi-input
+            ><label for="axe-postcode">Postcode</label
+            ><hmi-input id="axe-postcode"></hmi-input
+            ><label>City <hmi-input></hmi-input></label>`,
+    },
+    {
         name: 'hmi-kbd',
         template: html`<p>
             Press

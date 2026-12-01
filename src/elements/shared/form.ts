@@ -93,13 +93,13 @@ export abstract class HmiFormField extends LitElement {
     /** The control must have a value for the form to be valid. @default false */
     @property({ type: Boolean, reflect: true }) accessor required = false;
 
-    /** Text shown above the control. */
+    /** Text shown above the control. @default '' */
     @property() accessor label = '';
 
-    /** Helper text shown below the control; hidden while `error` is set. */
+    /** Helper text shown below the control; hidden while `error` is set. @default '' */
     @property() accessor hint = '';
 
-    /** Error message shown below the control. Setting it makes the control invalid. */
+    /** Error message shown below the control. Setting it makes the control invalid. @default '' */
     @property() accessor error = '';
 
     protected readonly internals = this.attachInternals();

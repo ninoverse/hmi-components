@@ -13080,7 +13080,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Single-line text field with a label, a hint or error message, and optional\nleading and trailing icons. A native form control: `name` plus `value` reach\n`FormData`, `form.reset()` restores the initial value, `required`, `pattern`,\n`minlength` and `type` use the browser's own validation, and a non-empty\n`error` marks it invalid with that message.\n\n`hmi-input` fires on every keystroke and `hmi-change` when the value is\ncommitted (blur, or Enter), both with `{ value }`. The element owns its value:\nto veto a change, set `value` back from a listener. The `value` attribute is\nthe initial value, and `defaultValue` (when set) is what a reset restores.\n\n`aria-*` on the host does not name the inner input, so name it with `label`.\n`type=\"number\"` belongs to `hmi-number-input`.",
+          "description": "Single-line text field with a label, a hint or error message, and optional\nleading and trailing icons. A native form control: `name` plus `value` reach\n`FormData`, `form.reset()` restores the initial value, `required`, `pattern`,\n`minlength` and `type` use the browser's own validation, and a non-empty\n`error` marks it invalid with that message. Enter submits the form as in a\nnative field: through its first submit button, or, with none, when the form\nhas no other text field.\n\n`hmi-input` fires on every keystroke and `hmi-change` when the value is\ncommitted (blur, or Enter), both with `{ value }`. The element owns its value:\nto veto a change, set `value` back from a listener. The `value` attribute is\nthe initial value, and `defaultValue` (when set) is what a reset restores.\n\nThe field is named by `label`, or as a native field is: by `aria-label` or\n`aria-labelledby` on the host, which win over `label`, or by a `<label for>`\nnaming the host or a `<label>` around it. `aria-describedby` and\n`aria-description` on the host describe it, after the hint or error.\nID references resolve in the host's own document or shadow root.\n\nOnce the browser's own rules fail after a submit, a validity check or a\ncommitted value, the field reads and draws as invalid, as a native field's\n`:user-invalid`, until its value is valid or the form resets. The browser\nshows its message on submit; `error` shows the page's own. The host matches\n`:state(user-invalid)` while the field draws as invalid.\n\n`type` is one of the six text types; any other value renders `text`, since\n`hmi-number-input` and `hmi-date-picker` own numbers and dates. `select()`,\n`setSelectionRange()`, `selectionStart` and `selectionEnd` act on the text as\non a native field.",
           "name": "HmiInput",
           "cssParts": [
             {
@@ -13150,7 +13150,8 @@
               "type": {
                 "text": "| string\n        | undefined"
               },
-              "description": "Initial value, and what `form.reset()` restores. Defaults to the value at first render.",
+              "description": "Initial value, and what `form.reset()` restores; unset, the value at first render.",
+              "default": "undefined",
               "attribute": "default-value"
             },
             {
@@ -13160,7 +13161,7 @@
                 "text": "InputType"
               },
               "default": "'text'",
-              "description": "Native input type.",
+              "description": "Native input type; any other value renders `text`.",
               "attribute": "type",
               "reflects": true
             },
@@ -13171,6 +13172,7 @@
                 "text": "string | undefined"
               },
               "description": "Hint shown while the field is empty.",
+              "default": "undefined",
               "attribute": "placeholder"
             },
             {
@@ -13191,6 +13193,7 @@
                 "text": "string | undefined"
               },
               "description": "Browser autofill hint, such as `email` or `one-time-code`.",
+              "default": "undefined",
               "attribute": "autocomplete"
             },
             {
@@ -13200,6 +13203,7 @@
                 "text": "number | undefined"
               },
               "description": "Shortest valid value, in characters.",
+              "default": "undefined",
               "attribute": "minlength"
             },
             {
@@ -13209,6 +13213,7 @@
                 "text": "number | undefined"
               },
               "description": "Longest value, in characters.",
+              "default": "undefined",
               "attribute": "maxlength"
             },
             {
@@ -13218,6 +13223,7 @@
                 "text": "string | undefined"
               },
               "description": "Regular expression the value must match.",
+              "default": "undefined",
               "attribute": "pattern"
             },
             {
@@ -13227,6 +13233,7 @@
                 "text": "string | undefined"
               },
               "description": "Virtual keyboard hint, such as `numeric` or `email`.",
+              "default": "undefined",
               "attribute": "inputmode"
             },
             {
@@ -13239,12 +13246,108 @@
             },
             {
               "kind": "field",
+              "name": "userInvalid",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "#aria",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new HostAriaController( this, () => this.field, () => ({ 'aria-describedby': this.#own(this.describedBy), /* A <label for> naming the host, or one around it, labels the host; it names the field when nothing else does, as natively. */ 'aria-labelledby': this.label || this.hasAttribute('aria-label') || this.hasAttribute('aria-labelledby') ? [] : [...this.internals.labels].filter( (el): el is Element => el instanceof Element, ), }), )"
+            },
+            {
+              "kind": "field",
               "name": "#initialValue",
               "privacy": "private",
               "type": {
                 "text": "string"
               },
               "default": "''"
+            },
+            {
+              "kind": "method",
+              "name": "#own",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "Element[]"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "id",
+                  "type": {
+                    "text": "string | undefined"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "field",
+              "name": "#onInvalid",
+              "privacy": "private"
+            },
+            {
+              "kind": "method",
+              "name": "select",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Selects the whole text, as a native field's `select()`."
+            },
+            {
+              "kind": "method",
+              "name": "setSelectionRange",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "start",
+                  "type": {
+                    "text": "number | null"
+                  }
+                },
+                {
+                  "name": "end",
+                  "type": {
+                    "text": "number | null"
+                  }
+                },
+                {
+                  "name": "direction",
+                  "optional": true,
+                  "type": {
+                    "text": "'forward' | 'backward' | 'none'"
+                  }
+                }
+              ],
+              "description": "Selects a range of the text, as a native field's `setSelectionRange()`."
+            },
+            {
+              "kind": "field",
+              "name": "selectionStart",
+              "type": {
+                "text": "number | null"
+              },
+              "description": "Where the selection starts in the text; `null` for types without one."
+            },
+            {
+              "kind": "field",
+              "name": "selectionEnd",
+              "type": {
+                "text": "number | null"
+              },
+              "description": "Where the selection ends in the text; `null` for types without one."
             },
             {
               "kind": "field",
@@ -13341,6 +13444,24 @@
               }
             },
             {
+              "kind": "method",
+              "name": "#onKeydown",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "KeyboardEvent"
+                  }
+                }
+              ]
+            },
+            {
               "kind": "field",
               "name": "inputType",
               "type": {
@@ -13349,6 +13470,20 @@
               "privacy": "protected",
               "description": "The type of the native input; a subclass overrides it to fix or toggle it.",
               "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "invalid",
+              "type": {
+                "text": "'true' | undefined"
+              },
+              "privacy": "protected",
+              "description": "`aria-invalid` for the control.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
             },
             {
               "kind": "method",
@@ -13593,20 +13728,6 @@
             },
             {
               "kind": "field",
-              "name": "invalid",
-              "type": {
-                "text": "'true' | undefined"
-              },
-              "privacy": "protected",
-              "description": "`aria-invalid` for the control.",
-              "readonly": true,
-              "inheritedFrom": {
-                "name": "HmiFormField",
-                "module": "src/elements/shared/form.ts"
-              }
-            },
-            {
-              "kind": "field",
               "name": "form",
               "type": {
                 "text": "HTMLFormElement | null"
@@ -13768,7 +13889,8 @@
               "type": {
                 "text": "| string\n        | undefined"
               },
-              "description": "Initial value, and what `form.reset()` restores. Defaults to the value at first render.",
+              "description": "Initial value, and what `form.reset()` restores; unset, the value at first render.",
+              "default": "undefined",
               "fieldName": "defaultValue"
             },
             {
@@ -13777,7 +13899,7 @@
                 "text": "InputType"
               },
               "default": "'text'",
-              "description": "Native input type.",
+              "description": "Native input type; any other value renders `text`.",
               "fieldName": "type"
             },
             {
@@ -13786,6 +13908,7 @@
                 "text": "string | undefined"
               },
               "description": "Hint shown while the field is empty.",
+              "default": "undefined",
               "fieldName": "placeholder"
             },
             {
@@ -13803,6 +13926,7 @@
                 "text": "string | undefined"
               },
               "description": "Browser autofill hint, such as `email` or `one-time-code`.",
+              "default": "undefined",
               "fieldName": "autocomplete"
             },
             {
@@ -13811,6 +13935,7 @@
                 "text": "number | undefined"
               },
               "description": "Shortest valid value, in characters.",
+              "default": "undefined",
               "fieldName": "minlength"
             },
             {
@@ -13819,6 +13944,7 @@
                 "text": "number | undefined"
               },
               "description": "Longest value, in characters.",
+              "default": "undefined",
               "fieldName": "maxlength"
             },
             {
@@ -13827,6 +13953,7 @@
                 "text": "string | undefined"
               },
               "description": "Regular expression the value must match.",
+              "default": "undefined",
               "fieldName": "pattern"
             },
             {
@@ -13835,6 +13962,7 @@
                 "text": "string | undefined"
               },
               "description": "Virtual keyboard hint, such as `numeric` or `email`.",
+              "default": "undefined",
               "fieldName": "inputmode"
             },
             {
@@ -18639,7 +18767,8 @@
               "type": {
                 "text": "| string\n        | undefined"
               },
-              "description": "Initial value, and what `form.reset()` restores. Defaults to the value at first render.",
+              "description": "Initial value, and what `form.reset()` restores; unset, the value at first render.",
+              "default": "undefined",
               "attribute": "default-value",
               "inheritedFrom": {
                 "name": "HmiInput",
@@ -18653,7 +18782,7 @@
                 "text": "InputType"
               },
               "default": "'text'",
-              "description": "Native input type.",
+              "description": "Native input type; any other value renders `text`.",
               "attribute": "type",
               "reflects": true,
               "inheritedFrom": {
@@ -18668,6 +18797,7 @@
                 "text": "string | undefined"
               },
               "description": "Hint shown while the field is empty.",
+              "default": "undefined",
               "attribute": "placeholder",
               "inheritedFrom": {
                 "name": "HmiInput",
@@ -18696,6 +18826,7 @@
                 "text": "string | undefined"
               },
               "description": "Browser autofill hint, such as `email` or `one-time-code`.",
+              "default": "undefined",
               "attribute": "autocomplete",
               "inheritedFrom": {
                 "name": "HmiInput",
@@ -18709,6 +18840,7 @@
                 "text": "number | undefined"
               },
               "description": "Shortest valid value, in characters.",
+              "default": "undefined",
               "attribute": "minlength",
               "inheritedFrom": {
                 "name": "HmiInput",
@@ -18722,6 +18854,7 @@
                 "text": "number | undefined"
               },
               "description": "Longest value, in characters.",
+              "default": "undefined",
               "attribute": "maxlength",
               "inheritedFrom": {
                 "name": "HmiInput",
@@ -18735,6 +18868,7 @@
                 "text": "string | undefined"
               },
               "description": "Regular expression the value must match.",
+              "default": "undefined",
               "attribute": "pattern",
               "inheritedFrom": {
                 "name": "HmiInput",
@@ -18748,6 +18882,7 @@
                 "text": "string | undefined"
               },
               "description": "Virtual keyboard hint, such as `numeric` or `email`.",
+              "default": "undefined",
               "attribute": "inputmode",
               "inheritedFrom": {
                 "name": "HmiInput",
@@ -18768,12 +18903,140 @@
             },
             {
               "kind": "field",
+              "name": "userInvalid",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false",
+              "inheritedFrom": {
+                "name": "HmiInput",
+                "module": "src/elements/input/input.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#aria",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new HostAriaController( this, () => this.field, () => ({ 'aria-describedby': this.#own(this.describedBy), /* A <label for> naming the host, or one around it, labels the host; it names the field when nothing else does, as natively. */ 'aria-labelledby': this.label || this.hasAttribute('aria-label') || this.hasAttribute('aria-labelledby') ? [] : [...this.internals.labels].filter( (el): el is Element => el instanceof Element, ), }), )",
+              "inheritedFrom": {
+                "name": "HmiInput",
+                "module": "src/elements/input/input.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "#initialValue",
               "privacy": "private",
               "type": {
                 "text": "string"
               },
               "default": "''",
+              "inheritedFrom": {
+                "name": "HmiInput",
+                "module": "src/elements/input/input.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#own",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "Element[]"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "id",
+                  "type": {
+                    "text": "string | undefined"
+                  }
+                }
+              ],
+              "inheritedFrom": {
+                "name": "HmiInput",
+                "module": "src/elements/input/input.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#onInvalid",
+              "privacy": "private",
+              "inheritedFrom": {
+                "name": "HmiInput",
+                "module": "src/elements/input/input.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "select",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Selects the whole text, as a native field's `select()`.",
+              "inheritedFrom": {
+                "name": "HmiInput",
+                "module": "src/elements/input/input.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "setSelectionRange",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "start",
+                  "type": {
+                    "text": "number | null"
+                  }
+                },
+                {
+                  "name": "end",
+                  "type": {
+                    "text": "number | null"
+                  }
+                },
+                {
+                  "name": "direction",
+                  "optional": true,
+                  "type": {
+                    "text": "'forward' | 'backward' | 'none'"
+                  }
+                }
+              ],
+              "description": "Selects a range of the text, as a native field's `setSelectionRange()`.",
+              "inheritedFrom": {
+                "name": "HmiInput",
+                "module": "src/elements/input/input.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "selectionStart",
+              "type": {
+                "text": "number | null"
+              },
+              "description": "Where the selection starts in the text; `null` for types without one.",
+              "inheritedFrom": {
+                "name": "HmiInput",
+                "module": "src/elements/input/input.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "selectionEnd",
+              "type": {
+                "text": "number | null"
+              },
+              "description": "Where the selection ends in the text; `null` for types without one.",
               "inheritedFrom": {
                 "name": "HmiInput",
                 "module": "src/elements/input/input.ts"
@@ -18879,6 +19142,42 @@
               "inheritedFrom": {
                 "name": "HmiInput",
                 "module": "src/elements/input/input.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#onKeydown",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "KeyboardEvent"
+                  }
+                }
+              ],
+              "inheritedFrom": {
+                "name": "HmiInput",
+                "module": "src/elements/input/input.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "invalid",
+              "type": {
+                "text": "'true' | undefined"
+              },
+              "privacy": "protected",
+              "description": "`aria-invalid` for the control.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
               }
             },
             {
@@ -19117,20 +19416,6 @@
             },
             {
               "kind": "field",
-              "name": "invalid",
-              "type": {
-                "text": "'true' | undefined"
-              },
-              "privacy": "protected",
-              "description": "`aria-invalid` for the control.",
-              "readonly": true,
-              "inheritedFrom": {
-                "name": "HmiFormField",
-                "module": "src/elements/shared/form.ts"
-              }
-            },
-            {
-              "kind": "field",
               "name": "form",
               "type": {
                 "text": "HTMLFormElement | null"
@@ -19322,7 +19607,8 @@
               "type": {
                 "text": "| string\n        | undefined"
               },
-              "description": "Initial value, and what `form.reset()` restores. Defaults to the value at first render.",
+              "description": "Initial value, and what `form.reset()` restores; unset, the value at first render.",
+              "default": "undefined",
               "fieldName": "defaultValue",
               "inheritedFrom": {
                 "name": "HmiInput",
@@ -19335,7 +19621,7 @@
                 "text": "InputType"
               },
               "default": "'text'",
-              "description": "Native input type.",
+              "description": "Native input type; any other value renders `text`.",
               "fieldName": "type",
               "inheritedFrom": {
                 "name": "HmiInput",
@@ -19348,6 +19634,7 @@
                 "text": "string | undefined"
               },
               "description": "Hint shown while the field is empty.",
+              "default": "undefined",
               "fieldName": "placeholder",
               "inheritedFrom": {
                 "name": "HmiInput",
@@ -19373,6 +19660,7 @@
                 "text": "string | undefined"
               },
               "description": "Browser autofill hint, such as `email` or `one-time-code`.",
+              "default": "undefined",
               "fieldName": "autocomplete",
               "inheritedFrom": {
                 "name": "HmiInput",
@@ -19385,6 +19673,7 @@
                 "text": "number | undefined"
               },
               "description": "Shortest valid value, in characters.",
+              "default": "undefined",
               "fieldName": "minlength",
               "inheritedFrom": {
                 "name": "HmiInput",
@@ -19397,6 +19686,7 @@
                 "text": "number | undefined"
               },
               "description": "Longest value, in characters.",
+              "default": "undefined",
               "fieldName": "maxlength",
               "inheritedFrom": {
                 "name": "HmiInput",
@@ -19409,6 +19699,7 @@
                 "text": "string | undefined"
               },
               "description": "Regular expression the value must match.",
+              "default": "undefined",
               "fieldName": "pattern",
               "inheritedFrom": {
                 "name": "HmiInput",
@@ -19421,6 +19712,7 @@
                 "text": "string | undefined"
               },
               "description": "Virtual keyboard hint, such as `numeric` or `email`.",
+              "default": "undefined",
               "fieldName": "inputmode",
               "inheritedFrom": {
                 "name": "HmiInput",
@@ -22406,8 +22698,8 @@
                 "text": "string | undefined"
               },
               "description": "Hint shown while the field is empty.",
-              "attribute": "placeholder",
               "default": "'Search…'",
+              "attribute": "placeholder",
               "inheritedFrom": {
                 "name": "HmiInput",
                 "module": "src/elements/input/input.ts"
@@ -22448,7 +22740,8 @@
               "type": {
                 "text": "| string\n        | undefined"
               },
-              "description": "Initial value, and what `form.reset()` restores. Defaults to the value at first render.",
+              "description": "Initial value, and what `form.reset()` restores; unset, the value at first render.",
+              "default": "undefined",
               "attribute": "default-value",
               "inheritedFrom": {
                 "name": "HmiInput",
@@ -22462,7 +22755,7 @@
                 "text": "InputType"
               },
               "default": "'text'",
-              "description": "Native input type.",
+              "description": "Native input type; any other value renders `text`.",
               "attribute": "type",
               "reflects": true,
               "inheritedFrom": {
@@ -22492,6 +22785,7 @@
                 "text": "string | undefined"
               },
               "description": "Browser autofill hint, such as `email` or `one-time-code`.",
+              "default": "undefined",
               "attribute": "autocomplete",
               "inheritedFrom": {
                 "name": "HmiInput",
@@ -22505,6 +22799,7 @@
                 "text": "number | undefined"
               },
               "description": "Shortest valid value, in characters.",
+              "default": "undefined",
               "attribute": "minlength",
               "inheritedFrom": {
                 "name": "HmiInput",
@@ -22518,6 +22813,7 @@
                 "text": "number | undefined"
               },
               "description": "Longest value, in characters.",
+              "default": "undefined",
               "attribute": "maxlength",
               "inheritedFrom": {
                 "name": "HmiInput",
@@ -22531,6 +22827,7 @@
                 "text": "string | undefined"
               },
               "description": "Regular expression the value must match.",
+              "default": "undefined",
               "attribute": "pattern",
               "inheritedFrom": {
                 "name": "HmiInput",
@@ -22544,6 +22841,7 @@
                 "text": "string | undefined"
               },
               "description": "Virtual keyboard hint, such as `numeric` or `email`.",
+              "default": "undefined",
               "attribute": "inputmode",
               "inheritedFrom": {
                 "name": "HmiInput",
@@ -22564,12 +22862,140 @@
             },
             {
               "kind": "field",
+              "name": "userInvalid",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false",
+              "inheritedFrom": {
+                "name": "HmiInput",
+                "module": "src/elements/input/input.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#aria",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new HostAriaController( this, () => this.field, () => ({ 'aria-describedby': this.#own(this.describedBy), /* A <label for> naming the host, or one around it, labels the host; it names the field when nothing else does, as natively. */ 'aria-labelledby': this.label || this.hasAttribute('aria-label') || this.hasAttribute('aria-labelledby') ? [] : [...this.internals.labels].filter( (el): el is Element => el instanceof Element, ), }), )",
+              "inheritedFrom": {
+                "name": "HmiInput",
+                "module": "src/elements/input/input.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "#initialValue",
               "privacy": "private",
               "type": {
                 "text": "string"
               },
               "default": "''",
+              "inheritedFrom": {
+                "name": "HmiInput",
+                "module": "src/elements/input/input.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#own",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "Element[]"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "id",
+                  "type": {
+                    "text": "string | undefined"
+                  }
+                }
+              ],
+              "inheritedFrom": {
+                "name": "HmiInput",
+                "module": "src/elements/input/input.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#onInvalid",
+              "privacy": "private",
+              "inheritedFrom": {
+                "name": "HmiInput",
+                "module": "src/elements/input/input.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "select",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Selects the whole text, as a native field's `select()`.",
+              "inheritedFrom": {
+                "name": "HmiInput",
+                "module": "src/elements/input/input.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "setSelectionRange",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "start",
+                  "type": {
+                    "text": "number | null"
+                  }
+                },
+                {
+                  "name": "end",
+                  "type": {
+                    "text": "number | null"
+                  }
+                },
+                {
+                  "name": "direction",
+                  "optional": true,
+                  "type": {
+                    "text": "'forward' | 'backward' | 'none'"
+                  }
+                }
+              ],
+              "description": "Selects a range of the text, as a native field's `setSelectionRange()`.",
+              "inheritedFrom": {
+                "name": "HmiInput",
+                "module": "src/elements/input/input.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "selectionStart",
+              "type": {
+                "text": "number | null"
+              },
+              "description": "Where the selection starts in the text; `null` for types without one.",
+              "inheritedFrom": {
+                "name": "HmiInput",
+                "module": "src/elements/input/input.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "selectionEnd",
+              "type": {
+                "text": "number | null"
+              },
+              "description": "Where the selection ends in the text; `null` for types without one.",
               "inheritedFrom": {
                 "name": "HmiInput",
                 "module": "src/elements/input/input.ts"
@@ -22675,6 +23101,42 @@
               "inheritedFrom": {
                 "name": "HmiInput",
                 "module": "src/elements/input/input.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#onKeydown",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "KeyboardEvent"
+                  }
+                }
+              ],
+              "inheritedFrom": {
+                "name": "HmiInput",
+                "module": "src/elements/input/input.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "invalid",
+              "type": {
+                "text": "'true' | undefined"
+              },
+              "privacy": "protected",
+              "description": "`aria-invalid` for the control.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
               }
             },
             {
@@ -22913,20 +23375,6 @@
             },
             {
               "kind": "field",
-              "name": "invalid",
-              "type": {
-                "text": "'true' | undefined"
-              },
-              "privacy": "protected",
-              "description": "`aria-invalid` for the control.",
-              "readonly": true,
-              "inheritedFrom": {
-                "name": "HmiFormField",
-                "module": "src/elements/shared/form.ts"
-              }
-            },
-            {
-              "kind": "field",
               "name": "form",
               "type": {
                 "text": "HTMLFormElement | null"
@@ -23106,7 +23554,8 @@
               "type": {
                 "text": "| string\n        | undefined"
               },
-              "description": "Initial value, and what `form.reset()` restores. Defaults to the value at first render.",
+              "description": "Initial value, and what `form.reset()` restores; unset, the value at first render.",
+              "default": "undefined",
               "fieldName": "defaultValue",
               "inheritedFrom": {
                 "name": "HmiInput",
@@ -23119,7 +23568,7 @@
                 "text": "InputType"
               },
               "default": "'text'",
-              "description": "Native input type.",
+              "description": "Native input type; any other value renders `text`.",
               "fieldName": "type",
               "inheritedFrom": {
                 "name": "HmiInput",
@@ -23132,6 +23581,7 @@
                 "text": "string | undefined"
               },
               "description": "Hint shown while the field is empty.",
+              "default": "undefined",
               "fieldName": "placeholder",
               "inheritedFrom": {
                 "name": "HmiInput",
@@ -23157,6 +23607,7 @@
                 "text": "string | undefined"
               },
               "description": "Browser autofill hint, such as `email` or `one-time-code`.",
+              "default": "undefined",
               "fieldName": "autocomplete",
               "inheritedFrom": {
                 "name": "HmiInput",
@@ -23169,6 +23620,7 @@
                 "text": "number | undefined"
               },
               "description": "Shortest valid value, in characters.",
+              "default": "undefined",
               "fieldName": "minlength",
               "inheritedFrom": {
                 "name": "HmiInput",
@@ -23181,6 +23633,7 @@
                 "text": "number | undefined"
               },
               "description": "Longest value, in characters.",
+              "default": "undefined",
               "fieldName": "maxlength",
               "inheritedFrom": {
                 "name": "HmiInput",
@@ -23193,6 +23646,7 @@
                 "text": "string | undefined"
               },
               "description": "Regular expression the value must match.",
+              "default": "undefined",
               "fieldName": "pattern",
               "inheritedFrom": {
                 "name": "HmiInput",
@@ -23205,6 +23659,7 @@
                 "text": "string | undefined"
               },
               "description": "Virtual keyboard hint, such as `numeric` or `email`.",
+              "default": "undefined",
               "fieldName": "inputmode",
               "inheritedFrom": {
                 "name": "HmiInput",
