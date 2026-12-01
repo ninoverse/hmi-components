@@ -139,7 +139,7 @@ export class HmiValueScaleSelector extends HmiFormField {
         this.internals.setFormValue(String(this.value));
         const anchor =
             this.shadowRoot?.querySelector<HTMLElement>('.base') ?? undefined;
-        if (this.error) {
+        if (this.hasError) {
             this.internals.setValidity(
                 { customError: true },
                 this.error,

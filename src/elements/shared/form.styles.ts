@@ -22,7 +22,7 @@ export const formStyles = css`
 
     .required {
         margin-inline-start: var(--space-1);
-        color: var(--error);
+        color: var(--on-panel-error, var(--error));
     }
 
     .message {

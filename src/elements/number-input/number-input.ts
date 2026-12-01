@@ -180,7 +180,7 @@ export class HmiNumberInput extends HmiFormField {
             ${this.renderLabel()}
             <div
                 part="base"
-                class=${this.error ? 'base invalid' : this.isDisabled ? 'base disabled' : 'base'}
+                class=${this.hasError ? 'base invalid' : this.isDisabled ? 'base disabled' : 'base'}
             >
                 <input
                     id="control"

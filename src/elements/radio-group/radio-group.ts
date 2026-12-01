@@ -92,7 +92,7 @@ export class HmiRadioGroup extends HmiFormField {
     /** Reports the chosen value, and a missing choice with the radio's own message, anchored on that radio. */
     protected override syncForm(): void {
         super.syncForm();
-        if (this.error) {
+        if (this.hasError) {
             this.internals.setValidity(
                 { customError: true },
                 this.error,

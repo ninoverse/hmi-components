@@ -306,7 +306,7 @@ export class HmiMultiInput extends HmiFormField {
                             : nothing
                     }<input
                             part="cell"
-                            class=${this.error ? 'cell invalid' : 'cell'}
+                            class=${this.hasError ? 'cell invalid' : 'cell'}
                             type=${this.mask ? 'password' : 'text'}
                             inputmode=${this.type === 'numeric' ? 'numeric' : 'text'}
                             autocomplete=${i === 0 ? this.autocomplete : 'off'}

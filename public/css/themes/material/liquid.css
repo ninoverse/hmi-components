@@ -97,6 +97,14 @@
         var(--inverse-primary) 35%,
         var(--inverse-on-surface)
     );
+    /* The streak lifts the top of the ink toward its pale text, so in light
+       the card's own mix of --error falls under 4.5:1 there: the error tone
+       leans further toward the card's text. */
+    --panel-ink-error: color-mix(
+        in oklab,
+        var(--error) 20%,
+        var(--inverse-on-surface)
+    );
 }
 
 @media (prefers-color-scheme: dark) {

@@ -119,7 +119,7 @@ export class HmiTextarea extends HmiFormField {
             <textarea
                 id="control"
                 part="base control"
-                class=${this.error ? 'control invalid' : 'control'}
+                class=${this.hasError ? 'control invalid' : 'control'}
                 .value=${live(this.value)}
                 placeholder=${ifDefined(this.placeholder)}
                 autocomplete=${ifDefined(this.autocomplete)}

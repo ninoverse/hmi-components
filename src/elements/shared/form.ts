@@ -99,7 +99,7 @@ export abstract class HmiFormField extends LitElement {
     /** Helper text shown below the control; hidden while `error` is set. @default '' */
     @property() accessor hint = '';
 
-    /** Error message shown below the control. Setting it makes the control invalid. @default '' */
+    /** Error message shown below the control. Text in it, not whitespace alone, makes the control invalid. @default '' */
     @property() accessor error = '';
 
     protected readonly internals = this.attachInternals();
@@ -150,13 +150,18 @@ export abstract class HmiFormField extends LitElement {
 
     /** The `id` of the hint or error element to point `aria-describedby` at. */
     protected get describedBy(): string | undefined {
-        if (this.error) return 'error';
+        if (this.hasError) return 'error';
         return this.hint ? 'hint' : undefined;
+    }
+
+    /** Whether `error` holds a message: whitespace alone, or a removed attribute, is none. */
+    protected get hasError(): boolean {
+        return Boolean(this.error?.trim());
     }
 
     /** `aria-invalid` for the control. */
     protected get invalid(): 'true' | undefined {
-        return this.error ? 'true' : undefined;
+        return this.hasError ? 'true' : undefined;
     }
 
     get form(): HTMLFormElement | null {
@@ -192,7 +197,11 @@ export abstract class HmiFormField extends LitElement {
         this.internals.setFormValue(
             coerceFormValue(this.formKind, this.formValue, this),
         );
-        syncValidity(this.internals, this.control, this.error);
+        syncValidity(
+            this.internals,
+            this.control,
+            this.hasError ? this.error : '',
+        );
     }
 
     override updated(changed: Map<PropertyKey, unknown>): void {
@@ -215,7 +224,7 @@ export abstract class HmiFormField extends LitElement {
 
     /** The error (as an alert) or, without one, the hint. */
     protected renderMessage(): TemplateResult | typeof nothing {
-        if (this.error) {
+        if (this.hasError) {
             return html`<div id="error" part="error" class="message error" role="alert">
                 ${this.error}
             </div>`;

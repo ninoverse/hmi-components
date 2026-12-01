@@ -185,7 +185,7 @@ export class HmiSelect extends HmiFormField {
     protected override syncForm(): void {
         this.internals.setFormValue(this.formValue);
         const anchor = this.trigger ?? undefined;
-        if (this.error) {
+        if (this.hasError) {
             this.internals.setValidity(
                 { customError: true },
                 this.error,
@@ -342,7 +342,7 @@ export class HmiSelect extends HmiFormField {
                     slot="trigger"
                     id="control"
                     part="base"
-                    class=${this.error ? 'base invalid' : 'base'}
+                    class=${this.hasError ? 'base invalid' : 'base'}
                     type="button"
                     aria-haspopup="menu"
                     aria-labelledby=${ifDefined(

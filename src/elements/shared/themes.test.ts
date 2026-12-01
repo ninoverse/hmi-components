@@ -36,7 +36,8 @@ import { renderLiquidFilter } from './panel.js';
    text roles, the translucent glass and liquid surfaces blended over the page
    (liquid's carries a gradient sheen and a refraction filter), and hmi-text
    in each tone, hmi-heading, hmi-link, hmi-button's ghost and link
-   variants and a form element's label, hint and error inside a card, the
+   variants and a form element's label, required marker, hint and error
+   inside a card, the
    primary tones of hmi-heading and hmi-text and hmi-text's error tone on the
    page, the panels and each card, and hmi-stat's text, its delta in each
    tone.
@@ -127,13 +128,15 @@ const card = (variant: string) => html`
     </hmi-card>
 `;
 
-/* A form element's label, hint and error, which every form element shares,
-   in a card. */
+/* A form element's error, label, required marker and hint, which every form
+   element shares, in a card. The error comes first, at the card's top, where
+   a material's sheen is brightest. */
 const formCard = (variant: string) => html`
     <hmi-card variant=${variant}>
-        <hmi-input label="Label" data-t="${variant} card form label" data-part="label"></hmi-input>
-        <hmi-input hint="Hint" data-t="${variant} card form hint" data-part="hint"></hmi-input>
         <hmi-input error="Error" data-t="${variant} card form error" data-part="error"></hmi-input>
+        <hmi-input label="Label" data-t="${variant} card form label" data-part="label"></hmi-input>
+        <hmi-input label="Label" required data-t="${variant} card form required" data-node=".required"></hmi-input>
+        <hmi-input hint="Hint" data-t="${variant} card form hint" data-part="hint"></hmi-input>
     </hmi-card>
 `;
 
@@ -220,11 +223,13 @@ function ratio(a: number, b: number): number {
     return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
 }
 
-/* The node that holds the text: the part `data-part` names in the element's
-   shadow root, such as a form element's label, or the element itself. */
+/* The node that holds the text: in the element's shadow root, the node
+   `data-node` selects, such as a form element's required marker, or the part
+   `data-part` names, such as its label; or else the element itself. */
 function textNode(el: HTMLElement): Element {
-    const part = el.dataset.part;
-    return (part && el.shadowRoot?.querySelector(`[part~="${part}"]`)) || el;
+    const { node, part } = el.dataset;
+    const selector = node ?? (part && `[part~="${part}"]`);
+    return (selector && el.shadowRoot?.querySelector(selector)) || el;
 }
 
 /* The node whose style the text takes: a slotted text inherits from its slot. */

@@ -114,7 +114,7 @@ export class HmiFileUpload extends HmiFormField {
             this.internals.setFormValue(null);
         }
         const anchor = this.zone ?? undefined;
-        if (this.error) {
+        if (this.hasError) {
             this.internals.setValidity(
                 { customError: true },
                 this.error,
@@ -212,11 +212,11 @@ export class HmiFileUpload extends HmiFormField {
 
     /** Only the error: `hint` sits inside the zone. */
     protected override renderMessage(): TemplateResult | typeof nothing {
-        return this.error ? super.renderMessage() : nothing;
+        return this.hasError ? super.renderMessage() : nothing;
     }
 
     protected override get describedBy(): string | undefined {
-        return this.error ? 'error' : undefined;
+        return this.hasError ? 'error' : undefined;
     }
 
     #renderItem(file: File): TemplateResult {
@@ -262,7 +262,7 @@ export class HmiFileUpload extends HmiFormField {
                 />
                 <button
                     part="zone"
-                    class=${this.error ? 'zone invalid' : 'zone'}
+                    class=${this.hasError ? 'zone invalid' : 'zone'}
                     type="button"
                     ?disabled=${this.isDisabled}
                     aria-label=${ifDefined(this.getAttribute('aria-label') ?? undefined)}
