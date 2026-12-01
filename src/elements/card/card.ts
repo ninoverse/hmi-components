@@ -41,7 +41,7 @@ export type CardVariant = 'default' | 'flat' | 'ink' | 'accent';
  * @csspart footer - The footer slot.
  * @cssprop --panel-ink-link - The link and primary tone in an `ink` card, set by the glass and liquid materials; else `--inverse-primary`.
  * @cssprop --panel-in-ink-bg - The surface of a panel inside an `ink` card, from the theme constants: `--panel-bg`, or the solid surface under glass and liquid. With `--panel-in-ink-bg-strong`, `--panel-in-ink-border` and `--panel-in-ink-filter` likewise.
- * @cssprop --panel-ink-error - The error tone and error fills in an `ink` card, set by the glass and liquid materials in dark; else 35% of `--error` toward the card's text.
+ * @cssprop --panel-ink-error - The error tone and error fills in an `ink` card, set by the glass and liquid materials in dark and by liquid in light; else 35% of `--error` toward the card's text.
  * @cssprop --card-flat-border - A flat card's edge: a mix of `--outline` and `--outline-variant` from the theme constants, the material's stroke under glass and liquid, else `--panel-border`.
  *
  * @example

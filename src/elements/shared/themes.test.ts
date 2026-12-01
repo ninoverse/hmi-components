@@ -59,15 +59,7 @@ const schemes = ['light', 'dark'] as const;
 const expected: ReadonlyArray<{
     why: string;
     matches: (f: Failure) => boolean;
-}> = [
-    {
-        why: "HMI-121: in light, the liquid ink card's streak lifts the ink at the card's top, where the required marker sits, so the card's error tone falls just under 4.5:1 there",
-        matches: (f) =>
-            f.target === 'ink card form required' &&
-            f.material === 'liquid' &&
-            f.scheme === 'light',
-    },
-];
+}> = [];
 
 type Failure = {
     look: string;
@@ -136,14 +128,15 @@ const card = (variant: string) => html`
     </hmi-card>
 `;
 
-/* A form element's label, required marker, hint and error, which every form
-   element shares, in a card. */
+/* A form element's error, label, required marker and hint, which every form
+   element shares, in a card. The error comes first, at the card's top, where
+   a material's sheen is brightest. */
 const formCard = (variant: string) => html`
     <hmi-card variant=${variant}>
+        <hmi-input error="Error" data-t="${variant} card form error" data-part="error"></hmi-input>
         <hmi-input label="Label" data-t="${variant} card form label" data-part="label"></hmi-input>
         <hmi-input label="Label" required data-t="${variant} card form required" data-node=".required"></hmi-input>
         <hmi-input hint="Hint" data-t="${variant} card form hint" data-part="hint"></hmi-input>
-        <hmi-input error="Error" data-t="${variant} card form error" data-part="error"></hmi-input>
     </hmi-card>
 `;
 

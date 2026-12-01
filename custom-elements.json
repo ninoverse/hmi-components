@@ -2318,7 +2318,7 @@
               "name": "--panel-in-ink-bg"
             },
             {
-              "description": "The error tone and error fills in an `ink` card, set by the glass and liquid materials in dark; else 35% of `--error` toward the card's text.",
+              "description": "The error tone and error fills in an `ink` card, set by the glass and liquid materials in dark and by liquid in light; else 35% of `--error` toward the card's text.",
               "name": "--panel-ink-error"
             },
             {
