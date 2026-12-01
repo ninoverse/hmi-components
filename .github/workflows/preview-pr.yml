@@ -4,7 +4,9 @@ name: Preview PR on Firebase
 # request builds it, to a Firebase Hosting preview channel named pr-<number>,
 # and keeps one comment on the pull request with the channel's URL. Each push
 # redeploys the same channel, so the link stays the same while the review goes
-# on.
+# on. When the pull request closes, merged or not, its channel is deleted: a
+# site holds only so many channels, and one left to its 30 days takes a slot
+# the next pull request needs.
 #
 # It mirrors release-demo-page.yml, which deploys the live channel on a tag
 # through ninoverse/.github's firebase-deploy.yml. That shared workflow has no
@@ -17,14 +19,15 @@ name: Preview PR on Firebase
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened]
+    types: [opened, synchronize, reopened, closed]
 
 permissions:
   contents: read
   # The comment with the preview URL.
   pull-requests: write
 
-# A newer push supersedes a deploy still running for the same pull request.
+# A newer push supersedes a deploy still running for the same pull request,
+# and closing it supersedes both.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number }}
   cancel-in-progress: true
@@ -32,7 +35,9 @@ concurrency:
 jobs:
   preview:
     name: Deploy preview
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    if: >-
+      github.event.action != 'closed' &&
+      github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -102,4 +107,43 @@ jobs:
             gh api -X PATCH "repos/${GITHUB_REPOSITORY}/issues/comments/${id}" -f body="$body" > /dev/null
           else
             gh api -X POST "repos/${GITHUB_REPOSITORY}/issues/${PR}/comments" -f body="$body" > /dev/null
+          fi
+
+  cleanup:
+    name: Delete preview
+    if: >-
+      github.event.action == 'closed' &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      # The Firebase CLI reads the project and its hosting targets from these,
+      # taken from the base branch: a closed pull request's merge ref may be
+      # gone.
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.ref }}
+          sparse-checkout: |
+            firebase.json
+            .firebaserc
+          sparse-checkout-cone-mode: false
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_DEPLOY_SERVICE_ACCOUNT }}
+
+      # A pull request whose deploy never ran, or failed, has no channel:
+      # list the site's channels first, and delete only one that exists.
+      - name: Delete the preview channel
+        env:
+          CHANNEL: pr-${{ github.event.pull_request.number }}
+          SITE: ninoverse-hmi-components-demo
+          # Kept in step with the deploy above.
+          # renovate: datasource=npm depName=firebase-tools
+          FIREBASE_TOOLS_VERSION: 15.32.1
+        run: |
+          firebase() { npx --yes "firebase-tools@${FIREBASE_TOOLS_VERSION}" "$@"; }
+          firebase hosting:channel:list --site "$SITE" --project ninoverse-misc --json > channels.json
+          if jq -e --arg c "$CHANNEL" '.result.channels[] | select(.name | endswith("/channels/" + $c))' channels.json > /dev/null; then
+            firebase hosting:channel:delete "$CHANNEL" --site "$SITE" --project ninoverse-misc --force --non-interactive
+          else
+            echo "No channel $CHANNEL to delete."
           fi
