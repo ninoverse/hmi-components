@@ -30,7 +30,7 @@ export const styles = css`
         font-weight: 600;
         color: var(--on-background);
         background: var(--surface-container-lowest);
-        border: calc(var(--_base) * 0.125) solid var(--outline-variant);
+        border: calc(var(--_base) * 0.125) solid var(--outline);
         border-start-start-radius: var(--corner-tl);
         border-start-end-radius: var(--corner-tr);
         border-end-end-radius: var(--corner-br);
@@ -44,7 +44,7 @@ export const styles = css`
     }
 
     .cell:hover:not(:focus):not(:disabled) {
-        border-color: var(--outline);
+        border-color: var(--on-surface);
     }
 
     .cell:focus,

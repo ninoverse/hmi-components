@@ -19,7 +19,7 @@ export const styles = css`
         gap: var(--space-3);
         padding: var(--space-12) var(--space-8);
         background: var(--surface-container);
-        border: calc(var(--_base) * 0.25) dashed var(--outline-variant);
+        border: calc(var(--_base) * 0.25) dashed var(--outline);
         border-start-start-radius: var(--corner-tl);
         border-start-end-radius: var(--corner-tr);
         border-end-end-radius: var(--corner-br);
