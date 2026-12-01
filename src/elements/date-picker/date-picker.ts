@@ -299,7 +299,7 @@ export class HmiDatePicker extends HmiFormField {
         const chosen =
             selection !== undefined &&
             (this.mode !== 'range' || selection.end !== null);
-        if (this.error) {
+        if (this.hasError) {
             this.internals.setValidity(
                 { customError: true },
                 this.error,
@@ -733,7 +733,7 @@ export class HmiDatePicker extends HmiFormField {
                     slot="trigger"
                     id="control"
                     part="base"
-                    class=${this.error ? 'base invalid' : 'base'}
+                    class=${this.hasError ? 'base invalid' : 'base'}
                     type="button"
                     aria-haspopup="dialog"
                     aria-label=${ifDefined(name)}

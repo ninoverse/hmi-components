@@ -118,7 +118,7 @@ export class HmiSegmentedControl extends HmiFormField {
     protected override syncForm(): void {
         this.internals.setFormValue(this.formValue);
         const anchor = this.#buttons.find((button) => !button.disabled);
-        if (this.error) {
+        if (this.hasError) {
             this.internals.setValidity(
                 { customError: true },
                 this.error,
@@ -212,7 +212,7 @@ export class HmiSegmentedControl extends HmiFormField {
         const classes = ['base', `size-${this.size}`];
         if (this.fullWidth) classes.push('full-width');
         if (this.isDisabled) classes.push('disabled');
-        if (this.error) classes.push('invalid');
+        if (this.hasError) classes.push('invalid');
         return html`
             ${this.renderLabel()}
             <div

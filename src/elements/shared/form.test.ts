@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { coerceFormValue, syncValidity } from './form.js';
+import '../index.js';
+import { coerceFormValue, type HmiFormField, syncValidity } from './form.js';
 
 const host = (attrs: Record<string, string> = {}) => {
     const el = document.createElement('div');
@@ -70,4 +71,68 @@ describe('syncValidity', () => {
         syncValidity(internals, null, '');
         expect(calls[0]).toEqual([{}]);
     });
+});
+
+describe('every form element', () => {
+    const tags = [
+        'hmi-input',
+        'hmi-password-input',
+        'hmi-search-input',
+        'hmi-textarea',
+        'hmi-number-input',
+        'hmi-multi-input',
+        'hmi-file-upload',
+        'hmi-checkbox',
+        'hmi-radio',
+        'hmi-radio-group',
+        'hmi-switch',
+        'hmi-slider',
+        'hmi-select',
+        'hmi-combobox',
+        'hmi-date-picker',
+        'hmi-color-picker',
+        'hmi-segmented-control',
+        'hmi-value-scale-selector',
+    ];
+
+    async function mount(tag: string, error: string) {
+        const form = document.createElement('form');
+        const el = document.createElement(tag) as HmiFormField & {
+            updateComplete: Promise<unknown>;
+        };
+        el.setAttribute('name', 'field');
+        el.setAttribute('label', 'Label');
+        el.setAttribute('hint', 'Hint');
+        el.setAttribute('error', error);
+        form.append(el);
+        document.body.append(form);
+        await el.updateComplete;
+        return { form, el };
+    }
+
+    const root = (el: Element) => el.shadowRoot as ShadowRoot;
+
+    for (const tag of tags) {
+        it(`${tag} reads an error of only whitespace as none`, async () => {
+            const { form, el } = await mount(tag, '  \n ');
+            expect(el.validity.valid).toBe(true);
+            expect(form.checkValidity()).toBe(true);
+            expect(root(el).querySelector('[role="alert"]')).toBeNull();
+            expect(root(el).querySelector('[part~="hint"]')).not.toBeNull();
+            expect(root(el).querySelector('[aria-invalid="true"]')).toBeNull();
+            expect(root(el).querySelector('.invalid')).toBeNull();
+            form.remove();
+        });
+
+        it(`${tag} reads a removed error attribute as none`, async () => {
+            const { form, el } = await mount(tag, 'Wrong');
+            expect(el.validity.customError).toBe(true);
+            el.removeAttribute('error');
+            await el.updateComplete;
+            expect(el.validity.valid).toBe(true);
+            expect(root(el).querySelector('[role="alert"]')).toBeNull();
+            expect(root(el).querySelector('[part~="hint"]')).not.toBeNull();
+            form.remove();
+        });
+    }
 });

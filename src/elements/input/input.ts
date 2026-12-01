@@ -286,7 +286,7 @@ export class HmiInput extends HmiFormField {
     }
 
     protected override get invalid(): 'true' | undefined {
-        return this.error ||
+        return this.hasError ||
             (this.userInvalid && !(this.field?.validity.valid ?? true))
             ? 'true'
             : undefined;

@@ -3634,7 +3634,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Error message shown below the control. Setting it makes the control invalid.",
+              "description": "Error message shown below the control. Text in it, not whitespace alone, makes the control invalid.",
               "attribute": "error",
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -3741,6 +3741,20 @@
               },
               "privacy": "protected",
               "description": "The `id` of the hint or error element to point `aria-describedby` at.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "hasError",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether `error` holds a message: whitespace alone, or a removed attribute, is none.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -4007,7 +4021,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Error message shown below the control. Setting it makes the control invalid.",
+              "description": "Error message shown below the control. Text in it, not whitespace alone, makes the control invalid.",
               "fieldName": "error",
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -4991,7 +5005,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Error message shown below the control. Setting it makes the control invalid.",
+              "description": "Error message shown below the control. Text in it, not whitespace alone, makes the control invalid.",
               "attribute": "error",
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -5077,6 +5091,20 @@
               },
               "privacy": "protected",
               "description": "The `id` of the hint or error element to point `aria-describedby` at.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "hasError",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether `error` holds a message: whitespace alone, or a removed attribute, is none.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -5344,7 +5372,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Error message shown below the control. Setting it makes the control invalid.",
+              "description": "Error message shown below the control. Text in it, not whitespace alone, makes the control invalid.",
               "fieldName": "error",
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -6067,7 +6095,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Error message shown below the control. Setting it makes the control invalid.",
+              "description": "Error message shown below the control. Text in it, not whitespace alone, makes the control invalid.",
               "attribute": "error",
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -6153,6 +6181,20 @@
               },
               "privacy": "protected",
               "description": "The `id` of the hint or error element to point `aria-describedby` at.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "hasError",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether `error` holds a message: whitespace alone, or a removed attribute, is none.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -6465,7 +6507,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Error message shown below the control. Setting it makes the control invalid.",
+              "description": "Error message shown below the control. Text in it, not whitespace alone, makes the control invalid.",
               "fieldName": "error",
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -8590,7 +8632,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Error message shown below the control. Setting it makes the control invalid.",
+              "description": "Error message shown below the control. Text in it, not whitespace alone, makes the control invalid.",
               "attribute": "error",
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -8676,6 +8718,20 @@
               },
               "privacy": "protected",
               "description": "The `id` of the hint or error element to point `aria-describedby` at.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "hasError",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether `error` holds a message: whitespace alone, or a removed attribute, is none.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -9027,7 +9083,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Error message shown below the control. Setting it makes the control invalid.",
+              "description": "Error message shown below the control. Text in it, not whitespace alone, makes the control invalid.",
               "fieldName": "error",
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -10497,7 +10553,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Error message shown below the control. Setting it makes the control invalid.",
+              "description": "Error message shown below the control. Text in it, not whitespace alone, makes the control invalid.",
               "attribute": "error",
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -10613,6 +10669,20 @@
               },
               "privacy": "protected",
               "description": "Whether the control is disabled, by `disabled` or an ancestor fieldset.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "hasError",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether `error` holds a message: whitespace alone, or a removed attribute, is none.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -10827,7 +10897,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Error message shown below the control. Setting it makes the control invalid.",
+              "description": "Error message shown below the control. Text in it, not whitespace alone, makes the control invalid.",
               "fieldName": "error",
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -13613,7 +13683,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Error message shown below the control. Setting it makes the control invalid.",
+              "description": "Error message shown below the control. Text in it, not whitespace alone, makes the control invalid.",
               "attribute": "error",
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -13720,6 +13790,20 @@
               },
               "privacy": "protected",
               "description": "The `id` of the hint or error element to point `aria-describedby` at.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "hasError",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether `error` holds a message: whitespace alone, or a removed attribute, is none.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -14036,7 +14120,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Error message shown below the control. Setting it makes the control invalid.",
+              "description": "Error message shown below the control. Text in it, not whitespace alone, makes the control invalid.",
               "fieldName": "error",
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -16782,7 +16866,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Error message shown below the control. Setting it makes the control invalid.",
+              "description": "Error message shown below the control. Text in it, not whitespace alone, makes the control invalid.",
               "attribute": "error",
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -16889,6 +16973,20 @@
               },
               "privacy": "protected",
               "description": "The `id` of the hint or error element to point `aria-describedby` at.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "hasError",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether `error` holds a message: whitespace alone, or a removed attribute, is none.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -17217,7 +17315,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Error message shown below the control. Setting it makes the control invalid.",
+              "description": "Error message shown below the control. Text in it, not whitespace alone, makes the control invalid.",
               "fieldName": "error",
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -17927,7 +18025,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Error message shown below the control. Setting it makes the control invalid.",
+              "description": "Error message shown below the control. Text in it, not whitespace alone, makes the control invalid.",
               "attribute": "error",
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -18034,6 +18132,20 @@
               },
               "privacy": "protected",
               "description": "The `id` of the hint or error element to point `aria-describedby` at.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "hasError",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether `error` holds a message: whitespace alone, or a removed attribute, is none.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -18351,7 +18463,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Error message shown below the control. Setting it makes the control invalid.",
+              "description": "Error message shown below the control. Text in it, not whitespace alone, makes the control invalid.",
               "fieldName": "error",
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -19301,7 +19413,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Error message shown below the control. Setting it makes the control invalid.",
+              "description": "Error message shown below the control. Text in it, not whitespace alone, makes the control invalid.",
               "attribute": "error",
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -19408,6 +19520,20 @@
               },
               "privacy": "protected",
               "description": "The `id` of the hint or error element to point `aria-describedby` at.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "hasError",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether `error` holds a message: whitespace alone, or a removed attribute, is none.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -19790,7 +19916,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Error message shown below the control. Setting it makes the control invalid.",
+              "description": "Error message shown below the control. Text in it, not whitespace alone, makes the control invalid.",
               "fieldName": "error",
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -20824,7 +20950,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Error message shown below the control. Setting it makes the control invalid.",
+              "description": "Error message shown below the control. Text in it, not whitespace alone, makes the control invalid.",
               "attribute": "error",
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -20931,6 +21057,20 @@
               },
               "privacy": "protected",
               "description": "The `id` of the hint or error element to point `aria-describedby` at.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "hasError",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether `error` holds a message: whitespace alone, or a removed attribute, is none.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -21160,7 +21300,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Error message shown below the control. Setting it makes the control invalid.",
+              "description": "Error message shown below the control. Text in it, not whitespace alone, makes the control invalid.",
               "fieldName": "error",
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -21677,7 +21817,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Error message shown below the control. Setting it makes the control invalid.",
+              "description": "Error message shown below the control. Text in it, not whitespace alone, makes the control invalid.",
               "attribute": "error",
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -21784,6 +21924,20 @@
               },
               "privacy": "protected",
               "description": "The `id` of the hint or error element to point `aria-describedby` at.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "hasError",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether `error` holds a message: whitespace alone, or a removed attribute, is none.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -22050,7 +22204,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Error message shown below the control. Setting it makes the control invalid.",
+              "description": "Error message shown below the control. Text in it, not whitespace alone, makes the control invalid.",
               "fieldName": "error",
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -23260,7 +23414,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Error message shown below the control. Setting it makes the control invalid.",
+              "description": "Error message shown below the control. Text in it, not whitespace alone, makes the control invalid.",
               "attribute": "error",
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -23367,6 +23521,20 @@
               },
               "privacy": "protected",
               "description": "The `id` of the hint or error element to point `aria-describedby` at.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "hasError",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether `error` holds a message: whitespace alone, or a removed attribute, is none.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -23737,7 +23905,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Error message shown below the control. Setting it makes the control invalid.",
+              "description": "Error message shown below the control. Text in it, not whitespace alone, makes the control invalid.",
               "fieldName": "error",
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -24181,7 +24349,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Error message shown below the control. Setting it makes the control invalid.",
+              "description": "Error message shown below the control. Text in it, not whitespace alone, makes the control invalid.",
               "attribute": "error",
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -24288,6 +24456,20 @@
               },
               "privacy": "protected",
               "description": "The `id` of the hint or error element to point `aria-describedby` at.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "hasError",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether `error` holds a message: whitespace alone, or a removed attribute, is none.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -24544,7 +24726,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Error message shown below the control. Setting it makes the control invalid.",
+              "description": "Error message shown below the control. Text in it, not whitespace alone, makes the control invalid.",
               "fieldName": "error",
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -25119,7 +25301,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Error message shown below the control. Setting it makes the control invalid.",
+              "description": "Error message shown below the control. Text in it, not whitespace alone, makes the control invalid.",
               "attribute": "error",
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -25205,6 +25387,20 @@
               },
               "privacy": "protected",
               "description": "The `id` of the hint or error element to point `aria-describedby` at.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "hasError",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether `error` holds a message: whitespace alone, or a removed attribute, is none.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -25468,7 +25664,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Error message shown below the control. Setting it makes the control invalid.",
+              "description": "Error message shown below the control. Text in it, not whitespace alone, makes the control invalid.",
               "fieldName": "error",
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -25882,7 +26078,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Error message shown below the control. Setting it makes the control invalid.",
+              "description": "Error message shown below the control. Text in it, not whitespace alone, makes the control invalid.",
               "attribute": "error",
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -25989,6 +26185,20 @@
               },
               "privacy": "protected",
               "description": "The `id` of the hint or error element to point `aria-describedby` at.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "hasError",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether `error` holds a message: whitespace alone, or a removed attribute, is none.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -26233,7 +26443,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Error message shown below the control. Setting it makes the control invalid.",
+              "description": "Error message shown below the control. Text in it, not whitespace alone, makes the control invalid.",
               "fieldName": "error",
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -26999,7 +27209,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Error message shown below the control. Setting it makes the control invalid.",
+              "description": "Error message shown below the control. Text in it, not whitespace alone, makes the control invalid.",
               "attribute": "error"
             },
             {
@@ -27138,6 +27348,16 @@
               },
               "privacy": "protected",
               "description": "The `id` of the hint or error element to point `aria-describedby` at.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "hasError",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether `error` holds a message: whitespace alone, or a removed attribute, is none.",
               "readonly": true
             },
             {
@@ -27294,7 +27514,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Error message shown below the control. Setting it makes the control invalid.",
+              "description": "Error message shown below the control. Text in it, not whitespace alone, makes the control invalid.",
               "fieldName": "error"
             }
           ],
@@ -28420,7 +28640,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Error message shown below the control. Setting it makes the control invalid.",
+              "description": "Error message shown below the control. Text in it, not whitespace alone, makes the control invalid.",
               "attribute": "error",
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -28527,6 +28747,20 @@
               },
               "privacy": "protected",
               "description": "The `id` of the hint or error element to point `aria-describedby` at.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "hasError",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether `error` holds a message: whitespace alone, or a removed attribute, is none.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -28828,7 +29062,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Error message shown below the control. Setting it makes the control invalid.",
+              "description": "Error message shown below the control. Text in it, not whitespace alone, makes the control invalid.",
               "fieldName": "error",
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -30207,7 +30441,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Error message shown below the control. Setting it makes the control invalid.",
+              "description": "Error message shown below the control. Text in it, not whitespace alone, makes the control invalid.",
               "attribute": "error",
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -30314,6 +30548,20 @@
               },
               "privacy": "protected",
               "description": "The `id` of the hint or error element to point `aria-describedby` at.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "hasError",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether `error` holds a message: whitespace alone, or a removed attribute, is none.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -30580,7 +30828,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Error message shown below the control. Setting it makes the control invalid.",
+              "description": "Error message shown below the control. Text in it, not whitespace alone, makes the control invalid.",
               "fieldName": "error",
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -31681,7 +31929,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Error message shown below the control. Setting it makes the control invalid.",
+              "description": "Error message shown below the control. Text in it, not whitespace alone, makes the control invalid.",
               "attribute": "error",
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -31788,6 +32036,20 @@
               },
               "privacy": "protected",
               "description": "The `id` of the hint or error element to point `aria-describedby` at.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "hasError",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether `error` holds a message: whitespace alone, or a removed attribute, is none.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -32094,7 +32356,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Error message shown below the control. Setting it makes the control invalid.",
+              "description": "Error message shown below the control. Text in it, not whitespace alone, makes the control invalid.",
               "fieldName": "error",
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -33944,7 +34206,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Error message shown below the control. Setting it makes the control invalid.",
+              "description": "Error message shown below the control. Text in it, not whitespace alone, makes the control invalid.",
               "attribute": "error",
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -34051,6 +34313,20 @@
               },
               "privacy": "protected",
               "description": "The `id` of the hint or error element to point `aria-describedby` at.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "hasError",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether `error` holds a message: whitespace alone, or a removed attribute, is none.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -34325,7 +34601,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Error message shown below the control. Setting it makes the control invalid.",
+              "description": "Error message shown below the control. Text in it, not whitespace alone, makes the control invalid.",
               "fieldName": "error",
               "inheritedFrom": {
                 "name": "HmiFormField",

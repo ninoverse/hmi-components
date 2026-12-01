@@ -149,7 +149,7 @@ export class HmiSlider extends HmiFormField {
         const pct = span === 0 ? 0 : ((current - this.min) / span) * 100;
         const formatted = this.#formatted(current);
         const classes = ['base'];
-        if (this.error) classes.push('invalid');
+        if (this.hasError) classes.push('invalid');
         if (this.isDisabled) classes.push('disabled');
         return html`
             ${this.renderLabel()}

@@ -254,7 +254,7 @@ export class HmiCombobox extends HmiFormField {
     protected override syncForm(): void {
         this.internals.setFormValue(this.formValue);
         const anchor = this.input ?? undefined;
-        if (this.error) {
+        if (this.hasError) {
             this.internals.setValidity(
                 { customError: true },
                 this.error,
@@ -543,7 +543,7 @@ export class HmiCombobox extends HmiFormField {
             ? undefined
             : (this.getAttribute('aria-label') ?? 'Combobox');
         const classes = ['base'];
-        if (this.error) classes.push('invalid');
+        if (this.hasError) classes.push('invalid');
         if (this.isDisabled) classes.push('disabled');
         return html`
             ${this.renderLabel()}
