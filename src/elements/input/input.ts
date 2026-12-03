@@ -1,12 +1,16 @@
-import { html, isServer, type PropertyValues, type TemplateResult } from 'lit';
-import { customElement, property, query, state } from 'lit/decorators.js';
+import { html, type PropertyValues, type TemplateResult } from 'lit';
+import { customElement, property, query } from 'lit/decorators.js';
 import { classMap } from 'lit/directives/class-map.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { live } from 'lit/directives/live.js';
 import { HostAriaController } from '../shared/aria.js';
 import { baseStyles } from '../shared/base.styles.js';
 import { emit } from '../shared/events.js';
-import { type FormKind, HmiFormField } from '../shared/form.js';
+import {
+    type FormKind,
+    HmiFormField,
+    UserInvalidController,
+} from '../shared/form.js';
 import { formStyles } from '../shared/form.styles.js';
 import { styles } from './input.styles.js';
 
@@ -135,44 +139,23 @@ export class HmiInput extends HmiFormField {
 
     @query('input') private accessor field!: HTMLInputElement | null;
 
-    /* The browser's own rules failed after a submit, a validity check or a
-       committed value: the field draws as invalid while they still fail. */
-    @state() private accessor userInvalid = false;
-
     readonly #aria = new HostAriaController(
         this,
         () => this.field,
         () => ({
-            'aria-describedby': this.#own(this.describedBy),
-            /* A <label for> naming the host, or one around it, labels the
-               host; it names the field when nothing else does, as natively. */
-            'aria-labelledby':
-                this.label ||
-                this.hasAttribute('aria-label') ||
-                this.hasAttribute('aria-labelledby')
-                    ? []
-                    : [...this.internals.labels].filter(
-                          (el): el is Element => el instanceof Element,
-                      ),
+            'aria-describedby': this.describedByElements,
+            'aria-labelledby': this.pageLabels,
         }),
     );
 
+    readonly #userInvalid = new UserInvalidController(
+        this,
+        this.internals,
+        () => this.field,
+        () => Boolean(this.invalid),
+    );
+
     #initialValue = '';
-
-    #own(id: string | undefined): Element[] {
-        const el = id ? this.renderRoot.querySelector(`#${id}`) : null;
-        return el ? [el] : [];
-    }
-
-    override connectedCallback(): void {
-        super.connectedCallback();
-        if (isServer) return;
-        this.addEventListener('invalid', this.#onInvalid);
-    }
-
-    #onInvalid = (): void => {
-        this.userInvalid = true;
-    };
 
     /** Selects the whole text, as a native field's `select()`. */
     select(): void {
@@ -216,7 +199,7 @@ export class HmiInput extends HmiFormField {
 
     protected resetFormValue(): void {
         this.value = this.defaultValue ?? this.#initialValue;
-        this.userInvalid = false;
+        this.#userInvalid.reset();
     }
 
     protected override restoreFormValue(
@@ -241,7 +224,7 @@ export class HmiInput extends HmiFormField {
     }
 
     #onChange(): void {
-        this.userInvalid = !(this.field?.validity.valid ?? true);
+        this.#userInvalid.commit();
         emit<InputValueDetail>(this, 'hmi-change', { value: this.value });
     }
 
@@ -286,18 +269,7 @@ export class HmiInput extends HmiFormField {
     }
 
     protected override get invalid(): 'true' | undefined {
-        return this.hasError ||
-            (this.userInvalid && !(this.field?.validity.valid ?? true))
-            ? 'true'
-            : undefined;
-    }
-
-    override updated(changed: Map<PropertyKey, unknown>): void {
-        super.updated(changed);
-        /* A browser without custom states still draws and reads it. */
-        const states = this.internals.states as CustomStateSet | undefined;
-        if (this.invalid) states?.add('user-invalid');
-        else states?.delete('user-invalid');
+        return this.hasError || this.#userInvalid.failing ? 'true' : undefined;
     }
 
     /** What sits before the text; a subclass overrides it. */

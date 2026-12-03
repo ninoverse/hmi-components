@@ -2,6 +2,7 @@ import { html, render } from 'lit';
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, describe, expect, it } from 'vitest';
+import { cdp } from 'vitest/browser';
 import './textarea.js';
 import type { HmiTextarea, TextareaValueDetail } from './textarea.js';
 import { Textarea } from './textarea.react.js';
@@ -23,6 +24,17 @@ const part = (el: HmiTextarea, name: string) =>
     ) as HTMLElement;
 const field = (el: HmiTextarea) => part(el, 'control') as HTMLTextAreaElement;
 
+/** How many lines of text the field's box holds, inside its padding. */
+function lines(el: HmiTextarea): number {
+    const area = field(el);
+    const style = getComputedStyle(area);
+    const inner =
+        area.clientHeight -
+        Number.parseFloat(style.paddingTop) -
+        Number.parseFloat(style.paddingBottom);
+    return inner / Number.parseFloat(style.lineHeight);
+}
+
 async function type(el: HmiTextarea, value: string): Promise<void> {
     const area = field(el);
     area.value = value;
@@ -34,6 +46,29 @@ function commit(el: HmiTextarea): void {
     field(el).dispatchEvent(new Event('change', { bubbles: true }));
 }
 
+async function mount(template: ReturnType<typeof html>): Promise<HTMLElement> {
+    const host = document.createElement('div');
+    document.body.append(host);
+    render(template, host);
+    for (const el of host.querySelectorAll<HmiTextarea>('hmi-textarea')) {
+        await el.updateComplete;
+    }
+    return host;
+}
+
+async function withMedia(
+    features: { name: string; value: string }[],
+    check: () => void | Promise<void>,
+) {
+    const session = cdp();
+    await session.send('Emulation.setEmulatedMedia', { features });
+    try {
+        await check();
+    } finally {
+        await session.send('Emulation.setEmulatedMedia', { features: [] });
+    }
+}
+
 afterEach(() => {
     document.body.replaceChildren();
 });
@@ -43,11 +78,10 @@ describe('hmi-textarea', () => {
         expect(customElements.get('hmi-textarea')).toBeDefined();
     });
 
-    it('renders a textarea at least 12 base units tall that is also the base part', async () => {
+    it('renders a textarea three lines tall that is also the base part', async () => {
         const el = await fixture(html`<hmi-textarea></hmi-textarea>`);
-        const { width, height } = field(el).getBoundingClientRect();
-        expect(width).toBeGreaterThan(0);
-        expect(height).toBeGreaterThanOrEqual(96);
+        expect(field(el).getBoundingClientRect().width).toBeGreaterThan(0);
+        expect(lines(el)).toBe(3);
         expect(part(el, 'base')).toBe(field(el));
         expect(getComputedStyle(field(el)).resize).toBe('vertical');
     });
@@ -59,7 +93,8 @@ describe('hmi-textarea', () => {
         expect(el.readonly).toBe(false);
         expect(el.required).toBe(false);
         expect(el.error).toBe('');
-        expect(el.rows).toBeUndefined();
+        expect(el.rows).toBe(3);
+        expect(el.resize).toBe('vertical');
         expect(el.defaultValue).toBeUndefined();
     });
 
@@ -223,7 +258,7 @@ describe('hmi-textarea', () => {
         expect(el.validationMessage).toBe('Describe the issue');
         expect(field(el).getAttribute('aria-invalid')).toBe('true');
         expect(part(el, 'error').getAttribute('role')).toBe('alert');
-        expect(field(el).getAttribute('aria-describedby')).toBe('error');
+        expect(field(el).ariaDescribedByElements).toEqual([part(el, 'error')]);
         el.error = '';
         await el.updateComplete;
         expect(el.validity.valid).toBe(true);
@@ -263,6 +298,194 @@ describe('hmi-textarea', () => {
         el.style.setProperty('--state-disabled-opacity', '0.4');
         await el.updateComplete;
         expect(getComputedStyle(field(el)).opacity).toBe('0.4');
+    });
+
+    /* TA1 */
+    it('is named and described by ARIA on the host', async () => {
+        const host = await mount(
+            html`<span id="ta1-name">Summary</span
+                ><span id="ta1-help">Shown on your profile</span>
+                <hmi-textarea id="by-label" aria-label="Comments"></hmi-textarea>
+                <hmi-textarea id="by-ref" aria-labelledby="ta1-name"></hmi-textarea>
+                <hmi-textarea
+                    id="described"
+                    label="Bio"
+                    hint="240 at most"
+                    aria-describedby="ta1-help"
+                    aria-description="Optional"
+                ></hmi-textarea>`,
+        );
+        const get = (id: string) =>
+            host.querySelector<HmiTextarea>(`#${id}`) as HmiTextarea;
+        expect(field(get('by-label')).getAttribute('aria-label')).toBe(
+            'Comments',
+        );
+        expect(field(get('by-ref')).ariaLabelledByElements).toEqual([
+            host.querySelector('#ta1-name'),
+        ]);
+        const described = get('described');
+        expect(field(described).ariaDescribedByElements).toEqual([
+            part(described, 'hint'),
+            host.querySelector('#ta1-help'),
+        ]);
+        expect(field(described).getAttribute('aria-description')).toBe(
+            'Optional',
+        );
+    });
+
+    /* TA1 */
+    it('is named by a label on the page when it has no label of its own', async () => {
+        const host = await mount(
+            html`<label for="ta1-for">Directions</label
+                ><hmi-textarea id="ta1-for"></hmi-textarea>
+                <label id="wrap">Address <hmi-textarea id="ta1-wrap"></hmi-textarea></label>
+                <label for="ta1-own">Ignored</label
+                ><hmi-textarea id="ta1-own" label="Own"></hmi-textarea>`,
+        );
+        const get = (id: string) =>
+            host.querySelector<HmiTextarea>(`#${id}`) as HmiTextarea;
+        expect(field(get('ta1-for')).ariaLabelledByElements).toEqual([
+            host.querySelector('label[for="ta1-for"]'),
+        ]);
+        expect(field(get('ta1-wrap')).ariaLabelledByElements).toEqual([
+            host.querySelector('#wrap'),
+        ]);
+        expect(field(get('ta1-own')).ariaLabelledByElements).toBeNull();
+    });
+
+    /* TA2 */
+    it('draws the focus ring as an outline', async () => {
+        const el = await fixture(html`<hmi-textarea></hmi-textarea>`);
+        el.style.setProperty('--ring', 'rgb(7, 8, 9)');
+        field(el).focus();
+        const box = getComputedStyle(field(el));
+        expect(box.outlineStyle).toBe('solid');
+        expect(box.outlineColor).toBe('rgb(7, 8, 9)');
+        expect(box.boxShadow).toBe('none');
+    });
+
+    /* TA3 */
+    it('is as many lines tall as rows, one at the least', async () => {
+        const el = await fixture(html`<hmi-textarea rows="1"></hmi-textarea>`);
+        expect(getComputedStyle(field(el)).lineHeight).toBe('21px');
+        expect(lines(el)).toBe(1);
+        el.rows = 4;
+        await el.updateComplete;
+        expect(lines(el)).toBe(4);
+        el.rows = 0;
+        await el.updateComplete;
+        expect(lines(el)).toBe(1);
+    });
+
+    /* TA4 */
+    it('fills a host given a height', async () => {
+        const el = await fixture(
+            html`<hmi-textarea label="Notes" style="height: 300px"></hmi-textarea>`,
+        );
+        const label = part(el, 'label').getBoundingClientRect();
+        const box = field(el).getBoundingClientRect();
+        expect(box.bottom).toBe(el.getBoundingClientRect().bottom);
+        expect(box.height).toBeGreaterThan(300 - label.height - 20);
+    });
+
+    /* TA5 */
+    it('keeps the error edge of a disabled field on hover', async () => {
+        const el = await fixture(
+            html`<hmi-textarea disabled error="Too short"></hmi-textarea>`,
+        );
+        el.style.setProperty('--error', 'rgb(1, 2, 3)');
+        const session = cdp();
+        const { x, y, width, height } = field(el).getBoundingClientRect();
+        await session.send('Input.dispatchMouseEvent', {
+            type: 'mouseMoved',
+            x: x + width / 2,
+            y: y + height / 2,
+        });
+        expect(field(el).matches(':hover')).toBe(true);
+        expect(getComputedStyle(field(el)).borderTopColor).toBe('rgb(1, 2, 3)');
+    });
+
+    /* TA6 */
+    it('reads and draws invalid after a failed submit until its value is valid', async () => {
+        const host = await mount(
+            html`<form><hmi-textarea name="bio" minlength="3" required></hmi-textarea></form>`,
+        );
+        const el = host.querySelector('hmi-textarea') as HmiTextarea;
+        const form = host.querySelector('form') as HTMLFormElement;
+        el.style.setProperty('--error', 'rgb(1, 2, 3)');
+        expect(field(el).hasAttribute('aria-invalid')).toBe(false);
+        form.requestSubmit();
+        await el.updateComplete;
+        expect(field(el).getAttribute('aria-invalid')).toBe('true');
+        expect(getComputedStyle(field(el)).borderTopColor).toBe('rgb(1, 2, 3)');
+        expect(el.matches(':state(user-invalid)')).toBe(true);
+        await type(el, 'Ada');
+        expect(field(el).hasAttribute('aria-invalid')).toBe(false);
+        expect(el.matches(':state(user-invalid)')).toBe(false);
+        await type(el, '');
+        commit(el);
+        await el.updateComplete;
+        expect(field(el).getAttribute('aria-invalid')).toBe('true');
+        form.reset();
+        await el.updateComplete;
+        expect(field(el).hasAttribute('aria-invalid')).toBe(false);
+    });
+
+    /* TA7 */
+    it('stops its transitions under reduced motion', async () => {
+        const el = await fixture(html`<hmi-textarea></hmi-textarea>`);
+        await withMedia(
+            [{ name: 'prefers-reduced-motion', value: 'reduce' }],
+            () => {
+                expect(getComputedStyle(field(el)).transitionProperty).toBe(
+                    'none',
+                );
+            },
+        );
+    });
+
+    /* TA8 */
+    it('mutes a read-only field', async () => {
+        const el = await fixture(html`<hmi-textarea readonly></hmi-textarea>`);
+        el.style.setProperty('--surface-container', 'rgb(4, 5, 6)');
+        expect(getComputedStyle(field(el)).backgroundColor).toBe(
+            'rgb(4, 5, 6)',
+        );
+    });
+
+    /* TA9 */
+    it('selects text as a native textarea does', async () => {
+        const el = await fixture(
+            html`<hmi-textarea value="Lovelace"></hmi-textarea>`,
+        );
+        el.focus();
+        el.select();
+        expect([el.selectionStart, el.selectionEnd]).toEqual([0, 8]);
+        el.setSelectionRange(2, 4);
+        expect([field(el).selectionStart, field(el).selectionEnd]).toEqual([
+            2, 4,
+        ]);
+        el.selectionStart = 1;
+        expect(el.selectionStart).toBe(1);
+    });
+
+    /* TA10 */
+    it('grows with its text, or keeps still, by resize', async () => {
+        const el = await fixture(
+            html`<hmi-textarea
+                rows="2"
+                resize="auto"
+                style="width: 200px; --space-5: 10px; --space-6: 12px; --outline: black"
+            ></hmi-textarea>`,
+        );
+        expect(lines(el)).toBe(2);
+        expect(getComputedStyle(field(el)).resize).toBe('none');
+        await type(el, 'one\ntwo\nthree\nfour\nfive');
+        expect(lines(el)).toBe(5);
+        el.resize = 'none';
+        await el.updateComplete;
+        expect(lines(el)).toBe(2);
+        expect(getComputedStyle(field(el)).resize).toBe('none');
     });
 
     it('mounts through the React wrapper', async () => {

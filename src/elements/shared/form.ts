@@ -1,4 +1,12 @@
-import { html, LitElement, nothing, type TemplateResult } from 'lit';
+import {
+    html,
+    isServer,
+    LitElement,
+    nothing,
+    type ReactiveController,
+    type ReactiveControllerHost,
+    type TemplateResult,
+} from 'lit';
 import { property } from 'lit/decorators.js';
 
 /** How a control's value maps to the value it submits with a form. */
@@ -60,6 +68,72 @@ export function syncValidity(
         );
     } else {
         internals.setValidity({});
+    }
+}
+
+/**
+ * A text field's `:user-invalid`, which the host can't match itself: once the
+ * browser's own rules fail after a submit or a validity check (`invalid`), or
+ * on a committed value (`commit()`), the field draws as invalid while they
+ * still fail, until `reset()`. After each update the host matches
+ * `:state(user-invalid)` while `drawsInvalid()` holds, `error` included.
+ */
+export class UserInvalidController implements ReactiveController {
+    readonly #host: ReactiveControllerHost & HTMLElement;
+    readonly #internals: ElementInternals;
+    readonly #control: () => ValidatableControl | null;
+    readonly #drawsInvalid: () => boolean;
+    #failed = false;
+
+    constructor(
+        host: ReactiveControllerHost & HTMLElement,
+        internals: ElementInternals,
+        control: () => ValidatableControl | null,
+        drawsInvalid: () => boolean,
+    ) {
+        this.#host = host;
+        this.#internals = internals;
+        this.#control = control;
+        this.#drawsInvalid = drawsInvalid;
+        host.addController(this);
+    }
+
+    /** Whether the browser's rules failed where the user can see it, and still fail. */
+    get failing(): boolean {
+        return this.#failed && !(this.#control()?.validity.valid ?? true);
+    }
+
+    /** The user committed the value: it draws as invalid if the rules fail. */
+    commit(): void {
+        this.#failed = !(this.#control()?.validity.valid ?? true);
+        this.#host.requestUpdate();
+    }
+
+    /** The form reset: the field no longer draws as invalid. */
+    reset(): void {
+        this.#failed = false;
+        this.#host.requestUpdate();
+    }
+
+    #onInvalid = (): void => {
+        this.#failed = true;
+        this.#host.requestUpdate();
+    };
+
+    hostConnected(): void {
+        if (isServer) return;
+        this.#host.addEventListener('invalid', this.#onInvalid);
+    }
+
+    hostDisconnected(): void {
+        this.#host.removeEventListener('invalid', this.#onInvalid);
+    }
+
+    hostUpdated(): void {
+        /* A browser without custom states still draws and reads it. */
+        const states = this.#internals.states as CustomStateSet | undefined;
+        if (this.#drawsInvalid()) states?.add('user-invalid');
+        else states?.delete('user-invalid');
     }
 }
 
@@ -152,6 +226,28 @@ export abstract class HmiFormField extends LitElement {
     protected get describedBy(): string | undefined {
         if (this.hasError) return 'error';
         return this.hint ? 'hint' : undefined;
+    }
+
+    /** The hint or error element, for an `aria-describedby` given as elements. */
+    protected get describedByElements(): Element[] {
+        const id = this.describedBy;
+        const el = id ? this.renderRoot.querySelector(`#${id}`) : null;
+        return el ? [el] : [];
+    }
+
+    /**
+     * A `<label for>` naming the host, or a `<label>` around it, labels the
+     * host; these name the control when nothing else does, as a native
+     * control's labels: no `label`, `aria-label` or `aria-labelledby`.
+     */
+    protected get pageLabels(): Element[] {
+        return this.label ||
+            this.hasAttribute('aria-label') ||
+            this.hasAttribute('aria-labelledby')
+            ? []
+            : [...this.internals.labels].filter(
+                  (el): el is Element => el instanceof Element,
+              );
     }
 
     /** Whether `error` holds a message: whitespace alone, or a removed attribute, is none. */

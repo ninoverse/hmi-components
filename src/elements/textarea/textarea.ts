@@ -1,10 +1,17 @@
 import { html, type PropertyValues } from 'lit';
 import { customElement, property, query } from 'lit/decorators.js';
+import { classMap } from 'lit/directives/class-map.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { live } from 'lit/directives/live.js';
+import { styleMap } from 'lit/directives/style-map.js';
+import { HostAriaController } from '../shared/aria.js';
 import { baseStyles } from '../shared/base.styles.js';
 import { emit } from '../shared/events.js';
-import { type FormKind, HmiFormField } from '../shared/form.js';
+import {
+    type FormKind,
+    HmiFormField,
+    UserInvalidController,
+} from '../shared/form.js';
 import { formStyles } from '../shared/form.styles.js';
 import { styles } from './textarea.styles.js';
 
@@ -13,20 +20,42 @@ export interface TextareaValueDetail {
     value: string;
 }
 
+/** How the field's height changes: by the user's handle, not at all, or with its text. */
+export type TextareaResize = 'vertical' | 'none' | 'auto';
+
 /**
  * Multi-line text field with a label, a hint or error message, and a vertical
  * resize handle. A native form control, like `hmi-input`: `name` plus `value`
  * reach `FormData`, `form.reset()` restores the initial value, `required`,
  * `minlength` and `maxlength` use the browser's own validation, and a non-empty
- * `error` marks it invalid with that message.
+ * `error` marks it invalid with that message. Enter adds a line.
  *
  * `hmi-input` fires on every keystroke and `hmi-change` when the value is
  * committed (blur), both with `{ value }`. The element owns its value: to veto a
  * change, set `value` back from a listener. The `value` attribute is the initial
- * value, and `defaultValue` (when set) is what a reset restores.
+ * value, and `defaultValue` (when set) is what a reset restores. The form
+ * receives line breaks as `LF`; a native `<textarea>` submits `CRLF`.
  *
- * The form receives line breaks as `LF`; a native `<textarea>` submits `CRLF`.
- * `aria-*` on the host does not name the inner textarea, so name it with `label`.
+ * The field is `rows` lines tall. `resize` lets the user drag it taller (the
+ * default), fixes it, or, as `auto`, grows it with its text from `rows`, where
+ * the browser supports CSS `field-sizing`; elsewhere `auto` keeps the handle.
+ * Cap the growth with `max-height` on `::part(base)`. A height on the host, or
+ * `flex: 1` in a column, makes the field fill it.
+ *
+ * The field is named by `label`, or as a native field is: by `aria-label` or
+ * `aria-labelledby` on the host, which win over `label`, or by a `<label for>`
+ * naming the host or a `<label>` around it. `aria-describedby` and
+ * `aria-description` on the host describe it, after the hint or error.
+ * ID references resolve in the host's own document or shadow root.
+ *
+ * Once the browser's own rules fail after a submit, a validity check or a
+ * committed value, the field reads and draws as invalid, as a native field's
+ * `:user-invalid`, until its value is valid or the form resets. The browser
+ * shows its message on submit; `error` shows the page's own. The host matches
+ * `:state(user-invalid)` while the field draws as invalid.
+ *
+ * `select()`, `setSelectionRange()`, `selectionStart` and `selectionEnd` act on
+ * the text as on a native textarea.
  *
  * @tag hmi-textarea
  * @fires {CustomEvent<TextareaValueDetail>} hmi-input - The value changed (every keystroke).
@@ -49,32 +78,83 @@ export class HmiTextarea extends HmiFormField {
     /** The current value. The attribute is the initial value. @default '' */
     @property() accessor value = '';
 
-    /** Initial value, and what `form.reset()` restores. Defaults to the value at first render. */
+    /** Initial value, and what `form.reset()` restores; unset, the value at first render. @default undefined */
     @property({ attribute: 'default-value' }) accessor defaultValue:
         | string
         | undefined;
 
-    /** Hint shown while the field is empty. */
+    /** Hint shown while the field is empty. @default undefined */
     @property() accessor placeholder: string | undefined;
 
     /** The value can be selected and copied but not edited. @default false */
     @property({ type: Boolean, reflect: true }) accessor readonly = false;
 
-    /** Number of visible text lines. The field is at least 12 base units tall. */
-    @property({ type: Number }) accessor rows: number | undefined;
+    /** Number of visible text lines, at least 1. @default 3 */
+    @property({ type: Number }) accessor rows = 3;
 
-    /** Browser autofill hint. */
+    /** How the height changes: `vertical` by the user's handle, `none`, or `auto` with the text. @default 'vertical' */
+    @property({ reflect: true }) accessor resize: TextareaResize = 'vertical';
+
+    /** Browser autofill hint, such as `street-address`. @default undefined */
     @property() accessor autocomplete: string | undefined;
 
-    /** Shortest valid value, in characters. */
+    /** Shortest valid value, in characters. @default undefined */
     @property({ type: Number }) accessor minlength: number | undefined;
 
-    /** Longest value, in characters. */
+    /** Longest value, in characters. @default undefined */
     @property({ type: Number }) accessor maxlength: number | undefined;
 
     @query('textarea') private accessor field!: HTMLTextAreaElement | null;
 
+    readonly #aria = new HostAriaController(
+        this,
+        () => this.field,
+        () => ({
+            'aria-describedby': this.describedByElements,
+            'aria-labelledby': this.pageLabels,
+        }),
+    );
+
+    readonly #userInvalid = new UserInvalidController(
+        this,
+        this.internals,
+        () => this.field,
+        () => Boolean(this.invalid),
+    );
+
     #initialValue = '';
+
+    /** Selects the whole text, as a native textarea's `select()`. */
+    select(): void {
+        this.field?.select();
+    }
+
+    /** Selects a range of the text, as a native textarea's `setSelectionRange()`. */
+    setSelectionRange(
+        start: number | null,
+        end: number | null,
+        direction?: 'forward' | 'backward' | 'none',
+    ): void {
+        this.field?.setSelectionRange(start, end, direction);
+    }
+
+    /** Where the selection starts in the text. */
+    get selectionStart(): number {
+        return this.field?.selectionStart ?? 0;
+    }
+
+    set selectionStart(value: number) {
+        if (this.field) this.field.selectionStart = value;
+    }
+
+    /** Where the selection ends in the text. */
+    get selectionEnd(): number {
+        return this.field?.selectionEnd ?? 0;
+    }
+
+    set selectionEnd(value: number) {
+        if (this.field) this.field.selectionEnd = value;
+    }
 
     protected get formValue(): string {
         return this.value;
@@ -86,6 +166,7 @@ export class HmiTextarea extends HmiFormField {
 
     protected resetFormValue(): void {
         this.value = this.defaultValue ?? this.#initialValue;
+        this.#userInvalid.reset();
     }
 
     protected override restoreFormValue(
@@ -110,27 +191,40 @@ export class HmiTextarea extends HmiFormField {
     }
 
     #onChange(): void {
+        this.#userInvalid.commit();
         emit<TextareaValueDetail>(this, 'hmi-change', { value: this.value });
     }
 
+    protected override get invalid(): 'true' | undefined {
+        return this.hasError || this.#userInvalid.failing ? 'true' : undefined;
+    }
+
     override render() {
+        /* A bad or missing count falls back to one line. */
+        const rows = Math.max(1, Math.floor(this.rows) || 1);
         return html`
             ${this.renderLabel()}
             <textarea
                 id="control"
                 part="base control"
-                class=${this.hasError ? 'control invalid' : 'control'}
+                class=${classMap({
+                    control: true,
+                    invalid: Boolean(this.invalid),
+                    readonly: this.readonly,
+                })}
+                style=${styleMap({ '--_rows': String(rows) })}
                 .value=${live(this.value)}
                 placeholder=${ifDefined(this.placeholder)}
                 autocomplete=${ifDefined(this.autocomplete)}
-                rows=${ifDefined(this.rows)}
+                rows=${rows}
                 minlength=${ifDefined(this.minlength)}
                 maxlength=${ifDefined(this.maxlength)}
                 ?readonly=${this.readonly}
                 ?required=${this.required}
                 ?disabled=${this.isDisabled}
                 aria-invalid=${ifDefined(this.invalid)}
-                aria-describedby=${ifDefined(this.describedBy)}
+                aria-label=${this.#aria.aria('aria-label')}
+                aria-description=${this.#aria.aria('aria-description')}
                 @input=${this.#onInput}
                 @change=${this.#onChange}
             ></textarea>

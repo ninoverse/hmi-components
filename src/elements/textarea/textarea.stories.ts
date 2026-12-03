@@ -12,10 +12,15 @@ type Args = Pick<
     | 'placeholder'
     | 'value'
     | 'rows'
+    | 'resize'
     | 'required'
     | 'disabled'
     | 'readonly'
 >;
+
+/* Sizes in multiples of --hmi-base, as the elements size themselves. */
+const space = (n: number) => `calc(var(--hmi-base, 8px) * ${n})`;
+const column = `display: flex; flex-direction: column; gap: ${space(2)}; width: ${space(44)}; max-width: 100%`;
 
 const meta = {
     title: 'Components/Forms/Textarea',
@@ -27,6 +32,7 @@ const meta = {
         required: false,
         disabled: false,
         readonly: false,
+        resize: 'vertical',
     },
     argTypes: {
         label: { control: 'text' },
@@ -35,19 +41,24 @@ const meta = {
         placeholder: { control: 'text' },
         value: { control: 'text' },
         rows: { control: 'number' },
+        resize: {
+            control: 'inline-radio',
+            options: ['vertical', 'none', 'auto'],
+        },
         required: { control: 'boolean' },
         disabled: { control: 'boolean' },
         readonly: { control: 'boolean' },
     },
     render: (args) =>
         html`<hmi-textarea
-            style="width: 28rem; max-width: 100%"
+            style="width: ${space(44)}; max-width: 100%"
             label=${args.label}
             hint=${ifDefined(args.hint)}
             error=${ifDefined(args.error)}
             placeholder=${ifDefined(args.placeholder)}
             value=${ifDefined(args.value)}
-            .rows=${args.rows}
+            .rows=${args.rows ?? 3}
+            resize=${args.resize}
             ?required=${args.required}
             ?disabled=${args.disabled}
             ?readonly=${args.readonly}
@@ -89,4 +100,52 @@ export const Readonly: Story = {
         readonly: true,
         value: 'You can select and copy this text, but not edit it.',
     },
+};
+
+/** `resize="auto"` grows the field with its text from `rows`, where the browser supports `field-sizing`. */
+export const GrowsWithItsText: Story = {
+    args: {
+        label: 'Reply',
+        rows: 2,
+        resize: 'auto',
+        placeholder: 'Write a reply…',
+    },
+};
+
+/** Named by `aria-label` on the host, or by a `<label>` on the page. */
+export const NamedByThePage: Story = {
+    render: () =>
+        html`<div style=${column}>
+            <hmi-textarea aria-label="Comments" placeholder="Anything else?"></hmi-textarea>
+            <label for="story-directions">Directions</label>
+            <hmi-textarea id="story-directions"></hmi-textarea>
+        </div>`,
+};
+
+/** A failed submit marks every field that fails the browser's rules, until its value is valid. */
+export const InAForm: Story = {
+    render: () =>
+        html`<form
+            style=${column}
+            @submit=${(e: SubmitEvent) => {
+                e.preventDefault();
+                console.log(
+                    Object.fromEntries(
+                        new FormData(e.target as HTMLFormElement),
+                    ),
+                );
+            }}
+        >
+            <hmi-textarea name="summary" label="Summary" required></hmi-textarea>
+            <hmi-textarea
+                name="steps"
+                label="Steps to reproduce"
+                minlength="20"
+                hint="At least 20 characters"
+            ></hmi-textarea>
+            <div style="display: flex; gap: ${space(1)}">
+                <button type="submit">Submit</button>
+                <button type="reset">Reset</button>
+            </div>
+        </form>`,
 };
