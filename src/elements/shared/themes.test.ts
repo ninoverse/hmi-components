@@ -18,13 +18,21 @@ import roundedStructure from '../../../public/css/themes/structure/rounded.css?i
 import sharpStructure from '../../../public/css/themes/structure/sharp.css?inline';
 import '../button/button.js';
 import '../card/card.js';
+import '../color-picker/color-picker.js';
+import '../combobox/combobox.js';
+import '../date-picker/date-picker.js';
+import '../file-upload/file-upload.js';
 import '../heading/heading.js';
 import '../input/input.js';
 import '../link/link.js';
 import '../meter/meter.js';
+import '../multi-input/multi-input.js';
+import '../number-input/number-input.js';
 import '../progress/progress.js';
+import '../select/select.js';
 import '../stat/stat.js';
 import '../text/text.js';
+import '../textarea/textarea.js';
 import { renderLiquidFilter } from './panel.js';
 
 /* Text contrast in every look: 3 colours x 5 structures x 3 materials, light
@@ -182,6 +190,21 @@ const fixture = html`
     </hmi-card>
 `;
 
+/* The field elements, for their edges: apart from the text fixture, whose
+   screenshots they would only slow. */
+const fields = html`
+    <span class="page-colour"></span>
+    <hmi-input data-edge="hmi-input" data-edge-part="base"></hmi-input>
+    <hmi-textarea data-edge="hmi-textarea" data-edge-part="base"></hmi-textarea>
+    <hmi-number-input data-edge="hmi-number-input" data-edge-part="base"></hmi-number-input>
+    <hmi-multi-input data-edge="hmi-multi-input" data-edge-part="cell"></hmi-multi-input>
+    <hmi-select data-edge="hmi-select" data-edge-part="base"></hmi-select>
+    <hmi-combobox data-edge="hmi-combobox" data-edge-part="base"></hmi-combobox>
+    <hmi-date-picker data-edge="hmi-date-picker" data-edge-part="base"></hmi-date-picker>
+    <hmi-color-picker data-edge="hmi-color-picker" data-edge-part="base"></hmi-color-picker>
+    <hmi-file-upload data-edge="hmi-file-upload" data-edge-part="zone"></hmi-file-upload>
+`;
+
 const fixtureCss = `
     #themes { display: grid; gap: 16px; padding: 16px; width: 1200px; }
     /* A colour that transitions, such as a button's, would be read halfway
@@ -194,6 +217,7 @@ const fixtureCss = `
     #themes.hide-text [data-t] { visibility: hidden; }
     #themes.hide-all { visibility: hidden; }
     #backdrop { position: fixed; inset: 0; pointer-events: none; }
+    #fields .page-colour { background: var(--background); }
 `;
 
 /* An sRGB colour as the page paints it, read back through a canvas, which
@@ -482,6 +506,68 @@ describe('bars in an ink card reach 3:1 against their track', () => {
                     if (r < 3) {
                         low.push(
                             `${bar.dataset.bar} in ${colour} ${scheme}: ${r.toFixed(2)}:1`,
+                        );
+                    }
+                }
+            }
+            expect(low).toEqual([]);
+        });
+    }
+});
+
+/* A field's edge is what tells it apart from the page: 3:1 against the page,
+   WCAG 1.4.11, in each colour and scheme. In solid the page is
+   --background; the structures change no colour. */
+describe('field edges reach 3:1 against the page', () => {
+    const host = document.createElement('div');
+    host.id = 'fields';
+
+    beforeAll(async () => {
+        document.body.append(host);
+        render(fields, host);
+        await Promise.all(
+            [...host.querySelectorAll('[data-edge]')].map(
+                (el) =>
+                    (el as HTMLElement & { updateComplete: Promise<unknown> })
+                        .updateComplete,
+            ),
+        );
+    });
+
+    afterAll(() => host.remove());
+
+    for (const scheme of schemes) {
+        it(scheme, async () => {
+            await cdp().send('Emulation.setEmulatedMedia', {
+                features: [{ name: 'prefers-color-scheme', value: scheme }],
+            });
+            const html = document.documentElement;
+            html.setAttribute('data-structure', 'default');
+            html.setAttribute('data-material', 'solid');
+            const low: string[] = [];
+            for (const colour of colours) {
+                html.setAttribute('data-theme', colour);
+                await frame();
+                const pageColour = getComputedStyle(
+                    host.querySelector('.page-colour') as Element,
+                ).backgroundColor;
+                const [pr, pg, pb] = rgba(pageColour);
+                for (const field of host.querySelectorAll<HTMLElement>(
+                    '[data-edge]',
+                )) {
+                    const box = field.shadowRoot?.querySelector(
+                        `[part~="${field.dataset.edgePart}"]`,
+                    ) as Element;
+                    const [er, eg, eb] = rgba(
+                        getComputedStyle(box).borderTopColor,
+                    );
+                    const r = ratio(
+                        luminance(er, eg, eb),
+                        luminance(pr, pg, pb),
+                    );
+                    if (r < 3) {
+                        low.push(
+                            `${field.dataset.edge} in ${colour} ${scheme}: ${r.toFixed(2)}:1`,
                         );
                     }
                 }

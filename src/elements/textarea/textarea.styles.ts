@@ -11,7 +11,7 @@ export const styles = css`
         min-height: calc(var(--_base) * 12);
         padding: var(--space-5) var(--space-6);
         background: var(--surface-container-lowest);
-        border: calc(var(--_base) * 0.125) solid var(--outline-variant);
+        border: calc(var(--_base) * 0.125) solid var(--outline);
         border-start-start-radius: var(--corner-tl);
         border-start-end-radius: var(--corner-tr);
         border-end-end-radius: var(--corner-br);
@@ -32,7 +32,7 @@ export const styles = css`
     }
 
     .control:hover {
-        border-color: var(--outline);
+        border-color: var(--on-surface);
     }
 
     .control:focus-visible {
@@ -56,6 +56,6 @@ export const styles = css`
     }
 
     .control:disabled:hover {
-        border-color: var(--outline-variant);
+        border-color: var(--outline);
     }
 `;
