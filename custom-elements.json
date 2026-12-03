@@ -3749,6 +3749,34 @@
             },
             {
               "kind": "field",
+              "name": "describedByElements",
+              "type": {
+                "text": "Element[]"
+              },
+              "privacy": "protected",
+              "description": "The hint or error element, for an `aria-describedby` given as elements.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "pageLabels",
+              "type": {
+                "text": "Element[]"
+              },
+              "privacy": "protected",
+              "description": "A `<label for>` naming the host, or a `<label>` around it, labels the\nhost; these name the control when nothing else does, as a native\ncontrol's labels: no `label`, `aria-label` or `aria-labelledby`.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "hasError",
               "type": {
                 "text": "boolean"
@@ -5099,6 +5127,34 @@
             },
             {
               "kind": "field",
+              "name": "describedByElements",
+              "type": {
+                "text": "Element[]"
+              },
+              "privacy": "protected",
+              "description": "The hint or error element, for an `aria-describedby` given as elements.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "pageLabels",
+              "type": {
+                "text": "Element[]"
+              },
+              "privacy": "protected",
+              "description": "A `<label for>` naming the host, or a `<label>` around it, labels the\nhost; these name the control when nothing else does, as a native\ncontrol's labels: no `label`, `aria-label` or `aria-labelledby`.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "hasError",
               "type": {
                 "text": "boolean"
@@ -6181,6 +6237,34 @@
               },
               "privacy": "protected",
               "description": "The `id` of the hint or error element to point `aria-describedby` at.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "describedByElements",
+              "type": {
+                "text": "Element[]"
+              },
+              "privacy": "protected",
+              "description": "The hint or error element, for an `aria-describedby` given as elements.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "pageLabels",
+              "type": {
+                "text": "Element[]"
+              },
+              "privacy": "protected",
+              "description": "A `<label for>` naming the host, or a `<label>` around it, labels the\nhost; these name the control when nothing else does, as a native\ncontrol's labels: no `label`, `aria-label` or `aria-labelledby`.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -8726,6 +8810,34 @@
             },
             {
               "kind": "field",
+              "name": "describedByElements",
+              "type": {
+                "text": "Element[]"
+              },
+              "privacy": "protected",
+              "description": "The hint or error element, for an `aria-describedby` given as elements.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "pageLabels",
+              "type": {
+                "text": "Element[]"
+              },
+              "privacy": "protected",
+              "description": "A `<label for>` naming the host, or a `<label>` around it, labels the\nhost; these name the control when nothing else does, as a native\ncontrol's labels: no `label`, `aria-label` or `aria-labelledby`.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "hasError",
               "type": {
                 "text": "boolean"
@@ -10669,6 +10781,34 @@
               },
               "privacy": "protected",
               "description": "Whether the control is disabled, by `disabled` or an ancestor fieldset.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "describedByElements",
+              "type": {
+                "text": "Element[]"
+              },
+              "privacy": "protected",
+              "description": "The hint or error element, for an `aria-describedby` given as elements.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "pageLabels",
+              "type": {
+                "text": "Element[]"
+              },
+              "privacy": "protected",
+              "description": "A `<label for>` naming the host, or a `<label>` around it, labels the\nhost; these name the control when nothing else does, as a native\ncontrol's labels: no `label`, `aria-label` or `aria-labelledby`.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -13316,19 +13456,17 @@
             },
             {
               "kind": "field",
-              "name": "userInvalid",
-              "type": {
-                "text": "boolean"
-              },
-              "privacy": "private",
-              "default": "false"
-            },
-            {
-              "kind": "field",
               "name": "#aria",
               "privacy": "private",
               "readonly": true,
-              "default": "new HostAriaController( this, () => this.field, () => ({ 'aria-describedby': this.#own(this.describedBy), /* A <label for> naming the host, or one around it, labels the host; it names the field when nothing else does, as natively. */ 'aria-labelledby': this.label || this.hasAttribute('aria-label') || this.hasAttribute('aria-labelledby') ? [] : [...this.internals.labels].filter( (el): el is Element => el instanceof Element, ), }), )"
+              "default": "new HostAriaController( this, () => this.field, () => ({ 'aria-describedby': this.describedByElements, 'aria-labelledby': this.pageLabels, }), )"
+            },
+            {
+              "kind": "field",
+              "name": "#userInvalid",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new UserInvalidController( this, this.internals, () => this.field, () => Boolean(this.invalid), )"
             },
             {
               "kind": "field",
@@ -13338,29 +13476,6 @@
                 "text": "string"
               },
               "default": "''"
-            },
-            {
-              "kind": "method",
-              "name": "#own",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "Element[]"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "id",
-                  "type": {
-                    "text": "string | undefined"
-                  }
-                }
-              ]
-            },
-            {
-              "kind": "field",
-              "name": "#onInvalid",
-              "privacy": "private"
             },
             {
               "kind": "method",
@@ -13790,6 +13905,34 @@
               },
               "privacy": "protected",
               "description": "The `id` of the hint or error element to point `aria-describedby` at.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "describedByElements",
+              "type": {
+                "text": "Element[]"
+              },
+              "privacy": "protected",
+              "description": "The hint or error element, for an `aria-describedby` given as elements.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "pageLabels",
+              "type": {
+                "text": "Element[]"
+              },
+              "privacy": "protected",
+              "description": "A `<label for>` naming the host, or a `<label>` around it, labels the\nhost; these name the control when nothing else does, as a native\ncontrol's labels: no `label`, `aria-label` or `aria-labelledby`.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -16981,6 +17124,34 @@
             },
             {
               "kind": "field",
+              "name": "describedByElements",
+              "type": {
+                "text": "Element[]"
+              },
+              "privacy": "protected",
+              "description": "The hint or error element, for an `aria-describedby` given as elements.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "pageLabels",
+              "type": {
+                "text": "Element[]"
+              },
+              "privacy": "protected",
+              "description": "A `<label for>` naming the host, or a `<label>` around it, labels the\nhost; these name the control when nothing else does, as a native\ncontrol's labels: no `label`, `aria-label` or `aria-labelledby`.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "hasError",
               "type": {
                 "text": "boolean"
@@ -18140,6 +18311,34 @@
             },
             {
               "kind": "field",
+              "name": "describedByElements",
+              "type": {
+                "text": "Element[]"
+              },
+              "privacy": "protected",
+              "description": "The hint or error element, for an `aria-describedby` given as elements.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "pageLabels",
+              "type": {
+                "text": "Element[]"
+              },
+              "privacy": "protected",
+              "description": "A `<label for>` naming the host, or a `<label>` around it, labels the\nhost; these name the control when nothing else does, as a native\ncontrol's labels: no `label`, `aria-label` or `aria-labelledby`.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "hasError",
               "type": {
                 "text": "boolean"
@@ -19015,12 +19214,10 @@
             },
             {
               "kind": "field",
-              "name": "userInvalid",
-              "type": {
-                "text": "boolean"
-              },
+              "name": "#aria",
               "privacy": "private",
-              "default": "false",
+              "readonly": true,
+              "default": "new HostAriaController( this, () => this.field, () => ({ 'aria-describedby': this.describedByElements, 'aria-labelledby': this.pageLabels, }), )",
               "inheritedFrom": {
                 "name": "HmiInput",
                 "module": "src/elements/input/input.ts"
@@ -19028,10 +19225,10 @@
             },
             {
               "kind": "field",
-              "name": "#aria",
+              "name": "#userInvalid",
               "privacy": "private",
               "readonly": true,
-              "default": "new HostAriaController( this, () => this.field, () => ({ 'aria-describedby': this.#own(this.describedBy), /* A <label for> naming the host, or one around it, labels the host; it names the field when nothing else does, as natively. */ 'aria-labelledby': this.label || this.hasAttribute('aria-label') || this.hasAttribute('aria-labelledby') ? [] : [...this.internals.labels].filter( (el): el is Element => el instanceof Element, ), }), )",
+              "default": "new UserInvalidController( this, this.internals, () => this.field, () => Boolean(this.invalid), )",
               "inheritedFrom": {
                 "name": "HmiInput",
                 "module": "src/elements/input/input.ts"
@@ -19045,37 +19242,6 @@
                 "text": "string"
               },
               "default": "''",
-              "inheritedFrom": {
-                "name": "HmiInput",
-                "module": "src/elements/input/input.ts"
-              }
-            },
-            {
-              "kind": "method",
-              "name": "#own",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "Element[]"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "id",
-                  "type": {
-                    "text": "string | undefined"
-                  }
-                }
-              ],
-              "inheritedFrom": {
-                "name": "HmiInput",
-                "module": "src/elements/input/input.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "#onInvalid",
-              "privacy": "private",
               "inheritedFrom": {
                 "name": "HmiInput",
                 "module": "src/elements/input/input.ts"
@@ -19520,6 +19686,34 @@
               },
               "privacy": "protected",
               "description": "The `id` of the hint or error element to point `aria-describedby` at.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "describedByElements",
+              "type": {
+                "text": "Element[]"
+              },
+              "privacy": "protected",
+              "description": "The hint or error element, for an `aria-describedby` given as elements.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "pageLabels",
+              "type": {
+                "text": "Element[]"
+              },
+              "privacy": "protected",
+              "description": "A `<label for>` naming the host, or a `<label>` around it, labels the\nhost; these name the control when nothing else does, as a native\ncontrol's labels: no `label`, `aria-label` or `aria-labelledby`.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -21065,6 +21259,34 @@
             },
             {
               "kind": "field",
+              "name": "describedByElements",
+              "type": {
+                "text": "Element[]"
+              },
+              "privacy": "protected",
+              "description": "The hint or error element, for an `aria-describedby` given as elements.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "pageLabels",
+              "type": {
+                "text": "Element[]"
+              },
+              "privacy": "protected",
+              "description": "A `<label for>` naming the host, or a `<label>` around it, labels the\nhost; these name the control when nothing else does, as a native\ncontrol's labels: no `label`, `aria-label` or `aria-labelledby`.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "hasError",
               "type": {
                 "text": "boolean"
@@ -21924,6 +22146,34 @@
               },
               "privacy": "protected",
               "description": "The `id` of the hint or error element to point `aria-describedby` at.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "describedByElements",
+              "type": {
+                "text": "Element[]"
+              },
+              "privacy": "protected",
+              "description": "The hint or error element, for an `aria-describedby` given as elements.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "pageLabels",
+              "type": {
+                "text": "Element[]"
+              },
+              "privacy": "protected",
+              "description": "A `<label for>` naming the host, or a `<label>` around it, labels the\nhost; these name the control when nothing else does, as a native\ncontrol's labels: no `label`, `aria-label` or `aria-labelledby`.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -23016,12 +23266,10 @@
             },
             {
               "kind": "field",
-              "name": "userInvalid",
-              "type": {
-                "text": "boolean"
-              },
+              "name": "#aria",
               "privacy": "private",
-              "default": "false",
+              "readonly": true,
+              "default": "new HostAriaController( this, () => this.field, () => ({ 'aria-describedby': this.describedByElements, 'aria-labelledby': this.pageLabels, }), )",
               "inheritedFrom": {
                 "name": "HmiInput",
                 "module": "src/elements/input/input.ts"
@@ -23029,10 +23277,10 @@
             },
             {
               "kind": "field",
-              "name": "#aria",
+              "name": "#userInvalid",
               "privacy": "private",
               "readonly": true,
-              "default": "new HostAriaController( this, () => this.field, () => ({ 'aria-describedby': this.#own(this.describedBy), /* A <label for> naming the host, or one around it, labels the host; it names the field when nothing else does, as natively. */ 'aria-labelledby': this.label || this.hasAttribute('aria-label') || this.hasAttribute('aria-labelledby') ? [] : [...this.internals.labels].filter( (el): el is Element => el instanceof Element, ), }), )",
+              "default": "new UserInvalidController( this, this.internals, () => this.field, () => Boolean(this.invalid), )",
               "inheritedFrom": {
                 "name": "HmiInput",
                 "module": "src/elements/input/input.ts"
@@ -23046,37 +23294,6 @@
                 "text": "string"
               },
               "default": "''",
-              "inheritedFrom": {
-                "name": "HmiInput",
-                "module": "src/elements/input/input.ts"
-              }
-            },
-            {
-              "kind": "method",
-              "name": "#own",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "Element[]"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "id",
-                  "type": {
-                    "text": "string | undefined"
-                  }
-                }
-              ],
-              "inheritedFrom": {
-                "name": "HmiInput",
-                "module": "src/elements/input/input.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "#onInvalid",
-              "privacy": "private",
               "inheritedFrom": {
                 "name": "HmiInput",
                 "module": "src/elements/input/input.ts"
@@ -23521,6 +23738,34 @@
               },
               "privacy": "protected",
               "description": "The `id` of the hint or error element to point `aria-describedby` at.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "describedByElements",
+              "type": {
+                "text": "Element[]"
+              },
+              "privacy": "protected",
+              "description": "The hint or error element, for an `aria-describedby` given as elements.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "pageLabels",
+              "type": {
+                "text": "Element[]"
+              },
+              "privacy": "protected",
+              "description": "A `<label for>` naming the host, or a `<label>` around it, labels the\nhost; these name the control when nothing else does, as a native\ncontrol's labels: no `label`, `aria-label` or `aria-labelledby`.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -24464,6 +24709,34 @@
             },
             {
               "kind": "field",
+              "name": "describedByElements",
+              "type": {
+                "text": "Element[]"
+              },
+              "privacy": "protected",
+              "description": "The hint or error element, for an `aria-describedby` given as elements.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "pageLabels",
+              "type": {
+                "text": "Element[]"
+              },
+              "privacy": "protected",
+              "description": "A `<label for>` naming the host, or a `<label>` around it, labels the\nhost; these name the control when nothing else does, as a native\ncontrol's labels: no `label`, `aria-label` or `aria-labelledby`.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "hasError",
               "type": {
                 "text": "boolean"
@@ -25395,6 +25668,34 @@
             },
             {
               "kind": "field",
+              "name": "describedByElements",
+              "type": {
+                "text": "Element[]"
+              },
+              "privacy": "protected",
+              "description": "The hint or error element, for an `aria-describedby` given as elements.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "pageLabels",
+              "type": {
+                "text": "Element[]"
+              },
+              "privacy": "protected",
+              "description": "A `<label for>` naming the host, or a `<label>` around it, labels the\nhost; these name the control when nothing else does, as a native\ncontrol's labels: no `label`, `aria-label` or `aria-labelledby`.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "hasError",
               "type": {
                 "text": "boolean"
@@ -26185,6 +26486,34 @@
               },
               "privacy": "protected",
               "description": "The `id` of the hint or error element to point `aria-describedby` at.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "describedByElements",
+              "type": {
+                "text": "Element[]"
+              },
+              "privacy": "protected",
+              "description": "The hint or error element, for an `aria-describedby` given as elements.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "pageLabels",
+              "type": {
+                "text": "Element[]"
+              },
+              "privacy": "protected",
+              "description": "A `<label for>` naming the host, or a `<label>` around it, labels the\nhost; these name the control when nothing else does, as a native\ncontrol's labels: no `label`, `aria-label` or `aria-labelledby`.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -27128,6 +27457,123 @@
         },
         {
           "kind": "class",
+          "description": "A text field's `:user-invalid`, which the host can't match itself: once the\nbrowser's own rules fail after a submit or a validity check (`invalid`), or\non a committed value (`commit()`), the field draws as invalid while they\nstill fail, until `reset()`. After each update the host matches\n`:state(user-invalid)` while `drawsInvalid()` holds, `error` included.",
+          "name": "UserInvalidController",
+          "members": [
+            {
+              "kind": "field",
+              "name": "#host",
+              "privacy": "private",
+              "type": {
+                "text": "ReactiveControllerHost & HTMLElement"
+              },
+              "readonly": true,
+              "default": "host"
+            },
+            {
+              "kind": "field",
+              "name": "#internals",
+              "privacy": "private",
+              "type": {
+                "text": "ElementInternals"
+              },
+              "readonly": true,
+              "default": "internals"
+            },
+            {
+              "kind": "field",
+              "name": "#control",
+              "privacy": "private",
+              "type": {
+                "text": "() => ValidatableControl | null"
+              },
+              "readonly": true,
+              "default": "control"
+            },
+            {
+              "kind": "field",
+              "name": "#drawsInvalid",
+              "privacy": "private",
+              "type": {
+                "text": "() => boolean"
+              },
+              "readonly": true,
+              "default": "drawsInvalid"
+            },
+            {
+              "kind": "field",
+              "name": "#failed",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "failing",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether the browser's rules failed where the user can see it, and still fail.",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "commit",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "The user committed the value: it draws as invalid if the rules fail."
+            },
+            {
+              "kind": "method",
+              "name": "reset",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "The form reset: the field no longer draws as invalid."
+            },
+            {
+              "kind": "field",
+              "name": "#onInvalid",
+              "privacy": "private"
+            },
+            {
+              "kind": "method",
+              "name": "hostConnected",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "hostDisconnected",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "hostUpdated",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "class",
           "description": "Base class of the form elements: `name`, `disabled`, `required`, and the\n`label`, `hint` and `error` text the element renders itself. It owns the\n`ElementInternals`, the form callbacks (reset, disabled, restore), the\nvalidity API of a native control, and the label and message markup.\n\nA subclass supplies the value (`formValue`, `formKind`), the native control\nthat validates it (`control`) and how a reset restores it (`resetFormValue`),\nand renders `renderLabel()` and `renderMessage()` around its control. The\ncontrol needs `id=\"control\"`; `describedBy` and `invalid` belong on it.",
           "name": "HmiFormField",
           "members": [
@@ -27352,6 +27798,26 @@
             },
             {
               "kind": "field",
+              "name": "describedByElements",
+              "type": {
+                "text": "Element[]"
+              },
+              "privacy": "protected",
+              "description": "The hint or error element, for an `aria-describedby` given as elements.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "pageLabels",
+              "type": {
+                "text": "Element[]"
+              },
+              "privacy": "protected",
+              "description": "A `<label for>` naming the host, or a `<label>` around it, labels the\nhost; these name the control when nothing else does, as a native\ncontrol's labels: no `label`, `aria-label` or `aria-labelledby`.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
               "name": "hasError",
               "type": {
                 "text": "boolean"
@@ -27539,6 +28005,14 @@
           "name": "syncValidity",
           "declaration": {
             "name": "syncValidity",
+            "module": "src/elements/shared/form.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "UserInvalidController",
+          "declaration": {
+            "name": "UserInvalidController",
             "module": "src/elements/shared/form.ts"
           }
         },
@@ -28747,6 +29221,34 @@
               },
               "privacy": "protected",
               "description": "The `id` of the hint or error element to point `aria-describedby` at.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "describedByElements",
+              "type": {
+                "text": "Element[]"
+              },
+              "privacy": "protected",
+              "description": "The hint or error element, for an `aria-describedby` given as elements.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "pageLabels",
+              "type": {
+                "text": "Element[]"
+              },
+              "privacy": "protected",
+              "description": "A `<label for>` naming the host, or a `<label>` around it, labels the\nhost; these name the control when nothing else does, as a native\ncontrol's labels: no `label`, `aria-label` or `aria-labelledby`.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -30556,6 +31058,34 @@
             },
             {
               "kind": "field",
+              "name": "describedByElements",
+              "type": {
+                "text": "Element[]"
+              },
+              "privacy": "protected",
+              "description": "The hint or error element, for an `aria-describedby` given as elements.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "pageLabels",
+              "type": {
+                "text": "Element[]"
+              },
+              "privacy": "protected",
+              "description": "A `<label for>` naming the host, or a `<label>` around it, labels the\nhost; these name the control when nothing else does, as a native\ncontrol's labels: no `label`, `aria-label` or `aria-labelledby`.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "hasError",
               "type": {
                 "text": "boolean"
@@ -31597,7 +32127,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Multi-line text field with a label, a hint or error message, and a vertical\nresize handle. A native form control, like `hmi-input`: `name` plus `value`\nreach `FormData`, `form.reset()` restores the initial value, `required`,\n`minlength` and `maxlength` use the browser's own validation, and a non-empty\n`error` marks it invalid with that message.\n\n`hmi-input` fires on every keystroke and `hmi-change` when the value is\ncommitted (blur), both with `{ value }`. The element owns its value: to veto a\nchange, set `value` back from a listener. The `value` attribute is the initial\nvalue, and `defaultValue` (when set) is what a reset restores.\n\nThe form receives line breaks as `LF`; a native `<textarea>` submits `CRLF`.\n`aria-*` on the host does not name the inner textarea, so name it with `label`.",
+          "description": "Multi-line text field with a label, a hint or error message, and a vertical\nresize handle. A native form control, like `hmi-input`: `name` plus `value`\nreach `FormData`, `form.reset()` restores the initial value, `required`,\n`minlength` and `maxlength` use the browser's own validation, and a non-empty\n`error` marks it invalid with that message. Enter adds a line.\n\n`hmi-input` fires on every keystroke and `hmi-change` when the value is\ncommitted (blur), both with `{ value }`. The element owns its value: to veto a\nchange, set `value` back from a listener. The `value` attribute is the initial\nvalue, and `defaultValue` (when set) is what a reset restores. The form\nreceives line breaks as `LF`; a native `<textarea>` submits `CRLF`.\n\nThe field is `rows` lines tall. `resize` lets the user drag it taller (the\ndefault), fixes it, or, as `auto`, grows it with its text from `rows`, where\nthe browser supports CSS `field-sizing`; elsewhere `auto` keeps the handle.\nCap the growth with `max-height` on `::part(base)`. A height on the host, or\n`flex: 1` in a column, makes the field fill it.\n\nThe field is named by `label`, or as a native field is: by `aria-label` or\n`aria-labelledby` on the host, which win over `label`, or by a `<label for>`\nnaming the host or a `<label>` around it. `aria-describedby` and\n`aria-description` on the host describe it, after the hint or error.\nID references resolve in the host's own document or shadow root.\n\nOnce the browser's own rules fail after a submit, a validity check or a\ncommitted value, the field reads and draws as invalid, as a native field's\n`:user-invalid`, until its value is valid or the form resets. The browser\nshows its message on submit; `error` shows the page's own. The host matches\n`:state(user-invalid)` while the field draws as invalid.\n\n`select()`, `setSelectionRange()`, `selectionStart` and `selectionEnd` act on\nthe text as on a native textarea.",
           "name": "HmiTextarea",
           "cssParts": [
             {
@@ -31653,7 +32183,8 @@
               "type": {
                 "text": "| string\n        | undefined"
               },
-              "description": "Initial value, and what `form.reset()` restores. Defaults to the value at first render.",
+              "description": "Initial value, and what `form.reset()` restores; unset, the value at first render.",
+              "default": "undefined",
               "attribute": "default-value"
             },
             {
@@ -31663,6 +32194,7 @@
                 "text": "string | undefined"
               },
               "description": "Hint shown while the field is empty.",
+              "default": "undefined",
               "attribute": "placeholder"
             },
             {
@@ -31680,10 +32212,22 @@
               "kind": "field",
               "name": "rows",
               "type": {
-                "text": "number | undefined"
+                "text": "number"
               },
-              "description": "Number of visible text lines. The field is at least 12 base units tall.",
+              "default": "3",
+              "description": "Number of visible text lines, at least 1.",
               "attribute": "rows"
+            },
+            {
+              "kind": "field",
+              "name": "resize",
+              "type": {
+                "text": "TextareaResize"
+              },
+              "default": "'vertical'",
+              "description": "How the height changes: `vertical` by the user's handle, `none`, or `auto` with the text.",
+              "attribute": "resize",
+              "reflects": true
             },
             {
               "kind": "field",
@@ -31691,7 +32235,8 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "Browser autofill hint.",
+              "description": "Browser autofill hint, such as `street-address`.",
+              "default": "undefined",
               "attribute": "autocomplete"
             },
             {
@@ -31701,6 +32246,7 @@
                 "text": "number | undefined"
               },
               "description": "Shortest valid value, in characters.",
+              "default": "undefined",
               "attribute": "minlength"
             },
             {
@@ -31710,6 +32256,7 @@
                 "text": "number | undefined"
               },
               "description": "Longest value, in characters.",
+              "default": "undefined",
               "attribute": "maxlength"
             },
             {
@@ -31722,12 +32269,83 @@
             },
             {
               "kind": "field",
+              "name": "#aria",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new HostAriaController( this, () => this.field, () => ({ 'aria-describedby': this.describedByElements, 'aria-labelledby': this.pageLabels, }), )"
+            },
+            {
+              "kind": "field",
+              "name": "#userInvalid",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new UserInvalidController( this, this.internals, () => this.field, () => Boolean(this.invalid), )"
+            },
+            {
+              "kind": "field",
               "name": "#initialValue",
               "privacy": "private",
               "type": {
                 "text": "string"
               },
               "default": "''"
+            },
+            {
+              "kind": "method",
+              "name": "select",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Selects the whole text, as a native textarea's `select()`."
+            },
+            {
+              "kind": "method",
+              "name": "setSelectionRange",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "start",
+                  "type": {
+                    "text": "number | null"
+                  }
+                },
+                {
+                  "name": "end",
+                  "type": {
+                    "text": "number | null"
+                  }
+                },
+                {
+                  "name": "direction",
+                  "optional": true,
+                  "type": {
+                    "text": "'forward' | 'backward' | 'none'"
+                  }
+                }
+              ],
+              "description": "Selects a range of the text, as a native textarea's `setSelectionRange()`."
+            },
+            {
+              "kind": "field",
+              "name": "selectionStart",
+              "type": {
+                "text": "number"
+              },
+              "description": "Where the selection starts in the text."
+            },
+            {
+              "kind": "field",
+              "name": "selectionEnd",
+              "type": {
+                "text": "number"
+              },
+              "description": "Where the selection ends in the text."
             },
             {
               "kind": "field",
@@ -31821,6 +32439,20 @@
                 "type": {
                   "text": "void"
                 }
+              }
+            },
+            {
+              "kind": "field",
+              "name": "invalid",
+              "type": {
+                "text": "'true' | undefined"
+              },
+              "privacy": "protected",
+              "description": "`aria-invalid` for the control.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
               }
             },
             {
@@ -32044,12 +32676,12 @@
             },
             {
               "kind": "field",
-              "name": "hasError",
+              "name": "describedByElements",
               "type": {
-                "text": "boolean"
+                "text": "Element[]"
               },
               "privacy": "protected",
-              "description": "Whether `error` holds a message: whitespace alone, or a removed attribute, is none.",
+              "description": "The hint or error element, for an `aria-describedby` given as elements.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -32058,12 +32690,26 @@
             },
             {
               "kind": "field",
-              "name": "invalid",
+              "name": "pageLabels",
               "type": {
-                "text": "'true' | undefined"
+                "text": "Element[]"
               },
               "privacy": "protected",
-              "description": "`aria-invalid` for the control.",
+              "description": "A `<label for>` naming the host, or a `<label>` around it, labels the\nhost; these name the control when nothing else does, as a native\ncontrol's labels: no `label`, `aria-label` or `aria-labelledby`.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "hasError",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether `error` holds a message: whitespace alone, or a removed attribute, is none.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -32233,7 +32879,8 @@
               "type": {
                 "text": "| string\n        | undefined"
               },
-              "description": "Initial value, and what `form.reset()` restores. Defaults to the value at first render.",
+              "description": "Initial value, and what `form.reset()` restores; unset, the value at first render.",
+              "default": "undefined",
               "fieldName": "defaultValue"
             },
             {
@@ -32242,6 +32889,7 @@
                 "text": "string | undefined"
               },
               "description": "Hint shown while the field is empty.",
+              "default": "undefined",
               "fieldName": "placeholder"
             },
             {
@@ -32256,17 +32904,28 @@
             {
               "name": "rows",
               "type": {
-                "text": "number | undefined"
+                "text": "number"
               },
-              "description": "Number of visible text lines. The field is at least 12 base units tall.",
+              "default": "3",
+              "description": "Number of visible text lines, at least 1.",
               "fieldName": "rows"
+            },
+            {
+              "name": "resize",
+              "type": {
+                "text": "TextareaResize"
+              },
+              "default": "'vertical'",
+              "description": "How the height changes: `vertical` by the user's handle, `none`, or `auto` with the text.",
+              "fieldName": "resize"
             },
             {
               "name": "autocomplete",
               "type": {
                 "text": "string | undefined"
               },
-              "description": "Browser autofill hint.",
+              "description": "Browser autofill hint, such as `street-address`.",
+              "default": "undefined",
               "fieldName": "autocomplete"
             },
             {
@@ -32275,6 +32934,7 @@
                 "text": "number | undefined"
               },
               "description": "Shortest valid value, in characters.",
+              "default": "undefined",
               "fieldName": "minlength"
             },
             {
@@ -32283,6 +32943,7 @@
                 "text": "number | undefined"
               },
               "description": "Longest value, in characters.",
+              "default": "undefined",
               "fieldName": "maxlength"
             },
             {
@@ -34313,6 +34974,34 @@
               },
               "privacy": "protected",
               "description": "The `id` of the hint or error element to point `aria-describedby` at.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "describedByElements",
+              "type": {
+                "text": "Element[]"
+              },
+              "privacy": "protected",
+              "description": "The hint or error element, for an `aria-describedby` given as elements.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "pageLabels",
+              "type": {
+                "text": "Element[]"
+              },
+              "privacy": "protected",
+              "description": "A `<label for>` naming the host, or a `<label>` around it, labels the\nhost; these name the control when nothing else does, as a native\ncontrol's labels: no `label`, `aria-label` or `aria-labelledby`.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "HmiFormField",

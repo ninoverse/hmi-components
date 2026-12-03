@@ -364,6 +364,26 @@ const cases: ReadonlyArray<{ name: string; template: TemplateResult }> = [
             >`,
     },
     {
+        name: 'hmi-textarea with a label, a hint, an error, and read-only',
+        template: html`<hmi-textarea
+                label="About you"
+                hint="240 characters at most"
+                required
+            ></hmi-textarea
+            ><hmi-textarea label="Feedback" value="x" error="Describe it"></hmi-textarea
+            ><hmi-textarea label="Terms" value="Read only" readonly></hmi-textarea
+            ><hmi-textarea label="Notes" value="Off" disabled></hmi-textarea>`,
+    },
+    {
+        name: 'hmi-textarea named by the host ARIA or by a label on the page',
+        template: html`<hmi-textarea aria-label="Comments"></hmi-textarea
+            ><span id="axe-summary">Summary</span
+            ><hmi-textarea aria-labelledby="axe-summary"></hmi-textarea
+            ><label for="axe-directions">Directions</label
+            ><hmi-textarea id="axe-directions"></hmi-textarea
+            ><label>Address <hmi-textarea></hmi-textarea></label>`,
+    },
+    {
         name: 'hmi-visually-hidden, naming an icon button and holding a skip link',
         template: html`<hmi-visually-hidden
                 ><a href="#main">Skip to content</a></hmi-visually-hidden

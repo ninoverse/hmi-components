@@ -1,14 +1,20 @@
 import { css } from 'lit';
 
-/* Textarea — multi-line text input sharing the leaf corners and focus ring with
-   Input. The native textarea is the bordered box; the resize handle is enabled
-   vertically only. The label, hint and error around it come from the shared
-   form styles. Ported from src/components/styled/textarea.styled.css. */
+/* Textarea — the native textarea is the bordered box, `rows` lines of 1.5
+   line height tall, with input's leaf corners, edge and focus ring. It fills a
+   host given a height. The resize handle is vertical; `resize="auto"` grows
+   the box with its text where `field-sizing` exists, never below `rows`
+   lines (`--_rows`, set by the element). The label, hint and error around it
+   come from the shared form styles. Ported from
+   src/components/styled/textarea.styled.css. */
 export const styles = css`
     .control {
         display: block;
+        flex: 1;
         width: 100%;
-        min-height: calc(var(--_base) * 12);
+        min-height: calc(
+            1lh * var(--_rows, 3) + var(--space-5) * 2 + var(--_base) * 0.25
+        );
         padding: var(--space-5) var(--space-6);
         background: var(--surface-container-lowest);
         border: calc(var(--_base) * 0.125) solid var(--outline);
@@ -18,36 +24,56 @@ export const styles = css`
         border-end-start-radius: var(--corner-bl);
         font-family: var(--font-default);
         font-size: calc(var(--_base) * 1.75);
+        line-height: 1.5;
         color: var(--on-background);
         outline: none;
         resize: vertical;
         transition:
             border-color var(--duration-short-3) var(--easing-standard),
-            box-shadow var(--duration-short-3) var(--easing-standard),
+            outline-color var(--duration-short-3) var(--easing-standard),
             background var(--duration-short-3) var(--easing-standard);
+    }
+
+    :host([resize='none']) .control {
+        resize: none;
+    }
+
+    @supports (field-sizing: content) {
+        :host([resize='auto']) .control {
+            resize: none;
+            field-sizing: content;
+        }
     }
 
     .control::placeholder {
         color: var(--ref-neutral-60);
     }
 
-    .control:hover {
+    /* Read-only and disabled fields don't react to the pointer. */
+    .control:hover:not(:disabled, .readonly) {
         border-color: var(--on-surface);
     }
 
+    /* The library's ring, an outline, so forced colours keep it. */
     .control:focus-visible {
-        outline: none;
         border-color: var(--primary);
-        box-shadow: 0 0 0 calc(var(--_base) * 0.5) var(--ring);
+        outline: calc(var(--_base) * 0.25) solid var(--ring);
+        outline-offset: calc(var(--_base) * 0.25);
     }
 
-    .invalid {
+    .invalid,
+    .invalid:hover:not(:disabled, .readonly) {
         border-color: var(--error);
     }
 
     .invalid:focus-visible {
-        box-shadow: 0 0 0 calc(var(--_base) * 0.5)
-            color-mix(in oklab, var(--error) 35%, transparent);
+        border-color: var(--error);
+        outline-color: color-mix(in oklab, var(--error) 50%, transparent);
+    }
+
+    /* Read-only: muted, so it doesn't invite an edit. */
+    .readonly {
+        background: var(--surface-container);
     }
 
     .control:disabled {
@@ -55,7 +81,9 @@ export const styles = css`
         cursor: not-allowed;
     }
 
-    .control:disabled:hover {
-        border-color: var(--outline);
+    @media (prefers-reduced-motion: reduce) {
+        .control {
+            transition: none;
+        }
     }
 `;
