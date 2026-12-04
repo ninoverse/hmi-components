@@ -228,11 +228,15 @@ export abstract class HmiFormField extends LitElement {
         return this.hint ? 'hint' : undefined;
     }
 
-    /** The hint or error element, for an `aria-describedby` given as elements. */
+    /** The hint or error element, then a counter's, for an `aria-describedby` given as elements. */
     protected get describedByElements(): Element[] {
         const id = this.describedBy;
-        const el = id ? this.renderRoot.querySelector(`#${id}`) : null;
-        return el ? [el] : [];
+        return [id ? `#${id}` : '', '#counter'].flatMap((selector) => {
+            const el = selector
+                ? this.renderRoot.querySelector(selector)
+                : null;
+            return el ? [el] : [];
+        });
     }
 
     /**
@@ -318,15 +322,22 @@ export abstract class HmiFormField extends LitElement {
             : nothing;
     }
 
-    /** The error (as an alert) or, without one, the hint. */
-    protected renderMessage(): TemplateResult | typeof nothing {
-        if (this.hasError) {
-            return html`<div id="error" part="error" class="message error" role="alert">
-                ${this.error}
-            </div>`;
-        }
-        return this.hint
-            ? html`<div id="hint" part="hint" class="message hint">${this.hint}</div>`
-            : nothing;
+    /**
+     * The error (as an alert) or, without one, the hint; with `trailing`, such
+     * as a character counter, both in one row.
+     */
+    protected renderMessage(
+        trailing: TemplateResult | typeof nothing = nothing,
+    ): TemplateResult | typeof nothing {
+        const message = this.hasError
+            ? html`<div id="error" part="error" class="message error" role="alert">
+                  ${this.error}
+              </div>`
+            : this.hint
+              ? html`<div id="hint" part="hint" class="message hint">${this.hint}</div>`
+              : nothing;
+        return trailing === nothing
+            ? message
+            : html`<div class="messages">${message}${trailing}</div>`;
     }
 }

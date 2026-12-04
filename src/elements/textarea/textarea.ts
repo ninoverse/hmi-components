@@ -6,6 +6,8 @@ import { live } from 'lit/directives/live.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { HostAriaController } from '../shared/aria.js';
 import { baseStyles } from '../shared/base.styles.js';
+import { CharacterCounter } from '../shared/counter.js';
+import { counterStyles } from '../shared/counter.styles.js';
 import { emit } from '../shared/events.js';
 import {
     type FormKind,
@@ -13,6 +15,7 @@ import {
     UserInvalidController,
 } from '../shared/form.js';
 import { formStyles } from '../shared/form.styles.js';
+import { visuallyHiddenStyles } from '../shared/visually-hidden.styles.js';
 import { styles } from './textarea.styles.js';
 
 /** Detail of `hmi-input` and `hmi-change`: the field's current value. */
@@ -48,6 +51,15 @@ export type TextareaResize = 'vertical' | 'none' | 'auto';
  * `aria-description` on the host describe it, after the hint or error.
  * ID references resolve in the host's own document or shadow root.
  *
+ * With `counter` and `maxlength`, the message row ends with a count of the
+ * characters used, "12 / 280", which `maxlength` counts as the browser does: a
+ * line break as one. The field is described by `counter-label`'s words, "268
+ * of 280 characters left", read when focus reaches it, and a polite live
+ * region says them once typing pauses within the last tenth of the limit,
+ * never on each keystroke. A value set from code past the limit draws the
+ * count in the error colour and reads `counter-over-label`. Typing and pasting
+ * stop at the limit, as in a native field.
+ *
  * Once the browser's own rules fail after a submit, a validity check or a
  * committed value, the field reads and draws as invalid, as a native field's
  * `:user-invalid`, until its value is valid or the form resets. The browser
@@ -65,13 +77,20 @@ export type TextareaResize = 'vertical' | 'none' | 'auto';
  * @csspart label - The label.
  * @csspart hint - The hint text.
  * @csspart error - The error message.
+ * @csspart counter - The character count, with `counter` and `maxlength`.
  *
  * @example
- * <hmi-textarea name="bio" label="About you" rows="4" maxlength="240"></hmi-textarea>
+ * <hmi-textarea name="bio" label="About you" rows="4" maxlength="240" counter></hmi-textarea>
  */
 @customElement('hmi-textarea')
 export class HmiTextarea extends HmiFormField {
-    static override styles = [baseStyles, formStyles, styles];
+    static override styles = [
+        baseStyles,
+        formStyles,
+        counterStyles,
+        visuallyHiddenStyles,
+        styles,
+    ];
 
     protected readonly formKind: FormKind = 'text';
 
@@ -104,6 +123,17 @@ export class HmiTextarea extends HmiFormField {
     /** Longest value, in characters. @default undefined */
     @property({ type: Number }) accessor maxlength: number | undefined;
 
+    /** Shows the characters used against `maxlength`, "12 / 280", below the field. @default false */
+    @property({ type: Boolean }) accessor counter = false;
+
+    /** What the counter reads to assistive technology; `{remaining}` and `{max}` are replaced. @default '{remaining} of {max} characters left' */
+    @property({ attribute: 'counter-label' }) accessor counterLabel =
+        '{remaining} of {max} characters left';
+
+    /** What the counter reads past the limit; `{over}` and `{max}` are replaced. @default '{over} over the limit of {max} characters' */
+    @property({ attribute: 'counter-over-label' }) accessor counterOverLabel =
+        '{over} over the limit of {max} characters';
+
     @query('textarea') private accessor field!: HTMLTextAreaElement | null;
 
     readonly #aria = new HostAriaController(
@@ -121,6 +151,14 @@ export class HmiTextarea extends HmiFormField {
         () => this.field,
         () => Boolean(this.invalid),
     );
+
+    readonly #counter = new CharacterCounter(this, {
+        shown: () => this.counter,
+        value: () => this.value,
+        max: () => this.maxlength,
+        label: () => this.counterLabel,
+        overLabel: () => this.counterOverLabel,
+    });
 
     #initialValue = '';
 
@@ -187,6 +225,7 @@ export class HmiTextarea extends HmiFormField {
 
     #onInput(event: Event): void {
         this.value = (event.target as HTMLTextAreaElement).value;
+        this.#counter.input();
         emit<TextareaValueDetail>(this, 'hmi-input', { value: this.value });
     }
 
@@ -228,7 +267,7 @@ export class HmiTextarea extends HmiFormField {
                 @input=${this.#onInput}
                 @change=${this.#onChange}
             ></textarea>
-            ${this.renderMessage()}
+            ${this.renderMessage(this.#counter.render())}
         `;
     }
 }

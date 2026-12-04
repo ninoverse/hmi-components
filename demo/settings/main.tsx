@@ -279,7 +279,8 @@ function Settings() {
                                 label="About you"
                                 rows={3}
                                 maxlength={280}
-                                hint="Shown to the other operators on your line. Up to 280 characters."
+                                counter
+                                hint="Shown to the other operators on your line."
                             />
                         </div>
                     </section>
