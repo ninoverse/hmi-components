@@ -311,6 +311,15 @@ export class HmiInput extends HmiFormField {
         return this.hasError || this.#userInvalid.failing ? 'true' : undefined;
     }
 
+    /** `spellcheck`, `autocapitalize` and `autocorrect` for the native input; a subclass turns them off. */
+    protected get textHints(): {
+        spellcheck?: 'false';
+        autocapitalize?: string;
+        autocorrect?: string;
+    } {
+        return {};
+    }
+
     /** What sits before the text; a subclass overrides it. */
     protected renderLeading(): TemplateResult {
         return html`<slot name="left-icon" part="icon"></slot>`;
@@ -343,6 +352,9 @@ export class HmiInput extends HmiFormField {
                     placeholder=${ifDefined(this.placeholder)}
                     autocomplete=${ifDefined(this.autocomplete)}
                     inputmode=${ifDefined(this.inputmode)}
+                    spellcheck=${ifDefined(this.textHints.spellcheck)}
+                    autocapitalize=${ifDefined(this.textHints.autocapitalize)}
+                    autocorrect=${ifDefined(this.textHints.autocorrect)}
                     pattern=${ifDefined(this.pattern)}
                     minlength=${ifDefined(this.minlength)}
                     maxlength=${ifDefined(this.maxlength)}

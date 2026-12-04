@@ -13757,6 +13757,16 @@
               }
             },
             {
+              "kind": "field",
+              "name": "textHints",
+              "type": {
+                "text": "{\n        spellcheck?: 'false';\n        autocapitalize?: string;\n        autocorrect?: string;\n    }"
+              },
+              "privacy": "protected",
+              "description": "`spellcheck`, `autocapitalize` and `autocorrect` for the native input; a subclass turns them off.",
+              "readonly": true
+            },
+            {
               "kind": "method",
               "name": "renderLeading",
               "privacy": "protected",
@@ -19040,7 +19050,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "`hmi-input` preconfigured for passwords, with a built-in show/hide toggle. It\nextends `HmiInput`, so everything there applies: a native form control, the\n`label`, `hint` and `error` text, `hmi-input` per keystroke and `hmi-change`\non commit, and the `left-icon` slot.\n\nThe field is always `type=\"password\"` or, while revealed, `type=\"text\"`: the\ninherited `type` property is ignored. The eye toggle replaces the\n`right-icon` slot, is a button with `aria-pressed`, and is disabled while the\nfield is. Revealing does not change the value or what the form submits.",
+          "description": "`hmi-input` preconfigured for passwords, with a built-in show/hide toggle. It\nextends `HmiInput`, so everything there applies: a native form control, the\n`label`, `hint` and `error` text, naming by the page's labels and host ARIA,\nthe invalid state, the counter, the selection methods, `hmi-input` per\nkeystroke and `hmi-change` on commit, and the `left-icon` slot.\n\nThe field is always `type=\"password\"` or, while `revealed`, `type=\"text\"`:\nthe inherited `type` property is ignored, and is `password` by default. The eye toggle replaces the\n`right-icon` slot: a toggle button named `show-label`, pressed while the\npassword shows, and disabled while the field is. Revealing does not change\nthe value or what the form submits. The password hides again when its form\nsubmits or resets. Spell checking, capitals and autocorrect are off, so a\nrevealed password is never sent to a spelling service or changed by a\nphone's keyboard.",
           "name": "HmiPasswordInput",
           "cssParts": [
             {
@@ -19130,18 +19140,8 @@
                 "text": "string"
               },
               "default": "'Show password'",
-              "description": "Accessible name of the toggle while the password is hidden.",
+              "description": "Accessible name of the toggle, which is pressed while the password shows.",
               "attribute": "show-label"
-            },
-            {
-              "kind": "field",
-              "name": "hideLabel",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Hide password'",
-              "description": "Accessible name of the toggle while the password is shown.",
-              "attribute": "hide-label"
             },
             {
               "kind": "field",
@@ -19149,8 +19149,18 @@
               "type": {
                 "text": "boolean"
               },
+              "default": "false",
+              "description": "Whether the password shows as text. The toggle sets it; a submit or reset of the form clears it.",
+              "attribute": "revealed",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "#listeners",
               "privacy": "private",
-              "default": "false"
+              "type": {
+                "text": "AbortController | undefined"
+              }
             },
             {
               "kind": "field",
@@ -19164,6 +19174,35 @@
               "inheritedFrom": {
                 "name": "HmiInput",
                 "module": "src/elements/input/input.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "textHints",
+              "type": {
+                "text": "{\n        spellcheck?: 'false';\n        autocapitalize?: string;\n        autocorrect?: string;\n    }"
+              },
+              "privacy": "protected",
+              "description": "`spellcheck`, `autocapitalize` and `autocorrect` for the native input; a subclass turns them off.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiInput",
+                "module": "src/elements/input/input.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "resetFormValue",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Puts the value back to its initial state (`form.reset()`).",
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
               }
             },
             {
@@ -19186,6 +19225,21 @@
                 }
               },
               "description": "What sits after the text; a subclass overrides it.",
+              "inheritedFrom": {
+                "name": "HmiInput",
+                "module": "src/elements/input/input.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "type",
+              "type": {
+                "text": "InputType"
+              },
+              "default": "'password'",
+              "description": "Native input type; any other value renders `text`.",
+              "attribute": "type",
+              "reflects": true,
               "inheritedFrom": {
                 "name": "HmiInput",
                 "module": "src/elements/input/input.ts"
@@ -19229,21 +19283,6 @@
               "description": "Initial value, and what `form.reset()` restores; unset, the value at first render.",
               "default": "undefined",
               "attribute": "default-value",
-              "inheritedFrom": {
-                "name": "HmiInput",
-                "module": "src/elements/input/input.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "type",
-              "type": {
-                "text": "InputType"
-              },
-              "default": "'text'",
-              "description": "Native input type; any other value renders `text`.",
-              "attribute": "type",
-              "reflects": true,
               "inheritedFrom": {
                 "name": "HmiInput",
                 "module": "src/elements/input/input.ts"
@@ -19544,21 +19583,6 @@
               "privacy": "protected",
               "description": "The native control whose validity is mirrored, once rendered.",
               "readonly": true,
-              "inheritedFrom": {
-                "name": "HmiFormField",
-                "module": "src/elements/shared/form.ts"
-              }
-            },
-            {
-              "kind": "method",
-              "name": "resetFormValue",
-              "privacy": "protected",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "description": "Puts the value back to its initial state (`form.reset()`).",
               "inheritedFrom": {
                 "name": "HmiFormField",
                 "module": "src/elements/shared/form.ts"
@@ -20107,17 +20131,17 @@
                 "text": "string"
               },
               "default": "'Show password'",
-              "description": "Accessible name of the toggle while the password is hidden.",
+              "description": "Accessible name of the toggle, which is pressed while the password shows.",
               "fieldName": "showLabel"
             },
             {
-              "name": "hide-label",
+              "name": "revealed",
               "type": {
-                "text": "string"
+                "text": "boolean"
               },
-              "default": "'Hide password'",
-              "description": "Accessible name of the toggle while the password is shown.",
-              "fieldName": "hideLabel"
+              "default": "false",
+              "description": "Whether the password shows as text. The toggle sets it; a submit or reset of the form clears it.",
+              "fieldName": "revealed"
             },
             {
               "name": "value",
@@ -23836,6 +23860,20 @@
               "inheritedFrom": {
                 "name": "HmiFormField",
                 "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "textHints",
+              "type": {
+                "text": "{\n        spellcheck?: 'false';\n        autocapitalize?: string;\n        autocorrect?: string;\n    }"
+              },
+              "privacy": "protected",
+              "description": "`spellcheck`, `autocapitalize` and `autocorrect` for the native input; a subclass turns them off.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiInput",
+                "module": "src/elements/input/input.ts"
               }
             },
             {

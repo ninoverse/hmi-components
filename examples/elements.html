@@ -764,11 +764,11 @@ export function Example() {
             <h2>PasswordInput</h2>
             <!-- Extends hmi-input: hmi-input fires on every keystroke and hmi-change
                  on commit, both with { value }. The eye toggle swaps the field
-                 between password and text; the third field is revealed on load. -->
+                 between password and text; the third field is revealed by its revealed attribute. -->
             <div style="display: flex; flex-direction: column; gap: 1.5rem; width: 32rem; max-width: 100%">
                 <hmi-password-input id="password-live" label="Password" hint="Click the eye to reveal." placeholder="••••••••" value="super-secret"></hmi-password-input>
                 <hmi-password-input label="Password (error)" error="Must include a number." value="letters-only"></hmi-password-input>
-                <hmi-password-input id="password-revealed" label="Password (revealed)" value="super-secret"></hmi-password-input>
+                <hmi-password-input label="Password (revealed)" value="super-secret" revealed></hmi-password-input>
                 <hmi-password-input label="Password (disabled)" value="super-secret" disabled></hmi-password-input>
             </div>
         </section>
@@ -2251,8 +2251,6 @@ export function Example() {
             const password = document.getElementById('password-live');
             password.addEventListener('hmi-input', (event) => console.log('password hmi-input', event.detail));
             password.addEventListener('hmi-change', (event) => console.log('password hmi-change', event.detail));
-            const revealed = document.getElementById('password-revealed');
-            revealed.updateComplete.then(() => revealed.shadowRoot.querySelector('[part~="toggle"]').click());
 
             const qty = document.getElementById('number-live');
             qty.addEventListener('hmi-input', (event) => console.log('number hmi-input', event.detail));

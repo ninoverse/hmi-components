@@ -290,6 +290,30 @@ const cases: ReadonlyArray<{ name: string; template: TemplateResult }> = [
         template: html`<hmi-meter value="abc" max="-1" label="Swap"></hmi-meter>`,
     },
     {
+        name: 'hmi-password-input with a hint, an error, a counter, revealed and disabled',
+        template: html`<hmi-password-input
+                label="Password"
+                hint="12 characters or more"
+                required
+            ></hmi-password-input
+            ><hmi-password-input label="Confirm" value="x" error="Does not match"></hmi-password-input
+            ><hmi-password-input
+                label="Passphrase"
+                counter
+                maxlength="64"
+                value="correct horse"
+                revealed
+            ></hmi-password-input
+            ><hmi-password-input label="Old" value="secret" disabled></hmi-password-input>`,
+    },
+    {
+        name: 'hmi-password-input named by the host ARIA or by a label on the page',
+        template: html`<hmi-password-input aria-label="PIN"></hmi-password-input
+            ><label for="axe-passphrase">Passphrase</label
+            ><hmi-password-input id="axe-passphrase"></hmi-password-input
+            ><label>Secret <hmi-password-input></hmi-password-input></label>`,
+    },
+    {
         name: 'hmi-progress',
         template: html`<hmi-progress value="3" max="7" show-value value-text="3 of 7 files"
             ><span slot="label">Backup</span></hmi-progress
