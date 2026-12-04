@@ -16,6 +16,8 @@ type Args = Pick<
     | 'required'
     | 'disabled'
     | 'readonly'
+    | 'counter'
+    | 'maxlength'
 >;
 
 /* Sizes in multiples of --hmi-base, as the elements size themselves. */
@@ -32,6 +34,7 @@ const meta = {
         required: false,
         disabled: false,
         readonly: false,
+        counter: false,
         resize: 'vertical',
     },
     argTypes: {
@@ -48,6 +51,8 @@ const meta = {
         required: { control: 'boolean' },
         disabled: { control: 'boolean' },
         readonly: { control: 'boolean' },
+        counter: { control: 'boolean' },
+        maxlength: { control: 'number' },
     },
     render: (args) =>
         html`<hmi-textarea
@@ -62,6 +67,8 @@ const meta = {
             ?required=${args.required}
             ?disabled=${args.disabled}
             ?readonly=${args.readonly}
+            ?counter=${args.counter}
+            maxlength=${ifDefined(args.maxlength)}
         ></hmi-textarea>`,
     parameters: {
         docs: {
@@ -109,6 +116,17 @@ export const GrowsWithItsText: Story = {
         rows: 2,
         resize: 'auto',
         placeholder: 'Write a reply…',
+    },
+};
+
+/** `counter` with `maxlength` counts the characters used, and tells a screen reader what is left once typing pauses near the limit. */
+export const CharacterCounter: Story = {
+    args: {
+        label: 'Bio',
+        hint: 'Shown to the other operators on your line',
+        counter: true,
+        maxlength: 280,
+        value: 'Night shift on line three.',
     },
 };
 

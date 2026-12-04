@@ -15,6 +15,8 @@ type Args = Pick<
     | 'required'
     | 'disabled'
     | 'readonly'
+    | 'counter'
+    | 'maxlength'
 >;
 
 const types = ['text', 'email', 'url', 'tel', 'search', 'password'] as const;
@@ -36,6 +38,7 @@ const meta = {
         required: false,
         disabled: false,
         readonly: false,
+        counter: false,
     },
     argTypes: {
         type: { control: 'select', options: types },
@@ -47,6 +50,8 @@ const meta = {
         required: { control: 'boolean' },
         disabled: { control: 'boolean' },
         readonly: { control: 'boolean' },
+        counter: { control: 'boolean' },
+        maxlength: { control: 'number' },
     },
     render: (args) =>
         html`<hmi-input
@@ -60,6 +65,8 @@ const meta = {
             ?required=${args.required}
             ?disabled=${args.disabled}
             ?readonly=${args.readonly}
+            ?counter=${args.counter}
+            maxlength=${ifDefined(args.maxlength)}
         ></hmi-input>`,
     parameters: {
         docs: {
@@ -114,6 +121,17 @@ export const Types: Story = {
         html`<div style=${column}>
             ${types.map((type) => html`<hmi-input type=${type} label=${type} placeholder=${type}></hmi-input>`)}
         </div>`,
+};
+
+/** `counter` with `maxlength` counts the characters used, and tells a screen reader what is left once typing pauses near the limit. */
+export const CharacterCounter: Story = {
+    args: {
+        label: 'Display name',
+        hint: 'Shown on your posts',
+        counter: true,
+        maxlength: 30,
+        value: 'Ada',
+    },
 };
 
 /** Named as a native field: by `aria-label` or `aria-labelledby` on the host, or by a `<label>` on the page. */

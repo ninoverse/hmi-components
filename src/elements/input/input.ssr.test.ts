@@ -37,6 +37,18 @@ it('renders the error as an alert and marks the field invalid', async () => {
     expect(out).toContain('aria-invalid="true"');
 });
 
+it('renders the character count and its words on the server', async () => {
+    const out = await collectResult(
+        render(
+            html`<hmi-input counter maxlength="280" value="Ada"></hmi-input>`,
+        ),
+    );
+    expect(out).toContain('part="counter"');
+    expect(out).toMatch(/3<!--[^>]*--> \/ <!--[^>]*-->280/);
+    expect(out).toContain('277 of 280 characters left');
+    expect(out).toContain('role="status"');
+});
+
 /* @lit/react renders the bare tag on the server, with the attributes React
    passes through, such as `aria-label`. */
 it('renders the React wrapper on the server', () => {

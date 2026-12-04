@@ -223,6 +223,17 @@ const cases: ReadonlyArray<{ name: string; template: TemplateResult }> = [
             ><hmi-input label="Seat" value="4" disabled></hmi-input>`,
     },
     {
+        name: 'hmi-input with a character counter, under and over its limit',
+        template: html`<hmi-input
+                label="Handle"
+                hint="Shown on your posts"
+                counter
+                maxlength="20"
+                value="ada"
+            ></hmi-input
+            ><hmi-input label="Code" counter maxlength="4" value="123456"></hmi-input>`,
+    },
+    {
         name: 'hmi-input named by the host ARIA or by a label on the page',
         template: html`<hmi-input aria-label="Search"></hmi-input
             ><span id="axe-country">Country</span
@@ -373,6 +384,23 @@ const cases: ReadonlyArray<{ name: string; template: TemplateResult }> = [
             ><hmi-textarea label="Feedback" value="x" error="Describe it"></hmi-textarea
             ><hmi-textarea label="Terms" value="Read only" readonly></hmi-textarea
             ><hmi-textarea label="Notes" value="Off" disabled></hmi-textarea>`,
+    },
+    {
+        name: 'hmi-textarea with a character counter, under and over its limit',
+        template: html`<hmi-textarea
+                label="Bio"
+                hint="Shown on your profile"
+                counter
+                maxlength="280"
+                value="Operator"
+            ></hmi-textarea
+            ><hmi-textarea
+                label="Reply"
+                counter
+                maxlength="4"
+                value="Too long"
+                error="Keep it short"
+            ></hmi-textarea>`,
     },
     {
         name: 'hmi-textarea named by the host ARIA or by a label on the page',
