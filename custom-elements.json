@@ -3556,6 +3556,22 @@
             },
             {
               "kind": "field",
+              "name": "textField",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "static": true,
+              "readonly": true,
+              "default": "false",
+              "description": "Whether the element is a text field, for a form's implicit submission.",
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "name",
               "type": {
                 "text": "string"
@@ -4964,6 +4980,22 @@
             },
             {
               "kind": "field",
+              "name": "textField",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "static": true,
+              "readonly": true,
+              "default": "false",
+              "description": "Whether the element is a text field, for a form's implicit submission.",
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "name",
               "type": {
                 "text": "string"
@@ -6084,6 +6116,22 @@
               },
               "static": true,
               "default": "{ ...LitElement.shadowRootOptions, delegatesFocus: true, }",
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "textField",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "static": true,
+              "readonly": true,
+              "default": "false",
+              "description": "Whether the element is a text field, for a form's implicit submission.",
               "inheritedFrom": {
                 "name": "HmiFormField",
                 "module": "src/elements/shared/form.ts"
@@ -8665,6 +8713,22 @@
             },
             {
               "kind": "field",
+              "name": "textField",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "static": true,
+              "readonly": true,
+              "default": "false",
+              "description": "Whether the element is a text field, for a form's implicit submission.",
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "name",
               "type": {
                 "text": "string"
@@ -10639,6 +10703,22 @@
               },
               "static": true,
               "default": "{ ...LitElement.shadowRootOptions, delegatesFocus: true, }",
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "textField",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "static": true,
+              "readonly": true,
+              "default": "false",
+              "description": "Whether the element is a text field, for a form's implicit submission.",
               "inheritedFrom": {
                 "name": "HmiFormField",
                 "module": "src/elements/shared/form.ts"
@@ -13378,6 +13458,22 @@
             }
           ],
           "members": [
+            {
+              "kind": "field",
+              "name": "textField",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "static": true,
+              "readonly": true,
+              "default": "true",
+              "description": "Whether the element is a text field, for a form's implicit submission.",
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
             {
               "kind": "field",
               "name": "formKind",
@@ -17089,6 +17185,22 @@
             },
             {
               "kind": "field",
+              "name": "textField",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "static": true,
+              "readonly": true,
+              "default": "false",
+              "description": "Whether the element is a text field, for a form's implicit submission.",
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "name",
               "type": {
                 "text": "string"
@@ -17948,7 +18060,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Numeric field with stepper buttons and min/max clamping. An empty field is\n`null`. A native form control: `name` plus `value` reach `FormData` (nothing\nwhen empty), `form.reset()` restores the initial value, and `required`,\n`min`, `max` and `step` use the browser's own validation, with a non-empty\n`error` marking it invalid with that message.\n\n`hmi-input` fires on every edit and `hmi-change` when the value is committed\n(blur, Enter, or a stepper click), both with `{ value }` where `value` is a\nnumber or `null`. Commit clamps the value to `min` and `max`, so `hmi-change`\nfires once, with the clamped value. A stepper click fires `hmi-input` then\n`hmi-change`, and rounds to the decimals of `step`. The element owns its\nvalue: to veto a change, set `value` back from a listener. The `value`\nattribute is the initial value, and `defaultValue` (when set) is what a reset\nrestores.\n\n`aria-*` on the host does not name the inner input, so name it with `label`.",
+          "description": "Numeric field with stepper buttons and min/max clamping. An empty field is\n`null`. A native form control: `name` plus `value` reach `FormData` (nothing\nwhen empty), `form.reset()` restores the initial value, and `required`,\n`min`, `max` and `step` use the browser's own validation, with a non-empty\n`error` marking it invalid with that message. Enter submits the form as in a\nnative field, once the value is committed.\n\n`hmi-input` fires on every edit and `hmi-change` when the value is committed\n(blur, Enter, an arrow key or a stepper click), both with `{ value }` where\n`value` is a number or `null`. Commit clamps the value to `min` and `max`, so\n`hmi-change` fires once, with the clamped value. A stepper click or an arrow\nkey moves one `step` onto the grid `min` sets, as the native field's\n`stepUp()`: from empty, the first step lands on `min`, or on 1 or -1. With\n`step=\"any\"` it moves by 1. The buttons never take focus: the field keeps\nit. The element owns its value: to veto a change, set `value` back from a\nlistener. The `value` attribute is the initial value, and `defaultValue`\n(when set) is what a reset restores.\n\n`steppers` draws the buttons as − and + side by side, 32px targets, or as\ntwo stacked chevrons, a compact column for dense forms. A read-only field\nhas no buttons.\n\nThe field is named by `label`, or as a native field is: by `aria-label` or\n`aria-labelledby` on the host, which win over `label`, or by a `<label for>`\nnaming the host or a `<label>` around it. `aria-describedby` and\n`aria-description` on the host describe it, after the hint or error.\n\nOnce the browser's own rules fail after a submit, a validity check or a\ncommitted value (empty but required, off the `step` grid, text that isn't a\nnumber), the field reads and draws as invalid, as a native field's\n`:user-invalid`, until its value is valid or the form resets. The host\nmatches `:state(user-invalid)` while the field draws as invalid.\n\nThe value is a JavaScript number, exact to 15 significant digits: an ID or a\ncard number belongs in `hmi-input` with `inputmode=\"numeric\"`.",
           "name": "HmiNumberInput",
           "cssParts": [
             {
@@ -17983,6 +18095,22 @@
           "members": [
             {
               "kind": "field",
+              "name": "textField",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "static": true,
+              "readonly": true,
+              "default": "true",
+              "description": "Whether the element is a text field, for a form's implicit submission.",
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "formKind",
               "type": {
                 "text": "FormKind"
@@ -18012,7 +18140,8 @@
               "type": {
                 "text": "number | undefined"
               },
-              "description": "Initial value, and what `form.reset()` restores. Defaults to the value at first render.",
+              "description": "Initial value, and what `form.reset()` restores; unset, the value at first render.",
+              "default": "undefined",
               "attribute": "default-value"
             },
             {
@@ -18021,7 +18150,8 @@
               "type": {
                 "text": "number | undefined"
               },
-              "description": "Smallest value: commit clamps to it and the decrease button stops there.",
+              "description": "Smallest value: commit clamps to it, the decrease button stops there, and steps count from it.",
+              "default": "undefined",
               "attribute": "min"
             },
             {
@@ -18031,16 +18161,17 @@
                 "text": "number | undefined"
               },
               "description": "Largest value: commit clamps to it and the increase button stops there.",
+              "default": "undefined",
               "attribute": "max"
             },
             {
               "kind": "field",
               "name": "step",
               "type": {
-                "text": "number"
+                "text": "number | 'any'"
               },
               "default": "1",
-              "description": "How much a stepper click or an arrow key changes the value.",
+              "description": "How much a stepper click or an arrow key changes the value; `any` accepts any value and steps by 1.",
               "attribute": "step"
             },
             {
@@ -18050,6 +18181,7 @@
                 "text": "string | undefined"
               },
               "description": "Hint shown while the field is empty.",
+              "default": "undefined",
               "attribute": "placeholder"
             },
             {
@@ -18062,6 +18194,27 @@
               "description": "The value can be selected and copied but not edited or stepped.",
               "attribute": "readonly",
               "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "steppers",
+              "type": {
+                "text": "NumberInputSteppers"
+              },
+              "default": "'plus-minus'",
+              "description": "The stepper buttons: `plus-minus`, − and + side by side, or `chevrons`, stacked.",
+              "attribute": "steppers",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "enterkeyhint",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "What a virtual keyboard's Enter key says, such as `next` or `done`.",
+              "default": "undefined",
+              "attribute": "enterkeyhint"
             },
             {
               "kind": "field",
@@ -18093,12 +18246,43 @@
             },
             {
               "kind": "field",
+              "name": "#pageLabel",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new PageLabelController(this, () => this.pageLabels)"
+            },
+            {
+              "kind": "field",
+              "name": "#aria",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new HostAriaController( this, () => this.field, () => ({ 'aria-describedby': this.describedByElements, 'aria-labelledby': this.#pageLabel.references, }), )"
+            },
+            {
+              "kind": "field",
+              "name": "#userInvalid",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new UserInvalidController( this, this.internals, () => this.field, () => Boolean(this.invalid), )"
+            },
+            {
+              "kind": "field",
               "name": "#initialValue",
               "privacy": "private",
               "type": {
                 "text": "number | null"
               },
               "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "#pending",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "An edit since the last commit, which the commit reports."
             },
             {
               "kind": "field",
@@ -18167,6 +18351,39 @@
               }
             },
             {
+              "kind": "field",
+              "name": "invalid",
+              "type": {
+                "text": "'true' | undefined"
+              },
+              "privacy": "protected",
+              "description": "`aria-invalid` for the control.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#write",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#stepBase",
+              "privacy": "private",
+              "type": {
+                "text": "number | undefined"
+              },
+              "readonly": true
+            },
+            {
               "kind": "method",
               "name": "#clamp",
               "privacy": "private",
@@ -18229,15 +18446,25 @@
                   "text": "void"
                 }
               },
+              "description": "Clamps, and reports the commit when there was an edit or clamping\nchanged the value. The field and the form see the committed value at\nonce, so an Enter that follows submits it."
+            },
+            {
+              "kind": "method",
+              "name": "#onKeydown",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
               "parameters": [
                 {
-                  "name": "always",
+                  "name": "event",
                   "type": {
-                    "text": "boolean"
+                    "text": "KeyboardEvent"
                   }
                 }
-              ],
-              "description": "Clamps, and reports the commit: always for a native change, else only if clamping changed the value."
+              ]
             },
             {
               "kind": "method",
@@ -18250,9 +18477,46 @@
               },
               "parameters": [
                 {
-                  "name": "delta",
+                  "name": "direction",
                   "type": {
-                    "text": "number"
+                    "text": "1 | -1"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#keepFocus",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "Event"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#renderSteppers",
+              "privacy": "private",
+              "parameters": [
+                {
+                  "name": "atMin",
+                  "type": {
+                    "text": "boolean"
+                  }
+                },
+                {
+                  "name": "atMax",
+                  "type": {
+                    "text": "boolean"
                   }
                 }
               ]
@@ -18520,20 +18784,6 @@
             },
             {
               "kind": "field",
-              "name": "invalid",
-              "type": {
-                "text": "'true' | undefined"
-              },
-              "privacy": "protected",
-              "description": "`aria-invalid` for the control.",
-              "readonly": true,
-              "inheritedFrom": {
-                "name": "HmiFormField",
-                "module": "src/elements/shared/form.ts"
-              }
-            },
-            {
-              "kind": "field",
               "name": "form",
               "type": {
                 "text": "HTMLFormElement | null"
@@ -18704,7 +18954,8 @@
               "type": {
                 "text": "number | undefined"
               },
-              "description": "Initial value, and what `form.reset()` restores. Defaults to the value at first render.",
+              "description": "Initial value, and what `form.reset()` restores; unset, the value at first render.",
+              "default": "undefined",
               "fieldName": "defaultValue"
             },
             {
@@ -18712,7 +18963,8 @@
               "type": {
                 "text": "number | undefined"
               },
-              "description": "Smallest value: commit clamps to it and the decrease button stops there.",
+              "description": "Smallest value: commit clamps to it, the decrease button stops there, and steps count from it.",
+              "default": "undefined",
               "fieldName": "min"
             },
             {
@@ -18721,15 +18973,16 @@
                 "text": "number | undefined"
               },
               "description": "Largest value: commit clamps to it and the increase button stops there.",
+              "default": "undefined",
               "fieldName": "max"
             },
             {
               "name": "step",
               "type": {
-                "text": "number"
+                "text": "number | 'any'"
               },
               "default": "1",
-              "description": "How much a stepper click or an arrow key changes the value.",
+              "description": "How much a stepper click or an arrow key changes the value; `any` accepts any value and steps by 1.",
               "fieldName": "step"
             },
             {
@@ -18738,6 +18991,7 @@
                 "text": "string | undefined"
               },
               "description": "Hint shown while the field is empty.",
+              "default": "undefined",
               "fieldName": "placeholder"
             },
             {
@@ -18748,6 +19002,24 @@
               "default": "false",
               "description": "The value can be selected and copied but not edited or stepped.",
               "fieldName": "readonly"
+            },
+            {
+              "name": "steppers",
+              "type": {
+                "text": "NumberInputSteppers"
+              },
+              "default": "'plus-minus'",
+              "description": "The stepper buttons: `plus-minus`, − and + side by side, or `chevrons`, stacked.",
+              "fieldName": "steppers"
+            },
+            {
+              "name": "enterkeyhint",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "What a virtual keyboard's Enter key says, such as `next` or `done`.",
+              "default": "undefined",
+              "fieldName": "enterkeyhint"
             },
             {
               "name": "increase-label",
@@ -19269,6 +19541,22 @@
               "inheritedFrom": {
                 "name": "HmiInput",
                 "module": "src/elements/input/input.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "textField",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "static": true,
+              "readonly": true,
+              "default": "true",
+              "description": "Whether the element is a text field, for a form's implicit submission.",
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
               }
             },
             {
@@ -21403,6 +21691,22 @@
             },
             {
               "kind": "field",
+              "name": "textField",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "static": true,
+              "readonly": true,
+              "default": "false",
+              "description": "Whether the element is a text field, for a form's implicit submission.",
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "name",
               "type": {
                 "text": "string"
@@ -22300,6 +22604,22 @@
               },
               "static": true,
               "default": "{ ...LitElement.shadowRootOptions, delegatesFocus: true, }",
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "textField",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "static": true,
+              "readonly": true,
+              "default": "false",
+              "description": "Whether the element is a text field, for a form's implicit submission.",
               "inheritedFrom": {
                 "name": "HmiFormField",
                 "module": "src/elements/shared/form.ts"
@@ -23570,6 +23890,22 @@
               "inheritedFrom": {
                 "name": "HmiInput",
                 "module": "src/elements/input/input.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "textField",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "static": true,
+              "readonly": true,
+              "default": "true",
+              "description": "Whether the element is a text field, for a form's implicit submission.",
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
               }
             },
             {
@@ -25082,6 +25418,22 @@
             },
             {
               "kind": "field",
+              "name": "textField",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "static": true,
+              "readonly": true,
+              "default": "false",
+              "description": "Whether the element is a text field, for a form's implicit submission.",
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "name",
               "type": {
                 "text": "string"
@@ -26071,6 +26423,22 @@
             },
             {
               "kind": "field",
+              "name": "textField",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "static": true,
+              "readonly": true,
+              "default": "false",
+              "description": "Whether the element is a text field, for a form's implicit submission.",
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "name",
               "type": {
                 "text": "string"
@@ -26878,6 +27246,22 @@
               },
               "static": true,
               "default": "{ ...LitElement.shadowRootOptions, delegatesFocus: true, }",
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "textField",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "static": true,
+              "readonly": true,
+              "default": "false",
+              "description": "Whether the element is a text field, for a form's implicit submission.",
               "inheritedFrom": {
                 "name": "HmiFormField",
                 "module": "src/elements/shared/form.ts"
@@ -28289,6 +28673,18 @@
             },
             {
               "kind": "field",
+              "name": "textField",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "static": true,
+              "readonly": true,
+              "default": "false",
+              "description": "Whether the element is a text field, for a form's implicit submission."
+            },
+            {
+              "kind": "field",
               "name": "name",
               "type": {
                 "text": "string"
@@ -28690,6 +29086,30 @@
             "package": "lit"
           },
           "customElement": true
+        },
+        {
+          "kind": "function",
+          "name": "submitOnEnter",
+          "return": {
+            "type": {
+              "text": "void"
+            }
+          },
+          "parameters": [
+            {
+              "name": "field",
+              "type": {
+                "text": "HmiFormField"
+              }
+            },
+            {
+              "name": "event",
+              "type": {
+                "text": "KeyboardEvent"
+              }
+            }
+          ],
+          "description": "Implicit submission for a text field in a shadow root, which the browser\ndoesn't see: Enter clicks the form's first submit button, unless it is\ndisabled or an hmi-button, which submits on Enter itself; with no submit\nbutton, the form submits when `field` is its only text field."
         }
       ],
       "exports": [
@@ -28730,6 +29150,14 @@
           "name": "HmiFormField",
           "declaration": {
             "name": "HmiFormField",
+            "module": "src/elements/shared/form.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "submitOnEnter",
+          "declaration": {
+            "name": "submitOnEnter",
             "module": "src/elements/shared/form.ts"
           }
         }
@@ -29738,6 +30166,22 @@
               },
               "static": true,
               "default": "{ ...LitElement.shadowRootOptions, delegatesFocus: true, }",
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "textField",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "static": true,
+              "readonly": true,
+              "default": "false",
+              "description": "Whether the element is a text field, for a form's implicit submission.",
               "inheritedFrom": {
                 "name": "HmiFormField",
                 "module": "src/elements/shared/form.ts"
@@ -31583,6 +32027,22 @@
             },
             {
               "kind": "field",
+              "name": "textField",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "static": true,
+              "readonly": true,
+              "default": "false",
+              "description": "Whether the element is a text field, for a form's implicit submission.",
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "name",
               "type": {
                 "text": "string"
@@ -33251,6 +33711,22 @@
               },
               "static": true,
               "default": "{ ...LitElement.shadowRootOptions, delegatesFocus: true, }",
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "textField",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "static": true,
+              "readonly": true,
+              "default": "false",
+              "description": "Whether the element is a text field, for a form's implicit submission.",
               "inheritedFrom": {
                 "name": "HmiFormField",
                 "module": "src/elements/shared/form.ts"
@@ -35593,6 +36069,22 @@
               },
               "static": true,
               "default": "{ ...LitElement.shadowRootOptions, delegatesFocus: true, }",
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "textField",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "static": true,
+              "readonly": true,
+              "default": "false",
+              "description": "Whether the element is a text field, for a form's implicit submission.",
               "inheritedFrom": {
                 "name": "HmiFormField",
                 "module": "src/elements/shared/form.ts"

@@ -2,6 +2,8 @@ import { html, render } from 'lit';
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, describe, expect, it } from 'vitest';
+import { cdp } from 'vitest/browser';
+import '../input/input.js';
 import './number-input.js';
 import type { HmiNumberInput, NumberInputValueDetail } from './number-input.js';
 import { NumberInput } from './number-input.react.js';
@@ -37,6 +39,69 @@ function commit(el: HmiNumberInput): void {
     field(el).dispatchEvent(new Event('change', { bubbles: true }));
 }
 
+/** Enter in the field, as a keyboard sends it. */
+function enter(el: HmiNumberInput): void {
+    field(el).dispatchEvent(
+        new KeyboardEvent('keydown', {
+            key: 'Enter',
+            bubbles: true,
+            composed: true,
+            cancelable: true,
+        }),
+    );
+}
+
+async function mount(template: ReturnType<typeof html>): Promise<HTMLElement> {
+    const host = document.createElement('div');
+    document.body.append(host);
+    render(template, host);
+    for (const el of host.querySelectorAll<HmiNumberInput>(
+        'hmi-number-input',
+    )) {
+        await el.updateComplete;
+    }
+    return host;
+}
+
+/** The names Chromium computes for the nodes of `role`. */
+async function names(role: string): Promise<string[]> {
+    /* The tests run in a frame of the runner's page. */
+    const { frameTree } = (await cdp().send('Page.getFrameTree')) as {
+        frameTree: { childFrames: { frame: { id: string } }[] };
+    };
+    const [frame] = frameTree.childFrames;
+    const { nodes } = (await cdp().send(
+        'Accessibility.getFullAXTree',
+        frame ? { frameId: frame.frame.id } : {},
+    )) as { nodes: { role?: { value: string }; name?: { value: string } }[] };
+    return nodes
+        .filter((node) => node.role?.value === role)
+        .map((node) => node.name?.value ?? '');
+}
+
+/** The submissions of a form, prevented so the page stays, with its data. */
+function submissions(form: HTMLFormElement): string[] {
+    const log: string[] = [];
+    form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        log.push(new URLSearchParams(new FormData(form) as never).toString());
+    });
+    return log;
+}
+
+async function withMedia(
+    features: { name: string; value: string }[],
+    check: () => void | Promise<void>,
+) {
+    const session = cdp();
+    await session.send('Emulation.setEmulatedMedia', { features });
+    try {
+        await check();
+    } finally {
+        await session.send('Emulation.setEmulatedMedia', { features: [] });
+    }
+}
+
 function record(el: HmiNumberInput): string[] {
     const log: string[] = [];
     for (const type of ['hmi-input', 'hmi-change'] as const) {
@@ -58,12 +123,32 @@ describe('hmi-number-input', () => {
         expect(customElements.get('hmi-number-input')).toBeDefined();
     });
 
-    it('renders the field box at its height with a stepper column', async () => {
+    /* NI11 */
+    it('renders the field box at its height with − and + buttons, or a column of chevrons', async () => {
         const el = await fixture(html`<hmi-number-input></hmi-number-input>`);
         const { height } = part(el, 'base').getBoundingClientRect();
         expect(height).toBe(40);
-        expect(up(el).getBoundingClientRect().width).toBe(28);
+        expect(el.steppers).toBe('plus-minus');
+        for (const button of [down(el), up(el)]) {
+            const box = button.getBoundingClientRect();
+            expect([box.width, box.height]).toEqual([32, 32]);
+            expect(button.querySelector('path')).toBeInstanceOf(SVGPathElement);
+        }
+        expect(
+            down(el).getBoundingClientRect().left <
+                up(el).getBoundingClientRect().left,
+        ).toBe(true);
         expect(field(el).type).toBe('number');
+        el.steppers = 'chevrons';
+        await el.updateComplete;
+        expect(el.getAttribute('steppers')).toBe('chevrons');
+        expect(up(el).getBoundingClientRect().width).toBe(28);
+        expect(up(el).querySelector('path')).toBeInstanceOf(SVGPathElement);
+        expect(
+            up(el).getBoundingClientRect().bottom <=
+                down(el).getBoundingClientRect().top + 1,
+        ).toBe(true);
+        expect(part(el, 'base').getBoundingClientRect().height).toBe(40);
     });
 
     it('has defaults', async () => {
@@ -197,12 +282,12 @@ describe('hmi-number-input', () => {
         expect(el.value).toBe(3);
     });
 
-    it('steps from the minimum, or 0, when empty', async () => {
+    it('steps from empty onto the minimum, or to 1 or -1', async () => {
         const withMin = await fixture(
             html`<hmi-number-input min="10"></hmi-number-input>`,
         );
         up(withMin).click();
-        expect(withMin.value).toBe(11);
+        expect(withMin.value).toBe(10);
         const bare = await fixture(html`<hmi-number-input></hmi-number-input>`);
         down(bare).click();
         expect(bare.value).toBe(-1);
@@ -233,13 +318,15 @@ describe('hmi-number-input', () => {
         expect(el.value).toBe(0.2);
     });
 
-    it('disables the stepper buttons when disabled or readonly', async () => {
+    /* NI7 */
+    it('disables the stepper buttons when disabled, and has none when read-only', async () => {
         const el = await fixture(
             html`<hmi-number-input value="5"></hmi-number-input>`,
         );
         el.readonly = true;
         await el.updateComplete;
-        expect(up(el).disabled && down(el).disabled).toBe(true);
+        expect(up(el)).toBeNull();
+        expect(down(el)).toBeNull();
         el.readonly = false;
         el.disabled = true;
         await el.updateComplete;
@@ -374,7 +461,7 @@ describe('hmi-number-input', () => {
         );
         expect((part(el, 'label') as HTMLLabelElement).htmlFor).toBe('control');
         expect(part(el, 'hint').textContent?.trim()).toBe('1 to 99');
-        expect(field(el).getAttribute('aria-describedby')).toBe('hint');
+        expect(field(el).ariaDescribedByElements).toEqual([part(el, 'hint')]);
     });
 
     it('delegates focus to the native input', async () => {
@@ -396,6 +483,273 @@ describe('hmi-number-input', () => {
         el.style.setProperty('--state-disabled-opacity', '0.4');
         await el.updateComplete;
         expect(getComputedStyle(part(el, 'base')).opacity).toBe('0.4');
+    });
+
+    /* NI1 */
+    it('is named and described by ARIA on the host', async () => {
+        const host = await mount(
+            html`<span id="ni1-name">Seats</span
+                ><span id="ni1-help">4 left</span>
+                <hmi-number-input id="by-label" aria-label="Quantity"></hmi-number-input>
+                <hmi-number-input id="by-ref" aria-labelledby="ni1-name"></hmi-number-input>
+                <hmi-number-input
+                    id="described"
+                    label="Seats"
+                    hint="Up to 8"
+                    aria-describedby="ni1-help"
+                    aria-description="Optional"
+                ></hmi-number-input>`,
+        );
+        const get = (id: string) =>
+            host.querySelector<HmiNumberInput>(`#${id}`) as HmiNumberInput;
+        expect(field(get('by-label')).getAttribute('aria-label')).toBe(
+            'Quantity',
+        );
+        expect(field(get('by-ref')).ariaLabelledByElements).toEqual([
+            host.querySelector('#ni1-name'),
+        ]);
+        const described = get('described');
+        expect(field(described).ariaDescribedByElements).toEqual([
+            part(described, 'hint'),
+            host.querySelector('#ni1-help'),
+        ]);
+        expect(field(described).getAttribute('aria-description')).toBe(
+            'Optional',
+        );
+    });
+
+    /* NI1 */
+    it('is named by a label on the page, beside it or around it', async () => {
+        const host = await mount(
+            html`<label for="ni1-for">Guests</label
+                ><hmi-number-input id="ni1-for"></hmi-number-input>
+                <label
+                    >Seats
+                    <hmi-number-input placeholder="0" hint="Up to 8"></hmi-number-input
+                ></label>`,
+        );
+        expect(
+            field(host.querySelector('#ni1-for') as HmiNumberInput)
+                .ariaLabelledByElements,
+        ).toEqual([host.querySelector('label[for="ni1-for"]')]);
+        expect(await names('spinbutton')).toEqual(['Guests', 'Seats']);
+    });
+
+    /* NI2 */
+    it('submits a form of one field on Enter, with the value clamped', async () => {
+        const host = await mount(
+            html`<form><hmi-number-input name="qty" max="10"></hmi-number-input></form>`,
+        );
+        const el = host.querySelector('hmi-number-input') as HmiNumberInput;
+        const log = submissions(host.querySelector('form') as HTMLFormElement);
+        const events = record(el);
+        await type(el, '150');
+        enter(el);
+        commit(el);
+        expect(log).toEqual(['qty=10']);
+        expect(events).toEqual(['input:150', 'change:10']);
+    });
+
+    /* NI2 */
+    it('counts as a text field, so a form of two fields and no button waits', async () => {
+        const host = await mount(
+            html`<form>
+                <hmi-input name="name"></hmi-input>
+                <hmi-number-input name="qty" value="2"></hmi-number-input>
+            </form>`,
+        );
+        const log = submissions(host.querySelector('form') as HTMLFormElement);
+        enter(host.querySelector('hmi-number-input') as HmiNumberInput);
+        expect(log).toEqual([]);
+    });
+
+    /* NI2 */
+    it('submits on Enter through the submit button of the form', async () => {
+        const host = await mount(
+            html`<form>
+                <hmi-number-input name="a" value="1"></hmi-number-input>
+                <hmi-number-input name="b" value="2"></hmi-number-input>
+                <button>Go</button>
+            </form>`,
+        );
+        const log = submissions(host.querySelector('form') as HTMLFormElement);
+        enter(host.querySelector('hmi-number-input') as HmiNumberInput);
+        expect(log).toEqual(['a=1&b=2']);
+    });
+
+    /* NI3 */
+    it('reads and draws invalid after a failed submit or an off-grid commit, until valid', async () => {
+        const host = await mount(
+            html`<form>
+                <hmi-number-input name="n" required min="1" step="5"></hmi-number-input>
+            </form>`,
+        );
+        const el = host.querySelector('hmi-number-input') as HmiNumberInput;
+        const form = host.querySelector('form') as HTMLFormElement;
+        el.style.setProperty('--error', 'rgb(1, 2, 3)');
+        expect(field(el).hasAttribute('aria-invalid')).toBe(false);
+        form.requestSubmit();
+        await el.updateComplete;
+        expect(field(el).getAttribute('aria-invalid')).toBe('true');
+        expect(getComputedStyle(part(el, 'base')).borderTopColor).toBe(
+            'rgb(1, 2, 3)',
+        );
+        expect(el.matches(':state(user-invalid)')).toBe(true);
+        await type(el, '6');
+        expect(field(el).hasAttribute('aria-invalid')).toBe(false);
+        await type(el, '3');
+        commit(el);
+        await el.updateComplete;
+        expect(el.validity.stepMismatch).toBe(true);
+        expect(field(el).getAttribute('aria-invalid')).toBe('true');
+        form.reset();
+        await el.updateComplete;
+        expect(field(el).hasAttribute('aria-invalid')).toBe(false);
+    });
+
+    /* NI4 */
+    it('draws the focus ring as an outline on the box', async () => {
+        const el = await fixture(html`<hmi-number-input></hmi-number-input>`);
+        el.style.setProperty('--ring', 'rgb(7, 8, 9)');
+        field(el).focus();
+        const box = getComputedStyle(part(el, 'base'));
+        expect(box.outlineStyle).toBe('solid');
+        expect(box.outlineColor).toBe('rgb(7, 8, 9)');
+        expect(box.boxShadow).toBe('none');
+    });
+
+    /* NI5 */
+    it('fits a grid cell narrower than the native field', async () => {
+        const host = await mount(
+            html`<div style="display: grid; grid-template-columns: 1fr 1fr; width: 240px">
+                <hmi-number-input value="1920"></hmi-number-input
+                ><hmi-number-input value="1080" steppers="chevrons"></hmi-number-input>
+            </div>`,
+        );
+        for (const el of host.querySelectorAll<HmiNumberInput>(
+            'hmi-number-input',
+        )) {
+            expect(part(el, 'base').getBoundingClientRect().width).toBe(120);
+        }
+    });
+
+    /* NI6 */
+    it('keeps its padding and divider on the logical sides, right to left', async () => {
+        const host = await mount(
+            html`<div dir="rtl">
+                <hmi-number-input value="12"></hmi-number-input
+                ><hmi-number-input value="12" steppers="chevrons"></hmi-number-input>
+            </div>`,
+        );
+        const [plain, chevrons] = [
+            ...host.querySelectorAll<HmiNumberInput>('hmi-number-input'),
+        ] as [HmiNumberInput, HmiNumberInput];
+        const base = getComputedStyle(part(plain, 'base'));
+        expect(base.paddingRight).toBe(base.paddingLeft);
+        expect(
+            up(plain).getBoundingClientRect().left <
+                down(plain).getBoundingClientRect().left,
+        ).toBe(true);
+        chevrons.style.setProperty('--outline-variant', 'rgb(1, 2, 3)');
+        chevrons.style.setProperty('--space-6', '12px');
+        const column = chevrons.shadowRoot?.querySelector(
+            '.steppers',
+        ) as HTMLElement;
+        expect(getComputedStyle(column).borderRightWidth).toBe('1px');
+        expect(getComputedStyle(column).borderLeftWidth).toBe('0px');
+        const box = getComputedStyle(part(chevrons, 'base'));
+        expect([box.paddingRight, box.paddingLeft]).toEqual(['12px', '0px']);
+    });
+
+    /* NI7 */
+    it('dims a disabled field that has an error, and mutes a read-only one', async () => {
+        const el = await fixture(
+            html`<hmi-number-input disabled error="Too many"></hmi-number-input>`,
+        );
+        el.style.setProperty('--state-disabled-opacity', '0.4');
+        el.style.setProperty('--error', 'rgb(1, 2, 3)');
+        el.style.setProperty('--surface-container', 'rgb(4, 5, 6)');
+        await el.updateComplete;
+        let box = getComputedStyle(part(el, 'base'));
+        expect(box.opacity).toBe('0.4');
+        expect(box.borderTopColor).toBe('rgb(1, 2, 3)');
+        el.disabled = false;
+        el.error = '';
+        el.readonly = true;
+        await el.updateComplete;
+        box = getComputedStyle(part(el, 'base'));
+        expect(box.backgroundColor).toBe('rgb(4, 5, 6)');
+    });
+
+    /* NI8 */
+    it('stops its transitions under reduced motion', async () => {
+        const el = await fixture(html`<hmi-number-input></hmi-number-input>`);
+        await withMedia(
+            [{ name: 'prefers-reduced-motion', value: 'reduce' }],
+            () => {
+                expect(
+                    getComputedStyle(part(el, 'base')).transitionProperty,
+                ).toBe('none');
+                expect(getComputedStyle(up(el)).transitionProperty).toBe(
+                    'none',
+                );
+            },
+        );
+    });
+
+    /* NI9 */
+    it('steps onto the grid min sets, as the arrow keys do', async () => {
+        const el = await fixture(
+            html`<hmi-number-input min="1" step="5" value="3"></hmi-number-input>`,
+        );
+        up(el).click();
+        expect(el.value).toBe(6);
+        el.value = 3;
+        await el.updateComplete;
+        down(el).click();
+        expect(el.value).toBe(1);
+    });
+
+    /* NI9 */
+    it('takes step="any", stepping by 1 and accepting any value', async () => {
+        const el = await fixture(
+            html`<hmi-number-input step="any" value="1.25"></hmi-number-input>`,
+        );
+        expect(el.step).toBe('any');
+        expect(field(el).step).toBe('any');
+        up(el).click();
+        expect(el.value).toBe(2.25);
+        expect(el.validity.valid).toBe(true);
+        el.setAttribute('step', '0');
+        await el.updateComplete;
+        expect(el.step).toBe(1);
+    });
+
+    /* NI10 */
+    it('keeps focus in the field when a stepper is pressed, also at the bound', async () => {
+        const el = await fixture(
+            html`<hmi-number-input max="10" value="9"></hmi-number-input>`,
+        );
+        field(el).focus();
+        const press = new PointerEvent('pointerdown', {
+            bubbles: true,
+            cancelable: true,
+        });
+        up(el).dispatchEvent(press);
+        expect(press.defaultPrevented).toBe(true);
+        up(el).click();
+        await el.updateComplete;
+        expect(el.value).toBe(10);
+        expect(up(el).disabled).toBe(true);
+        expect(el.shadowRoot?.activeElement).toBe(field(el));
+    });
+
+    /* NI14 */
+    it('forwards enterkeyhint to the field', async () => {
+        const el = await fixture(
+            html`<hmi-number-input enterkeyhint="next"></hmi-number-input>`,
+        );
+        expect(field(el).enterKeyHint).toBe('next');
     });
 
     it('mounts through the React wrapper', async () => {

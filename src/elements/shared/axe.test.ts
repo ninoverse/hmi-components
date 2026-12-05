@@ -290,6 +290,21 @@ const cases: ReadonlyArray<{ name: string; template: TemplateResult }> = [
         template: html`<hmi-meter value="abc" max="-1" label="Swap"></hmi-meter>`,
     },
     {
+        name: 'hmi-number-input with a hint, an error, at its bound, read-only, disabled and with chevrons',
+        template: html`<hmi-number-input label="Quantity" hint="Between 1 and 99" min="1" max="99" value="99"></hmi-number-input
+            ><hmi-number-input label="Seats" value="120" error="Too many."></hmi-number-input
+            ><hmi-number-input label="Readonly" value="4" readonly></hmi-number-input
+            ><hmi-number-input label="Off" value="3" disabled></hmi-number-input
+            ><hmi-number-input label="Price" value="19.99" step="0.01" steppers="chevrons"></hmi-number-input>`,
+    },
+    {
+        name: 'hmi-number-input named by the host ARIA or by a label on the page',
+        template: html`<hmi-number-input aria-label="Quantity" value="2"></hmi-number-input
+            ><label for="axe-guests">Guests</label
+            ><hmi-number-input id="axe-guests"></hmi-number-input
+            ><label>Seats <hmi-number-input placeholder="0"></hmi-number-input></label>`,
+    },
+    {
         name: 'hmi-password-input with a hint, an error, a counter, revealed and disabled',
         template: html`<hmi-password-input
                 label="Password"

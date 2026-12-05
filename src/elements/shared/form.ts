@@ -263,6 +263,9 @@ export abstract class HmiFormField extends LitElement {
         delegatesFocus: true,
     };
 
+    /** Whether the element is a text field, for a form's implicit submission. */
+    protected static readonly textField: boolean = false;
+
     /**
      * Name under which the value is submitted with the form. Reflected: a
      * form-associated element submits under its `name` attribute.
@@ -448,4 +451,60 @@ export abstract class HmiFormField extends LitElement {
             ? message
             : html`<div class="messages">${message}${trailing}</div>`;
     }
+}
+
+/* The native fields that count toward implicit submission: a form with no
+   submit button submits on Enter only when it has one of these. */
+const textFields = new Set([
+    'text',
+    'search',
+    'url',
+    'tel',
+    'email',
+    'password',
+    'date',
+    'month',
+    'week',
+    'time',
+    'datetime-local',
+    'number',
+]);
+
+/**
+ * Implicit submission for a text field in a shadow root, which the browser
+ * doesn't see: Enter clicks the form's first submit button, unless it is
+ * disabled or an hmi-button, which submits on Enter itself; with no submit
+ * button, the form submits when `field` is its only text field.
+ */
+export function submitOnEnter(field: HmiFormField, event: KeyboardEvent): void {
+    if (event.key !== 'Enter' || event.isComposing) return;
+    const form = field.form;
+    if (event.defaultPrevented || !form) return;
+    const elements = [...form.elements];
+    const button = elements.find(
+        (el) =>
+            ((el instanceof HTMLButtonElement ||
+                el instanceof HTMLInputElement) &&
+                (el.type === 'submit' || el.type === 'image')) ||
+            (el.localName === 'hmi-button' &&
+                (el as HTMLElement & { type?: string }).type === 'submit'),
+    );
+    if (button) {
+        if (
+            (button instanceof HTMLButtonElement ||
+                button instanceof HTMLInputElement) &&
+            !button.disabled
+        ) {
+            button.click();
+        }
+        return;
+    }
+    const fields = elements.filter(
+        (el) =>
+            (el instanceof HmiFormField &&
+                (el.constructor as unknown as { textField: boolean })
+                    .textField) ||
+            (el instanceof HTMLInputElement && textFields.has(el.type)),
+    );
+    if (fields.length === 1) form.requestSubmit();
 }
