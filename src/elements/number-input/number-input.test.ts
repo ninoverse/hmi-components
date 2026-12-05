@@ -138,7 +138,8 @@ describe('hmi-number-input', () => {
             down(el).getBoundingClientRect().left <
                 up(el).getBoundingClientRect().left,
         ).toBe(true);
-        expect(field(el).type).toBe('number');
+        expect(field(el).type).toBe('text');
+        expect(field(el).getAttribute('role')).toBe('spinbutton');
         el.steppers = 'chevrons';
         await el.updateComplete;
         expect(el.getAttribute('steppers')).toBe('chevrons');
@@ -177,14 +178,17 @@ describe('hmi-number-input', () => {
         expect(await read('abc')).toBeNull();
     });
 
-    it('forwards min, max, step, placeholder, readonly and required to the native input', async () => {
+    it('forwards min, max, value, placeholder, readonly and required to the field', async () => {
         const el = await fixture(
-            html`<hmi-number-input min="1" max="9" step="2" placeholder="Qty" readonly required></hmi-number-input>`,
+            html`<hmi-number-input min="1" max="9" value="3" placeholder="Qty" readonly required></hmi-number-input>`,
         );
         const input = field(el);
-        expect(input.min).toBe('1');
-        expect(input.max).toBe('9');
-        expect(input.step).toBe('2');
+        expect(input.getAttribute('aria-valuemin')).toBe('1');
+        expect(input.getAttribute('aria-valuemax')).toBe('9');
+        expect(input.getAttribute('aria-valuenow')).toBe('3');
+        el.value = null;
+        await el.updateComplete;
+        expect(input.hasAttribute('aria-valuenow')).toBe(false);
         expect(input.placeholder).toBe('Qty');
         expect(input.readOnly).toBe(true);
         expect(input.required).toBe(true);
@@ -716,7 +720,6 @@ describe('hmi-number-input', () => {
             html`<hmi-number-input step="any" value="1.25"></hmi-number-input>`,
         );
         expect(el.step).toBe('any');
-        expect(field(el).step).toBe('any');
         up(el).click();
         expect(el.value).toBe(2.25);
         expect(el.validity.valid).toBe(true);
@@ -750,6 +753,137 @@ describe('hmi-number-input', () => {
             html`<hmi-number-input enterkeyhint="next"></hmi-number-input>`,
         );
         expect(field(el).enterKeyHint).toBe('next');
+    });
+
+    /* NI12 */
+    it('reads and writes the decimal separator of the page language', async () => {
+        const host = await mount(
+            html`<div lang="it">
+                <hmi-number-input value="19.99"></hmi-number-input>
+            </div>`,
+        );
+        const el = host.querySelector('hmi-number-input') as HmiNumberInput;
+        expect(field(el).value).toBe('19,99');
+        await type(el, '2,5');
+        expect(el.value).toBe(2.5);
+        expect(field(el).value).toBe('2,5');
+        el.value = 0.75;
+        await el.updateComplete;
+        expect(field(el).value).toBe('0,75');
+    });
+
+    /* NI12 */
+    it('takes text that is not a number as bad input, never a guess', async () => {
+        const host = await mount(
+            html`<form lang="it">
+                <hmi-number-input name="n"></hmi-number-input>
+            </form>`,
+        );
+        const el = host.querySelector('hmi-number-input') as HmiNumberInput;
+        const log = record(el);
+        await type(el, '1.000');
+        expect(el.value).toBeNull();
+        expect(log).toEqual(['input:null']);
+        commit(el);
+        await el.updateComplete;
+        expect(el.validity.badInput).toBe(true);
+        expect(el.validationMessage).toBe('Enter a number.');
+        expect(field(el).value).toBe('1.000');
+        expect(field(el).getAttribute('aria-invalid')).toBe('true');
+        el.setAttribute('bad-input-label', 'Not a number');
+        await el.updateComplete;
+        expect(el.validationMessage).toBe('Not a number');
+        el.value = 4;
+        await el.updateComplete;
+        expect(field(el).value).toBe('4');
+        expect(el.validity.valid).toBe(true);
+        await type(el, '1e');
+        expect(el.validity.badInput).toBe(true);
+        (host.querySelector('form') as HTMLFormElement).reset();
+        await el.updateComplete;
+        expect(field(el).value).toBe('');
+        expect(el.validity.valid).toBe(true);
+    });
+
+    /* NI12 */
+    it('steps with the spin button keys', async () => {
+        const el = await fixture(
+            html`<hmi-number-input min="0" max="100" step="2" value="10"></hmi-number-input>`,
+        );
+        const log = record(el);
+        const press = (key: string) => {
+            const event = new KeyboardEvent('keydown', {
+                key,
+                bubbles: true,
+                composed: true,
+                cancelable: true,
+            });
+            field(el).dispatchEvent(event);
+            return event.defaultPrevented;
+        };
+        expect(press('ArrowUp')).toBe(true);
+        expect(el.value).toBe(12);
+        press('ArrowDown');
+        expect(el.value).toBe(10);
+        press('PageUp');
+        expect(el.value).toBe(30);
+        press('PageDown');
+        expect(el.value).toBe(10);
+        press('End');
+        expect(el.value).toBe(100);
+        expect(log.slice(-2)).toEqual(['input:100', 'change:100']);
+        log.length = 0;
+        press('ArrowUp');
+        expect(log).toEqual([]);
+        press('Home');
+        expect(el.value).toBe(0);
+        expect(press('a')).toBe(false);
+        el.readonly = true;
+        await el.updateComplete;
+        press('ArrowUp');
+        expect(el.value).toBe(0);
+    });
+
+    /* NI12 */
+    it('steps with the wheel while focused, without scrolling the page', async () => {
+        const el = await fixture(
+            html`<hmi-number-input value="5"></hmi-number-input>`,
+        );
+        const wheel = (deltaY: number) => {
+            const event = new WheelEvent('wheel', {
+                deltaY,
+                bubbles: true,
+                composed: true,
+                cancelable: true,
+            });
+            field(el).dispatchEvent(event);
+            return event.defaultPrevented;
+        };
+        expect(wheel(-100)).toBe(false);
+        expect(el.value).toBe(5);
+        field(el).focus();
+        expect(wheel(-100)).toBe(true);
+        expect(el.value).toBe(6);
+        wheel(100);
+        wheel(100);
+        expect(el.value).toBe(4);
+    });
+
+    /* NI12 */
+    it('asks for a keypad that has the keys the value needs', async () => {
+        const mode = async (attrs: string) => {
+            const host = await mount(
+                html`<div .innerHTML=${`<hmi-number-input ${attrs}></hmi-number-input>`}></div>`,
+            );
+            const el = host.querySelector('hmi-number-input') as HmiNumberInput;
+            await el.updateComplete;
+            return field(el).inputMode;
+        };
+        expect(await mode('min="0"')).toBe('numeric');
+        expect(await mode('min="0" step="0.5"')).toBe('decimal');
+        expect(await mode('min="0" step="any"')).toBe('decimal');
+        expect(await mode('')).toBe('text');
+        expect(await mode('min="-10"')).toBe('text');
     });
 
     it('mounts through the React wrapper', async () => {

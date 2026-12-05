@@ -76,7 +76,7 @@ const meta = {
         docs: {
             description: {
                 component:
-                    "React: `import { NumberInput } from '@ninoverse/hmi-components/react/number-input'` — `<NumberInput label=\"Quantity\" min={1} max={99} value={qty} onInput={(e) => setQty(e.detail.value)} />`. The value is a number or `null` when empty. `onInput` is the per-edit callback (v5's `onChange`) and gets the event, so read `e.detail.value`; `onChange` fires on commit, with the value clamped to `min` and `max`. `error` is the message text, not a boolean. A native form control: `name` and `value` reach `FormData`, and Enter submits the form. Named by `label`, or by `aria-label`, `aria-labelledby` or a `<label>` on the page. `steppers` draws − and + buttons, or `chevrons`, a stacked column.",
+                    'React: `import { NumberInput } from \'@ninoverse/hmi-components/react/number-input\'` — `<NumberInput label="Quantity" min={1} max={99} value={qty} onInput={(e) => setQty(e.detail.value)} />`. The value is a number or `null` when empty. `onInput` is the per-edit callback (v5\'s `onChange`) and gets the event, so read `e.detail.value`; `onChange` fires on commit, with the value clamped to `min` and `max`. `error` is the message text, not a boolean. A native form control: `name` and `value` reach `FormData`, and Enter submits the form. The field is a spin button: it reads and writes the page language\'s decimal separator ("2,5" on an Italian page), takes Up/Down, Page Up/Down and Home/End, and the wheel steps it while focused. Named by `label`, or by `aria-label`, `aria-labelledby` or a `<label>` on the page. `steppers` draws − and + buttons, or `chevrons`, a stacked column.',
             },
         },
     },
@@ -122,6 +122,14 @@ export const Chevrons: Story = {
         max: 100,
         step: 0.01,
     },
+};
+
+/** The page language's decimal separator, read and written: "19,99" on an Italian page; "19.99" there is bad input. */
+export const InThePageLanguage: Story = {
+    render: () =>
+        html`<div lang="it" style=${column}>
+            <hmi-number-input label="Prezzo" value="19.99" min="0" step="0.01"></hmi-number-input>
+        </div>`,
 };
 
 /** Named as a native field: by `aria-label` or `aria-labelledby` on the host, or by a `<label>` on the page. */

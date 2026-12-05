@@ -18060,7 +18060,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Numeric field with stepper buttons and min/max clamping. An empty field is\n`null`. A native form control: `name` plus `value` reach `FormData` (nothing\nwhen empty), `form.reset()` restores the initial value, and `required`,\n`min`, `max` and `step` use the browser's own validation, with a non-empty\n`error` marking it invalid with that message. Enter submits the form as in a\nnative field, once the value is committed.\n\n`hmi-input` fires on every edit and `hmi-change` when the value is committed\n(blur, Enter, an arrow key or a stepper click), both with `{ value }` where\n`value` is a number or `null`. Commit clamps the value to `min` and `max`, so\n`hmi-change` fires once, with the clamped value. A stepper click or an arrow\nkey moves one `step` onto the grid `min` sets, as the native field's\n`stepUp()`: from empty, the first step lands on `min`, or on 1 or -1. With\n`step=\"any\"` it moves by 1. The buttons never take focus: the field keeps\nit. The element owns its value: to veto a change, set `value` back from a\nlistener. The `value` attribute is the initial value, and `defaultValue`\n(when set) is what a reset restores.\n\n`steppers` draws the buttons as − and + side by side, 32px targets, or as\ntwo stacked chevrons, a compact column for dense forms. A read-only field\nhas no buttons.\n\nThe field is named by `label`, or as a native field is: by `aria-label` or\n`aria-labelledby` on the host, which win over `label`, or by a `<label for>`\nnaming the host or a `<label>` around it. `aria-describedby` and\n`aria-description` on the host describe it, after the hint or error.\n\nOnce the browser's own rules fail after a submit, a validity check or a\ncommitted value (empty but required, off the `step` grid, text that isn't a\nnumber), the field reads and draws as invalid, as a native field's\n`:user-invalid`, until its value is valid or the form resets. The host\nmatches `:state(user-invalid)` while the field draws as invalid.\n\nThe value is a JavaScript number, exact to 15 significant digits: an ID or a\ncard number belongs in `hmi-input` with `inputmode=\"numeric\"`.",
+          "description": "Numeric field with stepper buttons and min/max clamping. An empty field is\n`null`. A native form control: `name` plus `value` reach `FormData` (nothing\nwhen empty), `form.reset()` restores the initial value, and `required`,\n`min`, `max` and `step` use the browser's own validation, with a non-empty\n`error` marking it invalid with that message. Enter submits the form as in a\nnative field, once the value is committed.\n\nThe field is a text field with the `spinbutton` role, not the browser's\nnumber field: it reads and writes the decimal separator of the page's\nlanguage (the nearest `lang`, else the browser's), so \"2,5\" is 2.5 on an\nItalian page and the value shows as \"2,5\". Another separator, grouping\n(\"1,000\") or anything else that isn't a number is bad input, never a guess:\nthe value is `null` and the field invalid with `bad-input-label`. A virtual\nkeyboard is numeric or decimal, or a full one when the value can be\nnegative, since iOS's number pads have no minus sign.\n\nKeys follow the spin button pattern: Up and Down step, Page Up and Page\nDown step ten times, Home and End go to `min` and `max`. The mouse wheel\nsteps the focused field under the pointer, as a native number field, and\nthe page doesn't scroll meanwhile.\n\n`hmi-input` fires on every edit and `hmi-change` when the value is committed\n(blur, Enter, a step key, the wheel or a stepper click), both with `{ value }` where\n`value` is a number or `null`. Commit clamps the value to `min` and `max`, so\n`hmi-change` fires once, with the clamped value. A step moves one `step`\nonto the grid `min` sets, as a native number field's `stepUp()`: from\nempty, the first step lands on `min`, or on 1 or -1. With `step=\"any\"` it\nmoves by 1. A step that can't move, at a bound, fires nothing. The buttons never take focus: the field keeps\nit. The element owns its value: to veto a change, set `value` back from a\nlistener. The `value` attribute is the initial value, and `defaultValue`\n(when set) is what a reset restores.\n\n`steppers` draws the buttons as − and + side by side, 32px targets, or as\ntwo stacked chevrons, a compact column for dense forms. A read-only field\nhas no buttons.\n\nThe field is named by `label`, or as a native field is: by `aria-label` or\n`aria-labelledby` on the host, which win over `label`, or by a `<label for>`\nnaming the host or a `<label>` around it. `aria-describedby` and\n`aria-description` on the host describe it, after the hint or error.\n\nOnce the browser's own rules fail after a submit, a validity check or a\ncommitted value (empty but required, off the `step` grid, text that isn't a\nnumber), the field reads and draws as invalid, as a native field's\n`:user-invalid`, until its value is valid or the form resets. The host\nmatches `:state(user-invalid)` while the field draws as invalid.\n\nThe value is a JavaScript number, exact to 15 significant digits: an ID or a\ncard number belongs in `hmi-input` with `inputmode=\"numeric\"`.",
           "name": "HmiNumberInput",
           "cssParts": [
             {
@@ -18068,7 +18068,7 @@
               "name": "base"
             },
             {
-              "description": "The native number input.",
+              "description": "The text field.",
               "name": "control"
             },
             {
@@ -18238,7 +18238,25 @@
             },
             {
               "kind": "field",
+              "name": "badInputLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Enter a number.'",
+              "description": "The validation message for text that isn't a number.",
+              "attribute": "bad-input-label"
+            },
+            {
+              "kind": "field",
               "name": "field",
+              "type": {
+                "text": "HTMLInputElement | null"
+              },
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "rules",
               "type": {
                 "text": "HTMLInputElement | null"
               },
@@ -18263,7 +18281,7 @@
               "name": "#userInvalid",
               "privacy": "private",
               "readonly": true,
-              "default": "new UserInvalidController( this, this.internals, () => this.field, () => Boolean(this.invalid), )"
+              "default": "new UserInvalidController( this, this.internals, () => this.#validity, () => Boolean(this.invalid), )"
             },
             {
               "kind": "field",
@@ -18286,6 +18304,26 @@
             },
             {
               "kind": "field",
+              "name": "#bad",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "The text in the field isn't a number."
+            },
+            {
+              "kind": "field",
+              "name": "#fromText",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "The next update's value came from the text, so it keeps the text."
+            },
+            {
+              "kind": "field",
               "name": "formValue",
               "type": {
                 "text": "unknown"
@@ -18305,8 +18343,32 @@
                 "text": "ValidatableControl | null"
               },
               "privacy": "protected",
-              "description": "The native control whose validity is mirrored, once rendered.",
+              "description": "The field, where `reportValidity()` points; the rules are `#validity`'s.",
               "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#validity",
+              "privacy": "private",
+              "type": {
+                "text": "{ validity: ValidityState } | null"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "syncForm",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Reports the current value and validity to the form.",
               "inheritedFrom": {
                 "name": "HmiFormField",
                 "module": "src/elements/shared/form.ts"
@@ -18365,8 +18427,53 @@
               }
             },
             {
+              "kind": "field",
+              "name": "#separator",
+              "privacy": "private",
+              "type": {
+                "text": "string"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "#format",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "n",
+                  "type": {
+                    "text": "number | null"
+                  }
+                }
+              ]
+            },
+            {
               "kind": "method",
               "name": "#write",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "force",
+                  "type": {
+                    "text": "boolean"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#writeRules",
               "privacy": "private",
               "return": {
                 "type": {
@@ -18468,6 +18575,24 @@
             },
             {
               "kind": "method",
+              "name": "#onWheel",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "WheelEvent"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
               "name": "#bump",
               "privacy": "private",
               "return": {
@@ -18480,6 +18605,28 @@
                   "name": "direction",
                   "type": {
                     "text": "1 | -1"
+                  }
+                },
+                {
+                  "name": "times",
+                  "default": "1"
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#set",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "n",
+                  "type": {
+                    "text": "number | null"
                   }
                 }
               ]
@@ -18520,6 +18667,15 @@
                   }
                 }
               ]
+            },
+            {
+              "kind": "field",
+              "name": "#inputMode",
+              "privacy": "private",
+              "type": {
+                "text": "'numeric' | 'decimal' | 'text'"
+              },
+              "readonly": true
             },
             {
               "kind": "field",
@@ -18870,21 +19026,6 @@
             },
             {
               "kind": "method",
-              "name": "syncForm",
-              "privacy": "protected",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "description": "Reports the current value and validity to the form.",
-              "inheritedFrom": {
-                "name": "HmiFormField",
-                "module": "src/elements/shared/form.ts"
-              }
-            },
-            {
-              "kind": "method",
               "name": "renderLabel",
               "privacy": "protected",
               "return": {
@@ -19038,6 +19179,15 @@
               "default": "'Decrease'",
               "description": "Accessible name of the decrease button.",
               "fieldName": "decreaseLabel"
+            },
+            {
+              "name": "bad-input-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Enter a number.'",
+              "description": "The validation message for text that isn't a number.",
+              "fieldName": "badInputLabel"
             },
             {
               "name": "name",
@@ -28462,7 +28612,7 @@
               "name": "#control",
               "privacy": "private",
               "type": {
-                "text": "() => ValidatableControl | null"
+                "text": "() => Pick<ValidatableControl, 'validity'> | null"
               },
               "readonly": true,
               "default": "control"

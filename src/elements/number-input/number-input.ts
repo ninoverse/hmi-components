@@ -1,5 +1,6 @@
 import {
     html,
+    isServer,
     nothing,
     type PropertyValues,
     type SVGTemplateResult,
@@ -53,6 +54,37 @@ const stepConverter = {
     },
 };
 
+/** The decimal separator of a language: "," for `it`, "." for `en`. */
+function decimalSeparator(lang: string): string {
+    try {
+        return (
+            new Intl.NumberFormat(lang)
+                .formatToParts(1.5)
+                .find((part) => part.type === 'decimal')?.value ?? '.'
+        );
+    } catch {
+        return '.';
+    }
+}
+
+/* What the user typed, as a number: digits, a sign and the language's decimal
+   separator; `null` when empty, `undefined` when it isn't a number. Another
+   separator isn't guessed at: "1.000" on an Italian page is bad input, not 1
+   or 1000. */
+function parseTyped(
+    text: string,
+    separator: string,
+): number | null | undefined {
+    const trimmed = text.trim().replace(/\u2212/g, '-');
+    if (trimmed === '') return null;
+    if (separator !== '.' && trimmed.includes('.')) return undefined;
+    const plain = trimmed.replace(separator, '.');
+    if (!/^[-+]?(\d+\.?\d*|\.\d+)$/.test(plain)) return undefined;
+    return Number(plain);
+}
+
+const decimals = (n: number): number => String(n).split('.')[1]?.length ?? 0;
+
 /**
  * Numeric field with stepper buttons and min/max clamping. An empty field is
  * `null`. A native form control: `name` plus `value` reach `FormData` (nothing
@@ -61,13 +93,27 @@ const stepConverter = {
  * `error` marking it invalid with that message. Enter submits the form as in a
  * native field, once the value is committed.
  *
+ * The field is a text field with the `spinbutton` role, not the browser's
+ * number field: it reads and writes the decimal separator of the page's
+ * language (the nearest `lang`, else the browser's), so "2,5" is 2.5 on an
+ * Italian page and the value shows as "2,5". Another separator, grouping
+ * ("1,000") or anything else that isn't a number is bad input, never a guess:
+ * the value is `null` and the field invalid with `bad-input-label`. A virtual
+ * keyboard is numeric or decimal, or a full one when the value can be
+ * negative, since iOS's number pads have no minus sign.
+ *
+ * Keys follow the spin button pattern: Up and Down step, Page Up and Page
+ * Down step ten times, Home and End go to `min` and `max`. The mouse wheel
+ * steps the focused field under the pointer, as a native number field, and
+ * the page doesn't scroll meanwhile.
+ *
  * `hmi-input` fires on every edit and `hmi-change` when the value is committed
- * (blur, Enter, an arrow key or a stepper click), both with `{ value }` where
+ * (blur, Enter, a step key, the wheel or a stepper click), both with `{ value }` where
  * `value` is a number or `null`. Commit clamps the value to `min` and `max`, so
- * `hmi-change` fires once, with the clamped value. A stepper click or an arrow
- * key moves one `step` onto the grid `min` sets, as the native field's
- * `stepUp()`: from empty, the first step lands on `min`, or on 1 or -1. With
- * `step="any"` it moves by 1. The buttons never take focus: the field keeps
+ * `hmi-change` fires once, with the clamped value. A step moves one `step`
+ * onto the grid `min` sets, as a native number field's `stepUp()`: from
+ * empty, the first step lands on `min`, or on 1 or -1. With `step="any"` it
+ * moves by 1. A step that can't move, at a bound, fires nothing. The buttons never take focus: the field keeps
  * it. The element owns its value: to veto a change, set `value` back from a
  * listener. The `value` attribute is the initial value, and `defaultValue`
  * (when set) is what a reset restores.
@@ -94,7 +140,7 @@ const stepConverter = {
  * @fires {CustomEvent<NumberInputValueDetail>} hmi-input - The value changed (every edit).
  * @fires {CustomEvent<NumberInputValueDetail>} hmi-change - The value was committed, clamped to `min` and `max`.
  * @csspart base - The bordered field box.
- * @csspart control - The native number input.
+ * @csspart control - The text field.
  * @csspart increase - The increase button.
  * @csspart decrease - The decrease button.
  * @csspart label - The label.
@@ -150,7 +196,15 @@ export class HmiNumberInput extends HmiFormField {
     @property({ attribute: 'decrease-label' }) accessor decreaseLabel =
         'Decrease';
 
-    @query('input') private accessor field!: HTMLInputElement | null;
+    /** The validation message for text that isn't a number. @default 'Enter a number.' */
+    @property({ attribute: 'bad-input-label' }) accessor badInputLabel =
+        'Enter a number.';
+
+    @query('input.control') private accessor field!: HTMLInputElement | null;
+
+    /* A native number field, never shown, holds the value with min, max, step
+       and required, so the browser's own rules, messages and step grid apply. */
+    @query('input.rules') private accessor rules!: HTMLInputElement | null;
 
     readonly #pageLabel = new PageLabelController(this, () => this.pageLabels);
 
@@ -166,7 +220,7 @@ export class HmiNumberInput extends HmiFormField {
     readonly #userInvalid = new UserInvalidController(
         this,
         this.internals,
-        () => this.field,
+        () => this.#validity,
         () => Boolean(this.invalid),
     );
 
@@ -175,24 +229,73 @@ export class HmiNumberInput extends HmiFormField {
     /** An edit since the last commit, which the commit reports. */
     #pending = false;
 
+    /** The text in the field isn't a number. */
+    #bad = false;
+
+    /** The next update's value came from the text, so it keeps the text. */
+    #fromText = false;
+
     protected get formValue(): number | null {
         return this.value;
     }
 
+    /** The field, where `reportValidity()` points; the rules are `#validity`'s. */
     protected get control(): HTMLInputElement | null {
         return this.field;
     }
 
+    /* The rules' validity, or bad input while the text isn't a number. */
+    get #validity(): { validity: ValidityState } | null {
+        const rules = this.rules;
+        if (!rules) return null;
+        if (!this.#bad) return rules;
+        return { validity: { badInput: true, valid: false } as ValidityState };
+    }
+
+    protected override syncForm(): void {
+        this.internals.setFormValue(
+            this.value === null ? null : String(this.value),
+        );
+        const field = this.field ?? undefined;
+        const rules = this.rules;
+        if (this.hasError) {
+            this.internals.setValidity(
+                { customError: true },
+                this.error,
+                field,
+            );
+        } else if (this.#bad) {
+            this.internals.setValidity(
+                { badInput: true },
+                this.badInputLabel,
+                field,
+            );
+        } else if (rules && !rules.validity.valid && rules.validationMessage) {
+            this.internals.setValidity(
+                rules.validity,
+                rules.validationMessage,
+                field,
+            );
+        } else {
+            this.internals.setValidity({});
+        }
+    }
+
     protected resetFormValue(): void {
         this.value = this.defaultValue ?? this.#initialValue;
+        this.#bad = false;
         this.#pending = false;
         this.#userInvalid.reset();
+        this.#write(true);
     }
 
     protected override restoreFormValue(
         state: string | File | FormData | null,
     ) {
-        if (typeof state === 'string') this.value = toNumber(state);
+        if (typeof state === 'string') {
+            this.value = toNumber(state);
+            this.#bad = false;
+        }
     }
 
     protected override get invalid(): 'true' | undefined {
@@ -206,25 +309,51 @@ export class HmiNumberInput extends HmiFormField {
             }
             this.#initialValue = this.value;
         }
+        /* A value set from code replaces text that wasn't a number. */
+        if (changed.has('value') && !this.#fromText) this.#bad = false;
+        this.#fromText = false;
+        /* Before render, which reads the rules' validity. */
+        this.#writeRules();
         super.willUpdate(changed);
     }
 
-    /* The text field is written only when its number differs from ours, so
-       typing "1.0" or "1e2" is not rewritten under the user's hands. */
     override updated(changed: PropertyValues<this>): void {
-        this.#write();
+        this.#write(false);
         super.updated(changed);
     }
 
-    #write(): void {
-        const input = this.field;
-        if (input && toNumber(input.value) !== this.value) {
-            input.value = this.value === null ? '' : String(this.value);
+    get #separator(): string {
+        const lang = isServer
+            ? ''
+            : (this.closest('[lang]') as HTMLElement | null)?.lang;
+        return decimalSeparator(lang || globalThis.navigator?.language || 'en');
+    }
+
+    #format(n: number | null): string {
+        return n === null ? '' : String(n).replace('.', this.#separator);
+    }
+
+    /* The rules always hold the value. The text is rewritten when `force`, on
+       a commit, or else only when its number differs from ours, so typing
+       "1,0" is not rewritten under the user's hands; text that isn't a number
+       stays until the user changes it. */
+    #write(force: boolean): void {
+        this.#writeRules();
+        const field = this.field;
+        if (!field || this.#bad) return;
+        if (force || parseTyped(field.value, this.#separator) !== this.value) {
+            field.value = this.#format(this.value);
         }
     }
 
-    /* The native field's `value` attribute, its default, is the base of the
-       `step` grid when there is no `min`, as on a native field. */
+    #writeRules(): void {
+        if (this.rules) {
+            this.rules.value = this.value === null ? '' : String(this.value);
+        }
+    }
+
+    /* The rules' `value` attribute, its default, is the base of the `step`
+       grid when there is no `min`, as on a native field. */
     get #stepBase(): number | undefined {
         return this.defaultValue ?? this.#initialValue ?? undefined;
     }
@@ -241,8 +370,15 @@ export class HmiNumberInput extends HmiFormField {
     }
 
     #onInput(event: Event): void {
-        this.value = toNumber((event.target as HTMLInputElement).value);
+        const typed = parseTyped(
+            (event.target as HTMLInputElement).value,
+            this.#separator,
+        );
+        this.#bad = typed === undefined;
+        this.#fromText = true;
+        this.value = typed ?? null;
         this.#pending = true;
+        this.requestUpdate();
         this.#emit('hmi-input');
     }
 
@@ -256,37 +392,69 @@ export class HmiNumberInput extends HmiFormField {
         const changed = clamped !== this.value;
         const report = this.#pending || changed;
         this.#pending = false;
-        if (changed) {
-            this.value = clamped;
-            this.#write();
-        }
+        this.value = clamped;
+        this.#write(true);
         this.#userInvalid.commit();
         this.syncForm();
         if (report) this.#emit('hmi-change');
     }
 
     #onKeydown(event: KeyboardEvent): void {
-        if (event.key !== 'Enter' || event.isComposing) return;
-        this.#commit();
-        submitOnEnter(this, event);
+        if (event.isComposing) return;
+        if (event.key === 'Enter') {
+            this.#commit();
+            submitOnEnter(this, event);
+            return;
+        }
+        if (event.altKey || event.ctrlKey || event.metaKey) return;
+        const { min, max } = this;
+        const keys: Record<string, (() => void) | undefined> = {
+            ArrowUp: () => this.#bump(1),
+            ArrowDown: () => this.#bump(-1),
+            PageUp: () => this.#bump(1, 10),
+            PageDown: () => this.#bump(-1, 10),
+            Home: min === undefined ? undefined : () => this.#set(min),
+            End: max === undefined ? undefined : () => this.#set(max),
+        };
+        const action = keys[event.key];
+        if (!action) return;
+        event.preventDefault();
+        action();
     }
 
-    /* One step, onto the grid `min` sets, through the native field's own
+    /* The wheel steps the focused field under the pointer, as a native
+       number field does, instead of scrolling the page. */
+    #onWheel(event: WheelEvent): void {
+        if (event.ctrlKey || event.deltaY === 0) return;
+        if (this.shadowRoot?.activeElement !== this.field) return;
+        event.preventDefault();
+        this.#bump(event.deltaY < 0 ? 1 : -1);
+    }
+
+    /* `times` steps onto the grid `min` sets, through the rules' own
        `stepUp()` and `stepDown()`; `any` has no grid, so it moves by 1. */
-    #bump(direction: 1 | -1): void {
-        const input = this.field;
-        if (!input) return;
-        input.value = this.value === null ? '' : String(this.value);
+    #bump(direction: 1 | -1, times = 1): void {
+        const rules = this.rules;
+        if (!rules || this.isDisabled || this.readonly) return;
+        this.#writeRules();
         if (this.step === 'any') {
             const base = this.value ?? this.min ?? 0;
-            const places = String(base).split('.')[1]?.length ?? 0;
-            const next = this.value === null ? base : base + direction;
-            this.value = this.#clamp(Number(next.toFixed(places)));
+            const next = this.value === null ? base : base + direction * times;
+            this.#set(this.#clamp(Number(next.toFixed(decimals(base)))));
         } else {
-            if (direction > 0) input.stepUp();
-            else input.stepDown();
-            this.value = toNumber(input.value);
+            if (direction > 0) rules.stepUp(times);
+            else rules.stepDown(times);
+            this.#set(toNumber(rules.value));
         }
+    }
+
+    /* A step's value, reported as an edit and a commit; nothing when the
+       step couldn't move. */
+    #set(n: number | null): void {
+        if (this.isDisabled || this.readonly) return;
+        if (n === this.value && !this.#bad) return;
+        this.#bad = false;
+        this.value = n;
         this.#pending = true;
         this.#emit('hmi-input');
         this.#commit();
@@ -332,6 +500,15 @@ export class HmiNumberInput extends HmiFormField {
         `;
     }
 
+    /* iOS's numeric and decimal pads have no minus sign. */
+    get #inputMode(): 'numeric' | 'decimal' | 'text' {
+        const { min, step } = this;
+        if (min === undefined || min < 0) return 'text';
+        const whole =
+            step !== 'any' && decimals(step) === 0 && decimals(min) === 0;
+        return whole ? 'numeric' : 'decimal';
+    }
+
     override render() {
         const { value, min, max } = this;
         const atMin = value !== null && min !== undefined && value <= min;
@@ -351,11 +528,15 @@ export class HmiNumberInput extends HmiFormField {
                     id="control"
                     part="control"
                     class="control"
-                    type="number"
-                    value=${ifDefined(this.#stepBase)}
-                    min=${ifDefined(min)}
-                    max=${ifDefined(max)}
-                    step=${this.step}
+                    type="text"
+                    role="spinbutton"
+                    value=${this.#format(this.#initialValue)}
+                    inputmode=${this.#inputMode}
+                    autocomplete="off"
+                    spellcheck="false"
+                    aria-valuenow=${ifDefined(value ?? undefined)}
+                    aria-valuemin=${ifDefined(min)}
+                    aria-valuemax=${ifDefined(max)}
                     placeholder=${ifDefined(this.placeholder)}
                     enterkeyhint=${ifDefined(this.enterkeyhint)}
                     ?readonly=${this.readonly}
@@ -368,6 +549,20 @@ export class HmiNumberInput extends HmiFormField {
                     @change=${this.#commit}
                     @blur=${this.#commit}
                     @keydown=${this.#onKeydown}
+                    @wheel=${this.#onWheel}
+                />
+                <input
+                    class="rules"
+                    type="number"
+                    hidden
+                    tabindex="-1"
+                    aria-hidden="true"
+                    value=${ifDefined(this.#stepBase)}
+                    min=${ifDefined(min)}
+                    max=${ifDefined(max)}
+                    step=${this.step}
+                    ?readonly=${this.readonly}
+                    ?required=${this.required}
                 />
                 ${this.#renderSteppers(atMin, atMax)}
             </div>

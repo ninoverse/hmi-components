@@ -81,14 +81,14 @@ export function syncValidity(
 export class UserInvalidController implements ReactiveController {
     readonly #host: ReactiveControllerHost & HTMLElement;
     readonly #internals: ElementInternals;
-    readonly #control: () => ValidatableControl | null;
+    readonly #control: () => Pick<ValidatableControl, 'validity'> | null;
     readonly #drawsInvalid: () => boolean;
     #failed = false;
 
     constructor(
         host: ReactiveControllerHost & HTMLElement,
         internals: ElementInternals,
-        control: () => ValidatableControl | null,
+        control: () => Pick<ValidatableControl, 'validity'> | null,
         drawsInvalid: () => boolean,
     ) {
         this.#host = host;

@@ -1,8 +1,7 @@
 import { css } from 'lit';
 
-/* NumberInput — Input's bordered box around a native number field, with its
-   stepper buttons at the end, since the native spinners differ across
-   browsers. By default, − and + side by side, each a 32px target around its
+/* NumberInput — Input's bordered box around a text field that works as a
+   spin button, with its stepper buttons at the end. By default, − and + side by side, each a 32px target around its
    16px icon, pulled into the box's padding as password-input's toggle; with
    steppers="chevrons", a compact column of two stacked chevrons against the
    box's end edge. The label, hint and error around it come from the shared
@@ -67,19 +66,10 @@ export const styles = css`
         padding: 0 var(--space-2);
         outline: none;
         font-variant-numeric: tabular-nums;
-        -moz-appearance: textfield;
-        appearance: textfield;
     }
 
     .control:focus-visible {
         outline: none;
-    }
-
-    /* The element draws its own steppers. */
-    .control::-webkit-outer-spin-button,
-    .control::-webkit-inner-spin-button {
-        -webkit-appearance: none;
-        margin: 0;
     }
 
     .control::placeholder {

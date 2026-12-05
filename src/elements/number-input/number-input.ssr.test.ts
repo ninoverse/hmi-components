@@ -23,7 +23,8 @@ it('renders declarative shadow DOM with the label, field and steppers on the ser
     );
     expect(out).toContain('<template shadowroot');
     expect(out).toContain('part="control"');
-    expect(out).toContain('type="number"');
+    expect(out).toContain('role="spinbutton"');
+    expect(out).toContain('value="3"');
     expect(out).toContain('part="increase"');
     expect(out).toContain('part="decrease"');
     expect(out).toContain('Quantity');
