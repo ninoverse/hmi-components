@@ -331,6 +331,20 @@ describe('hmi-password-input', () => {
         expect(await names('button')).toContain('Show password');
     });
 
+    /* SI7 */
+    it('is named by a label around it without its placeholder or hint', async () => {
+        await mount(
+            html`<label
+                >Secret
+                <hmi-password-input
+                    placeholder="8 or more characters"
+                    hint="Letters and digits"
+                ></hmi-password-input
+            ></label>`,
+        );
+        expect(await names('textbox')).toEqual(['Secret']);
+    });
+
     it('fires hmi-input and hmi-change like hmi-input, and submits the same value either way', async () => {
         const host = document.createElement('div');
         document.body.append(host);

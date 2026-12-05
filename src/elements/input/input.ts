@@ -11,6 +11,7 @@ import { emit } from '../shared/events.js';
 import {
     type FormKind,
     HmiFormField,
+    PageLabelController,
     UserInvalidController,
 } from '../shared/form.js';
 import { formStyles } from '../shared/form.styles.js';
@@ -175,12 +176,14 @@ export class HmiInput extends HmiFormField {
 
     @query('input') private accessor field!: HTMLInputElement | null;
 
+    readonly #pageLabel = new PageLabelController(this, () => this.pageLabels);
+
     readonly #aria = new HostAriaController(
         this,
         () => this.field,
         () => ({
             'aria-describedby': this.describedByElements,
-            'aria-labelledby': this.pageLabels,
+            'aria-labelledby': this.#pageLabel.references,
         }),
     );
 
@@ -369,7 +372,7 @@ export class HmiInput extends HmiFormField {
                     ?required=${this.required}
                     ?disabled=${this.isDisabled}
                     aria-invalid=${ifDefined(this.invalid)}
-                    aria-label=${this.#aria.aria('aria-label')}
+                    aria-label=${this.#pageLabel.text ?? this.#aria.aria('aria-label')}
                     aria-description=${this.#aria.aria('aria-description')}
                     @input=${this.#onInput}
                     @change=${this.#onChange}
