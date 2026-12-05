@@ -776,14 +776,16 @@ export function Example() {
         <section>
             <h2>SearchInput</h2>
             <!-- Extends hmi-input: hmi-input fires on every keystroke and hmi-change
-                 on commit, both with { value }. The icon is the fallback of the
-                 left-icon slot. -->
+                 on commit, both with { value }; hmi-search on Enter and on
+                 clearing. The clear button and Escape clear the text. The icon
+                 is the fallback of the left-icon slot. -->
             <div style="display: flex; flex-direction: column; gap: 1.5rem; width: 32rem; max-width: 100%">
                 <hmi-search-input id="search-live" label="Search"></hmi-search-input>
                 <hmi-search-input label="Search (custom placeholder)" placeholder="Find a component…"></hmi-search-input>
                 <hmi-search-input label="Search (custom icon)">
                     <svg slot="left-icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 2h7l3 3v9H3z" /><path d="M10 2v3h3" /></svg>
                 </hmi-search-input>
+                <hmi-search-input label="Search (with text and a counter)" value="accordion" counter maxlength="40"></hmi-search-input>
                 <hmi-search-input label="Search (disabled)" disabled></hmi-search-input>
             </div>
         </section>
@@ -1674,6 +1676,7 @@ export function Example() {
             const search = document.getElementById('search-live');
             search.addEventListener('hmi-input', (event) => console.log('search hmi-input', event.detail));
             search.addEventListener('hmi-change', (event) => console.log('search hmi-change', event.detail));
+            search.addEventListener('hmi-search', (event) => console.log('search hmi-search', event.detail));
 
             const multi = document.getElementById('multi-live');
             for (const type of ['hmi-input', 'hmi-change', 'hmi-complete'])

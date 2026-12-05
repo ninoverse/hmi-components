@@ -8,10 +8,11 @@ export type { SearchInputValueDetail } from './search-input.js';
  * React wrapper for `<hmi-search-input>`.
  *
  * `onInput` is the per-keystroke callback (v5's `onChange`) and receives the
- * event: read `event.detail.value`. `onChange` fires when the value is committed.
+ * event: read `event.detail.value`. `onChange` fires when the value is
+ * committed, and `onSearch` when the user asks to search: Enter, or clearing.
  *
  * @example
- * <SearchInput name="q" label="Search" value={q} onInput={(e) => setQ(e.detail.value)} />
+ * <SearchInput name="q" label="Search" value={q} onInput={(e) => setQ(e.detail.value)} onSearch={(e) => run(e.detail.value)} />
  */
 export const SearchInput = createComponent({
     tagName: 'hmi-search-input',
@@ -21,6 +22,9 @@ export const SearchInput = createComponent({
     events: {
         onInput: 'hmi-input' as EventName<CustomEvent<SearchInputValueDetail>>,
         onChange: 'hmi-change' as EventName<
+            CustomEvent<SearchInputValueDetail>
+        >,
+        onSearch: 'hmi-search' as EventName<
             CustomEvent<SearchInputValueDetail>
         >,
     },

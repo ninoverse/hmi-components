@@ -134,6 +134,21 @@ describe('hmi-input', () => {
         expect(input.required).toBe(true);
     });
 
+    it('forwards enterkeyhint, set as an attribute, a property or the native enterKeyHint', async () => {
+        const el = await fixture(
+            html`<hmi-input enterkeyhint="send"></hmi-input>`,
+        );
+        expect(field(el).getAttribute('enterkeyhint')).toBe('send');
+        el.enterkeyhint = 'next';
+        await el.updateComplete;
+        expect(field(el).getAttribute('enterkeyhint')).toBe('next');
+        el.enterKeyHint = 'done';
+        await el.updateComplete;
+        expect(field(el).getAttribute('enterkeyhint')).toBe('done');
+        const plain = await fixture(html`<hmi-input></hmi-input>`);
+        expect(field(plain).hasAttribute('enterkeyhint')).toBe(false);
+    });
+
     it('reflects type, disabled, readonly and required', async () => {
         const el = await fixture(html`<hmi-input></hmi-input>`);
         el.type = 'tel';
