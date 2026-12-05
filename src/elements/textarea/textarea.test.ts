@@ -69,6 +69,22 @@ async function withMedia(
     }
 }
 
+/** The names Chromium computes for the nodes of `role`. */
+async function names(role: string): Promise<string[]> {
+    /* The tests run in a frame of the runner's page. */
+    const { frameTree } = (await cdp().send('Page.getFrameTree')) as {
+        frameTree: { childFrames: { frame: { id: string } }[] };
+    };
+    const [frame] = frameTree.childFrames;
+    const { nodes } = (await cdp().send(
+        'Accessibility.getFullAXTree',
+        frame ? { frameId: frame.frame.id } : {},
+    )) as { nodes: { role?: { value: string }; name?: { value: string } }[] };
+    return nodes
+        .filter((node) => node.role?.value === role)
+        .map((node) => node.name?.value ?? '');
+}
+
 afterEach(() => {
     document.body.replaceChildren();
 });
@@ -347,10 +363,25 @@ describe('hmi-textarea', () => {
         expect(field(get('ta1-for')).ariaLabelledByElements).toEqual([
             host.querySelector('label[for="ta1-for"]'),
         ]);
-        expect(field(get('ta1-wrap')).ariaLabelledByElements).toEqual([
-            host.querySelector('#wrap'),
-        ]);
+        expect(field(get('ta1-wrap')).ariaLabelledByElements).toBeNull();
+        expect(field(get('ta1-wrap')).getAttribute('aria-label')).toBe(
+            'Address',
+        );
         expect(field(get('ta1-own')).ariaLabelledByElements).toBeNull();
+    });
+
+    /* SI7 */
+    it('is named by a label around it without its own text', async () => {
+        await mount(
+            html`<label
+                >Notes
+                <hmi-textarea
+                    placeholder="Anything else…"
+                    hint="Optional"
+                ></hmi-textarea
+            ></label>`,
+        );
+        expect(await names('textbox')).toEqual(['Notes']);
     });
 
     /* TA2 */

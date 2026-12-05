@@ -13545,10 +13545,17 @@
             },
             {
               "kind": "field",
+              "name": "#pageLabel",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new PageLabelController(this, () => this.pageLabels)"
+            },
+            {
+              "kind": "field",
               "name": "#aria",
               "privacy": "private",
               "readonly": true,
-              "default": "new HostAriaController( this, () => this.field, () => ({ 'aria-describedby': this.describedByElements, 'aria-labelledby': this.pageLabels, }), )"
+              "default": "new HostAriaController( this, () => this.field, () => ({ 'aria-describedby': this.describedByElements, 'aria-labelledby': this.#pageLabel.references, }), )"
             },
             {
               "kind": "field",
@@ -19476,10 +19483,21 @@
             },
             {
               "kind": "field",
+              "name": "#pageLabel",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new PageLabelController(this, () => this.pageLabels)",
+              "inheritedFrom": {
+                "name": "HmiInput",
+                "module": "src/elements/input/input.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "#aria",
               "privacy": "private",
               "readonly": true,
-              "default": "new HostAriaController( this, () => this.field, () => ({ 'aria-describedby': this.describedByElements, 'aria-labelledby': this.pageLabels, }), )",
+              "default": "new HostAriaController( this, () => this.field, () => ({ 'aria-describedby': this.describedByElements, 'aria-labelledby': this.#pageLabel.references, }), )",
               "inheritedFrom": {
                 "name": "HmiInput",
                 "module": "src/elements/input/input.ts"
@@ -23738,10 +23756,21 @@
             },
             {
               "kind": "field",
+              "name": "#pageLabel",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new PageLabelController(this, () => this.pageLabels)",
+              "inheritedFrom": {
+                "name": "HmiInput",
+                "module": "src/elements/input/input.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "#aria",
               "privacy": "private",
               "readonly": true,
-              "default": "new HostAriaController( this, () => this.field, () => ({ 'aria-describedby': this.describedByElements, 'aria-labelledby': this.pageLabels, }), )",
+              "default": "new HostAriaController( this, () => this.field, () => ({ 'aria-describedby': this.describedByElements, 'aria-labelledby': this.#pageLabel.references, }), )",
               "inheritedFrom": {
                 "name": "HmiInput",
                 "module": "src/elements/input/input.ts"
@@ -28138,6 +28167,105 @@
         },
         {
           "kind": "class",
+          "description": "Names a text field from the page's `<label>`s, given by `labels`, as a\nnative field's labels name it. A label beside the host is referenced, and\nthe browser reads it. A label around the host can't be: the browser would\nread the host's own text into the name, its placeholder, hint, error,\ncounter and slotted icons, \"Find Search…\" for \"Find\". Once one is around\nthe host, the labels name the control by their text instead, without the\nhost's, which is watched while the host is connected.",
+          "name": "PageLabelController",
+          "members": [
+            {
+              "kind": "field",
+              "name": "#host",
+              "privacy": "private",
+              "type": {
+                "text": "ReactiveControllerHost & HTMLElement"
+              },
+              "readonly": true,
+              "default": "host"
+            },
+            {
+              "kind": "field",
+              "name": "#labels",
+              "privacy": "private",
+              "type": {
+                "text": "() => Element[]"
+              },
+              "readonly": true,
+              "default": "labels"
+            },
+            {
+              "kind": "field",
+              "name": "#observer",
+              "privacy": "private",
+              "type": {
+                "text": "MutationObserver | undefined"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#observed",
+              "privacy": "private",
+              "type": {
+                "text": "Element[]"
+              },
+              "default": "[]"
+            },
+            {
+              "kind": "method",
+              "name": "#around",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              }
+            },
+            {
+              "kind": "field",
+              "name": "references",
+              "type": {
+                "text": "Element[]"
+              },
+              "description": "The labels for the control's `aria-labelledby`: none when one is around the host.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "text",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The control's `aria-label` when a label is around the host.",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "hostConnected",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "hostDisconnected",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "hostUpdated",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            }
+          ]
+        },
+        {
+          "kind": "class",
           "description": "Base class of the form elements: `name`, `disabled`, `required`, and the\n`label`, `hint` and `error` text the element renders itself. It owns the\n`ElementInternals`, the form callbacks (reset, disabled, restore), the\nvalidity API of a native control, and the label and message markup.\n\nA subclass supplies the value (`formValue`, `formKind`), the native control\nthat validates it (`control`) and how a reset restores it (`resetFormValue`),\nand renders `renderLabel()` and `renderMessage()` around its control. The\ncontrol needs `id=\"control\"`; `describedBy` and `invalid` belong on it.",
           "name": "HmiFormField",
           "members": [
@@ -28586,6 +28714,14 @@
           "name": "UserInvalidController",
           "declaration": {
             "name": "UserInvalidController",
+            "module": "src/elements/shared/form.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "PageLabelController",
+          "declaration": {
+            "name": "PageLabelController",
             "module": "src/elements/shared/form.ts"
           }
         },
@@ -32894,10 +33030,17 @@
             },
             {
               "kind": "field",
+              "name": "#pageLabel",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new PageLabelController(this, () => this.pageLabels)"
+            },
+            {
+              "kind": "field",
               "name": "#aria",
               "privacy": "private",
               "readonly": true,
-              "default": "new HostAriaController( this, () => this.field, () => ({ 'aria-describedby': this.describedByElements, 'aria-labelledby': this.pageLabels, }), )"
+              "default": "new HostAriaController( this, () => this.field, () => ({ 'aria-describedby': this.describedByElements, 'aria-labelledby': this.#pageLabel.references, }), )"
             },
             {
               "kind": "field",

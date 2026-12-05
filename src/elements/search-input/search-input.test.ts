@@ -303,18 +303,17 @@ describe('hmi-search-input', () => {
         );
     });
 
-    /* SI2. Without a placeholder: a label around any text field reads the
-       placeholder into its name, a bug of its own. */
-    it('is named by a label around it without the clear button name', async () => {
+    /* SI2 and SI7 */
+    it('is named by a label around it without the clear button name or placeholder', async () => {
         const host = document.createElement('div');
         document.body.append(host);
         render(
-            html`<label>Find <hmi-search-input value="tabs" placeholder=""></hmi-search-input></label>`,
+            html`<label>Find <hmi-search-input value="tabs"></hmi-search-input></label>`,
             host,
         );
         await (host.querySelector('hmi-search-input') as HmiSearchInput)
             .updateComplete;
-        expect(await names('searchbox')).toContain('Find');
+        expect(await names('searchbox')).toEqual(['Find']);
     });
 
     it('draws the built-in search icon, sized in base units', async () => {

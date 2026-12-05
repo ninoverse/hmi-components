@@ -138,6 +138,114 @@ export class UserInvalidController implements ReactiveController {
 }
 
 /**
+ * The text a `<label>` around `host` gives its control, as a native field's
+ * label does: the label's text without the host's. In a shown label, a hidden
+ * part is left out; an element's `aria-label`, or an image's `alt`, stands
+ * for its content.
+ */
+function labelText(label: Element, host: Element): string {
+    const shown = label.checkVisibility({ visibilityProperty: true });
+    const text = (node: Node): string => {
+        if (node === host) return '';
+        if (node instanceof Text) return node.data;
+        if (!(node instanceof Element)) return '';
+        if (
+            shown &&
+            (node.getAttribute('aria-hidden') === 'true' ||
+                !node.checkVisibility({ visibilityProperty: true }))
+        ) {
+            return '';
+        }
+        const alt =
+            node.getAttribute('aria-label') ??
+            (node instanceof HTMLImageElement ? node.alt : '');
+        if (alt.trim()) return ` ${alt} `;
+        return [...node.childNodes].map(text).join('');
+    };
+    return [...label.childNodes].map(text).join('').replace(/\s+/g, ' ').trim();
+}
+
+/**
+ * Names a text field from the page's `<label>`s, given by `labels`, as a
+ * native field's labels name it. A label beside the host is referenced, and
+ * the browser reads it. A label around the host can't be: the browser would
+ * read the host's own text into the name, its placeholder, hint, error,
+ * counter and slotted icons, "Find Search…" for "Find". Once one is around
+ * the host, the labels name the control by their text instead, without the
+ * host's, which is watched while the host is connected.
+ */
+export class PageLabelController implements ReactiveController {
+    readonly #host: ReactiveControllerHost & HTMLElement;
+    readonly #labels: () => Element[];
+    #observer: MutationObserver | undefined;
+    #observed: Element[] = [];
+
+    constructor(
+        host: ReactiveControllerHost & HTMLElement,
+        labels: () => Element[],
+    ) {
+        this.#host = host;
+        this.#labels = labels;
+        host.addController(this);
+    }
+
+    #around(): boolean {
+        return this.#labels().some((label) => label.contains(this.#host));
+    }
+
+    /** The labels for the control's `aria-labelledby`: none when one is around the host. */
+    get references(): Element[] {
+        if (isServer || this.#around()) return [];
+        return this.#labels();
+    }
+
+    /** The control's `aria-label` when a label is around the host. */
+    get text(): string | undefined {
+        if (isServer || !this.#around()) return undefined;
+        return (
+            this.#labels()
+                .map((label) => labelText(label, this.#host))
+                .join(' ')
+                .trim() || undefined
+        );
+    }
+
+    hostConnected(): void {
+        /* Moved into or out of a label: name the control again. */
+        this.#host.requestUpdate();
+    }
+
+    hostDisconnected(): void {
+        this.#observer?.disconnect();
+        this.#observed = [];
+    }
+
+    hostUpdated(): void {
+        const around = this.#around() ? this.#labels() : [];
+        if (
+            around.length === this.#observed.length &&
+            around.every((label, i) => label === this.#observed[i])
+        ) {
+            return;
+        }
+        this.#observer?.disconnect();
+        this.#observed = around;
+        if (!around.length) return;
+        this.#observer ??= new MutationObserver(() =>
+            this.#host.requestUpdate(),
+        );
+        for (const label of around) {
+            this.#observer.observe(label, {
+                subtree: true,
+                childList: true,
+                characterData: true,
+                attributeFilter: ['aria-label', 'aria-hidden', 'hidden', 'alt'],
+            });
+        }
+    }
+}
+
+/**
  * Base class of the form elements: `name`, `disabled`, `required`, and the
  * `label`, `hint` and `error` text the element renders itself. It owns the
  * `ElementInternals`, the form callbacks (reset, disabled, restore), the
