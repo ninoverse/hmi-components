@@ -284,6 +284,7 @@ Wrapper prop = `on` + PascalCase of the event minus `hmi-`.
 | file-upload | `onChange(FileDescriptor[])` | `hmi-change` | `{ value: FileDescriptor[] }` |
 | pagination | `onChange(page)` | `hmi-change` (cancelable: `preventDefault()` keeps the old page) | `{ value: number }` |
 | multi-input | `onComplete(string)` | `hmi-complete` | `{ value: string }` |
+| search-input | none in v5 (new) | `hmi-search` (Enter, changed or not, and clearing) | `{ value: string }` |
 | accordion | `onOpenChange(number[])` | `hmi-open-change` (cancelable: `preventDefault()` keeps the sections as they were) | `{ open: number[] }` |
 | popover, hover-card, tooltip, context-menu | `onOpenChange(boolean)` | `hmi-open-change` | `{ open: boolean }` |
 | modal, drawer, command-palette | `onClose()` (command-palette: `onOpenChange(false)`) | `hmi-close` (cancelable; the dialog is controlled and stays open until `open` is set to false) | `{ reason: 'escape' \| 'backdrop' }` (command-palette also `'select'`, after a command is chosen) |

@@ -91,6 +91,9 @@ export interface InputValueDetail {
  * shows its message on submit; `error` shows the page's own. The host matches
  * `:state(user-invalid)` while the field draws as invalid.
  *
+ * `inputmode` and `enterkeyhint` reach the field as on a native one: the
+ * keyboard a phone shows, and what its Enter key says.
+ *
  * `type` is one of the six text types; any other value renders `text`, since
  * `hmi-number-input` and `hmi-date-picker` own numbers and dates. `select()`,
  * `setSelectionRange()`, `selectionStart` and `selectionEnd` act on the text as
@@ -166,6 +169,9 @@ export class HmiInput extends HmiFormField {
 
     /** Virtual keyboard hint, such as `numeric` or `email`. @default undefined */
     @property() accessor inputmode: string | undefined;
+
+    /** What a virtual keyboard's Enter key says, such as `search`, `send` or `next`. @default undefined */
+    @property() accessor enterkeyhint: string | undefined;
 
     @query('input') private accessor field!: HTMLInputElement | null;
 
@@ -352,6 +358,7 @@ export class HmiInput extends HmiFormField {
                     placeholder=${ifDefined(this.placeholder)}
                     autocomplete=${ifDefined(this.autocomplete)}
                     inputmode=${ifDefined(this.inputmode)}
+                    enterkeyhint=${ifDefined(this.enterkeyhint)}
                     spellcheck=${ifDefined(this.textHints.spellcheck)}
                     autocapitalize=${ifDefined(this.textHints.autocapitalize)}
                     autocorrect=${ifDefined(this.textHints.autocorrect)}

@@ -346,6 +346,22 @@ const cases: ReadonlyArray<{ name: string; template: TemplateResult }> = [
         >`,
     },
     {
+        name: 'hmi-search-input with a hint, an error, a counter, the clear button and disabled',
+        template: html`<hmi-search-input label="Search" hint="Names and tags"></hmi-search-input
+            ><hmi-search-input label="Filter" value="zzz" error="No results."></hmi-search-input
+            ><hmi-search-input label="Query" counter maxlength="40" value="accordion"></hmi-search-input
+            ><hmi-search-input label="Off" value="tabs" disabled></hmi-search-input>`,
+    },
+    {
+        name: 'hmi-search-input named by the host ARIA or by a label on the page, in a search landmark',
+        template: html`<search
+                ><hmi-search-input aria-label="Search the site" value="tabs"></hmi-search-input
+            ></search
+            ><label for="axe-find">Find</label
+            ><hmi-search-input id="axe-find"></hmi-search-input
+            ><label>Look up <hmi-search-input value="tabs"></hmi-search-input></label>`,
+    },
+    {
         name: 'hmi-skeleton',
         template: html`<hmi-skeleton variant="circle" width="40"></hmi-skeleton>`,
     },

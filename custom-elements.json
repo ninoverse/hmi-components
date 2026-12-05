@@ -13335,7 +13335,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Single-line text field with a label, a hint or error message, and optional\nleading and trailing icons. A native form control: `name` plus `value` reach\n`FormData`, `form.reset()` restores the initial value, `required`, `pattern`,\n`minlength` and `type` use the browser's own validation, and a non-empty\n`error` marks it invalid with that message. Enter submits the form as in a\nnative field: through its first submit button, or, with none, when the form\nhas no other text field.\n\n`hmi-input` fires on every keystroke and `hmi-change` when the value is\ncommitted (blur, or Enter), both with `{ value }`. The element owns its value:\nto veto a change, set `value` back from a listener. The `value` attribute is\nthe initial value, and `defaultValue` (when set) is what a reset restores.\n\nThe field is named by `label`, or as a native field is: by `aria-label` or\n`aria-labelledby` on the host, which win over `label`, or by a `<label for>`\nnaming the host or a `<label>` around it. `aria-describedby` and\n`aria-description` on the host describe it, after the hint or error.\nID references resolve in the host's own document or shadow root.\n\nWith `counter` and `maxlength`, the message row ends with a count of the\ncharacters used, \"12 / 280\", which `maxlength` counts as the browser does: a\nline break as one. The field is described by `counter-label`'s words, \"268\nof 280 characters left\", read when focus reaches it, and a polite live\nregion says them once typing pauses within the last tenth of the limit,\nnever on each keystroke. A value set from code past the limit draws the\ncount in the error colour and reads `counter-over-label`. Typing and pasting\nstop at the limit, as in a native field.\n\nOnce the browser's own rules fail after a submit, a validity check or a\ncommitted value, the field reads and draws as invalid, as a native field's\n`:user-invalid`, until its value is valid or the form resets. The browser\nshows its message on submit; `error` shows the page's own. The host matches\n`:state(user-invalid)` while the field draws as invalid.\n\n`type` is one of the six text types; any other value renders `text`, since\n`hmi-number-input` and `hmi-date-picker` own numbers and dates. `select()`,\n`setSelectionRange()`, `selectionStart` and `selectionEnd` act on the text as\non a native field.",
+          "description": "Single-line text field with a label, a hint or error message, and optional\nleading and trailing icons. A native form control: `name` plus `value` reach\n`FormData`, `form.reset()` restores the initial value, `required`, `pattern`,\n`minlength` and `type` use the browser's own validation, and a non-empty\n`error` marks it invalid with that message. Enter submits the form as in a\nnative field: through its first submit button, or, with none, when the form\nhas no other text field.\n\n`hmi-input` fires on every keystroke and `hmi-change` when the value is\ncommitted (blur, or Enter), both with `{ value }`. The element owns its value:\nto veto a change, set `value` back from a listener. The `value` attribute is\nthe initial value, and `defaultValue` (when set) is what a reset restores.\n\nThe field is named by `label`, or as a native field is: by `aria-label` or\n`aria-labelledby` on the host, which win over `label`, or by a `<label for>`\nnaming the host or a `<label>` around it. `aria-describedby` and\n`aria-description` on the host describe it, after the hint or error.\nID references resolve in the host's own document or shadow root.\n\nWith `counter` and `maxlength`, the message row ends with a count of the\ncharacters used, \"12 / 280\", which `maxlength` counts as the browser does: a\nline break as one. The field is described by `counter-label`'s words, \"268\nof 280 characters left\", read when focus reaches it, and a polite live\nregion says them once typing pauses within the last tenth of the limit,\nnever on each keystroke. A value set from code past the limit draws the\ncount in the error colour and reads `counter-over-label`. Typing and pasting\nstop at the limit, as in a native field.\n\nOnce the browser's own rules fail after a submit, a validity check or a\ncommitted value, the field reads and draws as invalid, as a native field's\n`:user-invalid`, until its value is valid or the form resets. The browser\nshows its message on submit; `error` shows the page's own. The host matches\n`:state(user-invalid)` while the field draws as invalid.\n\n`inputmode` and `enterkeyhint` reach the field as on a native one: the\nkeyboard a phone shows, and what its Enter key says.\n\n`type` is one of the six text types; any other value renders `text`, since\n`hmi-number-input` and `hmi-date-picker` own numbers and dates. `select()`,\n`setSelectionRange()`, `selectionStart` and `selectionEnd` act on the text as\non a native field.",
           "name": "HmiInput",
           "cssParts": [
             {
@@ -13524,6 +13524,16 @@
               "description": "Virtual keyboard hint, such as `numeric` or `email`.",
               "default": "undefined",
               "attribute": "inputmode"
+            },
+            {
+              "kind": "field",
+              "name": "enterkeyhint",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "What a virtual keyboard's Enter key says, such as `search`, `send` or `next`.",
+              "default": "undefined",
+              "attribute": "enterkeyhint"
             },
             {
               "kind": "field",
@@ -14323,6 +14333,15 @@
               "description": "Virtual keyboard hint, such as `numeric` or `email`.",
               "default": "undefined",
               "fieldName": "inputmode"
+            },
+            {
+              "name": "enterkeyhint",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "What a virtual keyboard's Enter key says, such as `search`, `send` or `next`.",
+              "default": "undefined",
+              "fieldName": "enterkeyhint"
             },
             {
               "name": "name",
@@ -19431,6 +19450,20 @@
             },
             {
               "kind": "field",
+              "name": "enterkeyhint",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "What a virtual keyboard's Enter key says, such as `search`, `send` or `next`.",
+              "default": "undefined",
+              "attribute": "enterkeyhint",
+              "inheritedFrom": {
+                "name": "HmiInput",
+                "module": "src/elements/input/input.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "field",
               "type": {
                 "text": "HTMLInputElement | null"
@@ -20307,6 +20340,19 @@
               "description": "Virtual keyboard hint, such as `numeric` or `email`.",
               "default": "undefined",
               "fieldName": "inputmode",
+              "inheritedFrom": {
+                "name": "HmiInput",
+                "module": "src/elements/input/input.ts"
+              }
+            },
+            {
+              "name": "enterkeyhint",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "What a virtual keyboard's Enter key says, such as `search`, `send` or `next`.",
+              "default": "undefined",
+              "fieldName": "enterkeyhint",
               "inheritedFrom": {
                 "name": "HmiInput",
                 "module": "src/elements/input/input.ts"
@@ -23286,7 +23332,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "`hmi-input` preconfigured for search: a leading search icon, `type=\"search\"`\nand a `Search…` placeholder. It extends `HmiInput`, so everything there\napplies: a native form control, the `label`, `hint` and `error` text,\n`hmi-input` per keystroke and `hmi-change` on commit, and the `right-icon`\nslot.\n\nThe field is always `type=\"search\"` (the browser's own clear button stays):\nthe inherited `type` property is ignored. The built-in icon is the fallback of\nthe `left-icon` slot, so a slotted icon replaces it.",
+          "description": "`hmi-input` preconfigured for search: a leading search icon, `type=\"search\"`,\na `Search…` placeholder and a clear button. It extends `HmiInput`, so\neverything there applies: a native form control, the `label`, `hint` and\n`error` text, naming by the page's labels and host ARIA, the invalid state,\nthe counter, the selection methods, `hmi-input` per keystroke and\n`hmi-change` on commit, and the `right-icon` slot.\n\nThe field is always `type=\"search\"`: the inherited `type` property is\nignored, and is `search` by default. `enterkeyhint` defaults to `search`, so\na phone's Enter key reads Search. The built-in icon is the fallback of the\n`left-icon` slot, so a slotted icon replaces it, and `::part(icon)` colours\neither.\n\nA search field often has no visible label: name it with `aria-label`, since\nthe placeholder disappears as the user types, and put it, with its button if\nit has one, in a `<search>` element or a `role=\"search\"` form, which makes it\na landmark.\n\nWhile the field holds text and can be edited, a clear button, named\n`clear-label`, ends the box; Escape does the same from the keyboard, and an\nempty field lets Escape through to a dialog or popover around it. The button\nis not in the Tab order, as the browser's own is not. Clearing fires\n`hmi-input`, `hmi-change` and `hmi-search` with an empty value, and moves\nfocus to the field. Enter fires `hmi-search` with the value, changed or not,\nas well as submitting the form as a native field does.",
           "name": "HmiSearchInput",
           "cssParts": [
             {
@@ -23304,6 +23350,10 @@
                 "name": "HmiInput",
                 "module": "src/elements/input/input.ts"
               }
+            },
+            {
+              "description": "The clear button.",
+              "name": "clear"
             },
             {
               "description": "The label.",
@@ -23367,6 +23417,16 @@
           "members": [
             {
               "kind": "field",
+              "name": "clearLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Clear search'",
+              "description": "Accessible name of the clear button.",
+              "attribute": "clear-label"
+            },
+            {
+              "kind": "field",
               "name": "inputType",
               "type": {
                 "text": "InputType"
@@ -23374,6 +23434,48 @@
               "privacy": "protected",
               "description": "The type of the native input; a subclass overrides it to fix or toggle it.",
               "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiInput",
+                "module": "src/elements/input/input.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#clearable",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#clear",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#onKeydown",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "KeyboardEvent"
+                  }
+                }
+              ],
               "inheritedFrom": {
                 "name": "HmiInput",
                 "module": "src/elements/input/input.ts"
@@ -23395,6 +23497,21 @@
               }
             },
             {
+              "kind": "method",
+              "name": "renderTrailing",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "TemplateResult"
+                }
+              },
+              "description": "What sits after the text; a subclass overrides it.",
+              "inheritedFrom": {
+                "name": "HmiInput",
+                "module": "src/elements/input/input.ts"
+              }
+            },
+            {
               "kind": "field",
               "name": "placeholder",
               "type": {
@@ -23403,6 +23520,35 @@
               "description": "Hint shown while the field is empty.",
               "default": "'Search…'",
               "attribute": "placeholder",
+              "inheritedFrom": {
+                "name": "HmiInput",
+                "module": "src/elements/input/input.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "type",
+              "type": {
+                "text": "InputType"
+              },
+              "default": "'search'",
+              "description": "Native input type; any other value renders `text`.",
+              "attribute": "type",
+              "reflects": true,
+              "inheritedFrom": {
+                "name": "HmiInput",
+                "module": "src/elements/input/input.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "enterkeyhint",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "What a virtual keyboard's Enter key says, such as `search`, `send` or `next`.",
+              "default": "'search'",
+              "attribute": "enterkeyhint",
               "inheritedFrom": {
                 "name": "HmiInput",
                 "module": "src/elements/input/input.ts"
@@ -23446,21 +23592,6 @@
               "description": "Initial value, and what `form.reset()` restores; unset, the value at first render.",
               "default": "undefined",
               "attribute": "default-value",
-              "inheritedFrom": {
-                "name": "HmiInput",
-                "module": "src/elements/input/input.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "type",
-              "type": {
-                "text": "InputType"
-              },
-              "default": "'text'",
-              "description": "Native input type; any other value renders `text`.",
-              "attribute": "type",
-              "reflects": true,
               "inheritedFrom": {
                 "name": "HmiInput",
                 "module": "src/elements/input/input.ts"
@@ -23827,28 +23958,6 @@
               }
             },
             {
-              "kind": "method",
-              "name": "#onKeydown",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "event",
-                  "type": {
-                    "text": "KeyboardEvent"
-                  }
-                }
-              ],
-              "inheritedFrom": {
-                "name": "HmiInput",
-                "module": "src/elements/input/input.ts"
-              }
-            },
-            {
               "kind": "field",
               "name": "invalid",
               "type": {
@@ -23871,21 +23980,6 @@
               "privacy": "protected",
               "description": "`spellcheck`, `autocapitalize` and `autocorrect` for the native input; a subclass turns them off.",
               "readonly": true,
-              "inheritedFrom": {
-                "name": "HmiInput",
-                "module": "src/elements/input/input.ts"
-              }
-            },
-            {
-              "kind": "method",
-              "name": "renderTrailing",
-              "privacy": "protected",
-              "return": {
-                "type": {
-                  "text": "TemplateResult"
-                }
-              },
-              "description": "What sits after the text; a subclass overrides it.",
               "inheritedFrom": {
                 "name": "HmiInput",
                 "module": "src/elements/input/input.ts"
@@ -24298,7 +24392,7 @@
               "type": {
                 "text": "CustomEvent<InputValueDetail>"
               },
-              "description": "The value changed (every keystroke).",
+              "description": "The value changed (every keystroke, and clearing).",
               "name": "hmi-input",
               "inheritedFrom": {
                 "name": "HmiInput",
@@ -24309,21 +24403,31 @@
               "type": {
                 "text": "CustomEvent<InputValueDetail>"
               },
-              "description": "The value was committed.",
+              "description": "The value was committed (blur, Enter, or clearing).",
               "name": "hmi-change",
               "inheritedFrom": {
                 "name": "HmiInput",
                 "module": "src/elements/input/input.ts"
               }
+            },
+            {
+              "type": {
+                "text": "CustomEvent<SearchInputValueDetail>"
+              },
+              "description": "The user asked to search: Enter, or clearing.",
+              "name": "hmi-search"
             }
           ],
-          "superclass": {
-            "name": "HmiInput",
-            "module": "/src/elements/input/input.js"
-          },
-          "tagName": "hmi-search-input",
-          "customElement": true,
           "attributes": [
+            {
+              "name": "clear-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Clear search'",
+              "description": "Accessible name of the clear button.",
+              "fieldName": "clearLabel"
+            },
             {
               "name": "value",
               "type": {
@@ -24494,6 +24598,19 @@
               }
             },
             {
+              "name": "enterkeyhint",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "What a virtual keyboard's Enter key says, such as `search`, `send` or `next`.",
+              "default": "undefined",
+              "fieldName": "enterkeyhint",
+              "inheritedFrom": {
+                "name": "HmiInput",
+                "module": "src/elements/input/input.ts"
+              }
+            },
+            {
               "name": "name",
               "type": {
                 "text": "string"
@@ -24571,7 +24688,13 @@
                 "module": "src/elements/shared/form.ts"
               }
             }
-          ]
+          ],
+          "superclass": {
+            "name": "HmiInput",
+            "module": "/src/elements/input/input.js"
+          },
+          "tagName": "hmi-search-input",
+          "customElement": true
         }
       ],
       "exports": [
