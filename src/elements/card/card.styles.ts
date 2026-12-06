@@ -20,7 +20,8 @@ import { css } from 'lit';
    The ink card is the inverse surface, so the bars it holds take inverse
    colours too: --on-panel-track for the empty track, the card's text at 20% over the
    inverse surface, opaque so the glass and liquid sheens don't thin it,
-   --on-panel-fill for progress's and slider's fill, and --on-panel-success,
+   --on-panel-fill for progress's and slider's fill and a checked checkbox,
+   --on-panel-on-fill for the checkbox's glyph on it, and --on-panel-success,
    --on-panel-warning and --on-panel-error for meter's levels and slider's
    error, each blended toward the card's text. Progress, meter and slider
    read them before their own colours, and skeleton its surface from the track. Every other card leaves them unset.
@@ -40,6 +41,7 @@ export const styles = css`
         --on-panel-link: var(--primary);
         --on-panel-track: initial;
         --on-panel-fill: initial;
+        --on-panel-on-fill: initial;
         --on-panel-success: initial;
         --on-panel-warning: initial;
         --on-panel-error: initial;
@@ -85,6 +87,7 @@ export const styles = css`
             var(--inverse-surface)
         );
         --on-panel-fill: var(--inverse-primary);
+        --on-panel-on-fill: var(--inverse-surface);
         --on-panel-success: color-mix(
             in oklab,
             var(--success) 35%,

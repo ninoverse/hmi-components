@@ -531,8 +531,12 @@ do **not** cross the boundary, which changes how themes may be written:
   colours and hooks. `hmi-skeleton` reads `--on-panel-track` for its surface,
   and the track mixed 8% toward `--on-panel` for its highlight: 1.8:1 against
   the ink card in light and 1.5:1 in dark, where `--surface-container-high`
-  was a pale slab on it. Only the `ink` card sets them: the track is its text at
-  20% over the inverse surface, the fill `--inverse-primary`, and the levels
+  was a pale slab on it. `hmi-checkbox` fills a checked or mixed box with
+  `--on-panel-fill` and draws its glyph in `--on-panel-on-fill`, 9.6:1 and
+  5.3:1 against the ink card in light and dark, where `--primary` was 2.5:1
+  and 1.4:1. Only the `ink` card sets them: the track is its text at
+  20% over the inverse surface, the fill `--inverse-primary`, the fill's
+  glyph `--inverse-surface`, and the levels
   the status colours mixed 35% toward its text. Every fill is 3.6:1 or more
   against the track, in every look, light and dark, and
   `src/elements/shared/themes.test.ts` holds them to 3:1. Against the card

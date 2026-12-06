@@ -22,6 +22,7 @@ export const styles = css`
         --on-panel-link: initial;
         --on-panel-track: initial;
         --on-panel-fill: initial;
+        --on-panel-on-fill: initial;
         --on-panel-success: initial;
         --on-panel-warning: initial;
         --on-panel-error: initial;

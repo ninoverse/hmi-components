@@ -304,6 +304,21 @@ const cases: ReadonlyArray<{ name: string; template: TemplateResult }> = [
             ><label>Scan <hmi-file-upload hint="PDF only"></hmi-file-upload></label>`,
     },
     {
+        name: 'hmi-checkbox checked, mixed, with a hint, an error, required and disabled',
+        template: html`<hmi-checkbox label="Accept terms" hint="Read them first" checked></hmi-checkbox
+            ><hmi-checkbox label="Select all" indeterminate></hmi-checkbox
+            ><hmi-checkbox label="Consent" required error="Consent is required."></hmi-checkbox
+            ><hmi-checkbox label="Off" disabled checked></hmi-checkbox>`,
+    },
+    {
+        name: 'hmi-checkbox named by the host ARIA or by a label on the page',
+        template: html`<hmi-checkbox aria-label="Select row 1"></hmi-checkbox
+            ><span id="axe-row">Row 2</span><hmi-checkbox aria-labelledby="axe-row"></hmi-checkbox
+            ><label for="axe-terms">Terms</label
+            ><hmi-checkbox id="axe-terms"></hmi-checkbox
+            ><label>News <hmi-checkbox></hmi-checkbox></label>`,
+    },
+    {
         name: 'hmi-multi-input with a hint, an error, groups, a mask, read-only and disabled',
         template: html`<hmi-multi-input label="Code" hint="Sent by SMS" autocomplete="one-time-code" value="123"></hmi-multi-input
             ><hmi-multi-input label="Expired" value="123456" error="That code has expired."></hmi-multi-input
