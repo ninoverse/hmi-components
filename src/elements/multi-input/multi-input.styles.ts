@@ -1,13 +1,57 @@
 import { css } from 'lit';
 
-/* MultiInput — N single-character cells in a row, with an optional separator
-   between groups. The label, hint and error around them come from the shared
-   form styles. Ported from src/components/styled/multiInput.styled.css. */
+/* MultiInput — one text field, transparent over a row of single-character
+   cells drawn from its value, with an optional separator between groups.
+   The cells run left to right on any page, as codes are typed. The label,
+   hint and error around them come from the shared form styles. */
 export const styles = css`
     .base {
+        position: relative;
+        display: flex;
+        max-width: 100%;
+        align-self: flex-start;
+        direction: ltr;
+    }
+
+    .control {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: transparent;
+        color: transparent;
+        caret-color: transparent;
+        font-size: 16px;
+        letter-spacing: -0.5em;
+        outline: none;
+        cursor: text;
+        z-index: 1;
+        /* Forced colours would paint the transparent text. */
+        forced-color-adjust: none;
+    }
+
+    .control::selection {
+        background: transparent;
+    }
+
+    .control:disabled {
+        cursor: not-allowed;
+    }
+
+    .cells {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-3);
+        min-width: 0;
+    }
+
+    .group {
         display: flex;
         align-items: center;
-        align-self: flex-start;
         gap: var(--space-3);
         min-width: 0;
     }
@@ -21,10 +65,13 @@ export const styles = css`
     }
 
     .cell {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex: 0 1 auto;
         width: calc(var(--_base) * 5);
+        min-width: calc(var(--_base) * 3.5);
         height: calc(var(--_base) * 6);
-        padding: 0;
-        text-align: center;
         font-family: var(--font-display);
         font-size: calc(var(--_base) * 2.75);
         font-weight: 600;
@@ -35,36 +82,73 @@ export const styles = css`
         border-start-end-radius: var(--corner-tr);
         border-end-end-radius: var(--corner-br);
         border-end-start-radius: var(--corner-bl);
-        outline: none;
         font-variant-numeric: tabular-nums;
-        text-transform: uppercase;
         transition:
             border-color var(--duration-short-3) var(--easing-standard),
-            box-shadow var(--duration-short-3) var(--easing-standard);
+            outline-color var(--duration-short-3) var(--easing-standard);
     }
 
-    .cell:hover:not(:focus):not(:disabled) {
+    .base:hover:not(.disabled, .readonly) .cell {
         border-color: var(--on-surface);
     }
 
-    .cell:focus,
-    .cell:focus-visible {
-        outline: none;
+    /* The focused field shows as the library's ring on the cell that takes
+       the next character, as an outline, so forced colours keep it. */
+    .base:has(> .control:focus-visible) .active {
         border-color: var(--primary);
-        box-shadow: 0 0 0 calc(var(--_base) * 0.375) var(--ring);
+        outline: calc(var(--_base) * 0.25) solid var(--ring);
+        outline-offset: calc(var(--_base) * 0.25);
     }
 
-    .invalid {
+    .invalid .cell,
+    .invalid:hover:not(.disabled, .readonly) .cell {
         border-color: var(--error);
     }
 
-    .invalid:focus {
-        box-shadow: 0 0 0 calc(var(--_base) * 0.375)
-            color-mix(in oklab, var(--error) 35%, transparent);
+    .invalid:has(> .control:focus-visible) .active {
+        border-color: var(--error);
+        outline-color: color-mix(in oklab, var(--error) 50%, transparent);
     }
 
-    .cell:disabled {
+    .selected {
+        background: color-mix(in oklab, var(--primary) 20%, var(--surface-container-lowest));
+    }
+
+    /* Read-only: muted, and no hover, so it doesn't invite an edit. */
+    .readonly .cell {
+        background: var(--surface-container);
+    }
+
+    .disabled .cell {
         opacity: var(--state-disabled-opacity);
-        cursor: not-allowed;
+    }
+
+    .caret {
+        width: calc(var(--_base) * 0.25);
+        height: calc(var(--_base) * 3);
+        background: currentColor;
+        animation: blink 1s steps(1) infinite;
+    }
+
+    @keyframes blink {
+        50% {
+            opacity: 0;
+        }
+    }
+
+    @media (forced-colors: active) {
+        .caret {
+            background: CanvasText;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .cell {
+            transition: none;
+        }
+
+        .caret {
+            animation: none;
+        }
     }
 `;

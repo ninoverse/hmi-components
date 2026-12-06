@@ -16664,15 +16664,19 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Segmented single-character input for codes, OTPs and PINs, with auto-advance,\npaste-to-fill, keyboard navigation and optional grouping. A native form\ncontrol: `name` plus the joined cells reach `FormData`, `form.reset()`\nrestores the initial value, and `required` makes an incomplete code invalid.\n\n`hmi-input` fires on every edit, `hmi-change` once when focus leaves the\ngroup after a change, and `hmi-complete` whenever every cell is filled, all\nwith `{ value }`. Typing advances to the next cell, Backspace on an empty cell\nclears and focuses the previous one, the arrow keys, Home and End move\nbetween cells, and a paste (or a one-time-code autofill) fills the cells from\nthe focused one, skipping characters the cell type rejects.\n\nThe group is named by `label`, else by the host's `aria-label`, else\n\"Segmented input\"; each cell is named by `segment-label`.",
+          "description": "A code, OTP or PIN, drawn as a row of single-character cells. One text field\nlies transparent over the cells, so the code is one Tab stop, named and read\nas one field with its value, and the browser's paste and one-time-code\nautofill fill it whole. A native form control: `name` plus the code reach\n`FormData`, `form.reset()` restores the initial value, and Enter submits the\nform as in a native field.\n\nTyping fills the next cell. Clicking a cell, or Left, Right, Home and End,\nselects its character, which the next one typed replaces; Backspace and\nDelete empty a cell without moving the others, and Backspace in an empty\ncell empties the one before. A paste fills from the selected cell, or the\nwhole code when it holds a full one; characters the cell type refuses, such\nas a space or a hyphen, are dropped. The cells always run left to right, as\ncodes are typed, also on a right-to-left page.\n\n`value` is the characters typed, in order, without the empty cells: a code\nwith an empty cell is incomplete. `hmi-input` fires on every edit,\n`hmi-change` on Enter or when the field loses focus, after a change, and `hmi-complete`\nwhen the last empty cell is filled, all with `{ value }`. Letters are kept in\ncapitals by default, in the cells, the value and the form; `letter-case` set\nto `as-typed` keeps them as typed.\n\nOnce the user has left an incomplete code, or a submit fails (empty but\nrequired, incomplete, or a value set from code with a character the type\nrefuses), the field reads and draws as invalid, as a native field's\n`:user-invalid`, until it is valid or the form resets. The host matches\n`:state(user-invalid)` while it draws as invalid.\n\nThe field is named by `label`, or as a native field is: by `aria-label` or\n`aria-labelledby` on the host, which win over `label`, or by a `<label for>`\nnaming the host or a `<label>` around it. `aria-describedby` and\n`aria-description` on the host describe it, after the hint or error.",
           "name": "HmiMultiInput",
           "cssParts": [
             {
-              "description": "The group of cells.",
+              "description": "The row of cells, with the field over it.",
               "name": "base"
             },
             {
-              "description": "A single-character field.",
+              "description": "The text field, transparent over the cells.",
+              "name": "control"
+            },
+            {
+              "description": "A drawn cell.",
               "name": "cell"
             },
             {
@@ -16695,6 +16699,22 @@
           "members": [
             {
               "kind": "field",
+              "name": "textField",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "static": true,
+              "readonly": true,
+              "default": "true",
+              "description": "Whether the element is a text field, for a form's implicit submission.",
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "formKind",
               "type": {
                 "text": "FormKind"
@@ -16715,7 +16735,7 @@
                 "text": "number"
               },
               "default": "6",
-              "description": "Number of single-character cells.",
+              "description": "Number of cells.",
               "attribute": "length"
             },
             {
@@ -16724,7 +16744,8 @@
               "type": {
                 "text": "| number\n        | undefined"
               },
-              "description": "Insert a separator every N cells (`3` → `XXX–XXX`).",
+              "description": "Insert a separator every N cells (`3` → `XXX–XXX`); a narrow row wraps between groups.",
+              "default": "undefined",
               "attribute": "group-size"
             },
             {
@@ -16744,7 +16765,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "The current value: the cells joined. The attribute is the initial value.",
+              "description": "The characters typed, without empty cells. The attribute is the initial value.",
               "attribute": "value"
             },
             {
@@ -16753,7 +16774,8 @@
               "type": {
                 "text": "| string\n        | undefined"
               },
-              "description": "Initial value, and what `form.reset()` restores. Defaults to the value at first render.",
+              "description": "Initial value, and what `form.reset()` restores; unset, the value at first render.",
+              "default": "undefined",
               "attribute": "default-value"
             },
             {
@@ -16774,7 +16796,18 @@
                 "text": "string | RegExp | undefined"
               },
               "description": "Regular expression one character must match, overriding `type`. The\nattribute is the expression's source; the property also takes a `RegExp`.",
+              "default": "undefined",
               "attribute": "pattern"
+            },
+            {
+              "kind": "field",
+              "name": "letterCase",
+              "type": {
+                "text": "MultiInputLetterCase"
+              },
+              "default": "'upper'",
+              "description": "Letters in capitals, in the cells, the value and the form, or as typed.",
+              "attribute": "letter-case"
             },
             {
               "kind": "field",
@@ -16805,48 +16838,69 @@
                 "text": "string"
               },
               "default": "'off'",
-              "description": "Browser autofill hint for the first cell, such as `one-time-code`.",
+              "description": "Browser autofill hint, such as `one-time-code`.",
               "attribute": "autocomplete"
             },
             {
               "kind": "field",
-              "name": "segmentLabel",
+              "name": "enterkeyhint",
               "type": {
-                "text": "string"
+                "text": "string | undefined"
               },
-              "default": "'Segment {n} of {total}'",
-              "description": "Accessible name of each cell; `{n}` and `{total}` are replaced.",
-              "attribute": "segment-label"
+              "description": "What a virtual keyboard's Enter key says, such as `go` or `done`.",
+              "default": "undefined",
+              "attribute": "enterkeyhint"
             },
             {
               "kind": "field",
-              "name": "group",
+              "name": "incompleteLabel",
               "type": {
-                "text": "HTMLElement | null"
+                "text": "string"
+              },
+              "default": "'Enter the whole code.'",
+              "description": "The validation message of a code with an empty cell.",
+              "attribute": "incomplete-label"
+            },
+            {
+              "kind": "field",
+              "name": "field",
+              "type": {
+                "text": "HTMLInputElement | null"
               },
               "privacy": "private"
             },
             {
               "kind": "field",
+              "name": "rules",
+              "type": {
+                "text": "HTMLInputElement | null"
+              },
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "#pageLabel",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new PageLabelController(this, () => this.pageLabels)"
+            },
+            {
+              "kind": "field",
+              "name": "#aria",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new HostAriaController( this, () => this.field, () => ({ 'aria-describedby': this.describedByElements, 'aria-labelledby': this.#pageLabel.references, }), )"
+            },
+            {
+              "kind": "field",
+              "name": "#userInvalid",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new UserInvalidController( this, this.internals, () => this.#validator, () => Boolean(this.invalid), )"
+            },
+            {
+              "kind": "field",
               "name": "#initialValue",
-              "privacy": "private",
-              "type": {
-                "text": "string"
-              },
-              "default": "''"
-            },
-            {
-              "kind": "field",
-              "name": "#focused",
-              "privacy": "private",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false"
-            },
-            {
-              "kind": "field",
-              "name": "#valueAtFocus",
               "privacy": "private",
               "type": {
                 "text": "string"
@@ -16860,15 +16914,90 @@
               "type": {
                 "text": "string[]"
               },
-              "description": "The cells' characters, one per cell, `''` for an empty cell.",
+              "default": "[]",
+              "description": "One character per cell, `''` for an empty one: `value` drops those."
+            },
+            {
+              "kind": "field",
+              "name": "#cellsValue",
+              "privacy": "private",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The value that `#cells` was last read from or written to."
+            },
+            {
+              "kind": "field",
+              "name": "#at",
+              "privacy": "private",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "The cell the next character goes to, while the field has focus."
+            },
+            {
+              "kind": "field",
+              "name": "#focused",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "#committed",
+              "privacy": "private",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "The value when the field last took focus or committed."
+            },
+            {
+              "kind": "field",
+              "name": "#count",
+              "privacy": "private",
+              "type": {
+                "text": "number"
+              },
               "readonly": true
             },
             {
               "kind": "field",
-              "name": "#inputs",
+              "name": "#text",
               "privacy": "private",
               "type": {
-                "text": "HTMLInputElement[]"
+                "text": "string"
+              },
+              "description": "The field's text: the cells up to the last filled one, a gap for each empty one.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "#source",
+              "privacy": "private",
+              "type": {
+                "text": "string"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "#upper",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "#incomplete",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
               },
               "readonly": true
             },
@@ -16893,8 +17022,41 @@
                 "text": "ValidatableControl | null"
               },
               "privacy": "protected",
-              "description": "The first cell that fails validation, else the first, so `reportValidity()` focuses the gap.",
+              "description": "The field, where `reportValidity()` points; the rules are `#validity`'s.",
               "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#validity",
+              "privacy": "private",
+              "type": {
+                "text": "{ flags: ValidityStateFlags; message: string } | null"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "#validator",
+              "privacy": "private",
+              "type": {
+                "text": "{ validity: ValidityState } | null"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "syncForm",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Reports the current value and validity to the form.",
               "inheritedFrom": {
                 "name": "HmiFormField",
                 "module": "src/elements/shared/form.ts"
@@ -16939,12 +17101,26 @@
               }
             },
             {
+              "kind": "field",
+              "name": "invalid",
+              "type": {
+                "text": "'true' | undefined"
+              },
+              "privacy": "protected",
+              "description": "`aria-invalid` for the control.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
               "kind": "method",
-              "name": "#accepts",
+              "name": "#accept",
               "privacy": "private",
               "return": {
                 "type": {
-                  "text": "boolean"
+                  "text": "string | undefined"
                 }
               },
               "parameters": [
@@ -16954,11 +17130,30 @@
                     "text": "string"
                   }
                 }
+              ],
+              "description": "The character as the cell keeps it, or `undefined` if the cell refuses it."
+            },
+            {
+              "kind": "method",
+              "name": "#accepted",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string[]"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "text",
+                  "type": {
+                    "text": "string"
+                  }
+                }
               ]
             },
             {
               "kind": "method",
-              "name": "#focusCell",
+              "name": "#select",
               "privacy": "private",
               "return": {
                 "type": {
@@ -16967,7 +17162,7 @@
               },
               "parameters": [
                 {
-                  "name": "index",
+                  "name": "at",
                   "type": {
                     "text": "number"
                   }
@@ -16976,7 +17171,7 @@
             },
             {
               "kind": "method",
-              "name": "#setCells",
+              "name": "#commitCells",
               "privacy": "private",
               "return": {
                 "type": {
@@ -16989,13 +17184,19 @@
                   "type": {
                     "text": "string[]"
                   }
+                },
+                {
+                  "name": "at",
+                  "type": {
+                    "text": "number"
+                  }
                 }
               ],
-              "description": "Stores the edited cells, then reports the edit and, if every cell is full, the completion."
+              "description": "Stores the cells, writes the field and reports the edit and the completion."
             },
             {
               "kind": "method",
-              "name": "#fill",
+              "name": "#onBeforeInput",
               "privacy": "private",
               "return": {
                 "type": {
@@ -17004,23 +17205,16 @@
               },
               "parameters": [
                 {
-                  "name": "index",
+                  "name": "event",
                   "type": {
-                    "text": "number"
-                  }
-                },
-                {
-                  "name": "text",
-                  "type": {
-                    "text": "string"
+                    "text": "InputEvent"
                   }
                 }
-              ],
-              "description": "Fills the cells from `index` with the accepted characters of `text`, then focuses on."
+              ]
             },
             {
               "kind": "method",
-              "name": "#onCellInput",
+              "name": "#onInput",
               "privacy": "private",
               "return": {
                 "type": {
@@ -17028,12 +17222,6 @@
                 }
               },
               "parameters": [
-                {
-                  "name": "index",
-                  "type": {
-                    "text": "number"
-                  }
-                },
                 {
                   "name": "event",
                   "type": {
@@ -17044,7 +17232,7 @@
             },
             {
               "kind": "method",
-              "name": "#onCellKeydown",
+              "name": "#onKeydown",
               "privacy": "private",
               "return": {
                 "type": {
@@ -17052,12 +17240,6 @@
                 }
               },
               "parameters": [
-                {
-                  "name": "index",
-                  "type": {
-                    "text": "number"
-                  }
-                },
                 {
                   "name": "event",
                   "type": {
@@ -17067,32 +17249,18 @@
               ]
             },
             {
-              "kind": "method",
-              "name": "#onCellPaste",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "index",
-                  "type": {
-                    "text": "number"
-                  }
-                },
-                {
-                  "name": "event",
-                  "type": {
-                    "text": "ClipboardEvent"
-                  }
-                }
-              ]
+              "kind": "field",
+              "name": "#onPointerUp",
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "#onSelect",
+              "privacy": "private"
             },
             {
               "kind": "method",
-              "name": "#onFocusin",
+              "name": "#onFocus",
               "privacy": "private",
               "return": {
                 "type": {
@@ -17102,55 +17270,37 @@
             },
             {
               "kind": "method",
-              "name": "#onFocusout",
+              "name": "#onBlur",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#commit",
               "privacy": "private",
               "return": {
                 "type": {
                   "text": "void"
                 }
               },
-              "parameters": [
-                {
-                  "name": "event",
-                  "type": {
-                    "text": "FocusEvent"
-                  }
-                }
-              ]
+              "description": "Reports a change since the last commit (focus, Enter or blur), as a native field's `change`."
             },
             {
               "kind": "method",
-              "name": "renderLabel",
-              "privacy": "protected",
-              "return": {
-                "type": {
-                  "text": "TemplateResult | typeof nothing"
-                }
-              },
-              "description": "The `<label>` tied to the control, with a required marker.",
-              "inheritedFrom": {
-                "name": "HmiFormField",
-                "module": "src/elements/shared/form.ts"
-              }
-            },
-            {
-              "kind": "method",
-              "name": "#segmentName",
+              "name": "#groups",
               "privacy": "private",
               "return": {
                 "type": {
-                  "text": "string"
+                  "text": "number[][]"
                 }
               },
               "parameters": [
                 {
-                  "name": "index",
-                  "type": {
-                    "text": "number"
-                  }
-                },
-                {
-                  "name": "total",
+                  "name": "count",
                   "type": {
                     "text": "number"
                   }
@@ -17178,22 +17328,6 @@
               },
               "static": true,
               "default": "{ ...LitElement.shadowRootOptions, delegatesFocus: true, }",
-              "inheritedFrom": {
-                "name": "HmiFormField",
-                "module": "src/elements/shared/form.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "textField",
-              "type": {
-                "text": "boolean"
-              },
-              "privacy": "protected",
-              "static": true,
-              "readonly": true,
-              "default": "false",
-              "description": "Whether the element is a text field, for a form's implicit submission.",
               "inheritedFrom": {
                 "name": "HmiFormField",
                 "module": "src/elements/shared/form.ts"
@@ -17436,20 +17570,6 @@
             },
             {
               "kind": "field",
-              "name": "invalid",
-              "type": {
-                "text": "'true' | undefined"
-              },
-              "privacy": "protected",
-              "description": "`aria-invalid` for the control.",
-              "readonly": true,
-              "inheritedFrom": {
-                "name": "HmiFormField",
-                "module": "src/elements/shared/form.ts"
-              }
-            },
-            {
-              "kind": "field",
               "name": "form",
               "type": {
                 "text": "HTMLFormElement | null"
@@ -17536,14 +17656,14 @@
             },
             {
               "kind": "method",
-              "name": "syncForm",
+              "name": "renderLabel",
               "privacy": "protected",
               "return": {
                 "type": {
-                  "text": "void"
+                  "text": "TemplateResult | typeof nothing"
                 }
               },
-              "description": "Reports the current value and validity to the form.",
+              "description": "The `<label>` tied to the control, with a required marker.",
               "inheritedFrom": {
                 "name": "HmiFormField",
                 "module": "src/elements/shared/form.ts"
@@ -17586,14 +17706,14 @@
               "type": {
                 "text": "CustomEvent<MultiInputValueDetail>"
               },
-              "description": "Focus left the group after the value changed.",
+              "description": "The value was committed (Enter or blur) after a change.",
               "name": "hmi-change"
             },
             {
               "type": {
                 "text": "CustomEvent<MultiInputValueDetail>"
               },
-              "description": "Every cell is filled.",
+              "description": "The last empty cell was filled.",
               "name": "hmi-complete"
             }
           ],
@@ -17604,7 +17724,7 @@
                 "text": "number"
               },
               "default": "6",
-              "description": "Number of single-character cells.",
+              "description": "Number of cells.",
               "fieldName": "length"
             },
             {
@@ -17612,7 +17732,8 @@
               "type": {
                 "text": "| number\n        | undefined"
               },
-              "description": "Insert a separator every N cells (`3` → `XXX–XXX`).",
+              "description": "Insert a separator every N cells (`3` → `XXX–XXX`); a narrow row wraps between groups.",
+              "default": "undefined",
               "fieldName": "groupSize"
             },
             {
@@ -17630,7 +17751,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "The current value: the cells joined. The attribute is the initial value.",
+              "description": "The characters typed, without empty cells. The attribute is the initial value.",
               "fieldName": "value"
             },
             {
@@ -17638,7 +17759,8 @@
               "type": {
                 "text": "| string\n        | undefined"
               },
-              "description": "Initial value, and what `form.reset()` restores. Defaults to the value at first render.",
+              "description": "Initial value, and what `form.reset()` restores; unset, the value at first render.",
+              "default": "undefined",
               "fieldName": "defaultValue"
             },
             {
@@ -17656,7 +17778,17 @@
                 "text": "string | RegExp | undefined"
               },
               "description": "Regular expression one character must match, overriding `type`. The\nattribute is the expression's source; the property also takes a `RegExp`.",
+              "default": "undefined",
               "fieldName": "pattern"
+            },
+            {
+              "name": "letter-case",
+              "type": {
+                "text": "MultiInputLetterCase"
+              },
+              "default": "'upper'",
+              "description": "Letters in capitals, in the cells, the value and the form, or as typed.",
+              "fieldName": "letterCase"
             },
             {
               "name": "mask",
@@ -17682,17 +17814,26 @@
                 "text": "string"
               },
               "default": "'off'",
-              "description": "Browser autofill hint for the first cell, such as `one-time-code`.",
+              "description": "Browser autofill hint, such as `one-time-code`.",
               "fieldName": "autocomplete"
             },
             {
-              "name": "segment-label",
+              "name": "enterkeyhint",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "What a virtual keyboard's Enter key says, such as `go` or `done`.",
+              "default": "undefined",
+              "fieldName": "enterkeyhint"
+            },
+            {
+              "name": "incomplete-label",
               "type": {
                 "text": "string"
               },
-              "default": "'Segment {n} of {total}'",
-              "description": "Accessible name of each cell; `{n}` and `{total}` are replaced.",
-              "fieldName": "segmentLabel"
+              "default": "'Enter the whole code.'",
+              "description": "The validation message of a code with an empty cell.",
+              "fieldName": "incompleteLabel"
             },
             {
               "name": "name",

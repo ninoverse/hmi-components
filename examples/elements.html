@@ -800,6 +800,7 @@ export function Example() {
                 <hmi-multi-input id="multi-live" label="6-digit verification code (numeric)" length="6" autocomplete="one-time-code" hint="Paste a code to fill the cells."></hmi-multi-input>
                 <hmi-multi-input label="License key (3 × 4 alphanumeric)" length="12" group-size="4" type="text" pattern="[A-Za-z0-9]" default-value="ABCD1234WXYZ"></hmi-multi-input>
                 <hmi-multi-input label="4-digit PIN (masked)" length="4" mask default-value="1234"></hmi-multi-input>
+                <hmi-multi-input label="Recovery code (letters as typed)" length="8" group-size="4" type="text" letter-case="as-typed" default-value="ab12Cd34"></hmi-multi-input>
                 <hmi-multi-input label="Verification code (error)" length="6" value="123" error="That code has expired."></hmi-multi-input>
                 <hmi-multi-input label="Verification code (disabled)" length="6" value="123456" disabled></hmi-multi-input>
             </div>

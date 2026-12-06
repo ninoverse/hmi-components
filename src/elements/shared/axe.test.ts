@@ -290,6 +290,22 @@ const cases: ReadonlyArray<{ name: string; template: TemplateResult }> = [
         template: html`<hmi-meter value="abc" max="-1" label="Swap"></hmi-meter>`,
     },
     {
+        name: 'hmi-multi-input with a hint, an error, groups, a mask, read-only and disabled',
+        template: html`<hmi-multi-input label="Code" hint="Sent by SMS" autocomplete="one-time-code" value="123"></hmi-multi-input
+            ><hmi-multi-input label="Expired" value="123456" error="That code has expired."></hmi-multi-input
+            ><hmi-multi-input label="Key" type="text" length="8" group-size="4" value="ABCD12"></hmi-multi-input
+            ><hmi-multi-input label="PIN" length="4" mask value="12"></hmi-multi-input
+            ><hmi-multi-input label="Readonly" length="4" value="1234" readonly></hmi-multi-input
+            ><hmi-multi-input label="Off" length="4" disabled></hmi-multi-input>`,
+    },
+    {
+        name: 'hmi-multi-input named by the host ARIA or by a label on the page',
+        template: html`<hmi-multi-input aria-label="Code" length="4"></hmi-multi-input
+            ><label for="axe-code">Code</label
+            ><hmi-multi-input id="axe-code" length="4"></hmi-multi-input
+            ><label>PIN <hmi-multi-input length="4"></hmi-multi-input></label>`,
+    },
+    {
         name: 'hmi-number-input with a hint, an error, at its bound, read-only, disabled and with chevrons',
         template: html`<hmi-number-input label="Quantity" hint="Between 1 and 99" min="1" max="99" value="99"></hmi-number-input
             ><hmi-number-input label="Seats" value="120" error="Too many."></hmi-number-input

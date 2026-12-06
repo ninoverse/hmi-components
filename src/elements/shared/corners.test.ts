@@ -212,6 +212,8 @@ const cases: ReadonlyArray<{
         template: html`<hmi-multi-input label="Code"></hmi-multi-input>`,
         node: (el) => el.shadowRoot?.querySelector('.cell'),
         ltr: LEAF,
+        // A code runs left to right on any page, its cells' corners too.
+        rtl: LEAF,
     },
     {
         name: 'hmi-navbar',
