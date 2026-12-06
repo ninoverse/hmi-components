@@ -12,6 +12,7 @@ import {
     type FormKind,
     HmiFormField,
     PageLabelController,
+    submitOnEnter,
     UserInvalidController,
 } from '../shared/form.js';
 import { formStyles } from '../shared/form.styles.js';
@@ -33,23 +34,6 @@ const inputTypes: ReadonlySet<string> = new Set<InputType>([
     'tel',
     'search',
     'password',
-]);
-
-/* The native fields that count toward implicit submission: a form with no
-   submit button submits on Enter only when it has one of these. */
-const textFields = new Set([
-    'text',
-    'search',
-    'url',
-    'tel',
-    'email',
-    'password',
-    'date',
-    'month',
-    'week',
-    'time',
-    'datetime-local',
-    'number',
 ]);
 
 /** Detail of `hmi-input` and `hmi-change`: the field's current value. */
@@ -118,6 +102,8 @@ export interface InputValueDetail {
  */
 @customElement('hmi-input')
 export class HmiInput extends HmiFormField {
+    protected static override readonly textField = true;
+
     static override styles = [
         baseStyles,
         formStyles,
@@ -276,39 +262,8 @@ export class HmiInput extends HmiFormField {
         emit<InputValueDetail>(this, 'hmi-change', { value: this.value });
     }
 
-    /* Implicit submission: the field is in a shadow root, so the browser
-       doesn't see it. Enter clicks the form's first submit button, unless it
-       is disabled or an hmi-button, which submits on Enter itself; with no
-       submit button, the form submits when this is its only text field. */
     #onKeydown(event: KeyboardEvent): void {
-        if (event.key !== 'Enter' || event.isComposing) return;
-        const form = this.form;
-        if (event.defaultPrevented || !form) return;
-        const elements = [...form.elements];
-        const button = elements.find(
-            (el) =>
-                ((el instanceof HTMLButtonElement ||
-                    el instanceof HTMLInputElement) &&
-                    (el.type === 'submit' || el.type === 'image')) ||
-                (el.localName === 'hmi-button' &&
-                    (el as HTMLElement & { type?: string }).type === 'submit'),
-        );
-        if (button) {
-            if (
-                (button instanceof HTMLButtonElement ||
-                    button instanceof HTMLInputElement) &&
-                !button.disabled
-            ) {
-                button.click();
-            }
-            return;
-        }
-        const fields = elements.filter(
-            (el) =>
-                el instanceof HmiInput ||
-                (el instanceof HTMLInputElement && textFields.has(el.type)),
-        );
-        if (fields.length === 1) form.requestSubmit();
+        submitOnEnter(this, event);
     }
 
     /** The type of the native input; a subclass overrides it to fix or toggle it. */
