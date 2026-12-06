@@ -1,8 +1,9 @@
 import { css } from 'lit';
 
 /* FileUpload — a dashed drop zone backed by a hidden file input, with the list
-   of selected files below it. The error below comes from the shared form
-   styles. Ported from src/components/styled/fileUpload.styled.css. */
+   of selected files below it. The label above and the error below come from
+   the shared form styles. Ported from
+   src/components/styled/fileUpload.styled.css. */
 export const styles = css`
     .base {
         display: flex;
@@ -11,7 +12,10 @@ export const styles = css`
         width: 100%;
     }
 
+    /* The zone holds the button and the hint beside it, not inside it, so
+       the hint describes the button without being read into its name. */
     .zone {
+        position: relative;
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -25,32 +29,82 @@ export const styles = css`
         border-end-end-radius: var(--corner-br);
         border-end-start-radius: var(--corner-bl);
         color: var(--on-surface);
-        font: inherit;
-        cursor: pointer;
         text-align: center;
         transition:
             border-color var(--duration-short-3) var(--easing-standard),
             background var(--duration-short-3) var(--easing-standard);
     }
 
-    .zone:hover:not(:disabled) {
+    .control {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--space-3);
+        padding: 0;
+        background: none;
+        border: 0;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+    }
+
+    /* The button reaches over the whole zone, hint included, so a click
+       anywhere on it opens the chooser. */
+    .control::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+    }
+
+    /* The ring goes round the zone, not round the prompt. */
+    .control:focus-visible {
+        outline: none;
+    }
+
+    .zone:has(.control:focus-visible) {
+        outline: calc(var(--_base) * 0.25) solid var(--ring);
+        outline-offset: calc(var(--_base) * 0.25);
+    }
+
+    /* No more specific than the drag and invalid states below, which win. */
+    :where(.base:not(.disabled)) .zone:hover {
         border-color: var(--primary);
         background: var(--surface-container-high);
     }
 
+    /* A solid edge as well as the colours, so forced colours show it too. */
     .drag-over .zone {
+        border-style: solid;
         border-color: var(--primary);
         background: var(--primary-container);
         color: var(--on-primary-container);
     }
 
-    .invalid {
+    .invalid .zone {
         border-color: var(--error);
     }
 
-    .zone:disabled {
+    /* What can't be used is muted. A disabled field's hint and files stay
+       readable, as information about the form, as other fields' hints do. */
+    .control:disabled,
+    .disabled .file-icon,
+    .remove:disabled {
         opacity: var(--state-disabled-opacity);
+    }
+
+    .disabled .zone {
+        border-color: var(--outline-variant);
+    }
+
+    .control:disabled {
         cursor: not-allowed;
+    }
+
+    /* Inside the zone, on its own surface rather than the page's. */
+    .zone .hint {
+        font-family: var(--font-default);
+        font-size: calc(var(--_base) * 1.5);
+        color: var(--on-surface-variant);
     }
 
     .icon {
@@ -68,12 +122,6 @@ export const styles = css`
         font-size: calc(var(--_base) * 1.875);
         font-weight: 600;
         color: var(--on-surface);
-    }
-
-    .hint {
-        font-family: var(--font-default);
-        font-size: calc(var(--_base) * 1.5);
-        color: var(--on-surface-variant);
     }
 
     .list {
@@ -108,16 +156,17 @@ export const styles = css`
         height: calc(var(--_base) * 2);
     }
 
+    /* The whole name shows: it is what the user checks before sending. */
     .file-name {
         flex: 1;
+        min-width: 0;
         font-size: calc(var(--_base) * 1.625);
         font-weight: 500;
-        overflow: hidden;
-        text-overflow: ellipsis;
-        white-space: nowrap;
+        overflow-wrap: anywhere;
     }
 
     .size {
+        unicode-bidi: plaintext;
         font-size: calc(var(--_base) * 1.5);
         color: var(--on-surface-variant);
         font-variant-numeric: tabular-nums;
@@ -128,8 +177,10 @@ export const styles = css`
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: calc(var(--_base) * 2.75);
-        height: calc(var(--_base) * 2.75);
+        width: calc(var(--_base) * 4);
+        height: calc(var(--_base) * 4);
+        margin-block: calc(var(--_base) * -0.75);
+        margin-inline-end: calc(var(--_base) * -1);
         padding: 0;
         flex-shrink: 0;
         background: transparent;
@@ -152,5 +203,18 @@ export const styles = css`
     .remove svg {
         width: calc(var(--_base) * 1.5);
         height: calc(var(--_base) * 1.5);
+    }
+
+    @media (forced-colors: active) {
+        .drag-over .zone {
+            border-color: Highlight;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .zone,
+        .remove {
+            transition: none;
+        }
     }
 `;

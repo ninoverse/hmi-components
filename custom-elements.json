@@ -10249,28 +10249,28 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Drag-and-drop or click file picker with a list of the selected files and a\nremove button for each. A native form control: `name` plus the real `File`s\nreach `FormData`, `form.reset()` clears the selection, and `required` makes an\nempty selection invalid.\n\n`hmi-change` fires when the user adds or removes files, with `{ value }`: the\nselection as serialisable descriptors (name, size, type). The real `File`s\nare the `files` property, which can also be set to replace the selection.\n\nHere `label` and `hint` are the text inside the drop zone, not a field label:\nname the field with `aria-label` on the host, or wrap it in `hmi-form-control`.\n`error` shows below the zone and makes the control invalid. Dropped files are\nfiltered by `accept`, as the picker is.",
+          "description": "A file field: a drop zone that opens the file chooser, and the list of\nselected files below it, each with a remove button. A native form control:\n`name` plus the real `File`s reach `FormData`, `form.reset()` clears the\nselection, and `required` makes an empty selection invalid.\n\n`label` is the field's label above the zone, and `prompt` and `hint` the\ntext inside it, the hint describing the zone; `error` shows below it. The\nzone is named by\n`label`, or as a native field is: by `aria-label` or `aria-labelledby` on\nthe host, which win over `label`, or by a `<label for>` naming the host or a\n`<label>` around it; the prompt is read after the name. `aria-describedby`\nand `aria-description` on the host describe it, after the hint or error.\nAfter a failed submit, or once the user empties a required field, it draws\nand reads as invalid, as a native field's `:user-invalid`, until it is valid\nor the form resets. The host matches `:state(user-invalid)` meanwhile.\n\nA file can be dropped anywhere on the field. `accept` filters what is picked\nand what is dropped alike, and a field without `multiple` keeps the first\nfile. A file left out fires `hmi-reject`, and the field says so under the\nzone with `type-rejected-label` or `count-rejected-label`, unless a listener\ncalls `preventDefault()` to show its own message. A screen reader hears\neach change: the files added, removed, or left out.\n\n`hmi-change` fires when the user adds or removes files, with `{ value }`: the\nselection as serialisable descriptors (name, size, type). The real `File`s\nare the `files` property, which can also be set to replace the selection.",
           "name": "HmiFileUpload",
           "cssParts": [
             {
-              "description": "The zone and the list.",
+              "description": "The zone and the list, where files can be dropped.",
               "name": "base"
             },
             {
-              "description": "The drop zone button.",
+              "description": "The drop zone, which opens the chooser wherever it is clicked.",
               "name": "zone"
+            },
+            {
+              "description": "The button inside the zone, holding the icon and prompt.",
+              "name": "control"
             },
             {
               "description": "The upload icon.",
               "name": "icon"
             },
             {
-              "description": "The prompt inside the zone.",
-              "name": "label"
-            },
-            {
-              "description": "The secondary text inside the zone.",
-              "name": "hint"
+              "description": "The text inside the zone.",
+              "name": "prompt"
             },
             {
               "description": "The list of selected files.",
@@ -10291,6 +10291,18 @@
             {
               "description": "A file's remove button.",
               "name": "remove"
+            },
+            {
+              "description": "The message about files left out.",
+              "name": "notice"
+            },
+            {
+              "description": "The field's label.",
+              "name": "label"
+            },
+            {
+              "description": "The hint inside the zone.",
+              "name": "hint"
             },
             {
               "description": "The error message.",
@@ -10328,7 +10340,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "File types the picker offers and a drop accepts, such as `image/*` or `.pdf`.",
+              "description": "File types the chooser offers and the field accepts, such as `image/*` or `.pdf`.",
               "attribute": "accept"
             },
             {
@@ -10344,6 +10356,16 @@
             },
             {
               "kind": "field",
+              "name": "prompt",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Text inside the zone.",
+              "default": "'Choose a file or drop it here', or 'Choose files or drop them here' with `multiple`",
+              "attribute": "prompt"
+            },
+            {
+              "kind": "field",
               "name": "removeLabel",
               "type": {
                 "text": "string"
@@ -10351,6 +10373,46 @@
               "default": "'Remove {name}'",
               "description": "Accessible name of each remove button; `{name}` is replaced.",
               "attribute": "remove-label"
+            },
+            {
+              "kind": "field",
+              "name": "addedLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'{files} added'",
+              "description": "What a screen reader hears when files are added; `{files}` is replaced by their names.",
+              "attribute": "added-label"
+            },
+            {
+              "kind": "field",
+              "name": "removedLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'{name} removed'",
+              "description": "What a screen reader hears when a file is removed; `{name}` is replaced.",
+              "attribute": "removed-label"
+            },
+            {
+              "kind": "field",
+              "name": "typeRejectedLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Not an accepted file type: {files}.'",
+              "description": "The message for files `accept` leaves out; `{files}` is replaced by their names.",
+              "attribute": "type-rejected-label"
+            },
+            {
+              "kind": "field",
+              "name": "countRejectedLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Only one file can be added. Left out: {files}.'",
+              "description": "The message for files past the first on a field without `multiple`; `{files}` is replaced by their names.",
+              "attribute": "count-rejected-label"
             },
             {
               "kind": "field",
@@ -10363,6 +10425,26 @@
             },
             {
               "kind": "field",
+              "name": "notice",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "private",
+              "default": "''",
+              "description": "The message about files left out, shown until the selection changes again."
+            },
+            {
+              "kind": "field",
+              "name": "announcement",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "private",
+              "default": "''",
+              "description": "What the status says after the last change."
+            },
+            {
+              "kind": "field",
               "name": "picker",
               "type": {
                 "text": "HTMLInputElement | null"
@@ -10371,11 +10453,32 @@
             },
             {
               "kind": "field",
-              "name": "zone",
+              "name": "trigger",
               "type": {
                 "text": "HTMLButtonElement | null"
               },
               "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "#pageLabel",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new PageLabelController(this, () => this.pageLabels)"
+            },
+            {
+              "kind": "field",
+              "name": "#aria",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new HostAriaController( this, () => this.trigger, () => ({ 'aria-labelledby': this.#labelledBy, 'aria-describedby': this.describedByElements, }), )"
+            },
+            {
+              "kind": "field",
+              "name": "#userInvalid",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new UserInvalidController( this, this.internals, () => this.picker, () => Boolean(this.invalid), )"
             },
             {
               "kind": "field",
@@ -10421,6 +10524,58 @@
               }
             },
             {
+              "kind": "field",
+              "name": "invalid",
+              "type": {
+                "text": "'true' | undefined"
+              },
+              "privacy": "protected",
+              "description": "`aria-invalid` for the control.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "describedByElements",
+              "type": {
+                "text": "Element[]"
+              },
+              "privacy": "protected",
+              "description": "The hint inside the zone, the error, then the message about files left out.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "renderMessage",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "TemplateResult | typeof nothing"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "trailing",
+                  "default": "nothing",
+                  "type": {
+                    "text": "TemplateResult | typeof nothing"
+                  }
+                }
+              ],
+              "description": "Only the error: the hint is inside the zone.",
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
               "kind": "method",
               "name": "syncForm",
               "privacy": "protected",
@@ -10434,6 +10589,61 @@
                 "name": "HmiFormField",
                 "module": "src/elements/shared/form.ts"
               }
+            },
+            {
+              "kind": "field",
+              "name": "#prompt",
+              "privacy": "private",
+              "type": {
+                "text": "string"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "#lang",
+              "privacy": "private",
+              "type": {
+                "text": "string"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "#names",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "files",
+                  "type": {
+                    "text": "File[]"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "field",
+              "name": "#labelledBy",
+              "privacy": "private",
+              "type": {
+                "text": "Element[]"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "#ariaLabel",
+              "privacy": "private",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The zone's `aria-label`, from the host's or a `<label>` around it, then the prompt.",
+              "readonly": true
             },
             {
               "kind": "method",
@@ -10473,6 +10683,31 @@
             },
             {
               "kind": "method",
+              "name": "#reject",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "files",
+                  "type": {
+                    "text": "File[]"
+                  }
+                },
+                {
+                  "name": "reason",
+                  "type": {
+                    "text": "FileUploadRejectReason"
+                  }
+                }
+              ],
+              "description": "Fires `hmi-reject`, and returns the field's own message unless a listener prevented it."
+            },
+            {
+              "kind": "method",
               "name": "#add",
               "privacy": "private",
               "return": {
@@ -10495,14 +10730,20 @@
               "privacy": "private",
               "return": {
                 "type": {
-                  "text": "void"
+                  "text": "Promise<void>"
                 }
               },
               "parameters": [
                 {
-                  "name": "key",
+                  "name": "file",
                   "type": {
-                    "text": "string"
+                    "text": "File"
+                  }
+                },
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "Event"
                   }
                 }
               ]
@@ -10521,6 +10762,24 @@
                   "name": "event",
                   "type": {
                     "text": "Event"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#carriesFiles",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "DragEvent"
                   }
                 }
               ]
@@ -10599,59 +10858,6 @@
             },
             {
               "kind": "method",
-              "name": "renderLabel",
-              "privacy": "protected",
-              "return": {
-                "type": {
-                  "text": "typeof nothing"
-                }
-              },
-              "description": "The `<label>` tied to the control, with a required marker.",
-              "inheritedFrom": {
-                "name": "HmiFormField",
-                "module": "src/elements/shared/form.ts"
-              }
-            },
-            {
-              "kind": "method",
-              "name": "renderMessage",
-              "privacy": "protected",
-              "return": {
-                "type": {
-                  "text": "TemplateResult | typeof nothing"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "trailing",
-                  "default": "nothing",
-                  "type": {
-                    "text": "TemplateResult | typeof nothing"
-                  }
-                }
-              ],
-              "description": "Only the error: `hint` sits inside the zone.",
-              "inheritedFrom": {
-                "name": "HmiFormField",
-                "module": "src/elements/shared/form.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "describedBy",
-              "type": {
-                "text": "string | undefined"
-              },
-              "privacy": "protected",
-              "description": "The `id` of the hint or error element to point `aria-describedby` at.",
-              "readonly": true,
-              "inheritedFrom": {
-                "name": "HmiFormField",
-                "module": "src/elements/shared/form.ts"
-              }
-            },
-            {
-              "kind": "method",
               "name": "#renderItem",
               "privacy": "private",
               "return": {
@@ -10667,20 +10873,6 @@
                   }
                 }
               ]
-            },
-            {
-              "kind": "field",
-              "name": "label",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Drop files here or click to browse'",
-              "description": "Text shown above the control.",
-              "attribute": "label",
-              "inheritedFrom": {
-                "name": "HmiFormField",
-                "module": "src/elements/shared/form.ts"
-              }
             },
             {
               "kind": "field",
@@ -10764,6 +10956,20 @@
               "description": "The control must have a value for the form to be valid.",
               "attribute": "required",
               "reflects": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Text shown above the control.",
+              "attribute": "label",
               "inheritedFrom": {
                 "name": "HmiFormField",
                 "module": "src/elements/shared/form.ts"
@@ -10914,12 +11120,12 @@
             },
             {
               "kind": "field",
-              "name": "describedByElements",
+              "name": "describedBy",
               "type": {
-                "text": "Element[]"
+                "text": "string | undefined"
               },
               "privacy": "protected",
-              "description": "The hint or error element, then a counter's, for an `aria-describedby` given as elements.",
+              "description": "The `id` of the hint or error element to point `aria-describedby` at.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -10948,20 +11154,6 @@
               },
               "privacy": "protected",
               "description": "Whether `error` holds a message: whitespace alone, or a removed attribute, is none.",
-              "readonly": true,
-              "inheritedFrom": {
-                "name": "HmiFormField",
-                "module": "src/elements/shared/form.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "invalid",
-              "type": {
-                "text": "'true' | undefined"
-              },
-              "privacy": "protected",
-              "description": "`aria-invalid` for the control.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -11053,6 +11245,21 @@
                 "name": "HmiFormField",
                 "module": "src/elements/shared/form.ts"
               }
+            },
+            {
+              "kind": "method",
+              "name": "renderLabel",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "TemplateResult | typeof nothing"
+                }
+              },
+              "description": "The `<label>` tied to the control, with a required marker.",
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
             }
           ],
           "events": [
@@ -11062,6 +11269,13 @@
               },
               "description": "The selection changed.",
               "name": "hmi-change"
+            },
+            {
+              "type": {
+                "text": "CustomEvent<FileUploadRejectDetail>"
+              },
+              "description": "Files were left out. Cancelable: `preventDefault()` keeps the field's own message from showing.",
+              "name": "hmi-reject"
             }
           ],
           "attributes": [
@@ -11070,7 +11284,7 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "File types the picker offers and a drop accepts, such as `image/*` or `.pdf`.",
+              "description": "File types the chooser offers and the field accepts, such as `image/*` or `.pdf`.",
               "fieldName": "accept"
             },
             {
@@ -11083,6 +11297,15 @@
               "fieldName": "multiple"
             },
             {
+              "name": "prompt",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Text inside the zone.",
+              "default": "'Choose a file or drop it here', or 'Choose files or drop them here' with `multiple`",
+              "fieldName": "prompt"
+            },
+            {
               "name": "remove-label",
               "type": {
                 "text": "string"
@@ -11090,6 +11313,42 @@
               "default": "'Remove {name}'",
               "description": "Accessible name of each remove button; `{name}` is replaced.",
               "fieldName": "removeLabel"
+            },
+            {
+              "name": "added-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'{files} added'",
+              "description": "What a screen reader hears when files are added; `{files}` is replaced by their names.",
+              "fieldName": "addedLabel"
+            },
+            {
+              "name": "removed-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'{name} removed'",
+              "description": "What a screen reader hears when a file is removed; `{name}` is replaced.",
+              "fieldName": "removedLabel"
+            },
+            {
+              "name": "type-rejected-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Not an accepted file type: {files}.'",
+              "description": "The message for files `accept` leaves out; `{files}` is replaced by their names.",
+              "fieldName": "typeRejectedLabel"
+            },
+            {
+              "name": "count-rejected-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Only one file can be added. Left out: {files}.'",
+              "description": "The message for files past the first on a field without `multiple`; `{files}` is replaced by their names.",
+              "fieldName": "countRejectedLabel"
             },
             {
               "name": "name",

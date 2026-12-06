@@ -810,12 +810,13 @@ export function Example() {
             <h2>FileUpload</h2>
             <!-- hmi-change fires when files are added or removed, with
                  { value: FileDescriptor[] }; el.files holds the real Files and
-                 a form submits them. Drop files on a zone, or click it. -->
+                 a form submits them. Drop files on a field, or click its zone.
+                 A file accept leaves out fires hmi-reject, and the field says so. -->
             <div style="display: flex; flex-direction: column; gap: 1.5rem; max-width: 60rem">
                 <hmi-file-upload id="upload-live" multiple hint="PNG, JPG, or PDF up to 10 MB each" aria-label="Project attachments"></hmi-file-upload>
-                <hmi-file-upload id="upload-listed" multiple hint="Images only (drops are filtered too)" accept="image/*"></hmi-file-upload>
-                <hmi-file-upload label="Upload a resume" hint="PDF only" accept=".pdf" required error="A resume is required."></hmi-file-upload>
-                <hmi-file-upload disabled></hmi-file-upload>
+                <hmi-file-upload id="upload-listed" label="Images" multiple hint="Images only: other files are left out" accept="image/*"></hmi-file-upload>
+                <hmi-file-upload label="Resume" hint="PDF only" accept=".pdf" required error="A resume is required."></hmi-file-upload>
+                <hmi-file-upload label="Disabled" disabled></hmi-file-upload>
             </div>
         </section>
 
@@ -1686,6 +1687,7 @@ export function Example() {
 
             const upload = document.getElementById('upload-live');
             upload.addEventListener('hmi-change', (event) => console.log('upload hmi-change', event.detail, upload.files));
+            upload.addEventListener('hmi-reject', (event) => console.log('upload hmi-reject', event.detail));
             // Preload a selection so the file list can be seen without a picker.
             const listed = document.getElementById('upload-listed');
             listed.files = [
