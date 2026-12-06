@@ -38,7 +38,10 @@ const parts = (el: HmiFileUpload, name: string) =>
     );
 const picker = (el: HmiFileUpload) =>
     el.shadowRoot?.querySelector('input') as HTMLInputElement;
-const zone = (el: HmiFileUpload) => part(el, 'zone') as HTMLButtonElement;
+/** The zone's button, the field's control. */
+const zone = (el: HmiFileUpload) => part(el, 'control') as HTMLButtonElement;
+/** The zone around the button, which draws the edge. */
+const box = (el: HmiFileUpload) => part(el, 'zone');
 const status = (el: HmiFileUpload) =>
     el.shadowRoot?.querySelector('[role="status"]')?.textContent?.trim();
 const focused = (el: HmiFileUpload) => el.shadowRoot?.activeElement;
@@ -156,26 +159,48 @@ describe('hmi-file-upload', () => {
     });
 
     /* FU1 */
-    it('shows the label above the zone and the hint below it, as every field does', async () => {
+    it('shows the label above the zone, and the hint inside it as a description', async () => {
         const el = await fixture(
             html`<hmi-file-upload label="Resume" hint="PDF only" required></hmi-file-upload>`,
         );
         const label = part(el, 'label');
         const hint = part(el, 'hint');
         expect(zone(el).contains(label)).toBe(false);
-        expect(zone(el).contains(hint)).toBe(false);
         expect(label.textContent).toContain('Resume');
         expect(label.querySelector('.required')).not.toBeNull();
         expect(
             label.getBoundingClientRect().bottom <=
-                zone(el).getBoundingClientRect().top,
+                box(el).getBoundingClientRect().top,
         ).toBe(true);
-        expect(
-            hint.getBoundingClientRect().top >=
-                zone(el).getBoundingClientRect().bottom,
-        ).toBe(true);
+        expect(box(el).contains(hint)).toBe(true);
+        expect(zone(el).contains(hint)).toBe(false);
         expect(hint.textContent).toBe('PDF only');
+        /* A click on the hint, or anywhere on the zone, reaches the button. */
+        const at = hint.getBoundingClientRect();
+        expect(
+            el.shadowRoot?.elementFromPoint(
+                at.left + at.width / 2,
+                at.top + at.height / 2,
+            ),
+        ).toBe(zone(el));
         expect(zone(el).ariaDescribedByElements).toEqual([hint]);
+    });
+
+    /* FU1 */
+    it('keeps the hint in the zone and shows the error below it', async () => {
+        const el = await fixture(
+            html`<hmi-file-upload label="Resume" hint="PDF only" error="Too big"></hmi-file-upload>`,
+        );
+        const error = part(el, 'error');
+        expect(box(el).contains(part(el, 'hint'))).toBe(true);
+        expect(
+            error.getBoundingClientRect().top >=
+                box(el).getBoundingClientRect().bottom,
+        ).toBe(true);
+        expect(zone(el).ariaDescribedByElements).toEqual([
+            part(el, 'hint'),
+            error,
+        ]);
     });
 
     it('opens the picker when the zone is clicked', async () => {
@@ -562,13 +587,15 @@ describe('hmi-file-upload', () => {
     });
 
     /* FU9 */
-    it('mutes the remove buttons of a disabled field with the zone, and keeps the names readable', async () => {
+    it('mutes the remove buttons of a disabled field with the zone, and keeps the hint and names readable', async () => {
         const el = await fixture(
-            html`<hmi-file-upload disabled style="--state-disabled-opacity: 0.4"></hmi-file-upload>`,
+            html`<hmi-file-upload disabled hint="PDF only" style="--state-disabled-opacity: 0.4"></hmi-file-upload>`,
         );
         el.files = [file('a')];
         await el.updateComplete;
         expect(getComputedStyle(part(el, 'remove')).opacity).toBe('0.4');
+        expect(getComputedStyle(part(el, 'hint')).opacity).toBe('1');
+        expect(getComputedStyle(box(el)).opacity).toBe('1');
         expect(getComputedStyle(zone(el)).opacity).toBe('0.4');
         expect(getComputedStyle(part(el, 'file-name')).opacity).toBe('1');
     });
@@ -586,12 +613,12 @@ describe('hmi-file-upload', () => {
         const el = await fixture(html`<hmi-file-upload></hmi-file-upload>`);
         zone(el).dispatchEvent(drag('dragenter', [file('a')]));
         await el.updateComplete;
-        expect(getComputedStyle(zone(el)).borderTopStyle).toBe('solid');
+        expect(getComputedStyle(box(el)).borderTopStyle).toBe('solid');
         await withMedia([{ name: 'forced-colors', value: 'active' }], () => {
             const probe = document.createElement('div');
             probe.style.color = 'Highlight';
             document.body.append(probe);
-            expect(getComputedStyle(zone(el)).borderTopColor).toBe(
+            expect(getComputedStyle(box(el)).borderTopColor).toBe(
                 getComputedStyle(probe).color,
             );
         });
@@ -603,7 +630,7 @@ describe('hmi-file-upload', () => {
         await withMedia(
             [{ name: 'prefers-reduced-motion', value: 'reduce' }],
             () => {
-                expect(getComputedStyle(zone(el)).transitionProperty).toBe(
+                expect(getComputedStyle(box(el)).transitionProperty).toBe(
                     'none',
                 );
             },

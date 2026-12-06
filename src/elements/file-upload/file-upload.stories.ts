@@ -61,7 +61,7 @@ const meta = {
         docs: {
             description: {
                 component:
-                    "React: `import { FileUpload } from '@ninoverse/hmi-components/react/file-upload'` — `<FileUpload label=\"Attachments\" multiple onChange={(e) => setFiles(e.detail.value)} />`. `label` is the field's label above the zone, `prompt` the text inside it, and `hint` the help below it. Named by `label`, or by `aria-label`, `aria-labelledby` or a `<label>` on the page. `hmi-change` carries descriptors; the real files are the element's `files` property, and a form submits them. A file can be dropped anywhere on the field. `accept` filters picked and dropped files alike; a file left out fires `hmi-reject` and the field says so under the zone, unless a listener calls `preventDefault()` to show its own message.",
+                    "React: `import { FileUpload } from '@ninoverse/hmi-components/react/file-upload'` — `<FileUpload label=\"Attachments\" multiple onChange={(e) => setFiles(e.detail.value)} />`. `label` is the field's label above the zone, and `prompt` and `hint` the text inside it; `error` shows below it. Named by `label`, or by `aria-label`, `aria-labelledby` or a `<label>` on the page. `hmi-change` carries descriptors; the real files are the element's `files` property, and a form submits them. A file can be dropped anywhere on the field. `accept` filters picked and dropped files alike; a file left out fires `hmi-reject` and the field says so under the zone, unless a listener calls `preventDefault()` to show its own message.",
             },
         },
     },

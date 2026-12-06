@@ -10249,7 +10249,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A file field: a drop zone that opens the file chooser, and the list of\nselected files below it, each with a remove button. A native form control:\n`name` plus the real `File`s reach `FormData`, `form.reset()` clears the\nselection, and `required` makes an empty selection invalid.\n\n`label` is the field's label above the zone, `prompt` the text inside it,\nand `hint` the help below it, which `error` replaces. The zone is named by\n`label`, or as a native field is: by `aria-label` or `aria-labelledby` on\nthe host, which win over `label`, or by a `<label for>` naming the host or a\n`<label>` around it; the prompt is read after the name. `aria-describedby`\nand `aria-description` on the host describe it, after the hint or error.\nAfter a failed submit, or once the user empties a required field, it draws\nand reads as invalid, as a native field's `:user-invalid`, until it is valid\nor the form resets. The host matches `:state(user-invalid)` meanwhile.\n\nA file can be dropped anywhere on the field. `accept` filters what is picked\nand what is dropped alike, and a field without `multiple` keeps the first\nfile. A file left out fires `hmi-reject`, and the field says so under the\nzone with `type-rejected-label` or `count-rejected-label`, unless a listener\ncalls `preventDefault()` to show its own message. A screen reader hears\neach change: the files added, removed, or left out.\n\n`hmi-change` fires when the user adds or removes files, with `{ value }`: the\nselection as serialisable descriptors (name, size, type). The real `File`s\nare the `files` property, which can also be set to replace the selection.",
+          "description": "A file field: a drop zone that opens the file chooser, and the list of\nselected files below it, each with a remove button. A native form control:\n`name` plus the real `File`s reach `FormData`, `form.reset()` clears the\nselection, and `required` makes an empty selection invalid.\n\n`label` is the field's label above the zone, and `prompt` and `hint` the\ntext inside it, the hint describing the zone; `error` shows below it. The\nzone is named by\n`label`, or as a native field is: by `aria-label` or `aria-labelledby` on\nthe host, which win over `label`, or by a `<label for>` naming the host or a\n`<label>` around it; the prompt is read after the name. `aria-describedby`\nand `aria-description` on the host describe it, after the hint or error.\nAfter a failed submit, or once the user empties a required field, it draws\nand reads as invalid, as a native field's `:user-invalid`, until it is valid\nor the form resets. The host matches `:state(user-invalid)` meanwhile.\n\nA file can be dropped anywhere on the field. `accept` filters what is picked\nand what is dropped alike, and a field without `multiple` keeps the first\nfile. A file left out fires `hmi-reject`, and the field says so under the\nzone with `type-rejected-label` or `count-rejected-label`, unless a listener\ncalls `preventDefault()` to show its own message. A screen reader hears\neach change: the files added, removed, or left out.\n\n`hmi-change` fires when the user adds or removes files, with `{ value }`: the\nselection as serialisable descriptors (name, size, type). The real `File`s\nare the `files` property, which can also be set to replace the selection.",
           "name": "HmiFileUpload",
           "cssParts": [
             {
@@ -10257,8 +10257,12 @@
               "name": "base"
             },
             {
-              "description": "The drop zone button.",
+              "description": "The drop zone, which opens the chooser wherever it is clicked.",
               "name": "zone"
+            },
+            {
+              "description": "The button inside the zone, holding the icon and prompt.",
+              "name": "control"
             },
             {
               "description": "The upload icon.",
@@ -10297,7 +10301,7 @@
               "name": "label"
             },
             {
-              "description": "The hint below the field.",
+              "description": "The hint inside the zone.",
               "name": "hint"
             },
             {
@@ -10449,7 +10453,7 @@
             },
             {
               "kind": "field",
-              "name": "zone",
+              "name": "trigger",
               "type": {
                 "text": "HTMLButtonElement | null"
               },
@@ -10467,7 +10471,7 @@
               "name": "#aria",
               "privacy": "private",
               "readonly": true,
-              "default": "new HostAriaController( this, () => this.zone, () => ({ 'aria-labelledby': this.#labelledBy, 'aria-describedby': this.describedByElements, }), )"
+              "default": "new HostAriaController( this, () => this.trigger, () => ({ 'aria-labelledby': this.#labelledBy, 'aria-describedby': this.describedByElements, }), )"
             },
             {
               "kind": "field",
@@ -10540,8 +10544,32 @@
                 "text": "Element[]"
               },
               "privacy": "protected",
-              "description": "The hint or error, then the message about files left out.",
+              "description": "The hint inside the zone, the error, then the message about files left out.",
               "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "renderMessage",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "TemplateResult | typeof nothing"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "trailing",
+                  "default": "nothing",
+                  "type": {
+                    "text": "TemplateResult | typeof nothing"
+                  }
+                }
+              ],
+              "description": "Only the error: the hint is inside the zone.",
               "inheritedFrom": {
                 "name": "HmiFormField",
                 "module": "src/elements/shared/form.ts"
@@ -11228,30 +11256,6 @@
                 }
               },
               "description": "The `<label>` tied to the control, with a required marker.",
-              "inheritedFrom": {
-                "name": "HmiFormField",
-                "module": "src/elements/shared/form.ts"
-              }
-            },
-            {
-              "kind": "method",
-              "name": "renderMessage",
-              "privacy": "protected",
-              "return": {
-                "type": {
-                  "text": "TemplateResult | typeof nothing"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "trailing",
-                  "default": "nothing",
-                  "type": {
-                    "text": "TemplateResult | typeof nothing"
-                  }
-                }
-              ],
-              "description": "The error (as an alert) or, without one, the hint; with `trailing`, such\nas a character counter, both in one row.",
               "inheritedFrom": {
                 "name": "HmiFormField",
                 "module": "src/elements/shared/form.ts"

@@ -67,8 +67,9 @@ const toDescriptor = (f: File): FileDescriptor => ({
  * `name` plus the real `File`s reach `FormData`, `form.reset()` clears the
  * selection, and `required` makes an empty selection invalid.
  *
- * `label` is the field's label above the zone, `prompt` the text inside it,
- * and `hint` the help below it, which `error` replaces. The zone is named by
+ * `label` is the field's label above the zone, and `prompt` and `hint` the
+ * text inside it, the hint describing the zone; `error` shows below it. The
+ * zone is named by
  * `label`, or as a native field is: by `aria-label` or `aria-labelledby` on
  * the host, which win over `label`, or by a `<label for>` naming the host or a
  * `<label>` around it; the prompt is read after the name. `aria-describedby`
@@ -92,7 +93,8 @@ const toDescriptor = (f: File): FileDescriptor => ({
  * @fires {CustomEvent<FileUploadChangeDetail>} hmi-change - The selection changed.
  * @fires {CustomEvent<FileUploadRejectDetail>} hmi-reject - Files were left out. Cancelable: `preventDefault()` keeps the field's own message from showing.
  * @csspart base - The zone and the list, where files can be dropped.
- * @csspart zone - The drop zone button.
+ * @csspart zone - The drop zone, which opens the chooser wherever it is clicked.
+ * @csspart control - The button inside the zone, holding the icon and prompt.
  * @csspart icon - The upload icon.
  * @csspart prompt - The text inside the zone.
  * @csspart list - The list of selected files.
@@ -102,7 +104,7 @@ const toDescriptor = (f: File): FileDescriptor => ({
  * @csspart remove - A file's remove button.
  * @csspart notice - The message about files left out.
  * @csspart label - The field's label.
- * @csspart hint - The hint below the field.
+ * @csspart hint - The hint inside the zone.
  * @csspart error - The error message.
  *
  * @example
@@ -161,13 +163,13 @@ export class HmiFileUpload extends HmiFormField {
     @state() private accessor announcement = '';
 
     @query('input') private accessor picker!: HTMLInputElement | null;
-    @query('.zone') private accessor zone!: HTMLButtonElement | null;
+    @query('#control') private accessor trigger!: HTMLButtonElement | null;
 
     readonly #pageLabel = new PageLabelController(this, () => this.pageLabels);
 
     readonly #aria = new HostAriaController(
         this,
-        () => this.zone,
+        () => this.trigger,
         () => ({
             'aria-labelledby': this.#labelledBy,
             'aria-describedby': this.describedByElements,
@@ -200,10 +202,17 @@ export class HmiFileUpload extends HmiFormField {
         return this.hasError || this.#userInvalid.failing ? 'true' : undefined;
     }
 
-    /** The hint or error, then the message about files left out. */
+    /** The hint inside the zone, the error, then the message about files left out. */
     protected override get describedByElements(): Element[] {
-        const notice = this.renderRoot.querySelector('#notice');
-        return [...super.describedByElements, ...(notice ? [notice] : [])];
+        return ['#hint', '#error', '#notice'].flatMap((selector) => {
+            const el = this.renderRoot.querySelector(selector);
+            return el ? [el] : [];
+        });
+    }
+
+    /** Only the error: the hint is inside the zone. */
+    protected override renderMessage(): TemplateResult | typeof nothing {
+        return this.hasError ? super.renderMessage() : nothing;
     }
 
     /** Submits each file under `name`, and reports validity against the zone, which can take focus. */
@@ -215,7 +224,7 @@ export class HmiFileUpload extends HmiFormField {
         } else {
             this.internals.setFormValue(null);
         }
-        const anchor = this.zone ?? undefined;
+        const anchor = this.trigger ?? undefined;
         if (this.hasError) {
             this.internals.setValidity(
                 { customError: true },
@@ -256,12 +265,11 @@ export class HmiFileUpload extends HmiFormField {
     }
 
     /* The zone's name is its label, then the prompt it shows, so a voice
-       command can say either. The host's `aria-labelledby` replaces both. */
+       command can say either; the hint inside it is a description, never part
+       of the name. The host's `aria-labelledby` replaces both. */
     get #labelledBy(): Element[] {
-        if (
-            this.hasAttribute('aria-labelledby') ||
-            this.hasAttribute('aria-label')
-        ) {
+        /* An `aria-label` already holds the name and the prompt. */
+        if (this.hasAttribute('aria-labelledby') || this.#ariaLabel) {
             return [];
         }
         const prompt = this.renderRoot.querySelector('.prompt');
@@ -269,7 +277,7 @@ export class HmiFileUpload extends HmiFormField {
             ? this.renderRoot.querySelector('label.label')
             : null;
         const labels = label ? [label] : this.#pageLabel.references;
-        return labels.length && prompt ? [...labels, prompt] : [];
+        return prompt ? [...labels, prompt] : [];
     }
 
     /** The zone's `aria-label`, from the host's or a `<label>` around it, then the prompt. */
@@ -367,7 +375,7 @@ export class HmiFileUpload extends HmiFormField {
         const buttons = [
             ...this.renderRoot.querySelectorAll<HTMLElement>('.remove'),
         ];
-        (buttons[index] ?? buttons[index - 1] ?? this.zone)?.focus();
+        (buttons[index] ?? buttons[index - 1] ?? this.trigger)?.focus();
     }
 
     #onPick(event: Event): void {
@@ -463,25 +471,28 @@ export class HmiFileUpload extends HmiFormField {
                     ?disabled=${this.isDisabled}
                     @change=${this.#onPick}
                 />
-                <button
-                    id="control"
-                    part="zone"
-                    class="zone"
-                    type="button"
-                    ?disabled=${this.isDisabled}
-                    aria-label=${ifDefined(this.#ariaLabel)}
-                    aria-description=${this.#aria.aria('aria-description')}
-                    aria-invalid=${ifDefined(this.invalid)}
-                    @click=${() => this.picker?.click()}
-                >
-                    <span part="icon" class="icon" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                            <path d="M12 4v12M6 10l6-6 6 6" />
-                            <path d="M4 17v2a1 1 0 001 1h14a1 1 0 001-1v-2" />
-                        </svg>
-                    </span>
-                    <span part="prompt" class="prompt">${this.#prompt}</span>
-                </button>
+                <div part="zone" class="zone">
+                    <button
+                        id="control"
+                        part="control"
+                        class="control"
+                        type="button"
+                        ?disabled=${this.isDisabled}
+                        aria-label=${ifDefined(this.#ariaLabel)}
+                        aria-description=${this.#aria.aria('aria-description')}
+                        aria-invalid=${ifDefined(this.invalid)}
+                        @click=${() => this.picker?.click()}
+                    >
+                        <span part="icon" class="icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M12 4v12M6 10l6-6 6 6" />
+                                <path d="M4 17v2a1 1 0 001 1h14a1 1 0 001-1v-2" />
+                            </svg>
+                        </span>
+                        <span part="prompt" class="prompt">${this.#prompt}</span>
+                    </button>
+                    ${this.hint ? html`<span id="hint" part="hint" class="hint">${this.hint}</span>` : nothing}
+                </div>
                 ${
                     this.files.length > 0
                         ? html`<ul part="list" class="list">

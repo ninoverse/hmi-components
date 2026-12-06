@@ -1,8 +1,8 @@
 import { css } from 'lit';
 
 /* FileUpload — a dashed drop zone backed by a hidden file input, with the list
-   of selected files below it. The label above and the hint or error below come
-   from the shared form styles. Ported from
+   of selected files below it. The label above and the error below come from
+   the shared form styles. Ported from
    src/components/styled/fileUpload.styled.css. */
 export const styles = css`
     .base {
@@ -12,7 +12,10 @@ export const styles = css`
         width: 100%;
     }
 
+    /* The zone holds the button and the hint beside it, not inside it, so
+       the hint describes the button without being read into its name. */
     .zone {
+        position: relative;
         display: flex;
         flex-direction: column;
         align-items: center;
@@ -26,15 +29,45 @@ export const styles = css`
         border-end-end-radius: var(--corner-br);
         border-end-start-radius: var(--corner-bl);
         color: var(--on-surface);
-        font: inherit;
-        cursor: pointer;
         text-align: center;
         transition:
             border-color var(--duration-short-3) var(--easing-standard),
             background var(--duration-short-3) var(--easing-standard);
     }
 
-    .zone:hover:not(:disabled) {
+    .control {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: var(--space-3);
+        padding: 0;
+        background: none;
+        border: 0;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+    }
+
+    /* The button reaches over the whole zone, hint included, so a click
+       anywhere on it opens the chooser. */
+    .control::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+    }
+
+    /* The ring goes round the zone, not round the prompt. */
+    .control:focus-visible {
+        outline: none;
+    }
+
+    .zone:has(.control:focus-visible) {
+        outline: calc(var(--_base) * 0.25) solid var(--ring);
+        outline-offset: calc(var(--_base) * 0.25);
+    }
+
+    /* No more specific than the drag and invalid states below, which win. */
+    :where(.base:not(.disabled)) .zone:hover {
         border-color: var(--primary);
         background: var(--surface-container-high);
     }
@@ -51,16 +84,27 @@ export const styles = css`
         border-color: var(--error);
     }
 
-    /* A disabled field's files stay readable, as information about the
-       form; what can't be used is muted. */
-    .zone:disabled,
+    /* What can't be used is muted. A disabled field's hint and files stay
+       readable, as information about the form, as other fields' hints do. */
+    .control:disabled,
     .disabled .file-icon,
     .remove:disabled {
         opacity: var(--state-disabled-opacity);
     }
 
-    .zone:disabled {
+    .disabled .zone {
+        border-color: var(--outline-variant);
+    }
+
+    .control:disabled {
         cursor: not-allowed;
+    }
+
+    /* Inside the zone, on its own surface rather than the page's. */
+    .zone .hint {
+        font-family: var(--font-default);
+        font-size: calc(var(--_base) * 1.5);
+        color: var(--on-surface-variant);
     }
 
     .icon {

@@ -294,7 +294,7 @@ const cases: ReadonlyArray<{ name: string; template: TemplateResult }> = [
         template: html`<hmi-file-upload label="Attachments" hint="PDF only" accept=".pdf" multiple></hmi-file-upload
             ><hmi-file-upload label="Resume" required error="A resume is required."></hmi-file-upload
             ><hmi-file-upload label="Scan" prompt="Drop a scan"></hmi-file-upload
-            ><hmi-file-upload label="Off" disabled></hmi-file-upload>`,
+            ><hmi-file-upload label="Off" hint="Not now" disabled></hmi-file-upload>`,
     },
     {
         name: 'hmi-file-upload named by the host ARIA or by a label on the page',
