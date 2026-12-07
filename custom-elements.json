@@ -3479,6 +3479,20 @@
             },
             {
               "kind": "field",
+              "name": "inputRole",
+              "type": {
+                "text": "'switch' | undefined"
+              },
+              "privacy": "protected",
+              "description": "The native input's `role`, `undefined` for its own. A switch is `switch`.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiCheckable",
+                "module": "src/elements/shared/checkable.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "inputRequired",
               "type": {
                 "text": "boolean"
@@ -23212,6 +23226,20 @@
               }
             },
             {
+              "kind": "field",
+              "name": "inputRole",
+              "type": {
+                "text": "'switch' | undefined"
+              },
+              "privacy": "protected",
+              "description": "The native input's `role`, `undefined` for its own. A switch is `switch`.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiCheckable",
+                "module": "src/elements/shared/checkable.ts"
+              }
+            },
+            {
               "kind": "method",
               "name": "onToggle",
               "privacy": "protected",
@@ -27861,6 +27889,16 @@
             },
             {
               "kind": "field",
+              "name": "inputRole",
+              "type": {
+                "text": "'switch' | undefined"
+              },
+              "privacy": "protected",
+              "description": "The native input's `role`, `undefined` for its own. A switch is `switch`.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
               "name": "inputRequired",
               "type": {
                 "text": "boolean"
@@ -32406,7 +32444,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Labelled on/off toggle: a pill-shaped track with a thumb that slides. Under\nthe hood a checkbox, so it submits `name=value` while on, restores its initial\nstate on `form.reset()`, and toggles with Space.\n\n`hmi-change` fires on every toggle with `{ checked }`. The element owns its\nstate: to veto a toggle, set `checked` back from a listener. The inline text\nis `label`, or the default slot for richer content; `hint` and `error` render\nbelow. The thumb's shadow is the `--switch-thumb-shadow` token, which the\njournal structure sets to `none`.",
+          "description": "Labelled on/off toggle for a setting that applies at once: a pill-shaped\ntrack with a thumb that slides to the inline end when on, so it mirrors in\nright-to-left text. A native form control read as a switch, on or off: it\nsubmits `name=value` (`'on'` by default) while on, `form.reset()` restores\nthe initial state, and Space toggles it and Enter submits the form.\n\n`hmi-change` fires on every toggle with `{ checked }`. The element owns its\nstate: to veto a toggle, set `checked` back from a listener. The inline text\nis `label`, or the default slot for richer content, beside the track on its\nfirst line; `hint` and `error` render below, under the text. The switch is\nnamed by its text, or as a native control is: by `aria-label` or\n`aria-labelledby` on the host, or by a `<label for>` naming the host or a\n`<label>` around it, a click on which toggles it. `aria-describedby` and\n`aria-description` on the host describe it, after the hint or error.\n\n`error` is the page's message when a toggle can't take effect, such as\nnotifications the browser blocks: set `checked` back and say why. An\ninvalid switch keeps its on or off colour and draws an error ring around\nthe track; the host matches `:state(user-invalid)` after a failed submit.\n`required` makes the off state invalid, but a choice the user must agree\nto reads better as `hmi-checkbox`.\n\nInside an ink card the on track fills with `--on-panel-fill`, the thumb\nwith `--on-panel-on-fill` and the off track with `--on-panel-outline`. In\nforced colours it draws in the system colours, on in `Highlight`. The\nthumb's shadow is the `--switch-thumb-shadow` token, which the journal\nstructure sets to `none`.",
           "name": "HmiSwitch",
           "cssParts": [
             {
@@ -32445,6 +32483,20 @@
             }
           ],
           "members": [
+            {
+              "kind": "field",
+              "name": "inputRole",
+              "type": {
+                "text": "'switch' | undefined"
+              },
+              "privacy": "protected",
+              "description": "The native input's `role`, `undefined` for its own. A switch is `switch`.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiCheckable",
+                "module": "src/elements/shared/checkable.ts"
+              }
+            },
             {
               "kind": "method",
               "name": "renderIndicator",

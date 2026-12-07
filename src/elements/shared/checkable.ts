@@ -133,6 +133,11 @@ export abstract class HmiCheckable extends HmiFormField {
         return 'checkbox';
     }
 
+    /** The native input's `role`, `undefined` for its own. A switch is `switch`. */
+    protected get inputRole(): 'switch' | undefined {
+        return undefined;
+    }
+
     /** Whether the native input is `required`. A radio asks its group. */
     protected get inputRequired(): boolean {
         return this.required;
@@ -208,6 +213,7 @@ export abstract class HmiCheckable extends HmiFormField {
                     name="control"
                     class="input visually-hidden"
                     type=${this.inputType}
+                    role=${ifDefined(this.inputRole)}
                     ?checked=${this.checked}
                     tabindex=${ifDefined(this.inputTabindex)}
                     aria-posinset=${ifDefined(set?.position)}

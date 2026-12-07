@@ -517,7 +517,10 @@ do **not** cross the boundary, which changes how themes may be written:
   - `--panel-in-ink-bg`, `--panel-in-ink-bg-strong`, `--panel-in-ink-border`
     and `--panel-in-ink-filter`, what a panel inside the card, such as a stat,
     paints from: the panel tokens by default, the solid surface under `glass`
-    and `liquid`, since a see-through panel can't lift text off the ink.
+    and `liquid`, since a see-through panel can't lift text off the ink;
+  - `--panel-ink-outline`, a switch's off track in the card: the card's mix
+    of its text by default, 80% of it under `liquid`, whose sheen and page
+    pull the track toward the card.
 - **Text on a panel.** `hmi-text`, `hmi-heading` and `hmi-link` read
   `--on-panel`, `--on-panel-variant` and `--on-panel-link`, and fall back to
   `--on-surface`, `--on-surface-variant` and `--primary`. `hmi-card`
@@ -534,7 +537,12 @@ do **not** cross the boundary, which changes how themes may be written:
   was a pale slab on it. `hmi-checkbox` fills a checked or mixed box with
   `--on-panel-fill` and draws its glyph in `--on-panel-on-fill`, 9.6:1 and
   5.3:1 against the ink card in light and dark, where `--primary` was 2.5:1
-  and 1.4:1. Only the `ink` card sets them: the track is its text at
+  and 1.4:1. `hmi-switch` paints its on track in `--on-panel-fill`, its thumb
+  in `--on-panel-on-fill` and its off track in `--on-panel-outline`: 9.7:1 and
+  5.3:1 on, 5.5:1 and 4.2:1 off, against the ink card in light and dark, where
+  `--primary` was 2.5:1 and 1.4:1. The `accent` card sets `--on-panel-outline`
+  too, its text 60% over its surface, 4.6:1 and 3.6:1 where `--outline` was
+  3.5:1 and 2.9:1. Only the `ink` card sets the rest: the track is its text at
   20% over the inverse surface, the fill `--inverse-primary`, the fill's
   glyph `--inverse-surface`, and the levels
   the status colours mixed 35% toward its text. Every fill is 3.6:1 or more
