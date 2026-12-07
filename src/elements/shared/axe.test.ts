@@ -351,6 +351,21 @@ const cases: ReadonlyArray<{ name: string; template: TemplateResult }> = [
             ><label><hmi-radio name="axe-align" value="d"></hmi-radio> Justify</label>`,
     },
     {
+        name: 'hmi-radio-group chosen, with option hints, a hint, an error, required, horizontal and disabled',
+        template: html`<hmi-radio-group name="axe-plan" label="Plan" value="pro" hint="Change it later" .options=${[{ value: 'free', label: 'Free', hint: 'Up to 3 projects' }, { value: 'pro', label: 'Pro' }, { value: 'team', label: 'Team', disabled: true }]}></hmi-radio-group
+            ><hmi-radio-group name="axe-tier" label="Tier" required error="Choose a tier." .options=${[{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }]}></hmi-radio-group
+            ><hmi-radio-group name="axe-shift" label="Shift" orientation="horizontal" value="late" .options=${[{ value: 'early', label: 'Early' }, { value: 'late', label: 'Late' }]}></hmi-radio-group
+            ><hmi-radio-group name="axe-off" label="Off" disabled .options=${[{ value: 'a', label: 'A' }]}></hmi-radio-group>`,
+    },
+    {
+        name: 'hmi-radio-group named by the host ARIA or by a label on the page',
+        template: html`<hmi-radio-group name="axe-g1" aria-label="Billing" .options=${[{ value: 'a', label: 'Monthly' }]}></hmi-radio-group
+            ><span id="axe-rg">Region</span><hmi-radio-group name="axe-g2" aria-labelledby="axe-rg" .options=${[{ value: 'a', label: 'North' }]}></hmi-radio-group
+            ><label for="axe-g3">Units</label
+            ><hmi-radio-group id="axe-g3" name="axe-g3" .options=${[{ value: 'a', label: 'Metric' }]}></hmi-radio-group
+            ><label>Theme <hmi-radio-group name="axe-g4" .options=${[{ value: 'a', label: 'Light' }]}></hmi-radio-group></label>`,
+    },
+    {
         name: 'hmi-multi-input with a hint, an error, groups, a mask, read-only and disabled',
         template: html`<hmi-multi-input label="Code" hint="Sent by SMS" autocomplete="one-time-code" value="123"></hmi-multi-input
             ><hmi-multi-input label="Expired" value="123456" error="That code has expired."></hmi-multi-input

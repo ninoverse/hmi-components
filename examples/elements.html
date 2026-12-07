@@ -878,6 +878,8 @@ export function Example() {
                 <hmi-radio-group id="plan-rich" name="plan-rich" label="Rich label" value="pro">
                     <span slot="label-pro"><strong>Pro</strong> — most popular</span>
                 </hmi-radio-group>
+                <hmi-radio-group id="shift-row" name="shift" label="Horizontal" orientation="horizontal" value="late"></hmi-radio-group>
+                <hmi-radio-group id="plan-hints" name="plan-hints" label="Option hints" value="pro"></hmi-radio-group>
             </div>
         </section>
 
@@ -1706,6 +1708,15 @@ export function Example() {
                 { value: 'team', label: 'Team (disabled)', disabled: true },
             ];
             for (const id of ['plan-live', 'plan-error', 'plan-rich']) document.getElementById(id).options = plans;
+            document.getElementById('shift-row').options = [
+                { value: 'early', label: 'Early' },
+                { value: 'late', label: 'Late' },
+                { value: 'night', label: 'Night' },
+            ];
+            document.getElementById('plan-hints').options = [
+                { value: 'free', label: 'Free', hint: 'Up to 3 projects.' },
+                { value: 'pro', label: 'Pro', hint: 'Unlimited projects, priority support.' },
+            ];
             document.getElementById('plan-live').addEventListener('hmi-change', (event) => console.log('plan', event.detail));
             document.getElementById('radio-live').addEventListener('hmi-change', (event) => console.log('radio', event.detail));
 
