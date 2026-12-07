@@ -22124,7 +22124,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A group of mutually exclusive radios built from an `options` array. A native\nform control: it submits `name=value` for the chosen option (nothing while\nnone is chosen), `form.reset()` restores `default-value`, and `required`\nmakes an empty choice invalid. A non-empty `error` makes it invalid with that\nmessage.\n\n`hmi-change` fires with `{ value }` when the user chooses an option. The\nelement owns its value: to veto a choice, set `value` back from a listener.\nArrow keys move between the options, and the group has one tab stop.\n\nAn option's `label` is text. For richer content, slot an element named\n`label-<value>`, which replaces that text. The group is named by `label`, else\nby the host's `aria-label`.",
+          "description": "A group of mutually exclusive radios built from an `options` array, a\nproperty only, set from a script. A native form control: it submits\n`name=value` for the chosen option, and nothing while none is chosen or while\n`value` matches no option; `form.reset()` restores `default-value`; `required`\nmakes an empty choice invalid, and a non-empty `error` makes the group\ninvalid with that message.\n\n`hmi-change` fires with `{ value }` when the user chooses an option, never for\n`value` set from code. The element owns its value: to veto a choice, set\n`value` back from a listener. The options draw as `hmi-radio`s and keep one\ntab stop, on the chosen option unless it is disabled, else on the first\nenabled one; the arrow keys move between the options and choose them, Left\nand Right swapped in right-to-left text. Focus given to the group, by\n`focus()`, a label or a failed submit, goes to that same option.\n\n`orientation=\"horizontal\"` lays the options out in a row that wraps. An\noption's `label` is text and its `hint` a line under it, which describes it;\nfor richer content, slot an element named `label-<value>`, which replaces the\nlabel's text.\n\nThe group is named by `label`, which carries the required `*`, or as a native\nfield is: by a host `aria-label` or `aria-labelledby`, which win over\n`label`, or by a `<label for>` or a wrapping `<label>`; a host\n`aria-describedby` or `aria-description` describes it. After a failed submit\nit draws and reads as invalid, matching `:state(user-invalid)`, until the user\nchooses or the form resets; while invalid, by `error` too, its enabled\noptions' circles take the error colour. In forced colours the options keep\nthe radio's system colours.",
           "name": "HmiRadioGroup",
           "cssParts": [
             {
@@ -22134,6 +22134,18 @@
             {
               "description": "One radio.",
               "name": "radio"
+            },
+            {
+              "description": "A radio's circle.",
+              "name": "box"
+            },
+            {
+              "description": "A radio's label.",
+              "name": "option-label"
+            },
+            {
+              "description": "A radio's hint.",
+              "name": "option-hint"
             },
             {
               "description": "The group label.",
@@ -22177,8 +22189,18 @@
                 "text": "RadioOption[]"
               },
               "default": "[]",
-              "description": "The choices. Set it as a property; a JSON attribute is accepted.",
-              "attribute": "options"
+              "description": "The choices. A property only: set it from a script."
+            },
+            {
+              "kind": "field",
+              "name": "orientation",
+              "type": {
+                "text": "| 'vertical'\n        | 'horizontal'"
+              },
+              "default": "'vertical'",
+              "description": "Lays the options out in a column, or in a row that wraps.",
+              "attribute": "orientation",
+              "reflects": true
             },
             {
               "kind": "field",
@@ -22210,6 +22232,77 @@
             },
             {
               "kind": "field",
+              "name": "#drawnInvalid",
+              "privacy": "private",
+              "type": {
+                "text": "'true' | undefined"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#pageLabel",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new PageLabelController(this, () => this.pageLabels)"
+            },
+            {
+              "kind": "field",
+              "name": "#aria",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new HostAriaController( this, () => this.renderRoot?.querySelector('[part~=\"base\"]'), () => ({ 'aria-describedby': this.describedByElements, 'aria-labelledby': this.#ownLabels, }), )"
+            },
+            {
+              "kind": "field",
+              "name": "#userInvalid",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new UserInvalidController( this, this.internals, () => this.#radios.find((radio) => !radio.validity.valid) ?? null, () => Boolean(this.invalid), )"
+            },
+            {
+              "kind": "field",
+              "name": "#ownLabels",
+              "privacy": "private",
+              "type": {
+                "text": "Element[]"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "#tabStop",
+              "privacy": "private",
+              "type": {
+                "text": "RadioOption | undefined"
+              },
+              "description": "The option the keyboard reaches first: the chosen one if enabled, else the first enabled.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "#tabStopRadio",
+              "privacy": "private",
+              "type": {
+                "text": "HmiRadio | undefined"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "invalid",
+              "type": {
+                "text": "'true' | undefined"
+              },
+              "privacy": "protected",
+              "description": "`aria-invalid` for the control.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "#radios",
               "privacy": "private",
               "type": {
@@ -22224,7 +22317,7 @@
                 "text": "unknown"
               },
               "privacy": "protected",
-              "description": "The value to submit.",
+              "description": "The chosen value, when an option has it: a value no option shows submits nothing.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -22238,7 +22331,7 @@
                 "text": "ValidatableControl | null"
               },
               "privacy": "protected",
-              "description": "The first radio that fails validation, else the first, so `reportValidity()` focuses it.",
+              "description": "The radio the keyboard reaches first, so `reportValidity()` focuses it.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -22610,20 +22703,6 @@
             },
             {
               "kind": "field",
-              "name": "invalid",
-              "type": {
-                "text": "'true' | undefined"
-              },
-              "privacy": "protected",
-              "description": "`aria-invalid` for the control.",
-              "readonly": true,
-              "inheritedFrom": {
-                "name": "HmiFormField",
-                "module": "src/elements/shared/form.ts"
-              }
-            },
-            {
-              "kind": "field",
               "name": "form",
               "type": {
                 "text": "HTMLFormElement | null"
@@ -22744,13 +22823,13 @@
           ],
           "attributes": [
             {
-              "name": "options",
+              "name": "orientation",
               "type": {
-                "text": "RadioOption[]"
+                "text": "| 'vertical'\n        | 'horizontal'"
               },
-              "default": "[]",
-              "description": "The choices. Set it as a property; a JSON attribute is accepted.",
-              "fieldName": "options"
+              "default": "'vertical'",
+              "description": "Lays the options out in a column, or in a row that wraps.",
+              "fieldName": "orientation"
             },
             {
               "name": "value",

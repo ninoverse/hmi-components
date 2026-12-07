@@ -274,8 +274,9 @@ or whether the documented `web_sys` recipe is enough.
 ## `hmi-radio-group` with slotted `<hmi-radio>` children (after v6)
 
 `hmi-radio-group` builds its radios from the `options` array only, as v5's
-`RadioGroup` does. Accepting `<hmi-radio>` children as well would allow a hint
-or other markup per radio, but the group would have to coordinate radios that
+`RadioGroup` does; an option carries a `hint`, and a `label-<value>` slot its
+rich label. Accepting `<hmi-radio>` children as well would allow any other
+markup per radio, but the group would have to coordinate radios that
 live outside its shadow root: they would also belong to the page's form, so the
 group's own `name=value` and each radio's would both be submitted, and the
 exclusion and tab stop would have to span the slot boundary. Until then, radios
