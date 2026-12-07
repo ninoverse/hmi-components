@@ -894,6 +894,9 @@ export function Example() {
                 <hmi-slider label="Disabled" value="30" disabled show-value></hmi-slider>
                 <hmi-slider label="With a hint" value="20" hint="Drag, or use the arrow keys."></hmi-slider>
                 <hmi-slider label="With an error" value="90" show-value error="Too loud for night mode."></hmi-slider>
+                <hmi-slider id="slider-marks" label="Tank" value="70" show-value format-value="{value}%"></hmi-slider>
+                <hmi-slider id="slider-snap" label="Fan" value="60" snap-to-marks></hmi-slider>
+                <hmi-slider label="Brightness" value="30" stop-indicator></hmi-slider>
             </div>
         </section>
 
@@ -1723,6 +1726,18 @@ export function Example() {
             const slider = document.getElementById('slider-live');
             slider.addEventListener('hmi-input', (event) => console.log('slider hmi-input', event.detail));
             slider.addEventListener('hmi-change', (event) => console.log('slider hmi-change', event.detail));
+            document.getElementById('slider-marks').marks = [
+                { value: 0, label: 'Empty' },
+                { value: 30, label: 'Low' },
+                { value: 70, label: 'High' },
+                { value: 100, label: 'Full' },
+            ];
+            document.getElementById('slider-snap').marks = [
+                { value: 0, label: 'Off' },
+                { value: 25, label: 'Low' },
+                { value: 60, label: 'Medium' },
+                { value: 100, label: 'High' },
+            ];
 
             const views = [
                 { value: 'list', label: 'List' },

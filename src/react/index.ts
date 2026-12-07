@@ -295,7 +295,9 @@ export {
 } from '../elements/skeleton/skeleton.react.js';
 export {
     Slider,
-    type SliderValueDetail,
+    type SliderChangeDetail,
+    type SliderInputDetail,
+    type SliderMark,
 } from '../elements/slider/slider.react.js';
 export {
     Spacer,

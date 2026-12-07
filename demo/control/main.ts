@@ -25,7 +25,7 @@ import '../../src/elements/value-scale-selector/value-scale-selector.js';
 import type { NumberInputValueDetail } from '../../src/elements/number-input/number-input.js';
 import type { SegmentedControlChangeDetail } from '../../src/elements/segmented-control/segmented-control.js';
 import type { CheckedDetail } from '../../src/elements/shared/checkable.js';
-import type { SliderValueDetail } from '../../src/elements/slider/slider.js';
+import type { SliderChangeDetail } from '../../src/elements/slider/slider.js';
 import type {
     TimelineColor,
     TimelineItem,
@@ -149,7 +149,7 @@ function setpoint(
     label: string,
     unit: string,
 ) {
-    return (event: CustomEvent<SliderValueDetail>) => {
+    return (event: CustomEvent<SliderChangeDetail>) => {
         machine[key] = event.detail.value;
         record(`${label} set to ${event.detail.value} ${unit}`, 'default');
         update();

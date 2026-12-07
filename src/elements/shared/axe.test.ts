@@ -381,6 +381,21 @@ const cases: ReadonlyArray<{ name: string; template: TemplateResult }> = [
             ><label>Theme <hmi-segmented-control name="axe-s4" .options=${[{ value: 'a', label: 'Light' }]}></hmi-segmented-control></label>`,
     },
     {
+        name: 'hmi-slider with a hint, the value, marks, an error, a stop dot, snapping and disabled',
+        template: html`<hmi-slider name="axe-vol" label="Volume" hint="Keep it down" value="70" show-value format-value="{value}%" .marks=${[{ value: 0, label: 'Empty' }, { value: 30, label: 'Low' }, { value: 70, label: 'High' }, { value: 100, label: 'Full' }]}></hmi-slider
+            ><hmi-slider name="axe-gain" label="Gain" error="Too loud." stop-indicator value="20"></hmi-slider
+            ><hmi-slider name="axe-fan" label="Fan" snap-to-marks value="60" .marks=${[0, 25, 60, 100]}></hmi-slider
+            ><hmi-slider name="axe-sl-off" label="Off" disabled value="40" .marks=${[50]}></hmi-slider>`,
+    },
+    {
+        name: 'hmi-slider named by the host ARIA or by a label on the page',
+        template: html`<hmi-slider name="axe-r1" aria-label="Balance"></hmi-slider
+            ><span id="axe-sl">Treble</span><hmi-slider name="axe-r2" aria-labelledby="axe-sl"></hmi-slider
+            ><label for="axe-r3">Bass</label
+            ><hmi-slider id="axe-r3" name="axe-r3"></hmi-slider
+            ><label>Brightness <hmi-slider name="axe-r4"></hmi-slider></label>`,
+    },
+    {
         name: 'hmi-multi-input with a hint, an error, groups, a mask, read-only and disabled',
         template: html`<hmi-multi-input label="Code" hint="Sent by SMS" autocomplete="one-time-code" value="123"></hmi-multi-input
             ><hmi-multi-input label="Expired" value="123456" error="That code has expired."></hmi-multi-input

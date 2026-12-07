@@ -407,10 +407,20 @@ describe('hmi-card', () => {
             'rgb(1, 2, 3)',
         );
         expect(style(meter, '[part~="base"]').backgroundColor).toBe(track);
-        expect(style(slider, 'input').backgroundImage).toContain(track);
-        expect(style(slider, 'input').backgroundImage).toContain(
-            'rgb(1, 2, 3)',
-        );
+        /* The slider paints its track on a pseudo-element, which computed
+           style can't reach, from the colours its base resolves. */
+        const resolve = (name: string) => {
+            const probe = document.createElement('div');
+            probe.style.backgroundColor = style(slider, '[part~="base"]')
+                .getPropertyValue(name)
+                .trim();
+            document.body.append(probe);
+            const colour = getComputedStyle(probe).backgroundColor;
+            probe.remove();
+            return colour;
+        };
+        expect(resolve('--_track')).toBe(track);
+        expect(resolve('--_fill')).toBe('rgb(1, 2, 3)');
         /* A default card inside resets them, so its bars read the page's. */
         expect(style(nested, '[part~="base"]').backgroundColor).toBe(
             'rgb(9, 9, 9)',
