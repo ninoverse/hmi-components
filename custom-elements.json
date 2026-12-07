@@ -3493,6 +3493,20 @@
             },
             {
               "kind": "field",
+              "name": "marksRequired",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether a required control draws the `*` after its label. A radio leaves it to its group.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiCheckable",
+                "module": "src/elements/shared/checkable.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "inputRequired",
               "type": {
                 "text": "boolean"
@@ -22867,7 +22881,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "A single labelled radio button: a circle with a dot. Radios that share a\n`name`, in the same form and the same root (the document or one shadow\nroot), are one group: checking one unchecks the others, the arrow keys move\nbetween them, and the group has a single tab stop (the checked radio, else the\nfirst enabled one). The element does this itself, because a native radio only\ngroups with radios in its own tree and each `hmi-radio` keeps its input in a\nshadow root. A radio without a `name` stands alone.\n\nA checked radio submits `name=value` (`value` defaults to `'on'`), an\nunchecked one nothing, and `form.reset()` restores each radio's initial state.\n`required` is group-level: a radio is invalid while it is required and no\nradio of its group is checked.\n\n`hmi-change` fires with `{ checked: true }` when the radio becomes checked.\nThe radio that loses the check fires nothing, as with native radios. To\nchoose from a list of options, use `hmi-radio-group`.",
+          "description": "A single labelled radio button: a circle with a dot. Radios that share a\n`name`, in the same form and the same root (the document or one shadow\nroot), are one group: checking one unchecks the others, the arrow keys move\nbetween them and check the radio they reach, and the group has a single tab\nstop. The element does this itself, because a native radio only groups with\nradios in its own tree and each `hmi-radio` keeps its input in a shadow root.\nIt follows native radios: the tab stop is the checked radio, unless it is\ndisabled, else the first enabled one; the arrows skip disabled and hidden\nradios, wrap around, swap Left and Right in right-to-left text, and leave\nAlt, Ctrl and Meta combinations to the browser. A radio added, removed or\nrenamed updates its group's tab stop and set size. A radio without a `name`\nstands alone.\n\nGroup the radios in a `<fieldset>` whose `<legend>` names the choice, or use\n`hmi-radio-group`. Each radio is named by its `label` or slot, or as a native\none: a host `aria-label` or `aria-labelledby`, a `<label for>` or a wrapping\n`<label>`; a host `aria-describedby` describes it.\n\nA checked radio submits `name=value` (`value` defaults to `'on'`), an\nunchecked one nothing, and `form.reset()` restores each radio's initial state.\n`required` is the group's: every radio of the group reads invalid while it is\nrequired and none is checked, and the group draws as invalid after a failed\nsubmit, until the user checks one. A radio draws no `*`: put it on the\ngroup's legend; `hmi-radio-group` draws it on its label.\n\n`hmi-change` fires with `{ checked: true }` when the user checks the radio.\nThe radio that loses the check fires nothing, as with native radios, and\nnothing fires for `checked` set from code. To choose from a list of options,\nuse `hmi-radio-group`.\n\nIn forced colours the circle draws in system colours, its edge and dot in\n`Highlight` while checked.",
           "name": "HmiRadio",
           "cssParts": [
             {
@@ -22903,6 +22917,15 @@
           ],
           "members": [
             {
+              "kind": "field",
+              "name": "#root",
+              "privacy": "private",
+              "type": {
+                "text": "Document | ShadowRoot | null"
+              },
+              "default": "null"
+            },
+            {
               "kind": "method",
               "name": "#peers",
               "privacy": "private",
@@ -22914,6 +22937,42 @@
               "description": "The radios of this group, in document order, this one included."
             },
             {
+              "kind": "method",
+              "name": "#group",
+              "static": true,
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "HmiRadio[]"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "root",
+                  "type": {
+                    "text": "ParentNode | null"
+                  }
+                },
+                {
+                  "name": "name",
+                  "type": {
+                    "text": "string | undefined"
+                  }
+                }
+              ],
+              "description": "The radios named `name` in `root`, to update after this one leaves them."
+            },
+            {
+              "kind": "field",
+              "name": "#reachable",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether the user can reach it: enabled and rendered.",
+              "readonly": true
+            },
+            {
               "kind": "field",
               "name": "inputType",
               "type": {
@@ -22921,6 +22980,20 @@
               },
               "privacy": "protected",
               "description": "The native input's type: a radio overrides it.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiCheckable",
+                "module": "src/elements/shared/checkable.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "marksRequired",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether a required control draws the `*` after its label. A radio leaves it to its group.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "HmiCheckable",
@@ -27899,6 +27972,16 @@
             },
             {
               "kind": "field",
+              "name": "marksRequired",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether a required control draws the `*` after its label. A radio leaves it to its group.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
               "name": "inputRequired",
               "type": {
                 "text": "boolean"
@@ -32728,6 +32811,20 @@
               },
               "privacy": "protected",
               "description": "The native input's type: a radio overrides it.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiCheckable",
+                "module": "src/elements/shared/checkable.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "marksRequired",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether a required control draws the `*` after its label. A radio leaves it to its group.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "HmiCheckable",

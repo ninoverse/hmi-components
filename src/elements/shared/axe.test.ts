@@ -333,6 +333,24 @@ const cases: ReadonlyArray<{ name: string; template: TemplateResult }> = [
             ><label>Alerts <hmi-switch></hmi-switch></label>`,
     },
     {
+        name: 'hmi-radio in a fieldset group, checked, with a hint, an error, required and disabled',
+        template: html`<fieldset><legend>Size</legend
+            ><hmi-radio name="axe-size" value="sm" label="Small" hint="The default" checked></hmi-radio
+            ><hmi-radio name="axe-size" value="md" label="Medium"></hmi-radio
+            ><hmi-radio name="axe-size" value="lg" label="Large" disabled></hmi-radio></fieldset
+            ><fieldset><legend>Shift</legend
+            ><hmi-radio name="axe-shift" value="early" label="Early" required error="Choose a shift."></hmi-radio
+            ><hmi-radio name="axe-shift" value="late" label="Late" required></hmi-radio></fieldset>`,
+    },
+    {
+        name: 'hmi-radio named by the host ARIA or by a label on the page',
+        template: html`<hmi-radio name="axe-align" value="a" aria-label="Align start"></hmi-radio
+            ><span id="axe-rd">Align centre</span><hmi-radio name="axe-align" value="b" aria-labelledby="axe-rd"></hmi-radio
+            ><label for="axe-end">Align end</label
+            ><hmi-radio name="axe-align" value="c" id="axe-end"></hmi-radio
+            ><label><hmi-radio name="axe-align" value="d"></hmi-radio> Justify</label>`,
+    },
+    {
         name: 'hmi-multi-input with a hint, an error, groups, a mask, read-only and disabled',
         template: html`<hmi-multi-input label="Code" hint="Sent by SMS" autocomplete="one-time-code" value="123"></hmi-multi-input
             ><hmi-multi-input label="Expired" value="123456" error="That code has expired."></hmi-multi-input
