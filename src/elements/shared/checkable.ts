@@ -121,6 +121,9 @@ export abstract class HmiCheckable extends HmiFormField {
             }
             this.#initialChecked = this.checked;
         }
+        /* The input's validity is read while rendering, for aria-invalid: a
+           radio's `required` follows its group, so it is set first. */
+        if (this.input) this.input.required = this.inputRequired;
         super.willUpdate(changed);
     }
 
@@ -136,6 +139,11 @@ export abstract class HmiCheckable extends HmiFormField {
     /** The native input's `role`, `undefined` for its own. A switch is `switch`. */
     protected get inputRole(): 'switch' | undefined {
         return undefined;
+    }
+
+    /** Whether a required control draws the `*` after its label. A radio leaves it to its group. */
+    protected get marksRequired(): boolean {
+        return true;
     }
 
     /** Whether the native input is `required`. A radio asks its group. */
@@ -229,7 +237,7 @@ export abstract class HmiCheckable extends HmiFormField {
                 ${this.renderIndicator()}
                 <span part="label" class="label" ?hidden=${!this.label && !this.hasSlottedLabel}
                     ><slot @slotchange=${this.#onSlotChange}>${this.label}</slot>${
-                        this.required
+                        this.required && this.marksRequired
                             ? html`<span class="required" aria-hidden="true">*</span>`
                             : nothing
                     }</span

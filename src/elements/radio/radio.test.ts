@@ -2,6 +2,7 @@ import { html, render } from 'lit';
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, describe, expect, it } from 'vitest';
+import { cdp, userEvent } from 'vitest/browser';
 import './radio.js';
 import type { HmiRadio } from './radio.js';
 import { Radio } from './radio.react.js';
@@ -27,12 +28,47 @@ const settle = async (radios: HmiRadio[]) => {
     await Promise.all(radios.map((r) => r.updateComplete));
     await Promise.all(radios.map((r) => r.updateComplete));
 };
-const press = async (el: HmiRadio, key: string, radios: HmiRadio[]) => {
+const press = async (
+    el: HmiRadio,
+    key: string,
+    radios: HmiRadio[],
+    modifiers: KeyboardEventInit = {},
+) => {
     input(el).dispatchEvent(
-        new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true }),
+        new KeyboardEvent('keydown', {
+            key,
+            bubbles: true,
+            cancelable: true,
+            ...modifiers,
+        }),
     );
     await settle(radios);
 };
+const checkedValues = (radios: HmiRadio[]) =>
+    radios.filter((r) => r.checked).map((r) => r.value);
+
+async function withMedia(
+    features: { name: string; value: string }[],
+    check: () => void | Promise<void>,
+) {
+    const session = cdp();
+    await session.send('Emulation.setEmulatedMedia', { features });
+    try {
+        await check();
+    } finally {
+        await session.send('Emulation.setEmulatedMedia', { features: [] });
+    }
+}
+
+/** The computed form of a colour, such as a system colour. */
+function colour(value: string): string {
+    const probe = document.createElement('div');
+    probe.style.color = value;
+    document.body.append(probe);
+    const out = getComputedStyle(probe).color;
+    probe.remove();
+    return out;
+}
 
 afterEach(() => {
     document.body.replaceChildren();
@@ -163,6 +199,99 @@ describe('hmi-radio', () => {
             expect(input(other).tabIndex).toBe(0);
         });
 
+        it('puts the tab stop on the first enabled radio when the checked one is disabled', async () => {
+            const { radios } = await fixture(html`
+                <hmi-radio name="g" value="a" checked disabled></hmi-radio>
+                <hmi-radio name="g" value="b"></hmi-radio>
+                <hmi-radio name="g" value="c"></hmi-radio>
+            `);
+            expect(radios.map((r) => input(r).tabIndex)).toEqual([-1, 0, -1]);
+        });
+
+        it('keeps a tab stop and recounts the group when a radio leaves it', async () => {
+            const { radios } = await fixture(html`
+                <hmi-radio name="g" value="a"></hmi-radio>
+                <hmi-radio name="g" value="b" checked></hmi-radio>
+                <hmi-radio name="g" value="c"></hmi-radio>
+                <hmi-radio name="g" value="d"></hmi-radio>
+            `);
+            const [a, b, c, d] = radios as [
+                HmiRadio,
+                HmiRadio,
+                HmiRadio,
+                HmiRadio,
+            ];
+            b.remove();
+            await settle([a, c, d]);
+            expect([a, c, d].map((r) => input(r).tabIndex)).toEqual([
+                0, -1, -1,
+            ]);
+            expect(input(c).getAttribute('aria-setsize')).toBe('3');
+            a.name = 'other';
+            await settle([a, c, d]);
+            expect([c, d].map((r) => input(r).tabIndex)).toEqual([0, -1]);
+            expect(input(c).getAttribute('aria-posinset')).toBe('1');
+            expect(input(d).getAttribute('aria-setsize')).toBe('2');
+        });
+
+        it('leaves the arrow keys with Alt, Ctrl or Meta to the browser', async () => {
+            const { radios } = await fixture(html`
+                <hmi-radio name="g" value="a" checked></hmi-radio>
+                <hmi-radio name="g" value="b"></hmi-radio>
+            `);
+            const [a] = radios as [HmiRadio];
+            for (const modifier of ['altKey', 'ctrlKey', 'metaKey']) {
+                const event = new KeyboardEvent('keydown', {
+                    key: 'ArrowDown',
+                    bubbles: true,
+                    cancelable: true,
+                    [modifier]: true,
+                });
+                input(a).dispatchEvent(event);
+                await settle(radios);
+                expect(event.defaultPrevented).toBe(false);
+                expect(checkedValues(radios)).toEqual(['a']);
+            }
+            await press(a, 'ArrowDown', radios, { shiftKey: true });
+            expect(checkedValues(radios)).toEqual(['b']);
+        });
+
+        it('swaps Left and Right in right-to-left text, as native radios do', async () => {
+            const { radios } = await fixture(html`<div dir="rtl">
+                <hmi-radio name="g" value="a" checked></hmi-radio>
+                <hmi-radio name="g" value="b"></hmi-radio>
+                <hmi-radio name="g" value="c"></hmi-radio>
+            </div>`);
+            const [a] = radios as [HmiRadio];
+            await press(a, 'ArrowLeft', radios);
+            expect(checkedValues(radios)).toEqual(['b']);
+            await press(radios[1] as HmiRadio, 'ArrowRight', radios);
+            expect(checkedValues(radios)).toEqual(['a']);
+            await press(a, 'ArrowDown', radios);
+            expect(checkedValues(radios)).toEqual(['b']);
+        });
+
+        it('skips a hidden radio with the arrow keys', async () => {
+            const { radios } = await fixture(html`
+                <hmi-radio name="g" value="a" checked></hmi-radio>
+                <hmi-radio name="g" value="b" hidden></hmi-radio>
+                <hmi-radio name="g" value="c"></hmi-radio>
+            `);
+            await press(radios[0] as HmiRadio, 'ArrowDown', radios);
+            expect(checkedValues(radios)).toEqual(['c']);
+        });
+
+        it('draws no required marker: the group carries it', async () => {
+            const { radios } = await fixture(html`
+                <hmi-radio name="g" value="a" label="A" required></hmi-radio>
+                <hmi-radio name="g" value="b" label="B" required></hmi-radio>
+            `);
+            for (const r of radios) {
+                expect(r.shadowRoot?.querySelector('.required')).toBeNull();
+                expect(input(r).required).toBe(true);
+            }
+        });
+
         it('tells assistive technology its place in the group', async () => {
             const { radios } = await fixture(trio);
             const [, md] = radios as [HmiRadio, HmiRadio];
@@ -201,6 +330,118 @@ describe('hmi-radio', () => {
             await settle(radios);
             expect(a.checked && b.checked).toBe(true);
             expect(input(a).tabIndex).toBe(0);
+        });
+    });
+
+    describe('look', () => {
+        it('reaches a 24px pointer target around the 20px circle', async () => {
+            const { radios } = await fixture(
+                html`<div style="padding: 16px"><hmi-radio aria-label="Small"></hmi-radio></div>`,
+            );
+            const [el] = radios as [HmiRadio];
+            const box = part(el, 'box').getBoundingClientRect();
+            const at = (x: number, y: number) =>
+                el.shadowRoot?.elementFromPoint(x, y);
+            expect(at(box.left - 1.5, box.top - 1.5)).toBe(part(el, 'box'));
+            expect(at(box.right + 1.5, box.bottom + 1.5)).toBe(part(el, 'box'));
+            part(el, 'box').click();
+            await el.updateComplete;
+            expect(el.checked).toBe(true);
+        });
+
+        it('keeps the circle on the first line of a wrapping label, and starts the hint under the text', async () => {
+            const { radios } = await fixture(
+                html`<div style="width: 160px; --space-5: 12px"><hmi-radio label="Stop the line when a sensor reports a fault" hint="Optional"></hmi-radio></div>`,
+            );
+            const [el] = radios as [HmiRadio];
+            const box = part(el, 'box').getBoundingClientRect();
+            const label = part(el, 'label').getBoundingClientRect();
+            const lineHeight = Number.parseFloat(
+                getComputedStyle(part(el, 'label')).lineHeight,
+            );
+            expect(label.height).toBeGreaterThan(lineHeight * 1.5);
+            const range = document.createRange();
+            range.selectNodeContents(part(el, 'label'));
+            const line = range.getClientRects()[0] as DOMRect;
+            expect(
+                Math.abs(
+                    box.top + box.height / 2 - (line.top + line.height / 2),
+                ),
+            ).toBeLessThan(1.5);
+            const text = document.createRange();
+            text.selectNodeContents(part(el, 'hint'));
+            expect(Math.round(text.getBoundingClientRect().left)).toBe(
+                Math.round(label.left),
+            );
+        });
+
+        it('rings the focused circle with an outline off its edge', async () => {
+            const { radios } = await fixture(
+                html`<hmi-radio label="x" checked style="--ring: rgb(1, 2, 3)"></hmi-radio>`,
+            );
+            const [el] = radios as [HmiRadio];
+            await userEvent.tab();
+            expect(el.shadowRoot?.activeElement).toBe(input(el));
+            const box = getComputedStyle(part(el, 'box'));
+            expect(box.outlineStyle).toBe('solid');
+            expect(box.outlineColor).toBe('rgb(1, 2, 3)');
+            expect(Number.parseFloat(box.outlineOffset)).toBeGreaterThan(0);
+            expect(box.boxShadow).toBe('none');
+        });
+
+        it('draws in the system colours in forced colours, and keeps the ring', async () => {
+            const { radios } = await fixture(html`
+                <hmi-radio label="a" style="--ring: rgb(1, 2, 3)"></hmi-radio>
+                <hmi-radio label="b" checked style="--ring: rgb(1, 2, 3)"></hmi-radio>
+                <hmi-radio label="c" disabled checked></hmi-radio>
+            `);
+            const [off, on, disabled] = radios as [
+                HmiRadio,
+                HmiRadio,
+                HmiRadio,
+            ];
+            await userEvent.tab();
+            await userEvent.tab();
+            expect(on.shadowRoot?.activeElement).toBe(input(on));
+            await withMedia(
+                [{ name: 'forced-colors', value: 'active' }],
+                () => {
+                    const box = (el: HmiRadio) =>
+                        getComputedStyle(part(el, 'box'));
+                    const dot = (el: HmiRadio) =>
+                        getComputedStyle(part(el, 'box'), '::after');
+                    expect(box(on).outlineStyle).toBe('solid');
+                    expect(box(off).backgroundColor).toBe(colour('Canvas'));
+                    expect(box(off).borderTopColor).toBe(colour('CanvasText'));
+                    expect(box(on).borderTopColor).toBe(colour('Highlight'));
+                    expect(dot(on).backgroundColor).toBe(colour('Highlight'));
+                    expect(box(disabled).borderTopColor).toBe(
+                        colour('GrayText'),
+                    );
+                    expect(dot(disabled).backgroundColor).toBe(
+                        colour('GrayText'),
+                    );
+                },
+            );
+        });
+
+        it('stops its transitions under reduced motion', async () => {
+            const { radios } = await fixture(
+                html`<hmi-radio label="x"></hmi-radio>`,
+            );
+            const [el] = radios as [HmiRadio];
+            await withMedia(
+                [{ name: 'prefers-reduced-motion', value: 'reduce' }],
+                () => {
+                    expect(
+                        getComputedStyle(part(el, 'box')).transitionProperty,
+                    ).toBe('none');
+                    expect(
+                        getComputedStyle(part(el, 'box'), '::after')
+                            .transitionProperty,
+                    ).toBe('none');
+                },
+            );
         });
     });
 
@@ -251,6 +492,27 @@ describe('hmi-radio', () => {
             await settle(radios);
             expect(sm.checkValidity()).toBe(true);
             expect(md.checkValidity()).toBe(true);
+        });
+
+        it('reads valid again on every radio once the user checks one after a failed submit', async () => {
+            const { form, radios } = await formFixture(html`
+                <hmi-radio name="size" value="sm" label="S" required></hmi-radio>
+                <hmi-radio name="size" value="md" label="M" required></hmi-radio>
+                <hmi-radio name="size" value="lg" label="L" required></hmi-radio>
+            `);
+            form.addEventListener('submit', (e) => e.preventDefault());
+            form.requestSubmit();
+            await settle(radios);
+            for (const r of radios) {
+                expect(input(r).getAttribute('aria-invalid')).toBe('true');
+                expect(r.matches(':state(user-invalid)')).toBe(true);
+            }
+            input(radios[1] as HmiRadio).click();
+            await settle(radios);
+            for (const r of radios) {
+                expect(input(r).hasAttribute('aria-invalid')).toBe(false);
+                expect(r.matches(':state(user-invalid)')).toBe(false);
+            }
         });
 
         it('is invalid with the error text', async () => {
