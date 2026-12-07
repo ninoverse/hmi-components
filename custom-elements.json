@@ -3501,8 +3501,8 @@
               "description": "Whether a required control draws the `*` after its label. A radio leaves it to its group.",
               "readonly": true,
               "inheritedFrom": {
-                "name": "HmiCheckable",
-                "module": "src/elements/shared/checkable.ts"
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
               }
             },
             {
@@ -5427,6 +5427,20 @@
               }
             },
             {
+              "kind": "field",
+              "name": "marksRequired",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether a required control draws the `*` after its label. A slider, which always has a value, doesn't.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
               "kind": "method",
               "name": "renderMessage",
               "privacy": "protected",
@@ -6564,6 +6578,20 @@
                   "text": "boolean"
                 }
               },
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "marksRequired",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether a required control draws the `*` after its label. A slider, which always has a value, doesn't.",
+              "readonly": true,
               "inheritedFrom": {
                 "name": "HmiFormField",
                 "module": "src/elements/shared/form.ts"
@@ -9160,6 +9188,20 @@
               }
             },
             {
+              "kind": "field",
+              "name": "marksRequired",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether a required control draws the `*` after its label. A slider, which always has a value, doesn't.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
               "kind": "method",
               "name": "renderMessage",
               "privacy": "protected",
@@ -11359,6 +11401,20 @@
                   "text": "boolean"
                 }
               },
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "marksRequired",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether a required control draws the `*` after its label. A slider, which always has a value, doesn't.",
+              "readonly": true,
               "inheritedFrom": {
                 "name": "HmiFormField",
                 "module": "src/elements/shared/form.ts"
@@ -14635,6 +14691,20 @@
                 }
               },
               "description": "Reports the current value and validity to the form.",
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "marksRequired",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether a required control draws the `*` after its label. A slider, which always has a value, doesn't.",
+              "readonly": true,
               "inheritedFrom": {
                 "name": "HmiFormField",
                 "module": "src/elements/shared/form.ts"
@@ -18032,6 +18102,20 @@
               }
             },
             {
+              "kind": "field",
+              "name": "marksRequired",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether a required control draws the `*` after its label. A slider, which always has a value, doesn't.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
               "kind": "method",
               "name": "renderLabel",
               "privacy": "protected",
@@ -19537,6 +19621,20 @@
                   "text": "boolean"
                 }
               },
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "marksRequired",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether a required control draws the `*` after its label. A slider, which always has a value, doesn't.",
+              "readonly": true,
               "inheritedFrom": {
                 "name": "HmiFormField",
                 "module": "src/elements/shared/form.ts"
@@ -21062,6 +21160,20 @@
                 }
               },
               "description": "Reports the current value and validity to the form.",
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "marksRequired",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether a required control draws the `*` after its label. A slider, which always has a value, doesn't.",
+              "readonly": true,
               "inheritedFrom": {
                 "name": "HmiFormField",
                 "module": "src/elements/shared/form.ts"
@@ -22788,6 +22900,20 @@
               }
             },
             {
+              "kind": "field",
+              "name": "marksRequired",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether a required control draws the `*` after its label. A slider, which always has a value, doesn't.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
               "kind": "method",
               "name": "renderMessage",
               "privacy": "protected",
@@ -23075,8 +23201,8 @@
               "description": "Whether a required control draws the `*` after its label. A radio leaves it to its group.",
               "readonly": true,
               "inheritedFrom": {
-                "name": "HmiCheckable",
-                "module": "src/elements/shared/checkable.ts"
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
               }
             },
             {
@@ -25603,6 +25729,20 @@
               }
             },
             {
+              "kind": "field",
+              "name": "marksRequired",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether a required control draws the `*` after its label. A slider, which always has a value, doesn't.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
               "kind": "method",
               "name": "renderLabel",
               "privacy": "protected",
@@ -26643,6 +26783,20 @@
               }
             },
             {
+              "kind": "field",
+              "name": "marksRequired",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether a required control draws the `*` after its label. A slider, which always has a value, doesn't.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
               "kind": "method",
               "name": "renderMessage",
               "privacy": "protected",
@@ -27609,6 +27763,20 @@
               }
             },
             {
+              "kind": "field",
+              "name": "marksRequired",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether a required control draws the `*` after its label. A slider, which always has a value, doesn't.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
               "kind": "method",
               "name": "renderMessage",
               "privacy": "protected",
@@ -28024,7 +28192,11 @@
               },
               "privacy": "protected",
               "description": "Whether a required control draws the `*` after its label. A radio leaves it to its group.",
-              "readonly": true
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
             },
             {
               "kind": "field",
@@ -29921,6 +30093,16 @@
               "description": "Reports the current value and validity to the form."
             },
             {
+              "kind": "field",
+              "name": "marksRequired",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether a required control draws the `*` after its label. A slider, which always has a value, doesn't.",
+              "readonly": true
+            },
+            {
               "kind": "method",
               "name": "renderLabel",
               "privacy": "protected",
@@ -30822,20 +31004,32 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Range slider over a native `range` input, with an optional value display and\nformatting. A native form control: `name` plus `value` reach `FormData`,\n`form.reset()` restores the initial value, and a non-empty `error` marks it\ninvalid with that message. The browser keeps the thumb within `min` and\n`max` and on `step`.\n\n`hmi-input` fires with `{ value }` while the thumb moves and `hmi-change`\nwhen it is released (or a key press settles). The element owns its value: to\nveto a change, set `value` back from a listener. `value` is `min` until set.\n`formatValue` is a `{value}` template string such as `\"{value}%\"`, or, set as\na property, a function `(value) => string`; it formats the displayed value and\nthe `aria-valuetext` assistive technology reads.\n\nThe slider is named by `label`, else by the host's `aria-label`.",
+          "description": "Range slider over a native `range` input, with an optional value display,\nformatting and marks. A native form control: `name` plus `value` reach\n`FormData`, `form.reset()` restores the initial value, and a non-empty\n`error` marks it invalid with that message. `required` doesn't apply, as on\na native range: a slider always has a value, so it draws no `*`.\n\n`value` is sanitised as a native range's is: kept within `min` and `max`\nand on the `step` grid from `min`, and it reads back that way. It is `min`\nuntil set. `hmi-input` fires with `{ value }` while the thumb moves and\n`hmi-change` when it is released or a key press settles; nothing fires for a\nvalue set from code. The element owns its value: to veto a change, set\n`value` back from a listener.\n\n`formatValue` is a `{value}` template string such as `\"{value}%\"`, or, set\nas a property, a function `(value) => string`: one property that plain HTML\nand script both use, the one function-valued property with an attribute.\nIt formats the shown value and the `aria-valuetext` assistive technology\nreads. With `show-value` the value sits at the end of the label row, so\nevery track spans its row.\n\n`marks` draws a dot on the track at each value, and a mark's `label` under\nthe track; a label that would touch the one before is hidden. On a labelled\nmark the value is read with its label: \"70%, High\". The marks are guides;\nwith `snap-to-marks` they are the only values: `value` snaps to the nearest,\na drag jumps from mark to mark, and the arrow and Page keys move to the next\nmark, Home and End to the first and last. `stop-indicator` draws a dot at\nthe track's end, which shows where the range ends.\n\nThe slider is named as a native field is: by `label`, by `aria-label` or\n`aria-labelledby` on the host, which win over `label`, or by a\n`<label for>` naming the host or a `<label>` around it. `aria-describedby`\nand `aria-description` on the host describe it, after its hint or error.\nThe keyboard is the native range's, mirrored in right-to-left text, where\nthe fill runs from the right too. In forced colours the track keeps an edge\nand the fill takes `Highlight`, `GrayText` when disabled.",
           "name": "HmiSlider",
           "cssParts": [
             {
-              "description": "The row of the track and the value.",
+              "description": "The track's row, around the range input.",
               "name": "base"
             },
             {
-              "description": "The native range input.",
+              "description": "The native range input, the 24px row the pointer hits.",
               "name": "control"
             },
             {
-              "description": "The displayed value.",
+              "description": "The shown value, at the end of the label row.",
               "name": "value"
+            },
+            {
+              "description": "A dot on the track: a mark, or the stop indicator.",
+              "name": "mark"
+            },
+            {
+              "description": "The row of mark labels under the track.",
+              "name": "mark-labels"
+            },
+            {
+              "description": "A mark's label.",
+              "name": "mark-label"
             },
             {
               "description": "The label.",
@@ -30872,7 +31066,7 @@
               "type": {
                 "text": "number | undefined"
               },
-              "description": "The current value. The attribute is the initial value.",
+              "description": "The current value, sanitised to the range and step. The attribute is the initial value.",
               "default": "`min`",
               "attribute": "value"
             },
@@ -30902,17 +31096,17 @@
                 "text": "number"
               },
               "default": "100",
-              "description": "Largest value.",
+              "description": "Largest value; one below `min` is `min`.",
               "attribute": "max"
             },
             {
               "kind": "field",
               "name": "step",
               "type": {
-                "text": "number"
+                "text": "number | 'any'"
               },
               "default": "1",
-              "description": "Step between values.",
+              "description": "Step between values, or `'any'` for none.",
               "attribute": "step"
             },
             {
@@ -30922,7 +31116,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Show the current value beside the track.",
+              "description": "Show the current value at the end of the label row.",
               "attribute": "show-value"
             },
             {
@@ -30931,8 +31125,37 @@
               "type": {
                 "text": "| string\n        | ((value: number) => string)\n        | undefined"
               },
-              "description": "Formats the displayed value: a `{value}` template string, or a function\n`(value) => string` set as a property.",
+              "description": "Formats the shown value and the value read out: a `{value}` template\nstring, or a function `(value) => string` set as a property.",
               "attribute": "format-value"
+            },
+            {
+              "kind": "field",
+              "name": "marks",
+              "type": {
+                "text": "readonly SliderMark[]"
+              },
+              "default": "[]",
+              "description": "Points marked on the track, each a value or `{ value, label }`. Set as a\nproperty; marks outside the range are left out."
+            },
+            {
+              "kind": "field",
+              "name": "snapToMarks",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "The marks are the only values the slider takes.",
+              "attribute": "snap-to-marks"
+            },
+            {
+              "kind": "field",
+              "name": "stopIndicator",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "A dot at the track's end, showing where the range ends.",
+              "attribute": "stop-indicator"
             },
             {
               "kind": "field",
@@ -30941,6 +31164,20 @@
                 "text": "HTMLInputElement | null"
               },
               "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "#pageLabel",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new PageLabelController(this, () => this.pageLabels)"
+            },
+            {
+              "kind": "field",
+              "name": "#aria",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new HostAriaController( this, () => this.input, () => ({ 'aria-describedby': this.describedByElements, 'aria-labelledby': this.#pageLabel.references, }), )"
             },
             {
               "kind": "field",
@@ -30953,12 +31190,124 @@
             },
             {
               "kind": "field",
+              "name": "#dragging",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "A pointer is down on the slider: input comes from dragging."
+            },
+            {
+              "kind": "field",
+              "name": "#abort",
+              "privacy": "private",
+              "type": {
+                "text": "AbortController | undefined"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#resize",
+              "privacy": "private",
+              "type": {
+                "text": "ResizeObserver | undefined"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#bounds",
+              "privacy": "private",
+              "type": {
+                "text": "[number, number]"
+              },
+              "description": "`min` and `max` as a native range reads them.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "#marks",
+              "privacy": "private",
+              "type": {
+                "text": "{ value: number; label: string }[]"
+              },
+              "description": "The marks within the range, in order.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "#snapping",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "field",
               "name": "#current",
               "privacy": "private",
               "type": {
                 "text": "number"
               },
               "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "#sanitize",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "number"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "value",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#stepMark",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "number"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "from",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "by",
+                  "type": {
+                    "text": "1 | -1"
+                  }
+                }
+              ],
+              "description": "The mark `by` places from `from`, held at the first and last."
+            },
+            {
+              "kind": "field",
+              "name": "marksRequired",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether a required control draws the `*` after its label. A slider, which always has a value, doesn't.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
             },
             {
               "kind": "field",
@@ -31028,6 +31377,16 @@
             },
             {
               "kind": "method",
+              "name": "#thinLabels",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
               "name": "#formatted",
               "privacy": "private",
               "return": {
@@ -31065,6 +31424,34 @@
             {
               "kind": "method",
               "name": "#onChange",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#onKeydown",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "KeyboardEvent"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#onPointerDown",
               "privacy": "private",
               "return": {
                 "type": {
@@ -31507,14 +31894,14 @@
           "events": [
             {
               "type": {
-                "text": "CustomEvent<SliderValueDetail>"
+                "text": "CustomEvent<SliderInputDetail>"
               },
               "description": "The value changed (while moving).",
               "name": "hmi-input"
             },
             {
               "type": {
-                "text": "CustomEvent<SliderValueDetail>"
+                "text": "CustomEvent<SliderChangeDetail>"
               },
               "description": "The value was committed (released).",
               "name": "hmi-change"
@@ -31526,7 +31913,7 @@
               "type": {
                 "text": "number | undefined"
               },
-              "description": "The current value. The attribute is the initial value.",
+              "description": "The current value, sanitised to the range and step. The attribute is the initial value.",
               "default": "`min`",
               "fieldName": "value"
             },
@@ -31553,16 +31940,16 @@
                 "text": "number"
               },
               "default": "100",
-              "description": "Largest value.",
+              "description": "Largest value; one below `min` is `min`.",
               "fieldName": "max"
             },
             {
               "name": "step",
               "type": {
-                "text": "number"
+                "text": "number | 'any'"
               },
               "default": "1",
-              "description": "Step between values.",
+              "description": "Step between values, or `'any'` for none.",
               "fieldName": "step"
             },
             {
@@ -31571,7 +31958,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Show the current value beside the track.",
+              "description": "Show the current value at the end of the label row.",
               "fieldName": "showValue"
             },
             {
@@ -31579,8 +31966,26 @@
               "type": {
                 "text": "| string\n        | ((value: number) => string)\n        | undefined"
               },
-              "description": "Formats the displayed value: a `{value}` template string, or a function\n`(value) => string` set as a property.",
+              "description": "Formats the shown value and the value read out: a `{value}` template\nstring, or a function `(value) => string` set as a property.",
               "fieldName": "formatValue"
+            },
+            {
+              "name": "snap-to-marks",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "The marks are the only values the slider takes.",
+              "fieldName": "snapToMarks"
+            },
+            {
+              "name": "stop-indicator",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "A dot at the track's end, showing where the range ends.",
+              "fieldName": "stopIndicator"
             },
             {
               "name": "name",
@@ -32873,8 +33278,8 @@
               "description": "Whether a required control draws the `*` after its label. A radio leaves it to its group.",
               "readonly": true,
               "inheritedFrom": {
-                "name": "HmiCheckable",
-                "module": "src/elements/shared/checkable.ts"
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
               }
             },
             {
@@ -35088,6 +35493,20 @@
                 }
               },
               "description": "Reports the current value and validity to the form.",
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "marksRequired",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether a required control draws the `*` after its label. A slider, which always has a value, doesn't.",
+              "readonly": true,
               "inheritedFrom": {
                 "name": "HmiFormField",
                 "module": "src/elements/shared/form.ts"
@@ -37445,6 +37864,20 @@
                   "text": "boolean"
                 }
               },
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "marksRequired",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether a required control draws the `*` after its label. A slider, which always has a value, doesn't.",
+              "readonly": true,
               "inheritedFrom": {
                 "name": "HmiFormField",
                 "module": "src/elements/shared/form.ts"

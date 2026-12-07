@@ -142,7 +142,7 @@ export abstract class HmiCheckable extends HmiFormField {
     }
 
     /** Whether a required control draws the `*` after its label. A radio leaves it to its group. */
-    protected get marksRequired(): boolean {
+    protected override get marksRequired(): boolean {
         return true;
     }
 

@@ -420,12 +420,17 @@ export abstract class HmiFormField extends LitElement {
         this.syncForm();
     }
 
+    /** Whether a required control draws the `*` after its label. A slider, which always has a value, doesn't. */
+    protected get marksRequired(): boolean {
+        return true;
+    }
+
     /** The `<label>` tied to the control, with a required marker. */
     protected renderLabel(): TemplateResult | typeof nothing {
         return this.label
             ? html`<label part="label" class="label" for="control"
                   >${this.label}${
-                      this.required
+                      this.required && this.marksRequired
                           ? html`<span class="required" aria-hidden="true">*</span>`
                           : nothing
 }</label
