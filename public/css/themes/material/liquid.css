@@ -105,6 +105,13 @@
         var(--error) 20%,
         var(--inverse-on-surface)
     );
+    /* The same streak and the page through the ink pull a switch's off
+       track toward the card: it leans further toward the card's text. */
+    --panel-ink-outline: color-mix(
+        in oklab,
+        var(--inverse-on-surface) 80%,
+        var(--inverse-surface)
+    );
 }
 
 @media (prefers-color-scheme: dark) {

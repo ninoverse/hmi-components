@@ -319,6 +319,20 @@ const cases: ReadonlyArray<{ name: string; template: TemplateResult }> = [
             ><label>News <hmi-checkbox></hmi-checkbox></label>`,
     },
     {
+        name: 'hmi-switch on, with a hint, an error, required and disabled',
+        template: html`<hmi-switch label="Notifications" hint="On the tablet" checked></hmi-switch
+            ><hmi-switch label="Consent" required error="Consent is required."></hmi-switch
+            ><hmi-switch label="Off" disabled checked></hmi-switch>`,
+    },
+    {
+        name: 'hmi-switch named by the host ARIA or by a label on the page',
+        template: html`<hmi-switch aria-label="Dark mode"></hmi-switch
+            ><span id="axe-sw">Night shift</span><hmi-switch aria-labelledby="axe-sw"></hmi-switch
+            ><label for="axe-sound">Sound</label
+            ><hmi-switch id="axe-sound"></hmi-switch
+            ><label>Alerts <hmi-switch></hmi-switch></label>`,
+    },
+    {
         name: 'hmi-multi-input with a hint, an error, groups, a mask, read-only and disabled',
         template: html`<hmi-multi-input label="Code" hint="Sent by SMS" autocomplete="one-time-code" value="123"></hmi-multi-input
             ><hmi-multi-input label="Expired" value="123456" error="That code has expired."></hmi-multi-input
