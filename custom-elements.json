@@ -25977,15 +25977,15 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Single-select control that shows its options as adjacent segments. A native\nform control: it submits `name=value` for the chosen segment (nothing while\nnone is chosen), `form.reset()` restores `default-value`, and `required`\nmakes an empty choice invalid, with `required-message` as the text. A\nnon-empty `error` makes it invalid with that message.\n\nIt is a `radiogroup` of buttons with a single tab stop (the chosen segment,\nelse the first enabled one). The arrow keys move between the enabled\nsegments, wrapping, and choose the one they land on; Home and End go to the\nfirst and last. `hmi-change` fires with `{ value }` when the user chooses a\ndifferent segment. The element owns its value: to veto a choice, set `value`\nback from a listener.\n\nA segment's `label` is text. For richer content, slot an element named\n`label-<value>`; slot one named `icon-<value>` for a leading icon. The control\nis named by `label`, else by the host's `aria-label`, else \"Segmented control\".",
+          "description": "Single-select control that shows its options as adjacent segments, built\nfrom an `options` array, a property only, set from a script. Each segment is\na native radio, so the browser runs the group as it runs native radios: one\ntab stop, on the chosen segment unless it is disabled, else on the first\nenabled one; the arrow keys move between the enabled segments, wrapping, and\nchoose the one they reach, with Left and Right swapped in right-to-left text\nand Alt, Ctrl and Meta combinations left to the browser. Focus given to the\ncontrol, by `focus()`, a label or a failed submit, goes to that same segment.\n\nA native form control: it submits `name=value` for the chosen segment, and\nnothing while none is chosen or while `value` matches no option;\n`form.reset()` restores `default-value`; `required` makes an empty choice\ninvalid, with the browser's own message, and a non-empty `error` makes it\ninvalid with that message. After a failed submit it draws and reads as\ninvalid, matching `:state(user-invalid)`, until the user chooses or the form\nresets.\n\n`hmi-change` fires with `{ value }` when the user chooses a different\nsegment, never for `value` set from code. The element owns its value: to\nveto a choice, set `value` back from a listener.\n\nA segment's `label` is text. For richer content, slot an element named\n`label-<value>`; slot one named `icon-<value>` for a leading icon, which\nfollows the text size. In a tight row the segments give up their side\npadding first, then wrap their labels, so the control stays inside its\ncontainer.\n\nThe control is named by `label`, which carries the required `*`, or as a\nnative field is: by a host `aria-label` or `aria-labelledby`, which win over\n`label`, or by a `<label for>` or a wrapping `<label>`; a host\n`aria-describedby` or `aria-description` describes it. In forced colours the\nchosen segment draws in `Highlight`, a disabled one in `GrayText`.",
           "name": "HmiSegmentedControl",
           "cssParts": [
             {
-              "description": "The row of segments.",
+              "description": "The track: the row of segments.",
               "name": "base"
             },
             {
-              "description": "One segment button.",
+              "description": "One segment.",
               "name": "segment"
             },
             {
@@ -26042,8 +26042,7 @@
                 "text": "SegmentedControlOption[]"
               },
               "default": "[]",
-              "description": "The segments. Set it as a property; a JSON attribute is accepted.",
-              "attribute": "options"
+              "description": "The segments. A property only: set it from a script."
             },
             {
               "kind": "field",
@@ -26088,16 +26087,6 @@
             },
             {
               "kind": "field",
-              "name": "requiredMessage",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Please select an option.'",
-              "description": "Text of the error a `required` control reports while nothing is chosen.",
-              "attribute": "required-message"
-            },
-            {
-              "kind": "field",
               "name": "#initialValue",
               "privacy": "private",
               "type": {
@@ -26107,12 +26096,74 @@
             },
             {
               "kind": "field",
-              "name": "#buttons",
+              "name": "#drawnInvalid",
               "privacy": "private",
               "type": {
-                "text": "HTMLButtonElement[]"
+                "text": "'true' | undefined"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#pageLabel",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new PageLabelController(this, () => this.pageLabels)"
+            },
+            {
+              "kind": "field",
+              "name": "#aria",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new HostAriaController( this, () => this.renderRoot?.querySelector('[part~=\"base\"]'), () => ({ 'aria-describedby': this.describedByElements, 'aria-labelledby': this.#ownLabels, }), )"
+            },
+            {
+              "kind": "field",
+              "name": "#userInvalid",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new UserInvalidController( this, this.internals, () => this.#inputs.find((input) => !input.validity.valid) ?? null, () => Boolean(this.invalid), )"
+            },
+            {
+              "kind": "field",
+              "name": "#ownLabels",
+              "privacy": "private",
+              "type": {
+                "text": "Element[]"
               },
               "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "#inputs",
+              "privacy": "private",
+              "type": {
+                "text": "HTMLInputElement[]"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "#tabStop",
+              "privacy": "private",
+              "type": {
+                "text": "HTMLInputElement | undefined"
+              },
+              "description": "The radio the keyboard reaches first: the chosen one if enabled, else the first enabled.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "invalid",
+              "type": {
+                "text": "'true' | undefined"
+              },
+              "privacy": "protected",
+              "description": "`aria-invalid` for the control.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
             },
             {
               "kind": "field",
@@ -26121,7 +26172,7 @@
                 "text": "unknown"
               },
               "privacy": "protected",
-              "description": "The value to submit.",
+              "description": "The chosen value, when an option has it: a value no option shows submits nothing.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -26135,7 +26186,7 @@
                 "text": "ValidatableControl | null"
               },
               "privacy": "protected",
-              "description": "The native control whose validity is mirrored, once rendered.",
+              "description": "The radio the keyboard reaches first, which validates the choice and takes focus from `reportValidity()`.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -26182,68 +26233,7 @@
             },
             {
               "kind": "method",
-              "name": "syncForm",
-              "privacy": "protected",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "description": "Reports the chosen value, and a missing choice or an error anchored on the first enabled segment.",
-              "inheritedFrom": {
-                "name": "HmiFormField",
-                "module": "src/elements/shared/form.ts"
-              }
-            },
-            {
-              "kind": "method",
-              "name": "#enabled",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "number[]"
-                }
-              }
-            },
-            {
-              "kind": "method",
-              "name": "#choose",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "index",
-                  "type": {
-                    "text": "number"
-                  }
-                }
-              ]
-            },
-            {
-              "kind": "method",
-              "name": "#move",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "index",
-                  "type": {
-                    "text": "number"
-                  }
-                }
-              ]
-            },
-            {
-              "kind": "method",
-              "name": "#onKeydown",
+              "name": "#onChange",
               "privacy": "private",
               "return": {
                 "type": {
@@ -26254,13 +26244,7 @@
                 {
                   "name": "event",
                   "type": {
-                    "text": "KeyboardEvent"
-                  }
-                },
-                {
-                  "name": "index",
-                  "type": {
-                    "text": "number"
+                    "text": "Event"
                   }
                 }
               ]
@@ -26559,20 +26543,6 @@
             },
             {
               "kind": "field",
-              "name": "invalid",
-              "type": {
-                "text": "'true' | undefined"
-              },
-              "privacy": "protected",
-              "description": "`aria-invalid` for the control.",
-              "readonly": true,
-              "inheritedFrom": {
-                "name": "HmiFormField",
-                "module": "src/elements/shared/form.ts"
-              }
-            },
-            {
-              "kind": "field",
               "name": "form",
               "type": {
                 "text": "HTMLFormElement | null"
@@ -26659,6 +26629,21 @@
             },
             {
               "kind": "method",
+              "name": "syncForm",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Reports the current value and validity to the form.",
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "method",
               "name": "renderMessage",
               "privacy": "protected",
               "return": {
@@ -26685,22 +26670,13 @@
           "events": [
             {
               "type": {
-                "text": "CustomEvent<SegmentedControlValueDetail>"
+                "text": "CustomEvent<SegmentedControlChangeDetail>"
               },
               "description": "The user chose a different segment.",
               "name": "hmi-change"
             }
           ],
           "attributes": [
-            {
-              "name": "options",
-              "type": {
-                "text": "SegmentedControlOption[]"
-              },
-              "default": "[]",
-              "description": "The segments. Set it as a property; a JSON attribute is accepted.",
-              "fieldName": "options"
-            },
             {
               "name": "value",
               "type": {
@@ -26735,15 +26711,6 @@
               "default": "false",
               "description": "Stretch the segments to fill the width.",
               "fieldName": "fullWidth"
-            },
-            {
-              "name": "required-message",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Please select an option.'",
-              "description": "Text of the error a `required` control reports while nothing is chosen.",
-              "fieldName": "requiredMessage"
             },
             {
               "name": "name",

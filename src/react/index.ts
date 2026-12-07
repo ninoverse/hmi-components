@@ -272,9 +272,9 @@ export {
 } from '../elements/search-input/search-input.react.js';
 export {
     SegmentedControl,
+    type SegmentedControlChangeDetail,
     type SegmentedControlOption,
     type SegmentedControlSize,
-    type SegmentedControlValueDetail,
 } from '../elements/segmented-control/segmented-control.react.js';
 export {
     Select,
