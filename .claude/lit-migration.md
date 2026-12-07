@@ -183,8 +183,9 @@ stem (`AreaChart`), the tag is `hmi-<kebab>`, the class is `Hmi<Pascal>`,
   colour sets `--on-panel`, `--on-panel-variant` and `--on-panel-link`, which
   `hmi-text`, `hmi-heading` and `hmi-link` read before the surface roles. The
   ink card also sets `--on-panel-track`, `--on-panel-fill`,
-  `--on-panel-success`, `--on-panel-warning` and `--on-panel-error`, which a
-  bar (progress, meter, slider) reads before its own colours, as the
+  `--on-panel-on-fill`, `--on-panel-success`, `--on-panel-warning` and
+  `--on-panel-error`, which a bar (progress, meter, slider) reads before its
+  own colours, as a checkbox reads the fill and its glyph, and the
   skeleton reads the track for its surface. They
   embed the shared
   liquid filter template (`renderLiquidFilter()` from

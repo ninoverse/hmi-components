@@ -34,6 +34,7 @@ const panelTokens = [
     '--on-panel-link',
     '--on-panel-track',
     '--on-panel-fill',
+    '--on-panel-on-fill',
     '--on-panel-success',
     '--on-panel-warning',
     '--on-panel-error',

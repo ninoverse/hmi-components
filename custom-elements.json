@@ -2306,7 +2306,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Elevated surface container for grouping related content.\n\nThe three slots flow in normal block order inside the card's padding; an\nunused `header` or `footer` takes up no space and carries no rule or spacing\nof its own. Each is a box, so `::part(header)` and `::part(footer)` take a\nmargin, a padding or a rule.\n\nOn the `ink` and `accent` surfaces the card sets `--on-panel`,\n`--on-panel-variant` and `--on-panel-link`, so `hmi-text`, `hmi-heading` and\n`hmi-link` inside it take the card's text colours.\n\nThe `ink` card also sets `--on-panel-track`, `--on-panel-fill`,\n`--on-panel-success`, `--on-panel-warning` and `--on-panel-error`, so the\nbars of `hmi-progress`, `hmi-meter` and `hmi-slider` inside it draw an empty\ntrack that reads as empty and fills that show on the inverse surface, and\n`hmi-skeleton` takes its surface from the track. Other cards leave them unset.\nA panel-like element inside an ink card, such as `hmi-stat`, paints from\nthe `--panel-in-ink-*` tokens, which the glass and liquid materials set to\nthe solid surface, since a see-through panel can't lift text off ink.\n\n`active` is visual only: the card raises and outlines itself, and takes a\nring in forced colours, but tells assistive technology nothing. The control\nthat selects the card says so, with `aria-current` or `aria-selected`.",
+          "description": "Elevated surface container for grouping related content.\n\nThe three slots flow in normal block order inside the card's padding; an\nunused `header` or `footer` takes up no space and carries no rule or spacing\nof its own. Each is a box, so `::part(header)` and `::part(footer)` take a\nmargin, a padding or a rule.\n\nOn the `ink` and `accent` surfaces the card sets `--on-panel`,\n`--on-panel-variant` and `--on-panel-link`, so `hmi-text`, `hmi-heading` and\n`hmi-link` inside it take the card's text colours.\n\nThe `ink` card also sets `--on-panel-track`, `--on-panel-fill`,\n`--on-panel-on-fill`, `--on-panel-success`, `--on-panel-warning` and\n`--on-panel-error`, so the bars of `hmi-progress`, `hmi-meter` and\n`hmi-slider` inside it draw an empty track that reads as empty and fills\nthat show on the inverse surface, a checked `hmi-checkbox` fills the same\nway with its glyph in `--on-panel-on-fill`, and `hmi-skeleton` takes its\nsurface from the track. Other cards leave them unset.\nA panel-like element inside an ink card, such as `hmi-stat`, paints from\nthe `--panel-in-ink-*` tokens, which the glass and liquid materials set to\nthe solid surface, since a see-through panel can't lift text off ink.\n\n`active` is visual only: the card raises and outlines itself, and takes a\nring in forced colours, but tells assistive technology nothing. The control\nthat selects the card says so, with `aria-current` or `aria-selected`.",
           "name": "HmiCard",
           "cssProperties": [
             {
@@ -3179,7 +3179,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Labelled checkbox: a boxed toggle with a check glyph. A native form control:\na checked box submits `name=value` (`'on'` by default), `form.reset()`\nrestores the initial state, and `required` makes an unchecked box invalid.\n\n`hmi-change` fires on every toggle with `{ checked }`. The element owns its\nstate: to veto a toggle, set `checked` back from a listener. The inline text\nis `label`, or the default slot for richer content; `hint` and `error` render\nbelow. `aria-*` on the host does not name the inner input, so name it with\n`label`.",
+          "description": "Labelled checkbox: a boxed toggle with a check glyph, or a dash while\n`indeterminate`. A native form control: a checked box submits `name=value`\n(`'on'` by default), `form.reset()` restores the initial state, `required`\nmakes an unchecked box invalid and marks the label with `*`, and Enter\nsubmits the form.\n\n`hmi-change` fires on every toggle with `{ checked }`. The element owns its\nstate: to veto a toggle, set `checked` back from a listener. The inline text\nis `label`, or the default slot for richer content, beside the box on its\nfirst line; `hint` and `error` render below, under the text. The box is\nnamed by its text, or as a native checkbox is: by `aria-label` or\n`aria-labelledby` on the host, or by a `<label for>` naming the host or a\n`<label>` around it, a click on which toggles it. `aria-describedby` and\n`aria-description` on the host describe it, after the hint or error. After\na failed submit, or once the user unticks a required box, it draws and reads\nas invalid until it is valid or the form resets; the host matches\n`:state(user-invalid)` meanwhile.\n\nInside an ink card a checked box fills with `--on-panel-fill` and draws its\nglyph in `--on-panel-on-fill`. In forced colours it fills with `Highlight`.",
           "name": "HmiCheckbox",
           "cssParts": [
             {
@@ -3214,6 +3214,32 @@
             }
           ],
           "members": [
+            {
+              "kind": "field",
+              "name": "indeterminate",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Mixed: neither on nor off, such as a \"select all\" box over a partial\nselection. Drawn with a dash and read as mixed; the user's next toggle\nclears it, as a native checkbox's.",
+              "attribute": "indeterminate",
+              "reflects": true
+            },
+            {
+              "kind": "method",
+              "name": "onToggle",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Called on a user's toggle, before `hmi-change`. A checkbox clears its mixed state.",
+              "inheritedFrom": {
+                "name": "HmiCheckable",
+                "module": "src/elements/shared/checkable.ts"
+              }
+            },
             {
               "kind": "method",
               "name": "renderIndicator",
@@ -3326,6 +3352,39 @@
             },
             {
               "kind": "field",
+              "name": "#pageLabel",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new PageLabelController(this, () => this.pageLabels)",
+              "inheritedFrom": {
+                "name": "HmiCheckable",
+                "module": "src/elements/shared/checkable.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#aria",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new HostAriaController( this, () => this.input, () => ({ 'aria-describedby': this.describedByElements, 'aria-labelledby': this.#pageLabel.references, }), )",
+              "inheritedFrom": {
+                "name": "HmiCheckable",
+                "module": "src/elements/shared/checkable.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#userInvalid",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new UserInvalidController( this, this.internals, () => this.input, () => Boolean(this.invalid), )",
+              "inheritedFrom": {
+                "name": "HmiCheckable",
+                "module": "src/elements/shared/checkable.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "formValue",
               "type": {
                 "text": "unknown"
@@ -3362,6 +3421,20 @@
                 }
               },
               "description": "Puts the value back to its initial state (`form.reset()`).",
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "invalid",
+              "type": {
+                "text": "'true' | undefined"
+              },
+              "privacy": "protected",
+              "description": "`aria-invalid` for the control.",
+              "readonly": true,
               "inheritedFrom": {
                 "name": "HmiFormField",
                 "module": "src/elements/shared/form.ts"
@@ -3464,6 +3537,28 @@
                 }
               ],
               "description": "Called for each `keydown` on the native input. A radio moves between its group's members.",
+              "inheritedFrom": {
+                "name": "HmiCheckable",
+                "module": "src/elements/shared/checkable.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#onKeydown",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "KeyboardEvent"
+                  }
+                }
+              ],
               "inheritedFrom": {
                 "name": "HmiCheckable",
                 "module": "src/elements/shared/checkable.ts"
@@ -3807,20 +3902,6 @@
             },
             {
               "kind": "field",
-              "name": "invalid",
-              "type": {
-                "text": "'true' | undefined"
-              },
-              "privacy": "protected",
-              "description": "`aria-invalid` for the control.",
-              "readonly": true,
-              "inheritedFrom": {
-                "name": "HmiFormField",
-                "module": "src/elements/shared/form.ts"
-              }
-            },
-            {
-              "kind": "field",
               "name": "form",
               "type": {
                 "text": "HTMLFormElement | null"
@@ -3958,13 +4039,16 @@
               }
             }
           ],
-          "superclass": {
-            "name": "HmiCheckable",
-            "module": "/src/elements/shared/checkable.js"
-          },
-          "tagName": "hmi-checkbox",
-          "customElement": true,
           "attributes": [
+            {
+              "name": "indeterminate",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Mixed: neither on nor off, such as a \"select all\" box over a partial\nselection. Drawn with a dash and read as mixed; the user's next toggle\nclears it, as a native checkbox's.",
+              "fieldName": "indeterminate"
+            },
             {
               "name": "checked",
               "type": {
@@ -4081,7 +4165,13 @@
                 "module": "src/elements/shared/form.ts"
               }
             }
-          ]
+          ],
+          "superclass": {
+            "name": "HmiCheckable",
+            "module": "/src/elements/shared/checkable.js"
+          },
+          "tagName": "hmi-checkbox",
+          "customElement": true
         }
       ],
       "exports": [
@@ -23010,6 +23100,39 @@
             },
             {
               "kind": "field",
+              "name": "#pageLabel",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new PageLabelController(this, () => this.pageLabels)",
+              "inheritedFrom": {
+                "name": "HmiCheckable",
+                "module": "src/elements/shared/checkable.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#aria",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new HostAriaController( this, () => this.input, () => ({ 'aria-describedby': this.describedByElements, 'aria-labelledby': this.#pageLabel.references, }), )",
+              "inheritedFrom": {
+                "name": "HmiCheckable",
+                "module": "src/elements/shared/checkable.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#userInvalid",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new UserInvalidController( this, this.internals, () => this.input, () => Boolean(this.invalid), )",
+              "inheritedFrom": {
+                "name": "HmiCheckable",
+                "module": "src/elements/shared/checkable.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "formValue",
               "type": {
                 "text": "unknown"
@@ -23052,6 +23175,20 @@
               }
             },
             {
+              "kind": "field",
+              "name": "invalid",
+              "type": {
+                "text": "'true' | undefined"
+              },
+              "privacy": "protected",
+              "description": "`aria-invalid` for the control.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
               "kind": "method",
               "name": "restoreFormValue",
               "privacy": "protected",
@@ -23072,6 +23209,43 @@
               "inheritedFrom": {
                 "name": "HmiFormField",
                 "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "onToggle",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Called on a user's toggle, before `hmi-change`. A checkbox clears its mixed state.",
+              "inheritedFrom": {
+                "name": "HmiCheckable",
+                "module": "src/elements/shared/checkable.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#onKeydown",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "KeyboardEvent"
+                  }
+                }
+              ],
+              "inheritedFrom": {
+                "name": "HmiCheckable",
+                "module": "src/elements/shared/checkable.ts"
               }
             },
             {
@@ -23404,20 +23578,6 @@
               },
               "privacy": "protected",
               "description": "Whether `error` holds a message: whitespace alone, or a removed attribute, is none.",
-              "readonly": true,
-              "inheritedFrom": {
-                "name": "HmiFormField",
-                "module": "src/elements/shared/form.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "invalid",
-              "type": {
-                "text": "'true' | undefined"
-              },
-              "privacy": "protected",
-              "description": "`aria-invalid` for the control.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -27508,7 +27668,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Base class of the checkable controls (checkbox, switch, radio): a native\n`<input type=\"checkbox\">` clipped out of sight inside a `<label>`, so a click\nanywhere toggles it and the control keeps the browser's keyboard, focus and\naccessibility behaviour. A subclass renders the indicator.\n\nA checked control submits `name=value` (`value` defaults to `'on'`), an\nunchecked one submits nothing. `form.reset()` restores `default-checked` (or\nthe state at first render). `required` makes the unchecked state invalid.\n`hmi-change` fires on every toggle with `{ checked }`. The element owns its\nstate: to veto a toggle, set `checked` back from a listener.\n\nThe inline text is `label`, or the default slot for richer content; `hint`\nand `error` render below.",
+          "description": "Base class of the checkable controls (checkbox, switch, radio): a native\n`<input type=\"checkbox\">` clipped out of sight inside a `<label>`, so a click\nanywhere toggles it and the control keeps the browser's keyboard, focus and\naccessibility behaviour. A subclass renders the indicator.\n\nA checked control submits `name=value` (`value` defaults to `'on'`), an\nunchecked one submits nothing. `form.reset()` restores `default-checked` (or\nthe state at first render). `required` makes the unchecked state invalid.\n`hmi-change` fires on every toggle with `{ checked }`. The element owns its\nstate: to veto a toggle, set `checked` back from a listener.\n\nThe inline text is `label`, or the default slot for richer content; `hint`\nand `error` render below. The control is named and described as a native\none: by host `aria-label`, `aria-labelledby`, `aria-describedby` and\n`aria-description`, a `<label for>` or a wrapping `<label>`; a click on the\nhost toggles it. It draws as invalid after a failed submit or a user's\ntoggle, matching `:state(user-invalid)`, and Enter submits its form.",
           "name": "HmiCheckable",
           "slots": [
             {
@@ -27590,6 +27750,27 @@
             },
             {
               "kind": "field",
+              "name": "#pageLabel",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new PageLabelController(this, () => this.pageLabels)"
+            },
+            {
+              "kind": "field",
+              "name": "#aria",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new HostAriaController( this, () => this.input, () => ({ 'aria-describedby': this.describedByElements, 'aria-labelledby': this.#pageLabel.references, }), )"
+            },
+            {
+              "kind": "field",
+              "name": "#userInvalid",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new UserInvalidController( this, this.internals, () => this.input, () => Boolean(this.invalid), )"
+            },
+            {
+              "kind": "field",
               "name": "formValue",
               "type": {
                 "text": "unknown"
@@ -27626,6 +27807,20 @@
                 }
               },
               "description": "Puts the value back to its initial state (`form.reset()`).",
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "invalid",
+              "type": {
+                "text": "'true' | undefined"
+              },
+              "privacy": "protected",
+              "description": "`aria-invalid` for the control.",
+              "readonly": true,
               "inheritedFrom": {
                 "name": "HmiFormField",
                 "module": "src/elements/shared/form.ts"
@@ -27712,6 +27907,35 @@
                 }
               ],
               "description": "Called for each `keydown` on the native input. A radio moves between its group's members."
+            },
+            {
+              "kind": "method",
+              "name": "onToggle",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Called on a user's toggle, before `hmi-change`. A checkbox clears its mixed state."
+            },
+            {
+              "kind": "method",
+              "name": "#onKeydown",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "KeyboardEvent"
+                  }
+                }
+              ]
             },
             {
               "kind": "method",
@@ -28046,20 +28270,6 @@
               },
               "privacy": "protected",
               "description": "Whether `error` holds a message: whitespace alone, or a removed attribute, is none.",
-              "readonly": true,
-              "inheritedFrom": {
-                "name": "HmiFormField",
-                "module": "src/elements/shared/form.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "invalid",
-              "type": {
-                "text": "'true' | undefined"
-              },
-              "privacy": "protected",
-              "description": "`aria-invalid` for the control.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -32347,6 +32557,39 @@
             },
             {
               "kind": "field",
+              "name": "#pageLabel",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new PageLabelController(this, () => this.pageLabels)",
+              "inheritedFrom": {
+                "name": "HmiCheckable",
+                "module": "src/elements/shared/checkable.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#aria",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new HostAriaController( this, () => this.input, () => ({ 'aria-describedby': this.describedByElements, 'aria-labelledby': this.#pageLabel.references, }), )",
+              "inheritedFrom": {
+                "name": "HmiCheckable",
+                "module": "src/elements/shared/checkable.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#userInvalid",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new UserInvalidController( this, this.internals, () => this.input, () => Boolean(this.invalid), )",
+              "inheritedFrom": {
+                "name": "HmiCheckable",
+                "module": "src/elements/shared/checkable.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "formValue",
               "type": {
                 "text": "unknown"
@@ -32383,6 +32626,20 @@
                 }
               },
               "description": "Puts the value back to its initial state (`form.reset()`).",
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "invalid",
+              "type": {
+                "text": "'true' | undefined"
+              },
+              "privacy": "protected",
+              "description": "`aria-invalid` for the control.",
+              "readonly": true,
               "inheritedFrom": {
                 "name": "HmiFormField",
                 "module": "src/elements/shared/form.ts"
@@ -32485,6 +32742,43 @@
                 }
               ],
               "description": "Called for each `keydown` on the native input. A radio moves between its group's members.",
+              "inheritedFrom": {
+                "name": "HmiCheckable",
+                "module": "src/elements/shared/checkable.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "onToggle",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Called on a user's toggle, before `hmi-change`. A checkbox clears its mixed state.",
+              "inheritedFrom": {
+                "name": "HmiCheckable",
+                "module": "src/elements/shared/checkable.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#onKeydown",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "KeyboardEvent"
+                  }
+                }
+              ],
               "inheritedFrom": {
                 "name": "HmiCheckable",
                 "module": "src/elements/shared/checkable.ts"
@@ -32820,20 +33114,6 @@
               },
               "privacy": "protected",
               "description": "Whether `error` holds a message: whitespace alone, or a removed attribute, is none.",
-              "readonly": true,
-              "inheritedFrom": {
-                "name": "HmiFormField",
-                "module": "src/elements/shared/form.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "invalid",
-              "type": {
-                "text": "'true' | undefined"
-              },
-              "privacy": "protected",
-              "description": "`aria-invalid` for the control.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "HmiFormField",

@@ -19,10 +19,12 @@ export type CardVariant = 'default' | 'flat' | 'ink' | 'accent';
  * `hmi-link` inside it take the card's text colours.
  *
  * The `ink` card also sets `--on-panel-track`, `--on-panel-fill`,
- * `--on-panel-success`, `--on-panel-warning` and `--on-panel-error`, so the
- * bars of `hmi-progress`, `hmi-meter` and `hmi-slider` inside it draw an empty
- * track that reads as empty and fills that show on the inverse surface, and
- * `hmi-skeleton` takes its surface from the track. Other cards leave them unset.
+ * `--on-panel-on-fill`, `--on-panel-success`, `--on-panel-warning` and
+ * `--on-panel-error`, so the bars of `hmi-progress`, `hmi-meter` and
+ * `hmi-slider` inside it draw an empty track that reads as empty and fills
+ * that show on the inverse surface, a checked `hmi-checkbox` fills the same
+ * way with its glyph in `--on-panel-on-fill`, and `hmi-skeleton` takes its
+ * surface from the track. Other cards leave them unset.
  * A panel-like element inside an ink card, such as `hmi-stat`, paints from
  * the `--panel-in-ink-*` tokens, which the glass and liquid materials set to
  * the solid surface, since a see-through panel can't lift text off ink.

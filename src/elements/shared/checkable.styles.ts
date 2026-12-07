@@ -22,8 +22,16 @@ export const checkableStyles = css`
         color: var(--on-background);
     }
 
+    /* The inline label is the option's text, in the page's weight, not a
+       field label's; a long word wraps rather than overflow. */
     .label {
+        font-weight: inherit;
         line-height: 1.4;
+        overflow-wrap: anywhere;
+    }
+
+    .message {
+        overflow-wrap: anywhere;
     }
 
     .disabled {

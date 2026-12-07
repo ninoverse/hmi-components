@@ -1,10 +1,16 @@
 import { html, nothing, type PropertyValues, type TemplateResult } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
-import { live } from 'lit/directives/live.js';
+import { HostAriaController } from './aria.js';
 import { readSlots } from './dom.js';
 import { emit } from './events.js';
-import { type FormKind, HmiFormField } from './form.js';
+import {
+    type FormKind,
+    HmiFormField,
+    PageLabelController,
+    submitOnEnter,
+    UserInvalidController,
+} from './form.js';
 
 /** Detail of `hmi-change` on a checkable control: its new state. */
 export interface CheckedDetail {
@@ -24,7 +30,11 @@ export interface CheckedDetail {
  * state: to veto a toggle, set `checked` back from a listener.
  *
  * The inline text is `label`, or the default slot for richer content; `hint`
- * and `error` render below.
+ * and `error` render below. The control is named and described as a native
+ * one: by host `aria-label`, `aria-labelledby`, `aria-describedby` and
+ * `aria-description`, a `<label for>` or a wrapping `<label>`; a click on the
+ * host toggles it. It draws as invalid after a failed submit or a user's
+ * toggle, matching `:state(user-invalid)`, and Enter submits its form.
  *
  * @slot - Rich label content, instead of the `label` text.
  * @fires {CustomEvent<CheckedDetail>} hmi-change - The state was toggled.
@@ -49,6 +59,35 @@ export abstract class HmiCheckable extends HmiFormField {
 
     #initialChecked = false;
 
+    readonly #pageLabel = new PageLabelController(this, () => this.pageLabels);
+
+    readonly #aria = new HostAriaController(
+        this,
+        () => this.input,
+        () => ({
+            'aria-describedby': this.describedByElements,
+            'aria-labelledby': this.#pageLabel.references,
+        }),
+    );
+
+    readonly #userInvalid = new UserInvalidController(
+        this,
+        this.internals,
+        () => this.input,
+        () => Boolean(this.invalid),
+    );
+
+    constructor() {
+        super();
+        /* A click on the host itself, from a <label> naming it or from
+           click(), toggles the control, as a native checkbox's does. A click
+           inside the shadow root already reaches the input. */
+        this.addEventListener('click', (event) => {
+            if (event.composedPath()[0] !== this || this.isDisabled) return;
+            this.input?.click();
+        });
+    }
+
     protected get formValue(): string | null {
         return this.checked ? this.value : null;
     }
@@ -59,6 +98,13 @@ export abstract class HmiCheckable extends HmiFormField {
 
     protected resetFormValue(): void {
         this.checked = this.defaultChecked ?? this.#initialChecked;
+        this.#userInvalid.reset();
+    }
+
+    /* Invalid with an error, or once the browser's rules failed where the
+       user saw it, after a submit or a toggle. */
+    protected override get invalid(): 'true' | undefined {
+        return this.hasError || this.#userInvalid.failing ? 'true' : undefined;
     }
 
     protected override restoreFormValue(
@@ -105,11 +151,22 @@ export abstract class HmiCheckable extends HmiFormField {
     /** Called for each `keydown` on the native input. A radio moves between its group's members. */
     protected onInputKeydown(_event: KeyboardEvent): void {}
 
+    /** Called on a user's toggle, before `hmi-change`. A checkbox clears its mixed state. */
+    protected onToggle(): void {}
+
+    #onKeydown(event: KeyboardEvent): void {
+        this.onInputKeydown(event);
+        /* Enter submits the form, as on a native checkbox or radio. */
+        submitOnEnter(this, event);
+    }
+
     /** The indicator drawn after the input: a box, a track. It must not take pointer events of its own. */
     protected abstract renderIndicator(): TemplateResult;
 
     #onChange(event: Event): void {
         this.checked = (event.target as HTMLInputElement).checked;
+        this.onToggle();
+        this.#userInvalid.commit();
         emit<CheckedDetail>(this, 'hmi-change', { checked: this.checked });
     }
 
@@ -128,6 +185,15 @@ export abstract class HmiCheckable extends HmiFormField {
         return nothing;
     }
 
+    /* The input's state is set here, on every update, as live() would: a
+       property binding would reach the server, which writes it as the
+       attribute checked="false", and draws an unchecked control as checked.
+       The ?checked attribute covers the server and the first paint. */
+    override updated(changed: PropertyValues<this>): void {
+        if (this.input) this.input.checked = this.checked;
+        super.updated(changed);
+    }
+
     /* A hydrated root fires no slotchange for the slots the server filled. */
     protected override firstUpdated(): void {
         readSlots(this.renderRoot);
@@ -142,20 +208,25 @@ export abstract class HmiCheckable extends HmiFormField {
                     name="control"
                     class="input visually-hidden"
                     type=${this.inputType}
-                    .checked=${live(this.checked)}
+                    ?checked=${this.checked}
                     tabindex=${ifDefined(this.inputTabindex)}
                     aria-posinset=${ifDefined(set?.position)}
                     aria-setsize=${ifDefined(set?.size)}
                     ?required=${this.inputRequired}
                     ?disabled=${this.isDisabled}
                     aria-invalid=${ifDefined(this.invalid)}
-                    aria-describedby=${ifDefined(this.describedBy)}
+                    aria-label=${this.#pageLabel.text ?? this.#aria.aria('aria-label')}
+                    aria-description=${this.#aria.aria('aria-description')}
                     @change=${this.#onChange}
-                    @keydown=${this.onInputKeydown}
+                    @keydown=${this.#onKeydown}
                 />
                 ${this.renderIndicator()}
                 <span part="label" class="label" ?hidden=${!this.label && !this.hasSlottedLabel}
-                    ><slot @slotchange=${this.#onSlotChange}>${this.label}</slot></span
+                    ><slot @slotchange=${this.#onSlotChange}>${this.label}</slot>${
+                        this.required
+                            ? html`<span class="required" aria-hidden="true">*</span>`
+                            : nothing
+                    }</span
                 >
             </label>
             ${this.renderMessage()}

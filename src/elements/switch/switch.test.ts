@@ -201,7 +201,9 @@ describe('hmi-switch', () => {
             expect(part(el, 'error').textContent?.trim()).toBe('Required');
             expect(part(el, 'hint')).toBeNull();
             expect(input(el).getAttribute('aria-invalid')).toBe('true');
-            expect(input(el).getAttribute('aria-describedby')).toBe('error');
+            expect(input(el).ariaDescribedByElements).toEqual([
+                part(el, 'error'),
+            ]);
         });
 
         it('shows the hint without an error', async () => {
@@ -209,7 +211,9 @@ describe('hmi-switch', () => {
                 html`<hmi-switch hint="Optional"></hmi-switch>`,
             );
             expect(part(el, 'hint').textContent?.trim()).toBe('Optional');
-            expect(input(el).getAttribute('aria-describedby')).toBe('hint');
+            expect(input(el).ariaDescribedByElements).toEqual([
+                part(el, 'hint'),
+            ]);
         });
     });
 });
