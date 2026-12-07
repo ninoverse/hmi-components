@@ -2,13 +2,13 @@ import { createComponent, type EventName } from '@lit/react';
 import * as React from 'react';
 import {
     HmiSegmentedControl,
-    type SegmentedControlValueDetail,
+    type SegmentedControlChangeDetail,
 } from './segmented-control.js';
 
 export type {
+    SegmentedControlChangeDetail,
     SegmentedControlOption,
     SegmentedControlSize,
-    SegmentedControlValueDetail,
 } from './segmented-control.js';
 
 /**
@@ -28,7 +28,7 @@ export const SegmentedControl = createComponent({
     displayName: 'SegmentedControl',
     events: {
         onChange: 'hmi-change' as EventName<
-            CustomEvent<SegmentedControlValueDetail>
+            CustomEvent<SegmentedControlChangeDetail>
         >,
     },
 });

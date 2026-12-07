@@ -1,11 +1,24 @@
-import { html, nothing, type PropertyValues, type TemplateResult } from 'lit';
+import {
+    html,
+    isServer,
+    nothing,
+    type PropertyValues,
+    type TemplateResult,
+} from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
+import { HostAriaController } from '../shared/aria.js';
 import { baseStyles } from '../shared/base.styles.js';
 import { readSlots } from '../shared/dom.js';
 import { emit } from '../shared/events.js';
-import { type FormKind, HmiFormField } from '../shared/form.js';
+import {
+    type FormKind,
+    HmiFormField,
+    PageLabelController,
+    UserInvalidController,
+} from '../shared/form.js';
 import { formStyles } from '../shared/form.styles.js';
+import { visuallyHiddenStyles } from '../shared/visually-hidden.styles.js';
 import { styles } from './segmented-control.styles.js';
 
 export type SegmentedControlSize = 'small' | 'medium' | 'large';
@@ -21,34 +34,50 @@ export interface SegmentedControlOption {
 }
 
 /** Detail of `hmi-change`: the value the control now holds. */
-export interface SegmentedControlValueDetail {
+export interface SegmentedControlChangeDetail {
     value: string;
 }
 
 /**
- * Single-select control that shows its options as adjacent segments. A native
- * form control: it submits `name=value` for the chosen segment (nothing while
- * none is chosen), `form.reset()` restores `default-value`, and `required`
- * makes an empty choice invalid, with `required-message` as the text. A
- * non-empty `error` makes it invalid with that message.
+ * Single-select control that shows its options as adjacent segments, built
+ * from an `options` array, a property only, set from a script. Each segment is
+ * a native radio, so the browser runs the group as it runs native radios: one
+ * tab stop, on the chosen segment unless it is disabled, else on the first
+ * enabled one; the arrow keys move between the enabled segments, wrapping, and
+ * choose the one they reach, with Left and Right swapped in right-to-left text
+ * and Alt, Ctrl and Meta combinations left to the browser. Focus given to the
+ * control, by `focus()`, a label or a failed submit, goes to that same segment.
  *
- * It is a `radiogroup` of buttons with a single tab stop (the chosen segment,
- * else the first enabled one). The arrow keys move between the enabled
- * segments, wrapping, and choose the one they land on; Home and End go to the
- * first and last. `hmi-change` fires with `{ value }` when the user chooses a
- * different segment. The element owns its value: to veto a choice, set `value`
- * back from a listener.
+ * A native form control: it submits `name=value` for the chosen segment, and
+ * nothing while none is chosen or while `value` matches no option;
+ * `form.reset()` restores `default-value`; `required` makes an empty choice
+ * invalid, with the browser's own message, and a non-empty `error` makes it
+ * invalid with that message. After a failed submit it draws and reads as
+ * invalid, matching `:state(user-invalid)`, until the user chooses or the form
+ * resets.
+ *
+ * `hmi-change` fires with `{ value }` when the user chooses a different
+ * segment, never for `value` set from code. The element owns its value: to
+ * veto a choice, set `value` back from a listener.
  *
  * A segment's `label` is text. For richer content, slot an element named
- * `label-<value>`; slot one named `icon-<value>` for a leading icon. The control
- * is named by `label`, else by the host's `aria-label`, else "Segmented control".
+ * `label-<value>`; slot one named `icon-<value>` for a leading icon, which
+ * follows the text size. In a tight row the segments give up their side
+ * padding first, then wrap their labels, so the control stays inside its
+ * container.
+ *
+ * The control is named by `label`, which carries the required `*`, or as a
+ * native field is: by a host `aria-label` or `aria-labelledby`, which win over
+ * `label`, or by a `<label for>` or a wrapping `<label>`; a host
+ * `aria-describedby` or `aria-description` describes it. In forced colours the
+ * chosen segment draws in `Highlight`, a disabled one in `GrayText`.
  *
  * @tag hmi-segmented-control
  * @slot label-<value> - Rich label for the segment with that value.
  * @slot icon-<value> - Leading icon for the segment with that value.
- * @fires {CustomEvent<SegmentedControlValueDetail>} hmi-change - The user chose a different segment.
- * @csspart base - The row of segments.
- * @csspart segment - One segment button.
+ * @fires {CustomEvent<SegmentedControlChangeDetail>} hmi-change - The user chose a different segment.
+ * @csspart base - The track: the row of segments.
+ * @csspart segment - One segment.
  * @csspart icon - A segment's icon.
  * @csspart segment-label - A segment's label.
  * @csspart label - The group label.
@@ -57,15 +86,27 @@ export interface SegmentedControlValueDetail {
  *
  * @example
  * <hmi-segmented-control name="view" label="View" value="list"></hmi-segmented-control>
+ * <script>
+ *   document.querySelector('hmi-segmented-control').options = [
+ *     { value: 'list', label: 'List' },
+ *     { value: 'board', label: 'Board' },
+ *   ];
+ * </script>
  */
 @customElement('hmi-segmented-control')
 export class HmiSegmentedControl extends HmiFormField {
-    static override styles = [baseStyles, formStyles, styles];
+    static override styles = [
+        baseStyles,
+        formStyles,
+        visuallyHiddenStyles,
+        styles,
+    ];
 
     protected readonly formKind: FormKind = 'text';
 
-    /** The segments. Set it as a property; a JSON attribute is accepted. @default [] */
-    @property({ type: Array }) accessor options: SegmentedControlOption[] = [];
+    /** The segments. A property only: set it from a script. @default [] */
+    @property({ type: Array, attribute: false })
+    accessor options: SegmentedControlOption[] = [];
 
     /** The chosen segment's value, or `''` for none. The attribute is the initial value. @default '' */
     @property() accessor value = '';
@@ -82,57 +123,81 @@ export class HmiSegmentedControl extends HmiFormField {
     @property({ type: Boolean, reflect: true, attribute: 'full-width' })
     accessor fullWidth = false;
 
-    /** Text of the error a `required` control reports while nothing is chosen. @default 'Please select an option.' */
-    @property({ attribute: 'required-message' }) accessor requiredMessage =
-        'Please select an option.';
-
     #initialValue = '';
 
-    get #buttons(): HTMLButtonElement[] {
+    /* Whether the last render drew the control invalid. */
+    #drawnInvalid: 'true' | undefined;
+
+    readonly #pageLabel = new PageLabelController(this, () => this.pageLabels);
+
+    readonly #aria = new HostAriaController(
+        this,
+        () => this.renderRoot?.querySelector('[part~="base"]'),
+        () => ({
+            'aria-describedby': this.describedByElements,
+            'aria-labelledby': this.#ownLabels,
+        }),
+    );
+
+    readonly #userInvalid = new UserInvalidController(
+        this,
+        this.internals,
+        () => this.#inputs.find((input) => !input.validity.valid) ?? null,
+        () => Boolean(this.invalid),
+    );
+
+    /* The visible label names the group, unless the host's own ARIA does;
+       without one, a <label> on the page. On the server, which has no
+       element references, the label names it by its id. */
+    get #ownLabels(): Element[] {
+        if (
+            this.hasAttribute('aria-label') ||
+            this.hasAttribute('aria-labelledby')
+        )
+            return [];
+        const label = this.label
+            ? this.renderRoot?.querySelector('#label')
+            : null;
+        return label ? [label] : this.#pageLabel.references;
+    }
+
+    get #inputs(): HTMLInputElement[] {
         return Array.from(
-            this.shadowRoot?.querySelectorAll<HTMLButtonElement>('.segment') ??
-                [],
+            this.shadowRoot?.querySelectorAll<HTMLInputElement>('.input') ?? [],
         );
     }
 
-    protected get formValue(): string | null {
-        return this.value || null;
+    /** The radio the keyboard reaches first: the chosen one if enabled, else the first enabled. */
+    get #tabStop(): HTMLInputElement | undefined {
+        const enabled = this.#inputs.filter((input) => !input.disabled);
+        return enabled.find((input) => input.checked) ?? enabled[0];
     }
 
-    /* The segments are not native controls: `syncForm` reports validity itself. */
-    protected get control(): null {
-        return null;
+    protected override get invalid(): 'true' | undefined {
+        return this.hasError || this.#userInvalid.failing ? 'true' : undefined;
+    }
+
+    /** The chosen value, when an option has it: a value no option shows submits nothing. */
+    protected get formValue(): string | null {
+        return this.options.some((option) => option.value === this.value)
+            ? this.value
+            : null;
+    }
+
+    /** The radio the keyboard reaches first, which validates the choice and takes focus from `reportValidity()`. */
+    protected get control(): HTMLInputElement | null {
+        return this.#tabStop ?? this.#inputs[0] ?? null;
     }
 
     protected resetFormValue(): void {
         this.value = this.defaultValue ?? this.#initialValue;
+        this.#userInvalid.reset();
     }
 
     protected override restoreFormValue(
         state: string | File | FormData | null,
     ) {
         if (typeof state === 'string') this.value = state;
-    }
-
-    /** Reports the chosen value, and a missing choice or an error anchored on the first enabled segment. */
-    protected override syncForm(): void {
-        this.internals.setFormValue(this.formValue);
-        const anchor = this.#buttons.find((button) => !button.disabled);
-        if (this.hasError) {
-            this.internals.setValidity(
-                { customError: true },
-                this.error,
-                anchor,
-            );
-        } else if (this.required && !this.value && this.requiredMessage) {
-            this.internals.setValidity(
-                { valueMissing: true },
-                this.requiredMessage,
-                anchor,
-            );
-        } else {
-            this.internals.setValidity({});
-        }
     }
 
     override willUpdate(changed: PropertyValues<this>): void {
@@ -145,45 +210,30 @@ export class HmiSegmentedControl extends HmiFormField {
         super.willUpdate(changed);
     }
 
-    #enabled(): number[] {
-        return this.options
-            .map((option, index) => ({ option, index }))
-            .filter(({ option }) => !option.disabled && !this.isDisabled)
-            .map(({ index }) => index);
+    override updated(changed: Map<PropertyKey, unknown>): void {
+        // The radios show the value, whatever the user last clicked.
+        for (const input of this.#inputs)
+            input.checked = input.value === this.value;
+        super.updated(changed);
+        /* Focus delegated to the control, from focus(), a label or a failed
+           submit, goes to the radio the keyboard reaches first, not the first
+           radio: the browser's autofocus delegate. Set after the radios are
+           in the page, never in the template, so it is no page autofocus. */
+        const stop = this.#tabStop;
+        for (const input of this.#inputs)
+            input.toggleAttribute('autofocus', input === stop);
+        // A choice that makes the control valid draws it valid again.
+        if (this.invalid !== this.#drawnInvalid) this.requestUpdate();
     }
 
-    #choose(index: number): void {
-        const option = this.options[index];
-        if (!option || option.value === this.value) return;
-        this.value = option.value;
-        emit<SegmentedControlValueDetail>(this, 'hmi-change', {
+    #onChange(event: Event): void {
+        const input = event.target as HTMLInputElement;
+        if (!input.checked) return;
+        this.value = input.value;
+        this.#userInvalid.commit();
+        emit<SegmentedControlChangeDetail>(this, 'hmi-change', {
             value: this.value,
         });
-    }
-
-    #move(index: number): void {
-        this.#buttons[index]?.focus();
-        this.#choose(index);
-    }
-
-    #onKeydown(event: KeyboardEvent, index: number): void {
-        const enabled = this.#enabled();
-        const position = enabled.indexOf(index);
-        if (position < 0) return;
-        let target: number | undefined;
-        if (event.key === 'ArrowRight' || event.key === 'ArrowDown') {
-            target = enabled[(position + 1) % enabled.length];
-        } else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') {
-            target = enabled[(position - 1 + enabled.length) % enabled.length];
-        } else if (event.key === 'Home') {
-            target = enabled[0];
-        } else if (event.key === 'End') {
-            target = enabled[enabled.length - 1];
-        } else {
-            return;
-        }
-        event.preventDefault();
-        if (target !== undefined) this.#move(target);
     }
 
     /** The label names the group. */
@@ -205,48 +255,37 @@ export class HmiSegmentedControl extends HmiFormField {
     }
 
     override render() {
-        const enabled = this.#enabled();
-        const hasChosen = this.options.some(
-            (option) => option.value === this.value,
-        );
+        this.#drawnInvalid = this.invalid;
         const classes = ['base', `size-${this.size}`];
         if (this.fullWidth) classes.push('full-width');
         if (this.isDisabled) classes.push('disabled');
-        if (this.hasError) classes.push('invalid');
+        if (this.invalid) classes.push('invalid');
         return html`
             ${this.renderLabel()}
             <div
                 part="base"
                 class=${classes.join(' ')}
                 role="radiogroup"
-                aria-labelledby=${ifDefined(this.label ? 'label' : undefined)}
-                aria-label=${ifDefined(
-                    this.label
-                        ? undefined
-                        : (this.getAttribute('aria-label') ??
-                              'Segmented control'),
-                )}
+                aria-labelledby=${ifDefined(isServer && this.label ? 'label' : undefined)}
+                aria-describedby=${ifDefined(isServer ? this.describedBy : undefined)}
+                aria-label=${this.#pageLabel.text ?? this.#aria.aria('aria-label')}
+                aria-description=${this.#aria.aria('aria-description')}
                 aria-invalid=${ifDefined(this.invalid)}
-                aria-describedby=${ifDefined(this.describedBy)}
                 aria-required=${ifDefined(this.required ? 'true' : undefined)}
+                @change=${this.#onChange}
             >
-                ${this.options.map((option, index) => {
+                ${this.options.map((option) => {
                     const checked = option.value === this.value;
-                    const tabbable =
-                        checked || (!hasChosen && index === enabled[0]);
-                    return html`<button
-                        part="segment"
-                        class="segment"
-                        type="button"
-                        role="radio"
-                        aria-checked=${checked ? 'true' : 'false'}
-                        data-checked=${checked ? 'true' : 'false'}
-                        ?disabled=${this.isDisabled || option.disabled}
-                        tabindex=${tabbable ? 0 : -1}
-                        @click=${() => this.#choose(index)}
-                        @keydown=${(e: KeyboardEvent) => this.#onKeydown(e, index)}
-                    >
-                        <span part="icon" class="icon" aria-hidden="true" hidden
+                    return html`<label part="segment" class="segment"
+                        ><input
+                            class="input visually-hidden"
+                            type="radio"
+                            name="segment"
+                            value=${option.value}
+                            ?checked=${checked}
+                            ?required=${this.required}
+                            ?disabled=${this.isDisabled || option.disabled}
+                        /><span part="icon" class="icon" aria-hidden="true" hidden
                             ><slot
                                 name=${`icon-${option.value}`}
                                 @slotchange=${(e: Event) => {
@@ -258,8 +297,8 @@ export class HmiSegmentedControl extends HmiFormField {
                         ></span>
                         <span part="segment-label" class="segment-label"
                             ><slot name=${`label-${option.value}`}>${option.label}</slot></span
-                        >
-                    </button>`;
+                        ></label
+                    >`;
                 })}
             </div>
             ${this.renderMessage()}

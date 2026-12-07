@@ -23,7 +23,7 @@ import '../../src/elements/timeline/timeline.js';
 import '../../src/elements/tooltip/tooltip.js';
 import '../../src/elements/value-scale-selector/value-scale-selector.js';
 import type { NumberInputValueDetail } from '../../src/elements/number-input/number-input.js';
-import type { SegmentedControlValueDetail } from '../../src/elements/segmented-control/segmented-control.js';
+import type { SegmentedControlChangeDetail } from '../../src/elements/segmented-control/segmented-control.js';
 import type { CheckedDetail } from '../../src/elements/shared/checkable.js';
 import type { SliderValueDetail } from '../../src/elements/slider/slider.js';
 import type {
@@ -121,7 +121,7 @@ function emergencyStop(): void {
 const modeLabel = () =>
     MODES.find((mode) => mode.value === machine.mode)?.label ?? machine.mode;
 
-function changeMode(event: CustomEvent<SegmentedControlValueDetail>): void {
+function changeMode(event: CustomEvent<SegmentedControlChangeDetail>): void {
     const next = event.detail.value as Mode;
     const control = event.currentTarget as HTMLElement & { value: string };
     if (next === 'setup' && machine.status === 'running') {

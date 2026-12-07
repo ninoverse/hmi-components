@@ -249,7 +249,7 @@ const cases: ReadonlyArray<{
             .options=${TWO}
         ></hmi-segmented-control>`,
         node: (el) => el.shadowRoot?.querySelector('.segment:first-child'),
-        ltr: ['10px', '3px', '3px', '13px'],
+        ltr: ['6px', '7px', '8px', '9px'],
     },
     {
         name: "hmi-segmented-control's last segment",
@@ -257,7 +257,7 @@ const cases: ReadonlyArray<{
             .options=${TWO}
         ></hmi-segmented-control>`,
         node: (el) => el.shadowRoot?.querySelector('.segment:last-child'),
-        ltr: ['3px', '11px', '12px', '3px'],
+        ltr: ['6px', '7px', '8px', '9px'],
     },
     {
         name: 'hmi-select',

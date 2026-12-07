@@ -366,6 +366,21 @@ const cases: ReadonlyArray<{ name: string; template: TemplateResult }> = [
             ><label>Theme <hmi-radio-group name="axe-g4" .options=${[{ value: 'a', label: 'Light' }]}></hmi-radio-group></label>`,
     },
     {
+        name: 'hmi-segmented-control chosen, with an icon, a hint, an error, required, a disabled segment and disabled',
+        template: html`<hmi-segmented-control name="axe-view" label="View" value="board" hint="Saved per project" .options=${[{ value: 'list', label: 'List' }, { value: 'board', label: 'Board' }, { value: 'map', label: 'Map', disabled: true }]}><svg slot="icon-list" viewBox="0 0 16 16"><rect x="2" y="3" width="12" height="2" /></svg></hmi-segmented-control
+            ><hmi-segmented-control name="axe-range" label="Range" required error="Choose a range." .options=${[{ value: 'd', label: 'Day' }, { value: 'w', label: 'Week' }]}></hmi-segmented-control
+            ><hmi-segmented-control name="axe-dens" label="Density" size="small" full-width value="cozy" .options=${[{ value: 'compact', label: 'Compact' }, { value: 'cozy', label: 'Cozy' }]}></hmi-segmented-control
+            ><hmi-segmented-control name="axe-seg-off" label="Off" disabled value="a" .options=${[{ value: 'a', label: 'A' }, { value: 'b', label: 'B' }]}></hmi-segmented-control>`,
+    },
+    {
+        name: 'hmi-segmented-control named by the host ARIA or by a label on the page',
+        template: html`<hmi-segmented-control name="axe-s1" aria-label="Layout" .options=${[{ value: 'a', label: 'Rows' }]}></hmi-segmented-control
+            ><span id="axe-sc">Zoom</span><hmi-segmented-control name="axe-s2" aria-labelledby="axe-sc" .options=${[{ value: 'a', label: 'Fit' }]}></hmi-segmented-control
+            ><label for="axe-s3">Units</label
+            ><hmi-segmented-control id="axe-s3" name="axe-s3" .options=${[{ value: 'a', label: 'Metric' }]}></hmi-segmented-control
+            ><label>Theme <hmi-segmented-control name="axe-s4" .options=${[{ value: 'a', label: 'Light' }]}></hmi-segmented-control></label>`,
+    },
+    {
         name: 'hmi-multi-input with a hint, an error, groups, a mask, read-only and disabled',
         template: html`<hmi-multi-input label="Code" hint="Sent by SMS" autocomplete="one-time-code" value="123"></hmi-multi-input
             ><hmi-multi-input label="Expired" value="123456" error="That code has expired."></hmi-multi-input
