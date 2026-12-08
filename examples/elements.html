@@ -1503,13 +1503,15 @@ export function Example() {
 
         <section>
             <h2>List</h2>
-            <!-- Items are a property. right-<id> takes rich content; reorderable adds
-                 drag and Alt+Arrow reordering: the list reorders items and fires the
-                 cancelable hmi-reorder, logged to the console. -->
+            <!-- Items are a property. end-<id> and start-<id> take rich content; reorderable
+                 adds a handle that is a menu (Move up, Move down, Move to top, Move to bottom),
+                 takes Alt with the arrows, Home and End, and drags its row: the list reorders
+                 items and fires the cancelable hmi-reorder, logged to the console. An avatar
+                 whose name the row already says is hidden from screen readers. -->
             <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 28rem)); gap: 2rem">
                 <hmi-list id="list-plain">
-                    <hmi-badge slot="right-1" dot>Live</hmi-badge>
-                    <hmi-badge slot="right-3">312</hmi-badge>
+                    <hmi-badge slot="end-1" dot>Live</hmi-badge>
+                    <hmi-badge slot="end-3">312</hmi-badge>
                 </hmi-list>
                 <hmi-list id="list-reorder" reorderable></hmi-list>
             </div>
@@ -2282,7 +2284,7 @@ export function Example() {
                 { id: 'ada', avatar: 'Ada Lovelace', title: 'Ada Lovelace', subtitle: 'Computing pioneer' },
                 { id: 'alan', avatar: 'Alan Turing', title: 'Alan Turing', subtitle: 'Theoretical foundation' },
                 { id: 'grace', avatar: 'Grace Hopper', title: 'Grace Hopper', subtitle: 'Compiler genealogy' },
-                { id: 'linus', avatar: 'Linus Torvalds', title: 'Linus Torvalds', subtitle: 'Kernel maintainer' },
+                { id: 'pump', avatar: { name: 'Grace Hopper', label: 'Assigned to Grace Hopper' }, title: 'Replace the pump seal', subtitle: 'Line 3, Thursday' },
             ];
             reorder.addEventListener('hmi-reorder', (event) => console.log('list hmi-reorder', event.detail));
 

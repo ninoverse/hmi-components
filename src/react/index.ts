@@ -196,6 +196,7 @@ export {
 } from '../elements/link/link.react.js';
 export {
     List,
+    type ListAvatar,
     type ListItem,
     type ListReorderDetail,
 } from '../elements/list/list.react.js';

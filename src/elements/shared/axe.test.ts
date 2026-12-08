@@ -617,6 +617,40 @@ const cases: ReadonlyArray<{ name: string; template: TemplateResult }> = [
             </button>
             <h2><hmi-visually-hidden>Account settings</hmi-visually-hidden></h2>`,
     },
+    {
+        name: 'hmi-list with avatars, a labelled avatar, start and end slots, named by the host',
+        template: html`<hmi-list
+            aria-label="Team"
+            .items=${[
+                {
+                    id: 1,
+                    avatar: 'Ada Lovelace',
+                    title: 'Ada Lovelace',
+                    subtitle: 'Computing pioneer',
+                    end: 'Online',
+                },
+                {
+                    id: 2,
+                    avatar: {
+                        name: 'Grace Hopper',
+                        label: 'Assigned to Grace Hopper',
+                    },
+                    title: 'Replace the pump seal',
+                },
+                { id: 3, avatar: 'Alan Turing', title: 'Fire drill' },
+            ]}
+            ><svg slot="start-3" viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" /></svg
+            ><b slot="end-2">Thu</b></hmi-list
+        >`,
+    },
+    {
+        name: 'hmi-list reorderable, with a slotted title',
+        template: html`<hmi-list
+            reorderable
+            .items=${[{ id: 'a', title: 'Inbox' }, { id: 'b' }, { id: 'c', subtitle: 'Older' }]}
+            ><b slot="title-b">Drafts</b></hmi-list
+        >`,
+    },
 ];
 
 afterEach(() => {

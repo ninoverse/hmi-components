@@ -91,7 +91,7 @@ const cases: Case[] = [
     /></hmi-image>`,
     row('hmi-kbd')`<hmi-kbd>Ctrl</hmi-kbd>`,
     row('hmi-list')`<hmi-list .items=${[{ id: 1 }, { id: 2, title: 'Two' }]}
-        ><b slot="title-1">One</b><i slot="subtitle-1">First</i><u slot="right-1">1</u></hmi-list>`,
+        ><b slot="title-1">One</b><i slot="subtitle-1">First</i><u slot="end-1">1</u></hmi-list>`,
     row('hmi-menu-item')`<hmi-menu-item
         ><span slot="icon">+</span>New<kbd slot="shortcut">N</kbd></hmi-menu-item>`,
     row(

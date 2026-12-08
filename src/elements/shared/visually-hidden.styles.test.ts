@@ -63,7 +63,11 @@ const sites: [string, TemplateResult, string][] = [
         html`<hmi-stat trend="up"><span slot="delta">8%</span></hmi-stat>`,
         '.trend',
     ],
-    ['list, its live region', html`<hmi-list></hmi-list>`, '.status'],
+    [
+        'list, its live region',
+        html`<hmi-list reorderable></hmi-list>`,
+        '[role="status"]',
+    ],
     [
         'checkbox, its input',
         html`<hmi-checkbox label="Accept"></hmi-checkbox>`,

@@ -104,9 +104,9 @@ const scrap = sum(OUTPUT.scrap);
 const scrapRate = ((scrap / (good + scrap)) * 100).toFixed(1);
 
 const SHIFT_FACTS = [
-    { id: 'changeovers', title: 'Changeovers', right: '2 of 3' },
-    { id: 'maintenance', title: 'Next maintenance', right: 'Press, 16:30' },
-    { id: 'crew', title: 'Operators on shift', right: '14' },
+    { id: 'changeovers', title: 'Changeovers', end: '2 of 3' },
+    { id: 'maintenance', title: 'Next maintenance', end: 'Press, 16:30' },
+    { id: 'crew', title: 'Operators on shift', end: '14' },
 ];
 
 // A chart needs its size in px; the container measures it.

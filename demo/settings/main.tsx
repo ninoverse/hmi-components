@@ -75,7 +75,7 @@ const SESSIONS = [
         id: 'console',
         title: 'Line 3 console',
         subtitle: 'Chrome on Windows · now',
-        right: 'This device',
+        end: 'This device',
     },
     {
         id: 'tablet',
