@@ -375,8 +375,8 @@ export {
 } from '../elements/tree/tree.react.js';
 export {
     ValueScaleSelector,
+    type ValueScaleSelectorChangeDetail,
     type ValueScaleSelectorSize,
-    type ValueScaleSelectorValueDetail,
 } from '../elements/value-scale-selector/value-scale-selector.react.js';
 export { VisuallyHidden } from '../elements/visually-hidden/visually-hidden.react.js';
 export {

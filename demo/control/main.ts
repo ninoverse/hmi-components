@@ -31,7 +31,7 @@ import type {
     TimelineItem,
 } from '../../src/elements/timeline/timeline.js';
 import { toast } from '../../src/elements/toast/toast.js';
-import type { ValueScaleSelectorValueDetail } from '../../src/elements/value-scale-selector/value-scale-selector.js';
+import type { ValueScaleSelectorChangeDetail } from '../../src/elements/value-scale-selector/value-scale-selector.js';
 import { mountShell } from '../shared/shell.js';
 
 mountShell('control', '../');
@@ -172,10 +172,14 @@ function setBatch(event: CustomEvent<NumberInputValueDetail>): void {
     update();
 }
 
-function rate(event: CustomEvent<ValueScaleSelectorValueDetail>): void {
+function rate(event: CustomEvent<ValueScaleSelectorChangeDetail>): void {
     machine.quality = event.detail.value;
-    toast.success('Thanks', `Last batch rated ${event.detail.value} of 5.`);
-    record(`Batch rated ${event.detail.value} of 5`, 'primary');
+    if (event.detail.value === 0) {
+        record('Batch rating cleared', 'primary');
+    } else {
+        toast.success('Thanks', `Last batch rated ${event.detail.value} of 5.`);
+        record(`Batch rated ${event.detail.value} of 5`, 'primary');
+    }
     update();
 }
 

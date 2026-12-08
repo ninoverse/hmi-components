@@ -919,15 +919,21 @@ export function Example() {
 
         <section>
             <h2>ValueScaleSelector</h2>
-            <!-- hmi-change fires with { value } when a different value is picked. The
-                 icon is one element in the icon slot, copied into every position;
-                 value-text is a {value} and {max} template, or a function property. -->
+            <!-- Each value is a native radio. hmi-change fires with { value } when a
+                 different value is picked, and 0 when a click on the chosen icon clears
+                 it. The icon is one element in the icon slot, copied into every
+                 position; value-text is a {value} and {max} template, or a function
+                 property. readonly draws an average at any precision. -->
             <div style="display: flex; flex-direction: column; gap: 1rem">
                 <hmi-value-scale-selector id="rating-live" label="Star scale (default icon)" value="3"></hmi-value-scale-selector>
                 <hmi-value-scale-selector label="Heart scale (custom icon, half-step)" allow-half size="large" value="2.5">
                     <svg slot="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-4.35-9.3-9.3C1.1 8 3 4 7 4c2.1 0 3.5 1.1 5 3 1.5-1.9 2.9-3 5-3 4 0 5.9 4 4.3 7.7C19 16.65 12 21 12 21z" /></svg>
                 </hmi-value-scale-selector>
-                <hmi-value-scale-selector id="rating-readonly" label="Read-only star scale" value="4.5" allow-half readonly size="small"></hmi-value-scale-selector>
+                <hmi-value-scale-selector id="rating-readonly" label="Read-only average" value="4.3" readonly size="small"></hmi-value-scale-selector>
+                <hmi-value-scale-selector label="Mood (line icon)" value="3">
+                    <svg slot="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9" /></svg>
+                </hmi-value-scale-selector>
+                <div dir="rtl"><hmi-value-scale-selector label="التقييم" value="2.5" allow-half></hmi-value-scale-selector></div>
                 <hmi-value-scale-selector label="With an error" required error="Rate it first."></hmi-value-scale-selector>
                 <hmi-value-scale-selector label="Disabled" value="2" disabled></hmi-value-scale-selector>
             </div>
