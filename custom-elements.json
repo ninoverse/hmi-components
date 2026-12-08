@@ -37095,11 +37095,11 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Icon-based rating or scale selector, such as a star rating, exposed as an\naccessible slider with optional half steps. A native form control: it submits\n`name=value` (0 means unrated), `form.reset()` restores `default-value`, and\n`required` makes 0 invalid, with `required-message` as the text. A non-empty\n`error` makes it invalid with that message.\n\nThe arrow keys step by 1 (0.5 with `allow-half`), Home goes to 0 and End to\n`max`. Hovering a position previews it. `hmi-change` fires with `{ value }`\nwhen the user picks a different value. The element owns its value: to veto a\nchange, set `value` back from a listener.\n\nThe icon is one element in the `icon` slot, such as an inline `<svg>` that uses\n`currentColor`; the element hides it and copies it into every position, so the\ncopies carry no event listeners or `id`s. Without one, the icon is a star.\n`valueText` is a `{value}` and `{max}` template string, or, set as a property,\na function `(value, max) => string`; it builds the `aria-valuetext`\nassistive technology reads. The selector is named by `label`, else by the\nhost's `aria-label`, else \"Value selector\".",
+          "description": "Icon-based rating or scale selector, such as a star rating. Each value is a\nnative radio, so the browser runs it as a radio group: one tab stop, on the\nchosen value or, while unrated, the first; the arrow keys move to the next\nor previous value, wrapping, and choose it, with Left and Right swapped in\nright-to-left text. With `allow-half` each icon holds two values, its halves.\nA click or tap on an icon picks it, and on the chosen icon clears the\nrating. Hovering with a mouse previews a value, until the pointer leaves or\na key is pressed.\n\nA native form control: it submits `name=value`, and nothing while unrated\n(`value` 0); `form.reset()` restores `default-value`; `required` makes an\nunrated selector invalid, with the browser's own message, and a non-empty\n`error` makes it invalid with that message. After a failed submit it draws\nand reads as invalid, matching `:state(user-invalid)`, until the user picks\nor the form resets. `value` is kept within 0 and `max`, on the step, 1 or\n0.5, and `max` is a whole number of at least 1.\n\n`readonly` makes it a display, such as an average: an image, out of the tab\norder, named by its label and its value text, that draws `value` at any\nprecision (\"4.3 out of 5\") and still submits it, as a readonly field does.\n\n`hmi-change` fires with `{ value }` when the user picks a different value,\nor clears it, never for `value` set from code. The element owns its value:\nto veto a change, set `value` back from a listener.\n\nFilled icons are solid, in `--primary`; empty ones hollow, an outline in\n`--outline`; inside a panel, such as an ink card, `--on-panel-fill` and\n`--on-panel-outline` take over. In forced colours filled icons are\n`Highlight`, empty ones `CanvasText`, both `GrayText` while disabled. Each\nicon is a target of at least 24px; a half is half of that, and the arrow\nkeys reach every half. The row wraps when it doesn't fit.\n\nThe icon is one element in the `icon` slot, such as an inline `<svg>`; the\nelement hides it and copies it into every position, again whenever it\nchanges, keeping its `id`s, so a gradient's `url(#id)` still resolves inside\nthe copies; the copies carry no event listeners. An `<svg>` without a\n`fill` of its own is drawn solid when filled and as an outline when empty;\none with `fill=\"none\"`, a line icon, keeps its own fill and draws its\nstrokes in `currentColor`. Without one, the icon is a star.\n\n`valueText` is a `{value}` and `{max}` template string, or, set as a\nproperty, a function `(value, max) => string`: an attribute that takes a\ntemplate and a property that also takes a function, the one exception to\nhmi's functions as properties only, kept so plain HTML can set it. It names\neach value (\"3 out of 5\"), and a readonly display's value.\n\nThe selector is named by `label`, which carries the required `*`, or as a\nnative field is: by a host `aria-label` or `aria-labelledby`, which win over\n`label`, or by a `<label for>` or a wrapping `<label>`; a host\n`aria-describedby` or `aria-description` describes it.",
           "name": "HmiValueScaleSelector",
           "cssParts": [
             {
-              "description": "The slider.",
+              "description": "The row of icons: the radio group, or the image when readonly.",
               "name": "base"
             },
             {
@@ -37107,7 +37107,7 @@
               "name": "icon"
             },
             {
-              "description": "The row of icons clipped to the value.",
+              "description": "The filled part of one icon position.",
               "name": "fill"
             },
             {
@@ -37152,7 +37152,7 @@
                 "text": "number"
               },
               "default": "0",
-              "description": "The current value, from 0 to `max`. The attribute is the initial value.",
+              "description": "The current value, from 0, unrated, to `max`. The attribute is the initial value.",
               "attribute": "value"
             },
             {
@@ -37171,7 +37171,7 @@
                 "text": "number"
               },
               "default": "5",
-              "description": "Number of icons, and the largest value.",
+              "description": "Number of icons, and the largest value: a whole number of at least 1.",
               "attribute": "max"
             },
             {
@@ -37191,7 +37191,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Display only: no interaction.",
+              "description": "A display of the value, at any precision: no interaction.",
               "attribute": "readonly",
               "reflects": true
             },
@@ -37212,19 +37212,9 @@
               "type": {
                 "text": "| string\n        | ((value: number, max: number) => string)\n        | undefined"
               },
-              "description": "Builds the `aria-valuetext`: a template with `{value}` and `{max}`, or a\nfunction `(value, max) => string` set as a property.",
+              "description": "Names each value, and a readonly display's value: a template with\n`{value}` and `{max}`, or a function `(value, max) => string` set as a\nproperty.",
               "default": "'{value} out of {max}'",
               "attribute": "value-text"
-            },
-            {
-              "kind": "field",
-              "name": "requiredMessage",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Please select an option.'",
-              "description": "Text of the error a `required` selector reports while the value is 0.",
-              "attribute": "required-message"
             },
             {
               "kind": "field",
@@ -37246,6 +37236,15 @@
             },
             {
               "kind": "field",
+              "name": "iconVersion",
+              "type": {
+                "text": "number"
+              },
+              "privacy": "private",
+              "default": "0"
+            },
+            {
+              "kind": "field",
               "name": "#initialValue",
               "privacy": "private",
               "type": {
@@ -37258,9 +37257,126 @@
               "name": "#copies",
               "privacy": "private",
               "type": {
-                "text": "{ source: Element | null; nodes: Element[] }"
+                "text": "{ source: Element | null; version: number; nodes: Element[] }"
               },
-              "default": "{ source: null, nodes: [], }"
+              "default": "{ source: null, version: 0, nodes: [], }"
+            },
+            {
+              "kind": "field",
+              "name": "#iconObserver",
+              "privacy": "private",
+              "type": {
+                "text": "MutationObserver | undefined"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#drawnInvalid",
+              "privacy": "private",
+              "type": {
+                "text": "'true' | undefined"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#pageLabel",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new PageLabelController(this, () => this.pageLabels)"
+            },
+            {
+              "kind": "field",
+              "name": "#aria",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new HostAriaController( this, () => this.renderRoot?.querySelector('[part~=\"base\"]'), () => ({ 'aria-describedby': this.describedByElements, 'aria-labelledby': this.#ownLabels, }), )"
+            },
+            {
+              "kind": "field",
+              "name": "#userInvalid",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new UserInvalidController( this, this.internals, () => this.#inputs.find((input) => !input.validity.valid) ?? null, () => Boolean(this.invalid), )"
+            },
+            {
+              "kind": "field",
+              "name": "#ownLabels",
+              "privacy": "private",
+              "type": {
+                "text": "Element[]"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "#inputs",
+              "privacy": "private",
+              "type": {
+                "text": "HTMLInputElement[]"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "#tabStop",
+              "privacy": "private",
+              "type": {
+                "text": "HTMLInputElement | undefined"
+              },
+              "description": "The radio the keyboard reaches first: the chosen one, else the first.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "#step",
+              "privacy": "private",
+              "type": {
+                "text": "number"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "#max",
+              "privacy": "private",
+              "type": {
+                "text": "number"
+              },
+              "description": "`max` as a whole number of at least 1.",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "#sanitize",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "number"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "value",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "`value` within 0 and `max`, on the step unless readonly."
+            },
+            {
+              "kind": "field",
+              "name": "invalid",
+              "type": {
+                "text": "'true' | undefined"
+              },
+              "privacy": "protected",
+              "description": "`aria-invalid` for the control.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
             },
             {
               "kind": "field",
@@ -37269,7 +37385,7 @@
                 "text": "unknown"
               },
               "privacy": "protected",
-              "description": "The value to submit.",
+              "description": "The value, or nothing while unrated.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -37283,7 +37399,21 @@
                 "text": "ValidatableControl | null"
               },
               "privacy": "protected",
-              "description": "The native control whose validity is mirrored, once rendered.",
+              "description": "The radio the keyboard reaches first, which validates the choice and takes focus from `reportValidity()`.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "marksRequired",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "A readonly display can't fail `required`, as a readonly field can't: no `*`.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "HmiFormField",
@@ -37330,30 +37460,6 @@
             },
             {
               "kind": "method",
-              "name": "syncForm",
-              "privacy": "protected",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "description": "Reports the value, and a missing value or an error anchored on the slider.",
-              "inheritedFrom": {
-                "name": "HmiFormField",
-                "module": "src/elements/shared/form.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "#interactive",
-              "privacy": "private",
-              "type": {
-                "text": "boolean"
-              },
-              "readonly": true
-            },
-            {
-              "kind": "method",
               "name": "#commit",
               "privacy": "private",
               "return": {
@@ -37372,7 +37478,7 @@
             },
             {
               "kind": "method",
-              "name": "#onKeydown",
+              "name": "#onChange",
               "privacy": "private",
               "return": {
                 "type": {
@@ -37383,7 +37489,43 @@
                 {
                   "name": "event",
                   "type": {
-                    "text": "KeyboardEvent"
+                    "text": "Event"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#onClick",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "Event"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#onPointerOver",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "PointerEvent"
                   }
                 }
               ]
@@ -37421,19 +37563,33 @@
                   "type": {
                     "text": "number"
                   }
+                },
+                {
+                  "name": "max",
+                  "type": {
+                    "text": "number"
+                  }
                 }
               ],
-              "description": "One icon for position `index` of the 2 rows: a copy of the slotted element, else the star."
+              "description": "One icon for position `index` of 2 × max: a copy of the slotted element, else the star."
             },
             {
               "kind": "method",
-              "name": "#valueText",
+              "name": "#text",
               "privacy": "private",
               "return": {
                 "type": {
                   "text": "string"
                 }
-              }
+              },
+              "parameters": [
+                {
+                  "name": "value",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ]
             },
             {
               "kind": "method",
@@ -37444,7 +37600,7 @@
                   "text": "TemplateResult | typeof nothing"
                 }
               },
-              "description": "The label names the slider.",
+              "description": "The label names the group.",
               "inheritedFrom": {
                 "name": "HmiFormField",
                 "module": "src/elements/shared/form.ts"
@@ -37452,31 +37608,7 @@
             },
             {
               "kind": "method",
-              "name": "#renderRow",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "TemplateResult[]"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "offset",
-                  "type": {
-                    "text": "number"
-                  }
-                },
-                {
-                  "name": "positions",
-                  "type": {
-                    "text": "number[]"
-                  }
-                }
-              ]
-            },
-            {
-              "kind": "method",
-              "name": "#renderOverlay",
+              "name": "#renderTarget",
               "privacy": "private",
               "return": {
                 "type": {
@@ -37485,9 +37617,15 @@
               },
               "parameters": [
                 {
-                  "name": "positions",
+                  "name": "value",
                   "type": {
-                    "text": "number[]"
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "half",
+                  "type": {
+                    "text": "string"
                   }
                 }
               ]
@@ -37771,20 +37909,6 @@
             },
             {
               "kind": "field",
-              "name": "invalid",
-              "type": {
-                "text": "'true' | undefined"
-              },
-              "privacy": "protected",
-              "description": "`aria-invalid` for the control.",
-              "readonly": true,
-              "inheritedFrom": {
-                "name": "HmiFormField",
-                "module": "src/elements/shared/form.ts"
-              }
-            },
-            {
-              "kind": "field",
               "name": "form",
               "type": {
                 "text": "HTMLFormElement | null"
@@ -37870,14 +37994,15 @@
               }
             },
             {
-              "kind": "field",
-              "name": "marksRequired",
-              "type": {
-                "text": "boolean"
-              },
+              "kind": "method",
+              "name": "syncForm",
               "privacy": "protected",
-              "description": "Whether a required control draws the `*` after its label. A slider, which always has a value, doesn't.",
-              "readonly": true,
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Reports the current value and validity to the form.",
               "inheritedFrom": {
                 "name": "HmiFormField",
                 "module": "src/elements/shared/form.ts"
@@ -37911,9 +38036,9 @@
           "events": [
             {
               "type": {
-                "text": "CustomEvent<ValueScaleSelectorValueDetail>"
+                "text": "CustomEvent<ValueScaleSelectorChangeDetail>"
               },
-              "description": "The user picked a different value.",
+              "description": "The user picked a different value, or cleared it.",
               "name": "hmi-change"
             }
           ],
@@ -37924,7 +38049,7 @@
                 "text": "number"
               },
               "default": "0",
-              "description": "The current value, from 0 to `max`. The attribute is the initial value.",
+              "description": "The current value, from 0, unrated, to `max`. The attribute is the initial value.",
               "fieldName": "value"
             },
             {
@@ -37941,7 +38066,7 @@
                 "text": "number"
               },
               "default": "5",
-              "description": "Number of icons, and the largest value.",
+              "description": "Number of icons, and the largest value: a whole number of at least 1.",
               "fieldName": "max"
             },
             {
@@ -37959,7 +38084,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Display only: no interaction.",
+              "description": "A display of the value, at any precision: no interaction.",
               "fieldName": "readonly"
             },
             {
@@ -37976,18 +38101,9 @@
               "type": {
                 "text": "| string\n        | ((value: number, max: number) => string)\n        | undefined"
               },
-              "description": "Builds the `aria-valuetext`: a template with `{value}` and `{max}`, or a\nfunction `(value, max) => string` set as a property.",
+              "description": "Names each value, and a readonly display's value: a template with\n`{value}` and `{max}`, or a function `(value, max) => string` set as a\nproperty.",
               "default": "'{value} out of {max}'",
               "fieldName": "valueText"
-            },
-            {
-              "name": "required-message",
-              "type": {
-                "text": "string"
-              },
-              "default": "'Please select an option.'",
-              "description": "Text of the error a `required` selector reports while the value is 0.",
-              "fieldName": "requiredMessage"
             },
             {
               "name": "name",

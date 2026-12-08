@@ -1,59 +1,26 @@
 import { css } from 'lit';
 
-/* ValueScaleSelector — two layers of icons stacked, the foreground layer
-   clipped to (value / max) of the width. An overlay holds transparent click
-   targets, one per position or two halves with allow-half. The label, hint and
-   error around it come from the shared form styles. Ported from
-   src/components/styled/valueScaleSelector.styled.css. */
+/* ValueScaleSelector — a row of icon positions that wraps when it doesn't
+   fit. Each position stacks an empty icon, hollow, and a filled one clipped
+   from its inline start to its share of the value (--_part, 0 to 1), so the
+   fill mirrors in right-to-left text. Over them sit the radios' labels, one
+   per position or two halves, the targets for a pointer. The label, hint and
+   error around it come from the shared form styles. */
 export const styles = css`
     .icon-source {
         display: none;
     }
 
     .base {
-        position: relative;
-        display: inline-flex;
-        align-self: flex-start;
-        color: var(--outline-variant);
-        line-height: 0;
-        outline: none;
-        border-radius: var(--corner-extra-small);
-    }
-
-    .base:focus-visible {
-        outline: none;
-        box-shadow: 0 0 0 calc(var(--_base) * 0.375) var(--ring);
-    }
-
-    .row {
+        --_empty: var(--on-panel-outline, var(--outline));
+        --_filled: var(--on-panel-fill, var(--primary));
+        --_stroke: calc(var(--_base) * 0.1875);
         display: flex;
+        flex-wrap: wrap;
+        align-self: flex-start;
+        max-width: 100%;
         gap: var(--space-1);
-        color: var(--outline-variant);
-    }
-
-    .fill {
-        position: absolute;
-        top: 0;
-        left: 0;
-        width: min(
-            100%,
-            calc(
-                var(--_whole) * (var(--_icon) + var(--space-1)) + var(--_part) *
-                    var(--_icon)
-            )
-        );
-        color: var(--primary);
-        overflow: hidden;
-        pointer-events: none;
-    }
-
-    .item {
-        display: inline-flex;
-        flex-shrink: 0;
-    }
-
-    .item svg {
-        fill: currentColor;
+        line-height: 0;
     }
 
     .size-small {
@@ -68,36 +35,116 @@ export const styles = css`
         --_icon: calc(var(--_base) * 4);
     }
 
-    .item > * {
+    /* At least a 24px target, whatever the icon's size. */
+    .item {
+        position: relative;
+        display: inline-grid;
+        flex-shrink: 0;
+        place-items: center;
+        min-width: max(var(--_icon), calc(var(--_base) * 3));
+        min-height: max(var(--_icon), calc(var(--_base) * 3));
+        border-radius: var(--corner-extra-small);
+    }
+
+    .glyph {
+        grid-area: 1 / 1;
+        display: inline-flex;
         width: var(--_icon);
         height: var(--_icon);
     }
 
-    .overlay {
-        position: absolute;
-        inset: 0;
-        display: flex;
-        gap: var(--space-1);
+    .glyph > *,
+    .fill-icon > * {
+        width: var(--_icon);
+        height: var(--_icon);
+        flex-shrink: 0;
     }
 
-    .cell {
-        display: flex;
-        flex: 1;
-        min-width: 0;
+    .empty {
+        color: var(--_empty);
+    }
+
+    .fill {
+        color: var(--_filled);
+        pointer-events: none;
+    }
+
+    /* The clip grows from the inline start, the icon stays pinned there. */
+    .fill-icon {
+        display: inline-flex;
+        width: calc(var(--_part) * var(--_icon));
+        height: var(--_icon);
+        overflow: hidden;
+    }
+
+    /* An icon without a fill of its own is solid when filled, an outline when
+       empty; a line icon, fill="none", keeps its own. */
+    .glyph svg:not([fill]) {
+        fill: currentColor;
+        stroke: currentColor;
+        stroke-width: var(--_stroke);
+        stroke-linejoin: round;
+        overflow: visible;
+    }
+
+    .empty svg:not([fill]) {
+        fill: transparent;
     }
 
     .target {
-        flex: 1 1 0;
-        min-width: 0;
-        margin: 0;
-        background: transparent;
-        border: 0;
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: 0;
+        width: 100%;
         cursor: pointer;
-        padding: 0;
+    }
+
+    .target.half {
+        width: 50%;
+    }
+
+    .target.half + .target.half {
+        inset-inline-start: 50%;
+    }
+
+    /* The library's ring, round the position that holds the focused radio. */
+    .item:has(:focus-visible) {
+        outline: calc(var(--_base) * 0.25) solid var(--ring);
+        outline-offset: calc(var(--_base) * 0.125);
     }
 
     .disabled {
         opacity: var(--state-disabled-opacity);
+    }
+
+    .disabled .target {
         cursor: not-allowed;
+    }
+
+    @media (forced-colors: active) {
+        .glyph {
+            forced-color-adjust: none;
+        }
+
+        .empty {
+            color: CanvasText;
+        }
+
+        .fill {
+            color: Highlight;
+        }
+
+        .disabled {
+            opacity: 1;
+        }
+
+        .disabled .empty,
+        .disabled .fill {
+            color: GrayText;
+        }
+
+        .item:has(:focus-visible) {
+            outline-color: CanvasText;
+        }
     }
 `;

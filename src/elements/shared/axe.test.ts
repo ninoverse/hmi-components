@@ -396,6 +396,23 @@ const cases: ReadonlyArray<{ name: string; template: TemplateResult }> = [
             ><label>Brightness <hmi-slider name="axe-r4"></hmi-slider></label>`,
     },
     {
+        name: 'hmi-value-scale-selector rated, half, with a hint, an error, required, readonly, a line icon and disabled',
+        template: html`<hmi-value-scale-selector name="axe-rate" label="Rating" value="3" hint="Goes into the report"></hmi-value-scale-selector
+            ><hmi-value-scale-selector name="axe-half" label="Half" allow-half value="2.5" size="large"></hmi-value-scale-selector
+            ><hmi-value-scale-selector name="axe-req" label="Required" required error="Rate it first."></hmi-value-scale-selector
+            ><hmi-value-scale-selector name="axe-avg" label="Average" value="4.3" readonly></hmi-value-scale-selector
+            ><hmi-value-scale-selector name="axe-mood" label="Mood" value="2"><svg slot="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="9" /></svg></hmi-value-scale-selector
+            ><hmi-value-scale-selector name="axe-vs-off" label="Off" disabled value="2" size="small"></hmi-value-scale-selector>`,
+    },
+    {
+        name: 'hmi-value-scale-selector named by the host ARIA or by a label on the page',
+        template: html`<hmi-value-scale-selector name="axe-v1" aria-label="Service"></hmi-value-scale-selector
+            ><span id="axe-vs">Taste</span><hmi-value-scale-selector name="axe-v2" aria-labelledby="axe-vs"></hmi-value-scale-selector
+            ><label for="axe-v3">Speed</label
+            ><hmi-value-scale-selector id="axe-v3" name="axe-v3"></hmi-value-scale-selector
+            ><label>Comfort <hmi-value-scale-selector name="axe-v4"></hmi-value-scale-selector></label>`,
+    },
+    {
         name: 'hmi-multi-input with a hint, an error, groups, a mask, read-only and disabled',
         template: html`<hmi-multi-input label="Code" hint="Sent by SMS" autocomplete="one-time-code" value="123"></hmi-multi-input
             ><hmi-multi-input label="Expired" value="123456" error="That code has expired."></hmi-multi-input
