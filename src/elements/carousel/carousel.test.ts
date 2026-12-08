@@ -542,7 +542,9 @@ describe('hmi-carousel', () => {
                 html`<hmi-carousel auto-play="40">${slides}</hmi-carousel>`,
             );
             const seen = seenBy(el);
-            part(el, 'next').focus();
+            // Scrolling the frame to the button would move the carousel under
+            // the test pointer, whose hover pauses rotation.
+            part(el, 'next').focus({ preventScroll: true });
             await el.updateComplete;
             const at = seen.length;
             expect(rotation(el).getAttribute('aria-label')).toBe(
