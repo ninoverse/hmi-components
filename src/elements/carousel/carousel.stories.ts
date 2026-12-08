@@ -8,7 +8,16 @@ import type { HmiCarousel } from './carousel.js';
 
 type Args = Pick<
     HmiCarousel,
-    'index' | 'noLoop' | 'autoPlay' | 'hideArrows' | 'hideDots' | 'label'
+    | 'index'
+    | 'noLoop'
+    | 'autoPlay'
+    | 'variant'
+    | 'indicator'
+    | 'placement'
+    | 'surface'
+    | 'arrows'
+    | 'peek'
+    | 'label'
 >;
 
 const slide = (text: string, role: string, label?: string) =>
@@ -20,7 +29,19 @@ const slide = (text: string, role: string, label?: string) =>
         </div></hmi-carousel-item
     >`;
 
-const three = html`${slide('First', 'primary')}${slide('Second', 'secondary')}${slide('Third', 'tertiary')}`;
+const three = html`${slide('First', 'primary', 'First')}${slide('Second', 'secondary', 'Second')}${slide('Third', 'tertiary', 'Third')}`;
+
+/* One carousel per value of an axis, each named by it. */
+const each = (attr: string, values: readonly string[]) =>
+    html`<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px">
+        ${values.map(
+            (value) =>
+                html`<figure style="margin: 0">
+                    <figcaption style="font: 600 13px/1.3 monospace; margin-bottom: 8px">${attr}="${value}"</figcaption>
+                    <hmi-carousel label=${`${attr} ${value}`} index="1" .${attr}=${value}>${three}</hmi-carousel>
+                </figure>`,
+        )}
+    </div>`;
 
 const meta = {
     title: 'Components/Data display/Carousel',
@@ -29,16 +50,41 @@ const meta = {
     args: {
         index: 0,
         noLoop: false,
-        hideArrows: false,
-        hideDots: false,
+        variant: 'ghost',
+        indicator: 'dots',
+        placement: 'center',
+        surface: 'none',
+        arrows: 'always',
+        peek: false,
         label: 'Highlights',
     },
     argTypes: {
         index: { control: 'number' },
         noLoop: { control: 'boolean' },
         autoPlay: { control: 'number' },
-        hideArrows: { control: 'boolean' },
-        hideDots: { control: 'boolean' },
+        variant: {
+            control: 'select',
+            options: ['ghost', 'ring', 'tonal', 'split', 'inline'],
+        },
+        indicator: {
+            control: 'select',
+            options: [
+                'dots',
+                'counter',
+                'numbers',
+                'segments',
+                'scrubber',
+                'labels',
+                'none',
+            ],
+        },
+        placement: {
+            control: 'select',
+            options: ['center', 'edges', 'end', 'sides'],
+        },
+        surface: { control: 'select', options: ['none', 'pill', 'bar'] },
+        arrows: { control: 'select', options: ['always', 'pointer', 'none'] },
+        peek: { control: 'boolean' },
         label: { control: 'text' },
     },
     render: (args) =>
@@ -48,8 +94,12 @@ const meta = {
             index=${ifDefined(args.index)}
             auto-play=${ifDefined(args.autoPlay)}
             ?no-loop=${args.noLoop}
-            ?hide-arrows=${args.hideArrows}
-            ?hide-dots=${args.hideDots}
+            variant=${ifDefined(args.variant)}
+            indicator=${ifDefined(args.indicator)}
+            placement=${ifDefined(args.placement)}
+            surface=${ifDefined(args.surface)}
+            arrows=${ifDefined(args.arrows)}
+            ?peek=${args.peek}
         >
             ${three}
         </hmi-carousel>`,
@@ -57,7 +107,7 @@ const meta = {
         docs: {
             description: {
                 component:
-                    'React: `import { Carousel } from \'@ninoverse/hmi-components/react/carousel\'` and `CarouselItem` from `./react/carousel-item` — `<Carousel label="Highlights" onIndexChange={(e) => setIndex(e.detail.index)}><CarouselItem>…</CarouselItem><CarouselItem>…</CarouselItem></Carousel>`. Each `hmi-carousel-item` is a slide, announced as one and named by its `label` or "2 of 3". The slides sit in a native scroller that snaps to each, so swipes, trackpads and right-to-left text work. The controls sit in one row under the slides, first in the Tab order. With `auto-play`, a stop/start button comes first; focus entering the carousel stops rotation until that button starts it again, and reduced motion starts it stopped. Give the carousel a `label`, which makes it a region landmark. `noLoop`, `hideArrows` and `hideDots` turn the defaults off.',
+                    'React: `import { Carousel } from \'@ninoverse/hmi-components/react/carousel\'` and `CarouselItem` from `./react/carousel-item` — `<Carousel label="Highlights" onIndexChange={(e) => setIndex(e.detail.index)}><CarouselItem>…</CarouselItem><CarouselItem>…</CarouselItem></Carousel>`. Each `hmi-carousel-item` is a slide, announced as one and named by its `label` or "2 of 3". The slides sit in a native scroller that snaps to each, so swipes, trackpads and right-to-left text work. The controls sit in one row under the slides, first in the Tab order. With `auto-play`, a stop/start button comes first; focus entering the carousel stops rotation until that button starts it again, and reduced motion starts it stopped. Give the carousel a `label`, which makes it a region landmark. The controls\' look is set on independent axes: `variant` (the arrows: ghost, ring, tonal, split, inline), `indicator` (dots, counter, numbers, segments, scrubber, labels, none), `placement` (center, edges, end, sides), `surface` (none, pill, bar), `arrows` (always, pointer, none) and `peek`.',
             },
         },
     },
@@ -75,9 +125,64 @@ export const NoLoop: Story = { args: { noLoop: true } };
 /** A stop/start button comes first; focus entering stops rotation. */
 export const AutoPlay: Story = { args: { autoPlay: 3000 } };
 
-export const NoArrows: Story = { args: { hideArrows: true } };
+/** How the arrows look; `inline` puts them in the current mark. */
+export const Variants: Story = {
+    render: () =>
+        each('variant', ['ghost', 'ring', 'tonal', 'split', 'inline']),
+};
 
-export const NoDots: Story = { args: { hideDots: true } };
+/** What shows the shown slide, and picks another. */
+export const Indicators: Story = {
+    render: () =>
+        each('indicator', [
+            'dots',
+            'counter',
+            'numbers',
+            'segments',
+            'scrubber',
+            'labels',
+            'none',
+        ]),
+};
+
+/** `inline` with each indicator: the current mark holds the arrows. */
+export const InlineIndicators: Story = {
+    render: () =>
+        html`<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px">
+            ${(
+                [
+                    'dots',
+                    'counter',
+                    'numbers',
+                    'segments',
+                    'scrubber',
+                    'labels',
+                    'none',
+                ] as const
+            ).map(
+                (indicator) =>
+                    html`<hmi-carousel label=${`Inline ${indicator}`} index="1" variant="inline" indicator=${indicator}>${three}</hmi-carousel>`,
+            )}
+        </div>`,
+};
+
+/** Where the arrows sit. */
+export const Placements: Story = {
+    render: () => each('placement', ['center', 'edges', 'end', 'sides']),
+};
+
+/** What holds the controls; `bar` also shows the slide's label. */
+export const Surfaces: Story = {
+    render: () => each('surface', ['none', 'pill', 'bar']),
+};
+
+/** `pointer` draws the arrows only with a mouse or trackpad; `none` never. */
+export const Arrows: Story = {
+    render: () => each('arrows', ['always', 'pointer', 'none']),
+};
+
+/** The neighbours show at the edges; pressing one goes to it. */
+export const Peek: Story = { args: { peek: true, index: 1 } };
 
 /** Each slide named by its `label`: the dots take the same names. */
 export const NamedSlides: Story = {

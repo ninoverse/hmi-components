@@ -7,6 +7,7 @@ import {
     svg,
 } from 'lit';
 import { customElement, property, query, state } from 'lit/decorators.js';
+import { styleMap } from 'lit/directives/style-map.js';
 import '../carousel-item/carousel-item.js';
 import type { HmiCarouselItem } from '../carousel-item/carousel-item.js';
 import { baseStyles } from '../shared/base.styles.js';
@@ -19,6 +20,63 @@ import { styles } from './carousel.styles.js';
 export interface CarouselIndexChangeDetail {
     index: number;
 }
+
+/** How the previous and next buttons look. */
+export type CarouselVariant = 'ghost' | 'ring' | 'tonal' | 'split' | 'inline';
+/** What shows which slide is shown, and picks another. */
+export type CarouselIndicator =
+    | 'dots'
+    | 'counter'
+    | 'numbers'
+    | 'segments'
+    | 'scrubber'
+    | 'labels'
+    | 'none';
+/** Where the previous and next buttons sit. */
+export type CarouselPlacement = 'center' | 'edges' | 'end' | 'sides';
+/** What holds the controls. */
+export type CarouselSurface = 'none' | 'pill' | 'bar';
+/** When the previous and next buttons are drawn. */
+export type CarouselArrows = 'always' | 'pointer' | 'none';
+
+const VARIANTS: readonly CarouselVariant[] = [
+    'ghost',
+    'ring',
+    'tonal',
+    'split',
+    'inline',
+];
+const INDICATORS: readonly CarouselIndicator[] = [
+    'dots',
+    'counter',
+    'numbers',
+    'segments',
+    'scrubber',
+    'labels',
+    'none',
+];
+const PLACEMENTS: readonly CarouselPlacement[] = [
+    'center',
+    'edges',
+    'end',
+    'sides',
+];
+const SURFACES: readonly CarouselSurface[] = ['none', 'pill', 'bar'];
+const ARROWS: readonly CarouselArrows[] = ['always', 'pointer', 'none'];
+
+/* An unknown value falls back to the default, the first of the list. */
+const oneOf = <T extends string>(value: string, allowed: readonly T[]): T =>
+    (allowed as readonly string[]).includes(value)
+        ? (value as T)
+        : (allowed[0] as T);
+
+/* Indicators made of one button per slide. */
+const MARKS: readonly CarouselIndicator[] = [
+    'dots',
+    'numbers',
+    'segments',
+    'labels',
+];
 
 /* An empty or non-numeric attribute is unset, not 0 as Lit's own Number
    converter would make it. */
@@ -45,12 +103,29 @@ const reducedMotion = (): boolean =>
  * children. The slides sit in a native scroller that snaps to each, so touch
  * swipes, a trackpad and right-to-left text work as the browser has them.
  *
- * Under the slides, one row of controls: the previous and next buttons, a dot
- * per slide, and, with `auto-play`, a button that stops and starts rotation.
- * The row comes first in the Tab order, before the slides, as the WAI-ARIA
- * carousel pattern asks. The left and right arrow keys move between slides
- * while focus is inside the carousel, and not in a field; in right-to-left
- * text, left is next.
+ * Under the slides, one row of controls: the previous and next buttons, an
+ * indicator of the shown slide, and, with `auto-play`, a button that stops and
+ * starts rotation. The row comes first in the Tab order, before the slides, as
+ * the WAI-ARIA carousel pattern asks. The left and right arrow keys move
+ * between slides while focus is inside the carousel, and not in a field; in
+ * right-to-left text, left is next.
+ *
+ * The controls' look is set on independent axes, any value of one with any of
+ * another:
+ * - `variant`, the arrows: `ghost` (no outline until hover), `ring`, `tonal`,
+ *   `split` (both arrows in one pill) or `inline` (inside the indicator's
+ *   current mark, which ignores `placement`);
+ * - `indicator`: `dots`, `numbers`, `segments` or `labels`, a button per
+ *   slide; `counter`, "2 / 4" as text; `scrubber`, a slider whose thumb is
+ *   dragged; or `none`;
+ * - `placement`, the arrows: `center` beside the indicator, `edges` at the
+ *   row's ends, `end` together at its end, or `sides` beside the slides;
+ * - `surface`: `none`, `pill`, one capsule around the row, or `bar`, a bar
+ *   that also shows the slide's label;
+ * - `arrows`: `always`, `pointer`, drawn only where a mouse or trackpad is
+ *   present since touch users swipe, or `none`;
+ * - `peek`: the neighbouring slides show at the edges, and pressing one goes
+ *   to it.
  *
  * With `auto-play`, the slides advance every so many milliseconds. Rotation
  * pauses while the mouse is over the carousel, and stops when focus enters
@@ -65,9 +140,9 @@ const reducedMotion = (): boolean =>
  * the change, and a swipe scrolls back. Setting `index` from code fires
  * nothing.
  *
- * The scroller stays out of the Tab order while the buttons or the dots are
- * drawn. With `hide-arrows` and `hide-dots` it is a tab stop, so the arrow
- * keys still reach every slide.
+ * The scroller stays out of the Tab order while the arrows or a picker are
+ * drawn. Without either, as with `arrows="none"` and `indicator="counter"`,
+ * it is a tab stop, so the arrow keys still reach every slide.
  *
  * Label the carousel with `label`: it is then a region landmark, and without
  * a label a group. Only `hmi-carousel-item` children are slides; any other
@@ -83,8 +158,14 @@ const reducedMotion = (): boolean =>
  * @csspart arrow - A previous or next button.
  * @csspart prev - The previous button.
  * @csspart next - The next button.
- * @csspart dots - The group of dots.
- * @csspart dot - One dot: a button showing its slide.
+ * @csspart indicator - The indicator: the marks, the counter or the scrubber.
+ * @csspart mark - A button showing its slide: a dot, a number, a segment or a label.
+ * @csspart current - The mark of the shown slide.
+ * @csspart counter - The counter's text.
+ * @csspart track - The scrubber's track, a slider.
+ * @csspart thumb - The scrubber's thumb.
+ * @csspart capsule - With `variant="inline"`, the current mark with the arrows inside it.
+ * @csspart caption - With `surface="bar"`, the shown slide's label.
  *
  * @example
  * <hmi-carousel label="Highlights" auto-play="5000">
@@ -106,13 +187,24 @@ export class HmiCarousel extends LitElement {
     @property({ attribute: 'auto-play', converter: optionalNumber })
     accessor autoPlay: number | undefined;
 
-    /** Hide the previous and next buttons. @default false */
-    @property({ type: Boolean, attribute: 'hide-arrows' }) accessor hideArrows =
-        false;
+    /** How the previous and next buttons look: `ghost`, `ring`, `tonal`, `split` or `inline`. @default 'ghost' */
+    @property({ reflect: true }) accessor variant: CarouselVariant = 'ghost';
 
-    /** Hide the dots. @default false */
-    @property({ type: Boolean, attribute: 'hide-dots' }) accessor hideDots =
-        false;
+    /** What shows the shown slide: `dots`, `counter`, `numbers`, `segments`, `scrubber`, `labels` or `none`. @default 'dots' */
+    @property({ reflect: true }) accessor indicator: CarouselIndicator = 'dots';
+
+    /** Where the previous and next buttons sit: `center`, `edges`, `end` or `sides`. @default 'center' */
+    @property({ reflect: true }) accessor placement: CarouselPlacement =
+        'center';
+
+    /** What holds the controls: `none`, `pill` or `bar`. @default 'none' */
+    @property({ reflect: true }) accessor surface: CarouselSurface = 'none';
+
+    /** When the previous and next buttons are drawn: `always`, `pointer` (only with a mouse or trackpad) or `none`. @default 'always' */
+    @property({ reflect: true }) accessor arrows: CarouselArrows = 'always';
+
+    /** Show the neighbouring slides at the edges; pressing one goes to it. @default false */
+    @property({ type: Boolean, reflect: true }) accessor peek = false;
 
     /** Accessible name of the carousel, which makes it a region landmark; it shouldn't say "carousel". @default undefined */
     @property() accessor label: string | undefined;
@@ -124,16 +216,20 @@ export class HmiCarousel extends LitElement {
     /** Accessible name of the next button. @default 'Next slide' */
     @property({ attribute: 'next-label' }) accessor nextLabel = 'Next slide';
 
-    /** Accessible name of the group of dots. @default 'Choose a slide' */
+    /** Accessible name of the picker: the group of marks, or the scrubber. @default 'Choose a slide' */
     @property({ attribute: 'picker-label' }) accessor pickerLabel =
         'Choose a slide';
 
-    /** Name of a dot whose slide has no `label`; `{n}` is the slide's number. @default 'Slide {n}' */
+    /** Name of a mark whose slide has no `label`; `{n}` is the slide's number. @default 'Slide {n}' */
     @property({ attribute: 'dot-label' }) accessor dotLabel = 'Slide {n}';
 
     /** Name of a slide without a `label`; `{n}` is its number and `{count}` how many there are. @default '{n} of {count}' */
     @property({ attribute: 'slide-label' }) accessor slideLabel =
         '{n} of {count}';
+
+    /** Text of the counter; `{n}` is the shown slide's number and `{count}` how many there are. @default '{n} / {count}' */
+    @property({ attribute: 'counter-label' }) accessor counterLabel =
+        '{n} / {count}';
 
     /** Accessible name of the rotation button while the slides rotate. @default 'Stop slide rotation' */
     @property({ attribute: 'stop-label' }) accessor stopLabel =
@@ -344,10 +440,11 @@ export class HmiCarousel extends LitElement {
         const viewport = this.viewport;
         const slide = this.slides[this.#current];
         if (!viewport || !slide) return;
-        const left =
-            viewport.scrollLeft +
-            slide.getBoundingClientRect().left -
-            viewport.getBoundingClientRect().left;
+        const box = viewport.getBoundingClientRect();
+        const r = slide.getBoundingClientRect();
+        // With peek, the slide sits in the middle, its neighbours either side.
+        const inset = this.peek ? (box.width - r.width) / 2 : 0;
+        const left = viewport.scrollLeft + r.left - box.left - inset;
         if (Math.abs(left - viewport.scrollLeft) < 1) return;
         const instant = jump || reducedMotion();
         this.#byUser = false;
@@ -364,7 +461,8 @@ export class HmiCarousel extends LitElement {
         if (
             changes.has('slides') ||
             changes.has('index') ||
-            changes.has('slideLabel')
+            changes.has('slideLabel') ||
+            changes.has('peek')
         ) {
             const count = this.#count;
             const current = this.#current;
@@ -379,13 +477,40 @@ export class HmiCarousel extends LitElement {
         this.#syncTimer();
     }
 
-    #arrow(direction: 'prev' | 'next') {
+    get #variant(): CarouselVariant {
+        return oneOf(this.variant, VARIANTS);
+    }
+
+    get #indicator(): CarouselIndicator {
+        return oneOf(this.indicator, INDICATORS);
+    }
+
+    get #arrowsMode(): CarouselArrows {
+        return oneOf(this.arrows, ARROWS);
+    }
+
+    /* The slide's own name, else its place: "2 of 5". */
+    #slideName(i: number): string {
+        return (
+            this.slides[i]?.label ||
+            applyTemplate(this.slideLabel, { n: i + 1, count: this.#count })
+        );
+    }
+
+    /* The mark's name: the slide's own, else its number: "Slide 2". */
+    #markName(i: number): string {
+        return (
+            this.slides[i]?.label || applyTemplate(this.dotLabel, { n: i + 1 })
+        );
+    }
+
+    #arrow(direction: 'prev' | 'next', where = '') {
         const prev = direction === 'prev';
         const atEnd =
             this.noLoop && this.#current === (prev ? 0 : this.#count - 1);
         return html`<button
             part=${`arrow ${direction}`}
-            class=${`arrow ${direction}`}
+            class=${`btn arrow ${direction} ${where}`}
             type="button"
             ?disabled=${atEnd}
             aria-label=${prev ? this.prevLabel : this.nextLabel}
@@ -401,7 +526,7 @@ export class HmiCarousel extends LitElement {
         const rotating = this.#rotating;
         return html`<button
             part="rotation"
-            class="rotation"
+            class="btn rotation"
             type="button"
             aria-label=${rotating ? this.stopLabel : this.startLabel}
             @pointerdown=${() => {
@@ -419,35 +544,193 @@ export class HmiCarousel extends LitElement {
         </button>`;
     }
 
-    #dots() {
+    /* With variant="inline", the current mark between the two arrows. */
+    #capsule(content: unknown, where = '') {
+        return html`<span part="capsule" class=${`capsule ${where}`}
+            >${this.#arrow('prev')}${content}${this.#arrow('next')}</span
+        >`;
+    }
+
+    /* One button per slide. Inside the capsule the current one leaves the
+       Tab order: pressing it does nothing, and the arrows sit beside it. */
+    #mark(i: number, kind: CarouselIndicator, inCapsule: boolean) {
+        const current = i === this.#current;
+        const name = this.#markName(i);
+        // Numbers and labels show their name, so it holds what they show.
+        const number = String(i + 1).padStart(2, '0');
+        const own = this.slides[i]?.label;
+        const label =
+            kind === 'labels'
+                ? nothing
+                : kind === 'numbers'
+                  ? own
+                      ? `${number} ${own}`
+                      : nothing
+                  : name;
+        const text =
+            kind === 'numbers' ? number : kind === 'labels' ? name : nothing;
+        return html`<button
+            part=${current ? 'mark current' : 'mark'}
+            class=${`mark ${kind}`}
+            type="button"
+            tabindex=${inCapsule ? '-1' : nothing}
+            aria-current=${current ? 'true' : 'false'}
+            aria-label=${label}
+            @click=${() => this.#goTo(i)}
+        >${text}</button>`;
+    }
+
+    #indicatorFor(kind: CarouselIndicator, inline: boolean) {
         const current = this.#current;
-        return html`<div
-            part="dots"
-            class="dots"
-            role="group"
-            aria-label=${this.pickerLabel}
-        >
-            ${this.slides.map(
-                (slide, i) => html`<button
-                    part="dot"
-                    class="dot"
-                    type="button"
-                    aria-current=${i === current ? 'true' : 'false'}
-                    aria-label=${slide.label || applyTemplate(this.dotLabel, { n: i + 1 })}
-                    @click=${() => this.#goTo(i)}
-                ></button>`,
-            )}
+        const count = this.#count;
+        if (MARKS.includes(kind)) {
+            return html`<div
+                part="indicator"
+                class=${`indicator ${kind}`}
+                role="group"
+                aria-label=${this.pickerLabel}
+            >
+                ${this.slides.map((_, i) =>
+                    inline && i === current
+                        ? this.#capsule(this.#mark(i, kind, true))
+                        : this.#mark(i, kind, false),
+                )}
+            </div>`;
+        }
+        if (kind === 'scrubber') {
+            return html`<div
+                part="indicator"
+                class="indicator scrubber"
+                style=${styleMap({ '--_at': String(current), '--_count': String(count) })}
+            >
+                <div
+                    part="track"
+                    class="track"
+                    role="slider"
+                    tabindex="0"
+                    aria-label=${this.pickerLabel}
+                    aria-orientation="horizontal"
+                    aria-valuemin="1"
+                    aria-valuemax=${count}
+                    aria-valuenow=${current + 1}
+                    aria-valuetext=${this.#slideName(current)}
+                    @keydown=${this.#onTrackKey}
+                    @pointerdown=${this.#onScrub}
+                    @pointermove=${this.#onScrub}
+                    @pointerup=${this.#endScrub}
+                    @pointercancel=${this.#endScrub}
+                >
+                    <span part="thumb" class="thumb"></span>
+                </div>
+                ${inline ? this.#capsule(nothing, 'on-thumb') : nothing}
+            </div>`;
+        }
+        const counter =
+            kind === 'counter'
+                ? html`<span part="counter" class="counter" aria-hidden="true"
+                      >${applyTemplate(this.counterLabel, { n: current + 1, count })}</span
+                  >`
+                : nothing;
+        if (!inline && kind === 'none') return nothing;
+        return html`<div part="indicator" class=${`indicator ${kind}`}>
+            ${inline ? this.#capsule(counter) : counter}
         </div>`;
     }
 
+    /* The scrubber's slider: Home and End, up and down, and the page keys.
+       Left and right reach the carousel's own keys. */
+    #onTrackKey = (event: KeyboardEvent): void => {
+        const last = this.#count - 1;
+        const current = this.#current;
+        const to: Record<string, number> = {
+            Home: 0,
+            End: last,
+            ArrowUp: current + 1,
+            PageUp: current + 1,
+            ArrowDown: current - 1,
+            PageDown: current - 1,
+        };
+        const target = to[event.key];
+        if (target === undefined) return;
+        event.preventDefault();
+        this.#goTo(Math.max(0, Math.min(target, last)));
+    };
+
+    #scrubbing = false;
+
+    /* Pressing the track or dragging the thumb shows the slide under the
+       pointer, its share of the track's width. */
+    #onScrub = (event: PointerEvent): void => {
+        const track = event.currentTarget as HTMLElement;
+        if (event.type === 'pointerdown') {
+            if (event.button !== 0) return;
+            this.#scrubbing = true;
+            // A synthetic pointer has nothing to capture.
+            try {
+                track.setPointerCapture(event.pointerId);
+            } catch {}
+        }
+        if (!this.#scrubbing) return;
+        const box = track.getBoundingClientRect();
+        if (box.width === 0) return;
+        let share = (event.clientX - box.left) / box.width;
+        if (getComputedStyle(this).direction === 'rtl') share = 1 - share;
+        const count = this.#count;
+        const i = Math.max(0, Math.min(count - 1, Math.floor(share * count)));
+        if (i !== this.#current) this.#goTo(i);
+    };
+
+    #endScrub = (): void => {
+        this.#scrubbing = false;
+    };
+
+    /* With peek, pressing a neighbouring slide goes to it. The slides not
+       shown are inert, so the press lands on the scroller. */
+    #onViewportClick = (event: MouseEvent): void => {
+        if (!this.peek) return;
+        const i = this.slides.findIndex((slide) => {
+            const r = slide.getBoundingClientRect();
+            return event.clientX >= r.left && event.clientX <= r.right;
+        });
+        if (i !== -1 && i !== this.#current) this.#goTo(i);
+    };
+
     override render() {
-        const many = this.#count > 1;
+        const count = this.#count;
+        const many = count > 1;
+        const kind = many ? this.#indicator : 'none';
+        const showArrows = many && this.#arrowsMode !== 'none';
+        const inline = showArrows && this.#variant === 'inline';
+        const rowArrows = showArrows && !inline;
+        const placement = oneOf(this.placement, PLACEMENTS);
+        const sides = rowArrows && placement === 'sides';
+        const inRow = rowArrows && !sides;
+        const bar = oneOf(this.surface, SURFACES) === 'bar';
         const autoplay = many && !!this.autoPlay;
-        const arrows = many && !this.hideArrows;
-        const dots = many && !this.hideDots;
+        const indicator = this.#indicatorFor(kind, inline);
+        const caption =
+            bar && many && kind !== 'labels'
+                ? html`<span part="caption" class="caption" aria-hidden="true"
+                      >${this.#slideName(this.#current)}</span
+                  >`
+                : nothing;
+        const atEnd = bar || placement === 'end';
+        const row = !inRow
+            ? indicator
+            : this.#variant === 'split'
+              ? html`${indicator}<span class="pair"
+                        >${this.#arrow('prev')}${this.#arrow('next')}</span
+                    >`
+              : atEnd
+                ? html`${indicator}${this.#arrow('prev')}${this.#arrow('next')}`
+                : html`${this.#arrow('prev')}${indicator}${this.#arrow('next')}`;
+        const controls =
+            autoplay || inRow || indicator !== nothing || caption !== nothing;
+        const picker = many && (MARKS.includes(kind) || kind === 'scrubber');
+        const tabStop = many && !picker && this.#arrowsMode !== 'always';
         return html`<div
             part="base"
-            class="base"
+            class=${sides ? 'base sides' : 'base'}
             role=${this.label ? 'region' : 'group'}
             aria-roledescription="carousel"
             aria-label=${this.label || nothing}
@@ -457,19 +740,17 @@ export class HmiCarousel extends LitElement {
             @pointerleave=${(e: PointerEvent) => this.#hover(false, e)}
         >
             ${
-                autoplay || arrows || dots
+                controls
                     ? html`<div part="controls" class="controls">
-                          ${autoplay ? this.#rotation() : nothing}
-                          ${arrows ? this.#arrow('prev') : nothing}
-                          ${dots ? this.#dots() : nothing}
-                          ${arrows ? this.#arrow('next') : nothing}
+                          ${autoplay ? this.#rotation() : nothing}${caption}${row}
                       </div>`
                     : nothing
             }
+            ${sides ? this.#arrow('prev', 'side') : nothing}
             <div
                 part="viewport"
                 class="viewport"
-                tabindex=${many && !arrows && !dots ? '0' : '-1'}
+                tabindex=${tabStop ? '0' : '-1'}
                 aria-live=${this.#rotating ? 'off' : 'polite'}
                 aria-atomic="false"
                 @scroll=${this.#onScroll}
@@ -478,9 +759,11 @@ export class HmiCarousel extends LitElement {
                 @touchstart=${this.#onUserScroll}
                 @wheel=${this.#onUserScroll}
                 @keydown=${this.#onUserScroll}
+                @click=${this.#onViewportClick}
             >
                 <slot @slotchange=${this.#onSlot}></slot>
             </div>
+            ${sides ? this.#arrow('next', 'side') : nothing}
         </div>`;
     }
 }

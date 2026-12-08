@@ -658,11 +658,33 @@ const cases: ReadonlyArray<{
         ></div>`,
     },
     {
-        name: 'hmi-carousel without arrows or dots: the scroller is a tab stop',
-        template: html`<hmi-carousel label="Plant photos" hide-arrows hide-dots
+        name: 'hmi-carousel without arrows or a picker: the scroller is a tab stop',
+        template: html`<hmi-carousel label="Plant photos" arrows="none" indicator="counter"
             ><hmi-carousel-item><img alt="Line 1 at dawn" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" /></hmi-carousel-item
             ><hmi-carousel-item><img alt="The control room" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" /></hmi-carousel-item
         ></hmi-carousel>`,
+    },
+    {
+        name: 'hmi-carousel in each indicator and variant: numbers, segments, labels, a scrubber, inline arrows, a bar, the sides',
+        /* As above: the pickers and arrows reach every slide. */
+        off: ['scrollable-region-focusable'],
+        template: html`<div
+            ><hmi-carousel label="Numbers" indicator="numbers" variant="ring"
+                ><hmi-carousel-item label="Throughput"><p>96%</p></hmi-carousel-item
+                ><hmi-carousel-item><p>Two stops</p></hmi-carousel-item></hmi-carousel
+            ><hmi-carousel label="Segments" indicator="segments" variant="split" placement="end"
+                ><hmi-carousel-item><p>One</p></hmi-carousel-item
+                ><hmi-carousel-item><p>Two</p></hmi-carousel-item></hmi-carousel
+            ><hmi-carousel label="Labels" indicator="labels" variant="inline" peek
+                ><hmi-carousel-item label="Spring"><p>One</p></hmi-carousel-item
+                ><hmi-carousel-item label="Summer"><p>Two</p></hmi-carousel-item></hmi-carousel
+            ><hmi-carousel label="Scrubber" indicator="scrubber" variant="inline" surface="bar"
+                ><hmi-carousel-item label="Spring"><p>One</p></hmi-carousel-item
+                ><hmi-carousel-item label="Summer"><p>Two</p></hmi-carousel-item></hmi-carousel
+            ><hmi-carousel label="Sides" variant="tonal" placement="sides" surface="pill" indicator="counter"
+                ><hmi-carousel-item><p>One</p></hmi-carousel-item
+                ><hmi-carousel-item><p>Two</p></hmi-carousel-item></hmi-carousel
+        ></div>`,
     },
     {
         name: 'hmi-list with avatars, a labelled avatar, start and end slots, named by the host',

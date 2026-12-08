@@ -38,7 +38,7 @@ const part = (el: HmiCarousel, name: string) =>
     ) as HTMLElement;
 const dots = (el: HmiCarousel) =>
     Array.from(
-        el.shadowRoot?.querySelectorAll<HTMLButtonElement>('[part~="dot"]') ??
+        el.shadowRoot?.querySelectorAll<HTMLButtonElement>('[part~="mark"]') ??
             [],
     );
 const items = (el: HmiCarousel) =>
@@ -169,16 +169,23 @@ describe('hmi-carousel', () => {
 
     it('boolean attribute presence', async () => {
         const el = await fixture(
-            html`<hmi-carousel no-loop hide-arrows hide-dots>${slides}</hmi-carousel>`,
+            html`<hmi-carousel no-loop peek>${slides}</hmi-carousel>`,
         );
-        expect(el.noLoop && el.hideArrows && el.hideDots).toBe(true);
-        expect(part(el, 'prev')).toBeNull();
-        expect(part(el, 'dots')).toBeNull();
+        expect(el.noLoop && el.peek).toBe(true);
         el.removeAttribute('no-loop');
-        el.removeAttribute('hide-dots');
+        el.removeAttribute('peek');
         await el.updateComplete;
-        expect(el.noLoop).toBe(false);
-        expect(part(el, 'dots')).not.toBeNull();
+        expect(el.noLoop || el.peek).toBe(false);
+    });
+
+    it('reflects its axes, with ghost, dots, center, none and always by default', async () => {
+        const el = await fixture(html`<hmi-carousel>${slides}</hmi-carousel>`);
+        expect(
+            ['variant', 'indicator', 'placement', 'surface', 'arrows'].map(
+                (name) => el.getAttribute(name),
+            ),
+        ).toEqual(['ghost', 'dots', 'center', 'none', 'always']);
+        expect('hideArrows' in el || 'hideDots' in el).toBe(false);
     });
 
     it('dispatches hmi-index-change with detail, after index holds it, and lets a listener cancel it', async () => {
@@ -231,7 +238,7 @@ describe('hmi-carousel', () => {
         );
         expect(part(unnamed, 'base').getAttribute('role')).toBe('group');
         expect(part(unnamed, 'base').hasAttribute('aria-label')).toBe(false);
-        const picker = part(named, 'dots');
+        const picker = part(named, 'indicator');
         expect(picker.getAttribute('role')).toBe('group');
         expect(picker.getAttribute('aria-label')).toBe('Choose a slide');
         expect(dots(named).map((d) => d.getAttribute('role'))).toEqual([
@@ -391,17 +398,19 @@ describe('hmi-carousel', () => {
         );
         expect(order).toEqual([
             'arrow prev',
-            'dot',
-            'dot',
-            'dot',
+            'mark current',
+            'mark',
+            'mark',
             'arrow next',
         ]);
         expect(viewport.tabIndex).toBe(-1);
     });
 
-    it('makes the scroller a tab stop when neither arrows nor dots are drawn', async () => {
+    it('makes the scroller a tab stop when neither arrows nor a picker are drawn', async () => {
         const el = await fixture(
-            html`<hmi-carousel hide-arrows hide-dots>${slides}</hmi-carousel>`,
+            html`<hmi-carousel arrows="none" indicator="counter"
+                >${slides}</hmi-carousel
+            >`,
         );
         const viewport = part(el, 'viewport');
         expect(viewport.tabIndex).toBe(0);
@@ -674,6 +683,411 @@ describe('hmi-carousel', () => {
     });
 });
 
+const named = html`<hmi-carousel-item label="Spring">One</hmi-carousel-item
+    ><hmi-carousel-item label="Arrivals">Two</hmi-carousel-item
+    ><hmi-carousel-item label="Shipping">Three</hmi-carousel-item
+    ><hmi-carousel-item label="Gifts">Four</hmi-carousel-item>`;
+
+const rect = (node: Element) => node.getBoundingClientRect();
+const buttons = (root: Element) =>
+    Array.from(root.querySelectorAll('button')).map((b) =>
+        b.getAttribute('part'),
+    );
+
+describe('hmi-carousel axes', () => {
+    describe('variant', () => {
+        it('draws 32px ghost arrows by default, 40px outlined ones with ring', async () => {
+            const ghost = await fixture(
+                html`<hmi-carousel>${slides}</hmi-carousel>`,
+            );
+            const g = getComputedStyle(part(ghost, 'next'));
+            expect(rect(part(ghost, 'next')).width).toBe(32);
+            expect(g.borderTopColor).toBe('rgba(0, 0, 0, 0)');
+            const ring = await fixture(
+                html`<hmi-carousel
+                    variant="ring"
+                    style="--outline-variant: rgb(1, 2, 3)"
+                    >${slides}</hmi-carousel
+                >`,
+            );
+            expect(rect(part(ring, 'next')).width).toBe(40);
+            expect(getComputedStyle(part(ring, 'next')).borderTopColor).toBe(
+                'rgb(1, 2, 3)',
+            );
+        });
+
+        it('fills the arrows with tonal', async () => {
+            const el = await fixture(
+                html`<hmi-carousel
+                    variant="tonal"
+                    style="--secondary-container: rgb(4, 5, 6)"
+                    >${slides}</hmi-carousel
+                >`,
+            );
+            expect(getComputedStyle(part(el, 'prev')).backgroundColor).toBe(
+                'rgb(4, 5, 6)',
+            );
+        });
+
+        it('joins both arrows after the indicator with split', async () => {
+            const el = await fixture(
+                html`<hmi-carousel variant="split">${slides}</hmi-carousel>`,
+            );
+            expect(buttons(part(el, 'controls'))).toEqual([
+                'mark current',
+                'mark',
+                'mark',
+                'arrow prev',
+                'arrow next',
+            ]);
+            const prev = rect(part(el, 'prev'));
+            const next = rect(part(el, 'next'));
+            expect(Math.abs(next.left - prev.right)).toBeLessThanOrEqual(1);
+        });
+
+        it('puts the arrows inside the current mark with inline, wherever it goes', async () => {
+            const el = await fixture(
+                html`<hmi-carousel variant="inline" index="1"
+                    >${named}</hmi-carousel
+                >`,
+            );
+            const capsule = part(el, 'capsule');
+            expect(buttons(capsule)).toEqual([
+                'arrow prev',
+                'mark current',
+                'arrow next',
+            ]);
+            const current = part(el, 'current') as HTMLButtonElement;
+            expect(current.tabIndex).toBe(-1);
+            expect(current.getAttribute('aria-current')).toBe('true');
+            expect(buttons(part(el, 'controls'))).toHaveLength(6);
+            await click(el, part(el, 'next'));
+            expect(el.index).toBe(2);
+            expect(dots(el)[2]?.closest('[part="capsule"]')).not.toBeNull();
+            expect(part(el, 'next').closest('[part="capsule"]')).not.toBeNull();
+        });
+
+        it('falls back to the defaults for an unknown value', async () => {
+            const el = await fixture(
+                html`<hmi-carousel variant="huge" indicator="stars"
+                    >${slides}</hmi-carousel
+                >`,
+            );
+            expect(dots(el)).toHaveLength(3);
+            expect(part(el, 'prev')).not.toBeNull();
+        });
+    });
+
+    describe('indicator', () => {
+        it('shows a counter that follows the slide, from counter-label', async () => {
+            const el = await fixture(
+                html`<hmi-carousel indicator="counter" counter-label="{n} of {count}"
+                    >${named}</hmi-carousel
+                >`,
+            );
+            const counter = part(el, 'counter');
+            expect(counter.textContent?.trim()).toBe('1 of 4');
+            expect(counter.getAttribute('aria-hidden')).toBe('true');
+            expect(dots(el)).toHaveLength(0);
+            await click(el, part(el, 'next'));
+            expect(counter.textContent?.trim()).toBe('2 of 4');
+        });
+
+        it("numbers the marks, each named by what it shows and its slide's label", async () => {
+            const el = await fixture(
+                html`<hmi-carousel indicator="numbers">${named}</hmi-carousel>`,
+            );
+            expect(dots(el).map((m) => m.textContent?.trim())).toEqual([
+                '01',
+                '02',
+                '03',
+                '04',
+            ]);
+            expect(dots(el).map((m) => m.getAttribute('aria-label'))).toEqual([
+                '01 Spring',
+                '02 Arrivals',
+                '03 Shipping',
+                '04 Gifts',
+            ]);
+            const plain = await fixture(
+                html`<hmi-carousel indicator="numbers">${slides}</hmi-carousel>`,
+            );
+            expect(dots(plain)[1]?.hasAttribute('aria-label')).toBe(false);
+            await click(el, dots(el)[3] as HTMLElement);
+            expect(el.index).toBe(3);
+        });
+
+        it('draws segments across the row, each a 24px tall target', async () => {
+            const el = await fixture(
+                html`<hmi-carousel indicator="segments">${named}</hmi-carousel>`,
+            );
+            const [first, second] = dots(el).map(rect) as [DOMRect, DOMRect];
+            expect(first.height).toBe(24);
+            expect(first.width).toBeGreaterThan(40);
+            expect(Math.round(second.width)).toBe(Math.round(first.width));
+            await click(el, dots(el)[1] as HTMLElement);
+            expect(el.index).toBe(1);
+        });
+
+        it('names the marks by their visible label with labels', async () => {
+            const el = await fixture(
+                html`<hmi-carousel indicator="labels">${named}</hmi-carousel>`,
+            );
+            const marks = dots(el);
+            expect(marks.map((m) => m.textContent?.trim())).toEqual([
+                'Spring',
+                'Arrivals',
+                'Shipping',
+                'Gifts',
+            ]);
+            expect(marks.some((m) => m.hasAttribute('aria-label'))).toBe(false);
+        });
+
+        it('makes the scrubber a slider, by keys and by pointer', async () => {
+            const el = await fixture(
+                html`<hmi-carousel indicator="scrubber">${named}</hmi-carousel>`,
+            );
+            const seen = seenBy(el);
+            const track = part(el, 'track');
+            expect(track.getAttribute('role')).toBe('slider');
+            expect(track.getAttribute('aria-label')).toBe('Choose a slide');
+            expect(
+                ['aria-valuemin', 'aria-valuemax', 'aria-valuenow'].map((a) =>
+                    track.getAttribute(a),
+                ),
+            ).toEqual(['1', '4', '1']);
+            expect(track.getAttribute('aria-valuetext')).toBe('Spring');
+            expect(track.tabIndex).toBe(0);
+            await key(el, 'End', track);
+            expect(el.index).toBe(3);
+            await key(el, 'ArrowUp', track);
+            expect(el.index).toBe(3);
+            await key(el, 'Home', track);
+            await key(el, 'PageUp', track);
+            expect(el.index).toBe(1);
+            expect(track.getAttribute('aria-valuetext')).toBe('Arrivals');
+            const box = rect(track);
+            const at = (share: number) => ({
+                clientX: box.left + box.width * share,
+                clientY: box.top + box.height / 2,
+                pointerId: 1,
+                button: 0,
+                bubbles: true,
+            });
+            track.dispatchEvent(new PointerEvent('pointerdown', at(0.9)));
+            await el.updateComplete;
+            expect(el.index).toBe(3);
+            track.dispatchEvent(new PointerEvent('pointermove', at(0.6)));
+            await el.updateComplete;
+            expect(el.index).toBe(2);
+            track.dispatchEvent(new PointerEvent('pointerup', at(0.6)));
+            track.dispatchEvent(new PointerEvent('pointermove', at(0.1)));
+            await el.updateComplete;
+            expect(el.index).toBe(2);
+            expect(seen).toEqual([3, 0, 1, 3, 2]);
+            const thumb = rect(part(el, 'thumb'));
+            expect(Math.round(thumb.width)).toBe(Math.round(box.width / 4));
+            expect(Math.round(thumb.left - box.left)).toBe(
+                Math.round(box.width / 2),
+            );
+        });
+
+        it('scrubs from the right in right-to-left text', async () => {
+            const el = await fixture(
+                html`<div dir="rtl">
+                    <hmi-carousel indicator="scrubber">${named}</hmi-carousel>
+                </div>`,
+            );
+            const track = part(el, 'track');
+            const box = rect(track);
+            track.dispatchEvent(
+                new PointerEvent('pointerdown', {
+                    clientX: box.left + box.width * 0.1,
+                    clientY: box.top + 4,
+                    button: 0,
+                }),
+            );
+            await el.updateComplete;
+            expect(el.index).toBe(3);
+            const thumb = rect(part(el, 'thumb'));
+            expect(Math.round(thumb.left)).toBe(Math.round(box.left));
+        });
+
+        it('draws only the arrows with none', async () => {
+            const el = await fixture(
+                html`<hmi-carousel indicator="none">${slides}</hmi-carousel>`,
+            );
+            expect(part(el, 'indicator')).toBeNull();
+            expect(buttons(part(el, 'controls'))).toEqual([
+                'arrow prev',
+                'arrow next',
+            ]);
+            expect(part(el, 'viewport').tabIndex).toBe(-1);
+        });
+    });
+
+    describe('placement', () => {
+        it('puts the arrows at the row ends with edges, the indicator centred', async () => {
+            const el = await fixture(
+                html`<hmi-carousel placement="edges">${slides}</hmi-carousel>`,
+            );
+            const row = rect(part(el, 'controls'));
+            expect(Math.round(rect(part(el, 'prev')).left)).toBe(
+                Math.round(row.left),
+            );
+            expect(Math.round(rect(part(el, 'next')).right)).toBe(
+                Math.round(row.right),
+            );
+            const dotsBox = rect(dots(el)[1] as HTMLElement);
+            expect(
+                Math.abs(dotsBox.left + dotsBox.width / 2 - (row.left + 200)),
+            ).toBeLessThanOrEqual(1);
+        });
+
+        it('groups the arrows at the end with end, after the indicator', async () => {
+            const el = await fixture(
+                html`<hmi-carousel placement="end">${slides}</hmi-carousel>`,
+            );
+            const row = rect(part(el, 'controls'));
+            expect(buttons(part(el, 'controls')).slice(-2)).toEqual([
+                'arrow prev',
+                'arrow next',
+            ]);
+            expect(Math.round(rect(part(el, 'next')).right)).toBe(
+                Math.round(row.right),
+            );
+            expect(Math.round(rect(dots(el)[0] as HTMLElement).left)).toBe(
+                Math.round(row.left),
+            );
+        });
+
+        it('puts the arrows beside the slides with sides, centred on them', async () => {
+            const el = await fixture(
+                html`<hmi-carousel placement="sides">${slides}</hmi-carousel>`,
+            );
+            const view = rect(part(el, 'viewport'));
+            const prev = rect(part(el, 'prev'));
+            const next = rect(part(el, 'next'));
+            expect(prev.right).toBeLessThanOrEqual(view.left);
+            expect(next.left).toBeGreaterThanOrEqual(view.right);
+            expect(
+                Math.abs(
+                    prev.top + prev.height / 2 - (view.top + view.height / 2),
+                ),
+            ).toBeLessThanOrEqual(1);
+            expect(buttons(part(el, 'controls'))).toEqual([
+                'mark current',
+                'mark',
+                'mark',
+            ]);
+            const order = Array.from(
+                el.shadowRoot?.querySelectorAll('button') ?? [],
+            ).map((b) => b.getAttribute('part'));
+            expect(order.slice(-2)).toEqual(['arrow prev', 'arrow next']);
+        });
+    });
+
+    describe('surface', () => {
+        it('wraps the controls in one capsule with pill', async () => {
+            const el = await fixture(
+                html`<hmi-carousel
+                    surface="pill"
+                    style="--surface-container-high: rgb(7, 8, 9)"
+                    >${slides}</hmi-carousel
+                >`,
+            );
+            const controls = part(el, 'controls');
+            expect(getComputedStyle(controls).backgroundColor).toBe(
+                'rgb(7, 8, 9)',
+            );
+            expect(rect(controls).width).toBeLessThan(400);
+        });
+
+        it("shows the slide's label in a bar with bar, the arrows at its end", async () => {
+            const el = await fixture(
+                html`<hmi-carousel surface="bar">${named}</hmi-carousel>`,
+            );
+            const controls = part(el, 'controls');
+            expect(rect(controls).width).toBe(400);
+            const caption = part(el, 'caption');
+            expect(caption.textContent?.trim()).toBe('Spring');
+            expect(caption.getAttribute('aria-hidden')).toBe('true');
+            await click(el, part(el, 'next'));
+            expect(caption.textContent?.trim()).toBe('Arrivals');
+            expect(buttons(controls).slice(-2)).toEqual([
+                'arrow prev',
+                'arrow next',
+            ]);
+            el.indicator = 'labels';
+            await el.updateComplete;
+            expect(part(el, 'caption')).toBeNull();
+        });
+    });
+
+    describe('arrows and peek', () => {
+        it('draws no arrows with arrows="none"', async () => {
+            const el = await fixture(
+                html`<hmi-carousel arrows="none">${slides}</hmi-carousel>`,
+            );
+            expect(part(el, 'prev')).toBeNull();
+            expect(dots(el)).toHaveLength(3);
+        });
+
+        it('hides the arrows without a fine pointer with arrows="pointer"', async () => {
+            const el = await fixture(
+                html`<hmi-carousel arrows="pointer">${slides}</hmi-carousel>`,
+            );
+            expect(getComputedStyle(part(el, 'next')).display).not.toBe('none');
+            const session = cdp();
+            await session.send('Emulation.setTouchEmulationEnabled', {
+                enabled: true,
+                maxTouchPoints: 1,
+            });
+            try {
+                expect(getComputedStyle(part(el, 'next')).display).toBe('none');
+            } finally {
+                await session.send('Emulation.setTouchEmulationEnabled', {
+                    enabled: false,
+                });
+            }
+        });
+
+        it('shows the neighbours with peek, and goes to one when pressed', async () => {
+            const el = await fixture(
+                html`<hmi-carousel peek index="1">${slides}</hmi-carousel>`,
+            );
+            const view = rect(part(el, 'viewport'));
+            const [first, second] = items(el).map(rect) as [DOMRect, DOMRect];
+            expect(Math.round(second.width)).toBe(
+                Math.round(view.width * 0.78),
+            );
+            expect(
+                Math.abs(second.left + second.width / 2 - (view.left + 200)),
+            ).toBeLessThanOrEqual(1);
+            expect(first.right).toBeGreaterThan(view.left);
+            expect(getComputedStyle(items(el)[0] as Element).opacity).toBe(
+                '0.55',
+            );
+            const seen = seenBy(el);
+            const press = (x: number) =>
+                part(el, 'viewport').dispatchEvent(
+                    new MouseEvent('click', {
+                        clientX: x,
+                        clientY: view.top + 4,
+                        bubbles: true,
+                    }),
+                );
+            press(view.left + 200);
+            await el.updateComplete;
+            expect(seen).toEqual([]);
+            press(view.left + 10);
+            await el.updateComplete;
+            expect(el.index).toBe(0);
+            expect(seen).toEqual([0]);
+        });
+    });
+});
+
 describe('Carousel (React wrapper)', () => {
     it('mounts through the React wrapper', async () => {
         const host = document.createElement('div');
@@ -689,6 +1103,8 @@ describe('Carousel (React wrapper)', () => {
                         onIndexChange: (e) => seen.push(e.detail.index),
                         noLoop: true,
                         label: 'Highlights',
+                        variant: 'inline',
+                        indicator: 'numbers',
                     },
                     createElement(
                         CarouselItem,
@@ -706,7 +1122,9 @@ describe('Carousel (React wrapper)', () => {
         await click(el, part(el, 'next'));
         expect(seen).toEqual([1]);
         expect(el.noLoop).toBe(true);
-        expect(dots(el)[0]?.getAttribute('aria-label')).toBe('A');
+        expect(el.getAttribute('variant')).toBe('inline');
+        expect(dots(el)[0]?.getAttribute('aria-label')).toBe('01 A');
+        expect(part(el, 'capsule')).not.toBeNull();
         await act(async () => root.unmount());
     });
 });

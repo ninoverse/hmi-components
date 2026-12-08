@@ -51,7 +51,12 @@ export {
 export { Card, type CardVariant } from '../elements/card/card.react.js';
 export {
     Carousel,
+    type CarouselArrows,
     type CarouselIndexChangeDetail,
+    type CarouselIndicator,
+    type CarouselPlacement,
+    type CarouselSurface,
+    type CarouselVariant,
 } from '../elements/carousel/carousel.react.js';
 export { CarouselItem } from '../elements/carousel-item/carousel-item.react.js';
 export { CartesianGrid } from '../elements/cartesian-grid/cartesian-grid.react.js';
