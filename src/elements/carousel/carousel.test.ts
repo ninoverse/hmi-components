@@ -485,6 +485,31 @@ describe('hmi-carousel', () => {
         expect('defaultIndex' in el).toBe(false);
     });
 
+    it('keeps the slide index asks for while the slides arrive one at a time', async () => {
+        const host = document.createElement('div');
+        host.style.cssText = 'width: 400px; margin-left: 1000px';
+        document.body.append(host);
+        const el = document.createElement('hmi-carousel') as HmiCarousel;
+        el.setAttribute('index', '2');
+        host.append(el);
+        for (const id of ['a', 'b', 'c', 'd']) {
+            const item = document.createElement('hmi-carousel-item');
+            item.id = id;
+            item.textContent = id;
+            el.append(item);
+            await settle();
+            await el.updateComplete;
+        }
+        expect(el.index).toBe(2);
+        expect(dots(el)[2]?.getAttribute('aria-current')).toBe('true');
+        expect(offsets(el)[2]).toBe(0);
+        el.lastElementChild?.remove();
+        el.lastElementChild?.remove();
+        await settle();
+        await el.updateComplete;
+        expect(el.index).toBe(1);
+    });
+
     it('fires nothing as it first scrolls to the slide at index', async () => {
         const fired: number[] = [];
         const listen = (e: Event) =>

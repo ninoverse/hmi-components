@@ -196,12 +196,21 @@ export class HmiCarousel extends LitElement {
         this.#syncTimer();
     }
 
+    /* The slide the page or the user asked for. `index` is that, clamped to
+       the slides there are, so slides that arrive one at a time, as the
+       parser adds them, don't lose it. */
+    #wanted = 0;
+
     protected override willUpdate(changed: PropertyValues<this>): void {
-        const count = this.#count;
         const changes = changed as PropertyValues;
+        if (changes.has('index')) {
+            this.#wanted = Number.isFinite(this.index)
+                ? Math.trunc(this.index)
+                : 0;
+        }
+        const count = this.#count;
         if (count > 0 && (changes.has('index') || changes.has('slides'))) {
-            const n = Number.isFinite(this.index) ? Math.trunc(this.index) : 0;
-            this.index = Math.max(0, Math.min(n, count - 1));
+            this.index = Math.max(0, Math.min(this.#wanted, count - 1));
         }
     }
 

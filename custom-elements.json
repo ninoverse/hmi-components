@@ -3000,6 +3000,15 @@
               }
             },
             {
+              "kind": "field",
+              "name": "#wanted",
+              "privacy": "private",
+              "type": {
+                "text": "number"
+              },
+              "default": "0"
+            },
+            {
               "kind": "method",
               "name": "#goTo",
               "privacy": "private",
