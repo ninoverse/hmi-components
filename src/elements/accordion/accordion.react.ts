@@ -1,29 +1,25 @@
-import { createComponent, type EventName } from '@lit/react';
+import { createComponent } from '@lit/react';
 import * as React from 'react';
-import { type AccordionOpenChangeDetail, HmiAccordion } from './accordion.js';
+import { HmiAccordion } from './accordion.js';
 
-export type { AccordionItem, AccordionOpenChangeDetail } from './accordion.js';
+export type {
+    AccordionItemOpenChangeDetail,
+    AccordionLevel,
+} from './accordion.js';
 
 /**
- * React wrapper for `<hmi-accordion>`.
- *
- * `onOpenChange` receives the event: read `event.detail.open`. Set `open` from
- * state to control it. To veto a toggle, call `event.preventDefault()`: setting
- * the prop back changes nothing when your state did not change. Rich
- * titles and bodies are children with `slot="title-<index>"` or
- * `slot="body-<index>"`.
+ * React wrapper for `<hmi-accordion>`. Its children are `AccordionItem`s, from
+ * `@ninoverse/hmi-components/react/accordion-item`, each with its own `open`
+ * and `onOpenChange`.
  *
  * @example
- * <Accordion multiple items={items} open={open} onOpenChange={(e) => setOpen(e.detail.open)} />
+ * <Accordion level={2}>
+ *     <AccordionItem heading="Shipping" open={open} onOpenChange={(e) => setOpen(e.detail.open)}>Ships in two days.</AccordionItem>
+ * </Accordion>
  */
 export const Accordion = createComponent({
     tagName: 'hmi-accordion',
     elementClass: HmiAccordion,
     react: React,
     displayName: 'Accordion',
-    events: {
-        onOpenChange: 'hmi-open-change' as EventName<
-            CustomEvent<AccordionOpenChangeDetail>
-        >,
-    },
 });

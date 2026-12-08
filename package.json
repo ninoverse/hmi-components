@@ -279,6 +279,10 @@
             "types": "./dist/elements/accordion/accordion.react.d.ts",
             "import": "./dist/react/accordion.js"
         },
+        "./react/accordion-item": {
+            "types": "./dist/elements/accordion-item/accordion-item.react.d.ts",
+            "import": "./dist/react/accordion-item.js"
+        },
         "./react/alert": {
             "types": "./dist/elements/alert/alert.react.d.ts",
             "import": "./dist/react/alert.js"
@@ -739,6 +743,10 @@
         "./wc/accordion": {
             "types": "./dist/elements/accordion/accordion.d.ts",
             "import": "./dist/wc/accordion.js"
+        },
+        "./wc/accordion-item": {
+            "types": "./dist/elements/accordion-item/accordion-item.d.ts",
+            "import": "./dist/wc/accordion-item.js"
         },
         "./wc/alert": {
             "types": "./dist/elements/alert/alert.d.ts",

@@ -53,11 +53,6 @@ const steps = [
     { value: 'b', label: 'B' },
     { value: 'c', label: 'C' },
 ];
-const sections = [
-    { title: 'A', body: 'a' },
-    { title: 'B', body: 'b' },
-    { title: 'C', body: 'c' },
-];
 const rows = [{ id: 'a', title: 'A' }, { id: 'b', title: 'B' }, { id: 'c' }];
 const nodes = [
     { value: 'a', label: 'A', children: [{ value: 'a1', label: 'A1' }] },
@@ -130,20 +125,14 @@ const cases: readonly Row[] = [
         },
     },
     {
-        name: 'hmi-accordion',
+        name: 'hmi-accordion-item',
         event: 'hmi-open-change',
-        template: html`<hmi-accordion .items=${sections}></hmi-accordion>`,
-        act: (el) => part(el, 'trigger', 1).click(),
-        read: (el) => (el as Host & { open: number[] }).open.join(),
-        detail: { open: [1] },
-        other: {
-            set: (el) => {
-                (el as Host & { open: number[] }).open = [2];
-            },
-            state: '2',
-        },
+        template: html`<hmi-accordion-item heading="A">a</hmi-accordion-item>`,
+        act: (el) => part(el, 'trigger').click(),
+        read: (el) => (el as Host & { open: boolean }).open,
+        detail: { open: true },
         program: (el) => {
-            (el as Host & { open: number[] }).open = [1];
+            (el as Host & { open: boolean }).open = true;
         },
     },
     {

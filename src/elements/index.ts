@@ -3,6 +3,7 @@
    bundled as dist/hmi-elements.iife.js. Keep the list alphabetical. */
 
 export * from './accordion/accordion.js';
+export * from './accordion-item/accordion-item.js';
 export * from './alert/alert.js';
 export * from './area-chart/area-chart.js';
 export * from './aspect-ratio/aspect-ratio.js';
