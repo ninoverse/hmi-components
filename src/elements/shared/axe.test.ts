@@ -10,7 +10,12 @@ import '../index.js';
    are decided, so a row asserts the state the review agreed. Colour contrast
    depends on the theme, which these tests don't load: themes.test.ts checks
    it in every look. */
-const cases: ReadonlyArray<{ name: string; template: TemplateResult }> = [
+/* `off` turns rules off for one row, each with the reason beside it. */
+const cases: ReadonlyArray<{
+    name: string;
+    template: TemplateResult;
+    off?: readonly string[];
+}> = [
     {
         name: 'hmi-alert',
         template: html`<hmi-alert variant="danger"
@@ -635,6 +640,31 @@ const cases: ReadonlyArray<{ name: string; template: TemplateResult }> = [
         ></div>`,
     },
     {
+        name: 'hmi-carousel, labelled with autoplay and named slides, and one without a label with images',
+        /* The scroller stays out of the Tab order, as the WAI-ARIA carousel
+           pattern has it: its buttons and dots reach every slide. Without
+           them it is a tab stop, which the next row checks. */
+        off: ['scrollable-region-focusable'],
+        template: html`<div
+            ><hmi-carousel label="Highlights" auto-play="5000"
+                ><hmi-carousel-item label="Throughput"
+                    ><p>Line 2 ran at 96% this week. <a href="#report">Report</a></p></hmi-carousel-item
+                ><hmi-carousel-item label="Downtime"><p>Two stops, 14 minutes.</p></hmi-carousel-item
+                ><hmi-carousel-item><p>Third</p></hmi-carousel-item></hmi-carousel
+            ><hmi-carousel no-loop
+                ><hmi-carousel-item><img alt="Line 1 at dawn" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" /></hmi-carousel-item
+                ><hmi-carousel-item><img alt="The control room" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" /></hmi-carousel-item
+            ></hmi-carousel
+        ></div>`,
+    },
+    {
+        name: 'hmi-carousel without arrows or dots: the scroller is a tab stop',
+        template: html`<hmi-carousel label="Plant photos" hide-arrows hide-dots
+            ><hmi-carousel-item><img alt="Line 1 at dawn" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" /></hmi-carousel-item
+            ><hmi-carousel-item><img alt="The control room" src="data:image/gif;base64,R0lGODlhAQABAAAAACw=" /></hmi-carousel-item
+        ></hmi-carousel>`,
+    },
+    {
         name: 'hmi-list with avatars, a labelled avatar, start and end slots, named by the host',
         template: html`<hmi-list
             aria-label="Team"
@@ -675,7 +705,7 @@ afterEach(() => {
 });
 
 describe('axe finds no violation', () => {
-    for (const { name, template } of cases) {
+    for (const { name, template, off = [] } of cases) {
         it(name, async () => {
             const host = document.createElement('main');
             document.body.append(host);
@@ -690,7 +720,12 @@ describe('axe finds no violation', () => {
             await el.updateComplete;
 
             const { violations } = await axe.run(host, {
-                rules: { 'color-contrast': { enabled: false } },
+                rules: Object.fromEntries(
+                    ['color-contrast', ...off].map((id) => [
+                        id,
+                        { enabled: false },
+                    ]),
+                ),
             });
             expect(
                 violations.map(

@@ -139,7 +139,9 @@ const cases: readonly Row[] = [
         name: 'hmi-carousel',
         event: 'hmi-index-change',
         template: html`<hmi-carousel
-            ><div>One</div><div>Two</div><div>Three</div></hmi-carousel
+            ><hmi-carousel-item>One</hmi-carousel-item
+            ><hmi-carousel-item>Two</hmi-carousel-item
+            ><hmi-carousel-item>Three</hmi-carousel-item></hmi-carousel
         >`,
         act: (el) => part(el, 'next').click(),
         read: (el) => (el as Host & { index: number }).index,

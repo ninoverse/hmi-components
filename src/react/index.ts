@@ -53,6 +53,7 @@ export {
     Carousel,
     type CarouselIndexChangeDetail,
 } from '../elements/carousel/carousel.react.js';
+export { CarouselItem } from '../elements/carousel-item/carousel-item.react.js';
 export { CartesianGrid } from '../elements/cartesian-grid/cartesian-grid.react.js';
 export {
     ChartTooltip,

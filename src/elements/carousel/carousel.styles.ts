@@ -1,76 +1,75 @@
 import { css } from 'lit';
 
-/* Carousel — a horizontal slideshow. The viewport clips a flex track holding
-   all the slides side by side; the track is translated by index * 100% to bring
-   the current slide into view. Arrows overlay the viewport edges and dots sit
-   below. Ported from src/components/styled/carousel.styled.css. */
+/* Carousel: a native scroller that snaps to one full-width slide at a time,
+   with a row of controls under it. The row comes first in the markup, so it
+   comes first in the Tab order, and \`order\` draws it under the slides. The
+   scroller paints nothing: slides bring their own background and take the
+   page's or the card's text colour. Arrows and dots read the panel tokens, so
+   they follow an ink or accent card. */
 export const styles = css`
     :host {
         display: block;
     }
 
     .base {
-        position: relative;
         display: flex;
         flex-direction: column;
-        gap: var(--space-6);
+        gap: var(--space-4);
     }
 
     .viewport {
-        position: relative;
-        overflow: hidden;
+        display: flex;
+        overflow-x: auto;
+        overflow-y: hidden;
+        scroll-snap-type: x mandatory;
+        overscroll-behavior-x: contain;
+        scrollbar-width: none;
         border-radius: var(--corner-large);
-        background: var(--surface-container-highest);
     }
 
-    .track {
+    .viewport::-webkit-scrollbar {
+        display: none;
+    }
+
+    ::slotted(:not(hmi-carousel-item)) {
+        display: none;
+    }
+
+    .controls {
+        order: 1;
         display: flex;
-        transition: transform var(--duration-medium-2) var(--easing-emphasized);
+        align-items: center;
+        justify-content: center;
+        gap: var(--space-2);
     }
 
-    ::slotted(*) {
-        flex: 0 0 100%;
-        min-width: 0;
-        box-sizing: border-box;
-        display: block;
-        width: 100%;
-    }
-
-    .arrow {
-        position: absolute;
-        top: 50%;
-        transform: translateY(-50%);
-        display: flex;
+    .arrow,
+    .rotation {
+        display: inline-flex;
+        flex: none;
         align-items: center;
         justify-content: center;
         width: calc(var(--_base) * 5);
         height: calc(var(--_base) * 5);
         margin: 0;
         padding: 0;
-        background: var(--surface);
-        color: var(--on-surface);
-        border: calc(var(--_base) * 0.125) solid var(--outline-variant);
+        background: transparent;
+        color: var(--on-panel, var(--on-surface));
+        border: calc(var(--_base) * 0.125) solid
+            var(--on-panel-outline, var(--outline-variant));
         border-radius: var(--corner-full);
-        box-shadow: var(--elevation-2);
         cursor: pointer;
-        transition:
-            background var(--duration-short-2) var(--easing-standard),
-            opacity var(--duration-short-2) var(--easing-standard),
-            box-shadow var(--duration-short-2) var(--easing-standard);
+        transition: background var(--duration-short-2) var(--easing-standard);
     }
 
-    .arrow:hover:not(:disabled) {
-        background: var(--surface-container-high);
-    }
-
-    .arrow:focus-visible {
-        outline: none;
-        box-shadow: 0 0 0 calc(var(--_base) * 0.375) var(--ring);
+    .arrow:hover:not(:disabled),
+    .rotation:hover {
+        background: color-mix(in srgb, currentColor 8%, transparent);
     }
 
     .arrow:disabled {
-        opacity: 0;
-        pointer-events: none;
+        opacity: 0.38;
+        cursor: default;
     }
 
     .arrow svg {
@@ -78,46 +77,75 @@ export const styles = css`
         height: calc(var(--_base) * 2.25);
     }
 
-    .prev {
-        left: calc(var(--_base) * 1.5);
+    .rotation svg {
+        width: calc(var(--_base) * 1.75);
+        height: calc(var(--_base) * 1.75);
     }
 
-    .next {
-        right: calc(var(--_base) * 1.5);
+    /* The chevrons point the way the row runs. */
+    :host(:dir(rtl)) .arrow svg {
+        transform: scaleX(-1);
     }
 
     .dots {
         display: flex;
+        flex-wrap: wrap;
         justify-content: center;
-        gap: var(--space-4);
+        min-width: 0;
     }
 
+    /* A 24px target around a small mark. */
     .dot {
-        width: calc(var(--_base) * 1.25);
-        height: calc(var(--_base) * 1.25);
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: calc(var(--_base) * 3);
+        height: calc(var(--_base) * 3);
         margin: 0;
         padding: 0;
-        background: var(--outline-variant);
+        background: none;
         border: 0;
         border-radius: var(--corner-full);
         cursor: pointer;
+    }
+
+    .dot::before {
+        content: '';
+        display: block;
+        width: calc(var(--_base) * 1.25);
+        height: calc(var(--_base) * 1.25);
+        border-radius: var(--corner-full);
+        background: var(--on-panel-outline, var(--outline));
         transition:
             background var(--duration-short-2) var(--easing-standard),
             width var(--duration-short-2) var(--easing-standard);
     }
 
-    .dot[data-active='true'] {
+    .dot[aria-current='true']::before {
         width: calc(var(--_base) * 3);
-        background: var(--primary);
+        background: var(--on-panel-fill, var(--primary));
     }
 
-    .dot:focus-visible {
-        outline: none;
-        box-shadow: 0 0 0 calc(var(--_base) * 0.375) var(--ring);
+    @media (forced-colors: active) {
+        .dot::before {
+            forced-color-adjust: none;
+            background: ButtonText;
+        }
+
+        .dot[aria-current='true']::before {
+            background: Highlight;
+        }
+
+        .arrow:disabled {
+            color: GrayText;
+            border-color: GrayText;
+        }
     }
 
     @media (prefers-reduced-motion: reduce) {
-        .track {
+        .arrow,
+        .rotation,
+        .dot::before {
             transition: none;
         }
     }

@@ -343,6 +343,10 @@
             "types": "./dist/elements/carousel/carousel.react.d.ts",
             "import": "./dist/react/carousel.js"
         },
+        "./react/carousel-item": {
+            "types": "./dist/elements/carousel-item/carousel-item.react.d.ts",
+            "import": "./dist/react/carousel-item.js"
+        },
         "./react/cartesian-grid": {
             "types": "./dist/elements/cartesian-grid/cartesian-grid.react.d.ts",
             "import": "./dist/react/cartesian-grid.js"
@@ -807,6 +811,10 @@
         "./wc/carousel": {
             "types": "./dist/elements/carousel/carousel.d.ts",
             "import": "./dist/wc/carousel.js"
+        },
+        "./wc/carousel-item": {
+            "types": "./dist/elements/carousel-item/carousel-item.d.ts",
+            "import": "./dist/wc/carousel-item.js"
         },
         "./wc/cartesian-grid": {
             "types": "./dist/elements/cartesian-grid/cartesian-grid.d.ts",
