@@ -1,10 +1,13 @@
 import { css } from 'lit';
 
 /* List — a vertical stack of rows inside one surface card. Each row has a
-   bottom divider (except the last) and an optional drag handle. A dragged row
-   fades; the drop target gets a primary-tinted highlight. The divider style is
-   the --list-divider-style token (dashed in the journal structure). Ported from
-   src/components/styled/list.styled.css. */
+   bottom divider (except the last) and, when reorderable, a handle: a menu
+   button that also drags its row. A dragged row lifts and follows the pointer
+   (--_drag-y, set on the row), and a line in --primary marks where it will
+   land: at the top of the row it goes before, or at the bottom of the list.
+   Rows don't react to hover: only the handle does. The trailing content moves
+   under the text when both don't fit on one line. The divider style is the
+   --list-divider-style token (dashed in the journal structure). */
 export const styles = css`
     :host {
         display: block;
@@ -25,49 +28,77 @@ export const styles = css`
         overflow: hidden;
     }
 
+    .base[hidden] {
+        display: none;
+    }
+
     .item {
+        position: relative;
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
-        gap: var(--space-6);
+        gap: var(--space-3) var(--space-6);
         padding: var(--space-6) var(--space-8);
         border-bottom: calc(var(--_base) * 0.125)
             var(--list-divider-style, solid) var(--outline-variant);
-        transition:
-            background var(--duration-short-3) var(--easing-standard),
-            opacity var(--duration-short-3) var(--easing-standard);
+        transition: opacity var(--duration-short-3) var(--easing-standard);
     }
 
     .item:last-child {
         border-bottom: 0;
     }
 
-    .item:hover {
-        background: var(--surface-container);
-    }
-
-    .item[draggable='true'] {
-        cursor: grab;
-    }
-
     .item[data-dragging='true'] {
-        opacity: 0.4;
-        cursor: grabbing;
+        z-index: 1;
+        translate: 0 var(--_drag-y, 0);
+        background: var(--surface-container-highest);
+        box-shadow: var(--elevation-2);
+        transition: none;
     }
 
-    .item[data-drag-over='true'] {
-        background: var(--primary-container);
+    /* Where the dragged row will land. */
+    .item[data-drop='before']::before,
+    .base[data-drop-end='true'] > .item:last-child::after {
+        content: '';
+        position: absolute;
+        inset-inline: 0;
+        height: calc(var(--_base) * 0.375);
+        z-index: 2;
+        background: var(--primary);
+        pointer-events: none;
+    }
+
+    .item[data-drop='before']::before {
+        top: calc(var(--_base) * -0.25);
+    }
+
+    .base[data-drop-end='true'] > .item:last-child::after {
+        bottom: 0;
     }
 
     .handle {
         display: inline-flex;
+        align-items: center;
+        justify-content: center;
         flex: none;
+        min-width: calc(var(--_base) * 3);
+        min-height: calc(var(--_base) * 3);
         margin: 0;
         padding: var(--space-2);
         border: 0;
         background: none;
-        color: var(--ref-neutral-60);
+        color: var(--on-surface-variant);
         border-radius: var(--corner-extra-small);
-        cursor: inherit;
+        cursor: grab;
+        touch-action: none;
+    }
+
+    .handle:hover {
+        background: color-mix(in oklab, transparent, var(--on-surface) 8%);
+    }
+
+    .item[data-dragging='true'] .handle {
+        cursor: grabbing;
     }
 
     .handle svg {
@@ -75,14 +106,21 @@ export const styles = css`
         height: calc(var(--_base) * 2);
     }
 
+    .start {
+        display: inline-flex;
+        align-items: center;
+        flex: none;
+    }
+
     .main {
-        flex: 1;
+        flex: 1 1 calc(var(--_base) * 16);
         min-width: 0;
     }
 
     .title,
     .subtitle {
         margin: 0;
+        overflow-wrap: anywhere;
     }
 
     .title {
@@ -101,17 +139,47 @@ export const styles = css`
         line-height: 1.3;
     }
 
-    .right {
+    /* Under the text when both don't fit, still at the row's end. */
+    .end {
         display: inline-flex;
+        flex-wrap: wrap;
         align-items: center;
+        justify-content: flex-end;
         gap: var(--space-3);
-        flex: none;
+        flex: 0 1 auto;
+        min-width: 0;
+        margin-inline-start: auto;
+        font-family: var(--font-default);
+        font-size: calc(var(--_base) * 1.5);
+        line-height: 1.3;
         color: var(--on-surface-variant);
+        overflow-wrap: anywhere;
+        text-align: end;
     }
 
+    .start[hidden],
     .title[hidden],
     .subtitle[hidden],
-    .right[hidden] {
+    .end[hidden] {
         display: none;
+    }
+
+    @media (forced-colors: active) {
+        .item[data-dragging='true'] {
+            outline: calc(var(--_base) * 0.25) solid Highlight;
+            outline-offset: calc(var(--_base) * -0.25);
+        }
+
+        .item[data-drop='before']::before,
+        .base[data-drop-end='true'] > .item:last-child::after {
+            forced-color-adjust: none;
+            background: Highlight;
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .item {
+            transition: none;
+        }
     }
 `;

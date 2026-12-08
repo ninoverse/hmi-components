@@ -379,7 +379,7 @@ const row = (message: Message): ListItem => ({
     avatar: message.from,
     title: message.subject,
     subtitle: message.from,
-    right: message.time,
+    end: message.time,
 });
 
 const rowSlots = (message: Message) => html`
@@ -396,7 +396,7 @@ const rowSlots = (message: Message) => html`
             · ${preview(message)}</span
         ></span
     >
-    <span slot="right-${message.id}" class="inbox-meta">
+    <span slot="end-${message.id}" class="inbox-meta">
         ${message.flagged ? icon('flagged', { label: 'Flagged' }) : nothing}
         ${message.attachment ? icon('clip', { label: 'Attachment' }) : nothing}
         ${
@@ -700,11 +700,12 @@ function page(): TemplateResult {
                     >This shift</hmi-heading
                 >
                 <hmi-text size="small" tone="muted"
-                    >Your plan, in order. Drag a row by its handle, or focus
-                    the handle and press Alt with the arrow keys.</hmi-text
+                    >Your plan, in order. Drag a row by its handle, or open
+                    the handle's menu to move it.</hmi-text
                 >
                 <hmi-list
                     reorderable
+                    aria-label="This shift"
                     .items=${state.priorities}
                     @hmi-reorder=${(event: CustomEvent<ListReorderDetail>) => {
                         state.priorities = event.detail.items;

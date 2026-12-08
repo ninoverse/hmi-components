@@ -173,7 +173,7 @@ const cases: ReadonlyArray<{
     },
     {
         name: 'hmi-list',
-        template: html`<hmi-list></hmi-list>`,
+        template: html`<hmi-list .items=${[{ id: 1, title: 'One' }]}></hmi-list>`,
         node: (el) => el.shadowRoot?.querySelector('.base'),
         ltr: LEAF,
     },

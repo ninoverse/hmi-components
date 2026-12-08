@@ -15715,7 +15715,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Vertical list of rows in one card: an optional avatar, a title and subtitle,\nand trailing content. With `reorderable`, rows drag to a new place, and a\nhandle moves them with Alt+ArrowUp and Alt+ArrowDown.\n\nA row's `title`, `subtitle` and `right` are text. For richer content, slot an\nelement named `title-<id>`, `subtitle-<id>` or `right-<id>` (the item's `id`),\nwhich replaces that text. A slot named `item-<id>` replaces the whole row.\n\nThe element owns the order: a drop or a key sets `items` to a new array in the\nnew order (the old array is not changed) and fires the cancelable\n`hmi-reorder`. Cancel the event, or set `items` back from the listener, to\nkeep the old order.",
+          "description": "Vertical list of rows in one card: an optional avatar, a title and subtitle,\nand content at the row's end. With `reorderable`, each row has a handle that\nmoves it.\n\nA row's `title`, `subtitle` and `end` are text. For richer content, slot an\nelement named `title-<id>`, `subtitle-<id>` or `end-<id>` (the item's `id`),\nwhich replaces that text; `start-<id>` puts an icon, an image or a control\nbefore the text. A slot named `item-<id>` replaces the whole row. Ids must be\nunique: a repeated one is reported in the console.\n\nThe avatar is read by its name unless the row's `title` or `subtitle` already\nsays it; `{ name, src, label }` gives it a photo and the words screen readers\nhear instead, `label: ''` hiding it from them.\n\n**Reordering.** The handle is a menu button: Move up, Move down, Move to top\nand Move to bottom, each where it applies. Alt+ArrowUp, Alt+ArrowDown,\nAlt+Home and Alt+End on the handle do the same directly. A pointer, mouse,\npen or touch, drags the row by its handle; a line shows where it will land,\nand Escape cancels the drag. Each move is announced, and focus stays on the\nmoved row's handle. The words are properties: `reorder-label`, `moved-label`\nand the four `move-*-label`s.\n\nThe element owns the order: a move sets `items` to a new array in the new\norder (the old array is not changed) and fires the cancelable `hmi-reorder`.\nCancel the event, or set `items` back from the listener, to keep the old\norder.\n\nThe host's `aria-label`, `aria-labelledby`, `aria-describedby` and\n`aria-description` name and describe the list. For a bulleted or numbered\nlist in running text, use a native `<ul>` or `<ol>`.",
           "name": "HmiList",
           "cssParts": [
             {
@@ -15729,6 +15729,10 @@
             {
               "description": "A row's reorder handle, present only when `reorderable`.",
               "name": "handle"
+            },
+            {
+              "description": "A row's content before the text.",
+              "name": "start"
             },
             {
               "description": "A row's `<hmi-avatar>`.",
@@ -15747,18 +15751,18 @@
               "name": "subtitle"
             },
             {
-              "description": "A row's trailing content.",
-              "name": "right"
-            },
-            {
-              "description": "The live region that announces a keyboard move.",
-              "name": "status"
+              "description": "A row's content at its end.",
+              "name": "end"
             }
           ],
           "slots": [
             {
-              "description": "The whole row for the item with that id, replacing the avatar, text and trailing content.",
+              "description": "The whole row for the item with that id, replacing the avatar, text and end content.",
               "name": "item-<id>"
+            },
+            {
+              "description": "Content before the text for the item with that id, such as an icon, an image or a checkbox.",
+              "name": "start-<id>"
             },
             {
               "description": "Rich title for the item with that id.",
@@ -15769,8 +15773,8 @@
               "name": "subtitle-<id>"
             },
             {
-              "description": "Rich trailing content for the item with that id.",
-              "name": "right-<id>"
+              "description": "Rich content at the end of the row for the item with that id.",
+              "name": "end-<id>"
             }
           ],
           "members": [
@@ -15790,9 +15794,69 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Let rows be reordered by dragging or with the keyboard.",
+              "description": "Let rows be reordered with a handle: its menu, its keys or a drag.",
               "attribute": "reorderable",
               "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "reorderLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Reorder {title}'",
+              "description": "Accessible name of each handle; `{title}` is the row's title.",
+              "attribute": "reorder-label"
+            },
+            {
+              "kind": "field",
+              "name": "movedLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'{title} moved to position {position} of {count}'",
+              "description": "What a screen reader hears after a move; `{title}`, `{position}` and `{count}` are replaced.",
+              "attribute": "moved-label"
+            },
+            {
+              "kind": "field",
+              "name": "moveUpLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Move up'",
+              "description": "The handle menu's item that moves the row up one place.",
+              "attribute": "move-up-label"
+            },
+            {
+              "kind": "field",
+              "name": "moveDownLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Move down'",
+              "description": "The handle menu's item that moves the row down one place.",
+              "attribute": "move-down-label"
+            },
+            {
+              "kind": "field",
+              "name": "moveFirstLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Move to top'",
+              "description": "The handle menu's item that moves the row to the top.",
+              "attribute": "move-first-label"
+            },
+            {
+              "kind": "field",
+              "name": "moveLastLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Move to bottom'",
+              "description": "The handle menu's item that moves the row to the bottom.",
+              "attribute": "move-last-label"
             },
             {
               "kind": "field",
@@ -15805,12 +15869,23 @@
             },
             {
               "kind": "field",
-              "name": "overIndex",
+              "name": "dragY",
+              "type": {
+                "text": "number"
+              },
+              "privacy": "private",
+              "default": "0",
+              "description": "How far the dragged row has moved, in px."
+            },
+            {
+              "kind": "field",
+              "name": "dropGap",
               "type": {
                 "text": "number | null"
               },
               "privacy": "private",
-              "default": "null"
+              "default": "null",
+              "description": "The gap the dragged row would land in: before row n, or after the last."
             },
             {
               "kind": "field",
@@ -15823,12 +15898,57 @@
             },
             {
               "kind": "field",
+              "name": "menuId",
+              "type": {
+                "text": "ListItem['id'] | null"
+              },
+              "privacy": "private",
+              "default": "null",
+              "description": "The id of the row whose handle menu is open."
+            },
+            {
+              "kind": "field",
+              "name": "filled",
+              "type": {
+                "text": "ReadonlySet<string>"
+              },
+              "privacy": "private",
+              "default": "new Set()",
+              "description": "The names of the row slots that hold content."
+            },
+            {
+              "kind": "field",
+              "name": "#aria",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new HostAriaController(this, () => this.renderRoot.querySelector('[part~=\"base\"]'), )"
+            },
+            {
+              "kind": "field",
               "name": "#focusId",
               "privacy": "private",
               "type": {
                 "text": "ListItem['id'] | null"
               },
               "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "#press",
+              "privacy": "private",
+              "type": {
+                "text": "Press | null"
+              },
+              "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "#swallowClick",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false"
             },
             {
               "kind": "method",
@@ -15856,75 +15976,320 @@
             },
             {
               "kind": "method",
-              "name": "#onDragStart",
+              "name": "#move",
               "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
               "parameters": [
                 {
-                  "name": "event",
+                  "name": "from",
                   "type": {
-                    "text": "DragEvent"
+                    "text": "number"
                   }
                 },
+                {
+                  "name": "to",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "Moves a row, keeps focus on its handle, and says where it went."
+            },
+            {
+              "kind": "method",
+              "name": "#target",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "number"
+                }
+              },
+              "parameters": [
                 {
                   "name": "index",
                   "type": {
                     "text": "number"
+                  }
+                },
+                {
+                  "name": "where",
+                  "type": {
+                    "text": "Move"
                   }
                 }
               ]
             },
             {
               "kind": "method",
-              "name": "#onDragOver",
+              "name": "#rowName",
               "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "item",
+                  "type": {
+                    "text": "ListItem"
+                  }
+                }
+              ],
+              "description": "The row's words for the announcement and its menu: its title as it reads."
+            },
+            {
+              "kind": "method",
+              "name": "#onSlotChange",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
               "parameters": [
                 {
                   "name": "event",
                   "type": {
-                    "text": "DragEvent"
-                  }
-                },
-                {
-                  "name": "index",
-                  "type": {
-                    "text": "number"
+                    "text": "Event"
                   }
                 }
               ]
             },
             {
               "kind": "method",
-              "name": "#onDrop",
+              "name": "#has",
               "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
               "parameters": [
                 {
-                  "name": "event",
+                  "name": "item",
                   "type": {
-                    "text": "DragEvent"
+                    "text": "ListItem"
                   }
                 },
                 {
-                  "name": "index",
+                  "name": "field",
                   "type": {
-                    "text": "number"
+                    "text": "'title' | 'subtitle' | 'end'"
                   }
                 }
               ]
-            },
-            {
-              "kind": "method",
-              "name": "#onDragEnd",
-              "privacy": "private"
             },
             {
               "kind": "method",
               "name": "#onHandleKeydown",
               "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
               "parameters": [
                 {
                   "name": "event",
                   "type": {
                     "text": "KeyboardEvent"
+                  }
+                },
+                {
+                  "name": "index",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#onMenuPick",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "index",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "where",
+                  "type": {
+                    "text": "Move"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#onMenuOpenChange",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "Promise<void>"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "CustomEvent<PopoverOpenChangeDetail>"
+                  }
+                },
+                {
+                  "name": "item",
+                  "type": {
+                    "text": "ListItem"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#onMenuKeydown",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "KeyboardEvent"
+                  }
+                },
+                {
+                  "name": "row",
+                  "type": {
+                    "text": "Element | null"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#onPointerDown",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "PointerEvent"
+                  }
+                },
+                {
+                  "name": "index",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#onPointerMove",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "PointerEvent"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#onPointerUp",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "PointerEvent"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#endDrag",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#onClickCapture",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "Event"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#renderAvatar",
+              "privacy": "private",
+              "parameters": [
+                {
+                  "name": "item",
+                  "type": {
+                    "text": "ListItem"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#renderHandle",
+              "privacy": "private",
+              "parameters": [
+                {
+                  "name": "item",
+                  "type": {
+                    "text": "ListItem"
                   }
                 },
                 {
@@ -15951,6 +16316,12 @@
                   "type": {
                     "text": "number"
                   }
+                },
+                {
+                  "name": "drop",
+                  "type": {
+                    "text": "'before' | undefined"
+                  }
                 }
               ]
             }
@@ -15960,7 +16331,7 @@
               "type": {
                 "text": "CustomEvent<ListReorderDetail>"
               },
-              "description": "A row was dropped, or moved with the keyboard, to a new place, and `items` already holds the new order. Cancelable: `preventDefault()` puts the old order back. `detail.items` is the new order.",
+              "description": "A row was moved, with its handle's menu, its keys or a drag, and `items` already holds the new order. Cancelable: `preventDefault()` puts the old order back. `detail.items` is the new order.",
               "name": "hmi-reorder"
             }
           ],
@@ -15971,8 +16342,62 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Let rows be reordered by dragging or with the keyboard.",
+              "description": "Let rows be reordered with a handle: its menu, its keys or a drag.",
               "fieldName": "reorderable"
+            },
+            {
+              "name": "reorder-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Reorder {title}'",
+              "description": "Accessible name of each handle; `{title}` is the row's title.",
+              "fieldName": "reorderLabel"
+            },
+            {
+              "name": "moved-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'{title} moved to position {position} of {count}'",
+              "description": "What a screen reader hears after a move; `{title}`, `{position}` and `{count}` are replaced.",
+              "fieldName": "movedLabel"
+            },
+            {
+              "name": "move-up-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Move up'",
+              "description": "The handle menu's item that moves the row up one place.",
+              "fieldName": "moveUpLabel"
+            },
+            {
+              "name": "move-down-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Move down'",
+              "description": "The handle menu's item that moves the row down one place.",
+              "fieldName": "moveDownLabel"
+            },
+            {
+              "name": "move-first-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Move to top'",
+              "description": "The handle menu's item that moves the row to the top.",
+              "fieldName": "moveFirstLabel"
+            },
+            {
+              "name": "move-last-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Move to bottom'",
+              "description": "The handle menu's item that moves the row to the bottom.",
+              "fieldName": "moveLastLabel"
             }
           ],
           "superclass": {

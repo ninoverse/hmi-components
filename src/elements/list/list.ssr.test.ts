@@ -15,7 +15,7 @@ it('renders declarative shadow DOM with the rows on the server', async () => {
                         id: 1,
                         title: 'Inbox',
                         subtitle: '12 unread',
-                        right: 'Live',
+                        end: 'Live',
                     },
                     { id: 2, title: 'Drafts', avatar: 'Ada Lovelace' },
                 ]}
