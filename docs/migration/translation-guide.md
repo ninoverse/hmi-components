@@ -179,7 +179,7 @@ usually a string (`title`, `label`); use it as the slot's fallback content.
 
 ## 4. Array items → strings + per-item slots
 
-Applies to: accordion `items[].title/body`, breadcrumbs `items[].label`,
+Applies to: breadcrumbs `items[].label`,
 chart-tooltip `items[].label/value`, legend `items[].label`, list
 `items[].title/subtitle/right`, menu items, navbar `links[].label`, radio-group
 `options[].label`, segmented-control `options[].label/icon`, select
@@ -187,6 +187,10 @@ chart-tooltip `items[].label/value`, legend `items[].label`, list
 `steps[].label/description`, table `columns[].label`, tabs `options[].label/icon`,
 timeline `items[].title/description/time/icon`, tree `nodes[].label/icon`,
 command-palette `commands[].icon/shortcut`.
+
+Accordion is the exception: its sections are `hmi-accordion-item` children,
+each with its own `open`, since a section's heading and body are the page's own
+markup, and its open state belongs to the section, not to a position.
 
 Rule (R6): the field becomes `string`; icons become a string key into the
 library icon map; each rendered item exposes a slot keyed by the item's
@@ -285,7 +289,7 @@ Wrapper prop = `on` + PascalCase of the event minus `hmi-`.
 | pagination | `onChange(page)` | `hmi-change` (cancelable: `preventDefault()` keeps the old page) | `{ value: number }` |
 | multi-input | `onComplete(string)` | `hmi-complete` | `{ value: string }` |
 | search-input | none in v5 (new) | `hmi-search` (Enter, changed or not, and clearing) | `{ value: string }` |
-| accordion | `onOpenChange(number[])` | `hmi-open-change` (cancelable: `preventDefault()` keeps the sections as they were) | `{ open: number[] }` |
+| accordion | `onOpenChange(number[])` | `hmi-open-change` from each `hmi-accordion-item` (cancelable when the user toggled it: `preventDefault()` keeps it as it was; a section closed because another opened fires it too, not cancelable) | `{ open: boolean }` |
 | popover, hover-card, tooltip, context-menu | `onOpenChange(boolean)` | `hmi-open-change` | `{ open: boolean }` |
 | modal, drawer, command-palette | `onClose()` (command-palette: `onOpenChange(false)`) | `hmi-close` (cancelable; the dialog is controlled and stays open until `open` is set to false) | `{ reason: 'escape' \| 'backdrop' }` (command-palette also `'select'`, after a command is chosen) |
 | chip | `onClose()` / `onSelect()` | `hmi-dismiss` (cancelable, as banner's and toast's: the element hides itself unless cancelled; `hmi-close` is a dialog asking to close) / `hmi-select` (cancelable) | `{}` / `{ selected: boolean }` |
@@ -406,7 +410,7 @@ cancelable:
 ```
 
 This is the shape of `hmi-pagination`, `hmi-tabs`, `hmi-stepper`, `hmi-list`
-(`hmi-reorder`), `hmi-accordion` (`hmi-open-change`), `hmi-carousel`
+(`hmi-reorder`), `hmi-accordion-item` (`hmi-open-change`), `hmi-carousel`
 (`hmi-index-change`), `hmi-tree` (`hmi-select`, `hmi-expanded-change`) and
 `hmi-table` (`hmi-sort`). A consumer that wants to veto a change calls
 `event.preventDefault()`, or sets the property back from the listener. React

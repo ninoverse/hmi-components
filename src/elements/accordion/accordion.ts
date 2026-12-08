@@ -1,143 +1,102 @@
 import { html, LitElement, type PropertyValues } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
+import '../accordion-item/accordion-item.js';
+import type {
+    AccordionLevel,
+    HmiAccordionItem,
+} from '../accordion-item/accordion-item.js';
 import { baseStyles } from '../shared/base.styles.js';
-import { emit } from '../shared/events.js';
 import { styles } from './accordion.styles.js';
 
-/** One section of an accordion. */
-export interface AccordionItem {
-    /** The header text: plain text, or the fallback of the `title-<index>` slot. */
-    title: string;
-    /** The panel text: plain text, or the fallback of the `body-<index>` slot. */
-    body: string;
-    /** The trigger cannot be toggled. @default false */
-    disabled?: boolean;
-}
-
-/** Detail of `hmi-open-change`: the indices of the open sections, sorted. */
-export interface AccordionOpenChangeDetail {
-    open: number[];
-}
+export type {
+    AccordionItemOpenChangeDetail,
+    AccordionLevel,
+} from '../accordion-item/accordion-item.js';
 
 /**
- * Vertically stacked, collapsible sections. Each trigger is a button with
- * `aria-expanded`, and each panel is a region labelled by its trigger. The
- * panel of a closed section is `inert`: its content cannot take focus and is
- * skipped by assistive technology.
+ * Vertically stacked, collapsible sections: a group of `hmi-accordion-item`
+ * children. Each item is a heading holding a button with `aria-expanded`, and a
+ * panel with the item's own content, which find in page still reaches while it
+ * is closed.
  *
- * `hmi-open-change` fires with `{ open }`, the sorted indices of the open
- * sections, when the user toggles one. The event has its own name because a
- * control inside a panel fires `hmi-change`, which also bubbles through the
- * accordion. The element owns `open`: to veto a toggle, cancel the event or set
- * `open` back from the listener. Without `multiple`, opening a section closes
- * the others.
+ * Without `multiple`, one section is open at a time: opening one, by the user
+ * or from code, closes the others. When the markup opens several, or
+ * `multiple` is turned off, only the first of them stays open. A section the
+ * user's opening closes fires `hmi-open-change` with `{ open: false }`.
  *
- * A section's `title` and `body` are text. For richer content, slot an element
- * named `title-<index>` or `body-<index>` (the item's position, from 0), which
- * replaces that text.
+ * `level` is the heading level of every item that has no `level` attribute of
+ * its own, 3 by default. The accordion sets it once it runs in the browser: on
+ * a page rendered on the server, set `level` on each item too.
+ *
+ * Each item fires `hmi-open-change` with `{ open }` when the user toggles it,
+ * and the event bubbles, so a listener on the accordion hears every section:
+ * `event.target` is the item.
  *
  * @tag hmi-accordion
- * @slot title-<index> - Rich title for the section at that position.
- * @slot body-<index> - Rich body for the section at that position.
- * @fires {CustomEvent<AccordionOpenChangeDetail>} hmi-open-change - The user toggled a section, and `open` already holds the result. Cancelable: `preventDefault()` puts the old `open` back.
+ * @slot - The sections: `hmi-accordion-item` elements.
  * @csspart base - The stack of sections.
- * @csspart item - One section.
- * @csspart trigger - A section's header button.
- * @csspart title - A section's title.
- * @csspart chevron - A section's chevron.
- * @csspart panel - A section's panel.
- * @csspart body - A section's body.
  *
  * @example
- * <hmi-accordion multiple default-open="[0]"></hmi-accordion>
+ * <hmi-accordion>
+ *   <hmi-accordion-item heading="Shipping" open>Ships in two days.</hmi-accordion-item>
+ *   <hmi-accordion-item heading="Returns">Free for 30 days.</hmi-accordion-item>
+ * </hmi-accordion>
  */
 @customElement('hmi-accordion')
 export class HmiAccordion extends LitElement {
     static override styles = [baseStyles, styles];
 
-    /** The sections. Set it as a property; a JSON attribute is accepted. @default [] */
-    @property({ type: Array }) accessor items: AccordionItem[] = [];
+    /** Let several sections be open at once. @default false */
+    @property({ type: Boolean, reflect: true }) accessor multiple = false;
 
-    /** Allow several sections to be open at once. @default false */
-    @property({ type: Boolean }) accessor multiple = false;
+    /** The heading level, 2 to 6, of every item without a `level` attribute; any other value is 3. @default 3 */
+    @property({ type: Number }) accessor level: AccordionLevel = 3;
 
-    /** The indices of the open sections. Seeded from `default-open` when empty at first render. @default [] */
-    @property({ type: Array }) accessor open: number[] = [];
-
-    /** Indices open at first render, when `open` is not set. */
-    @property({ type: Array, attribute: 'default-open' }) accessor defaultOpen:
-        | number[]
-        | undefined;
-
-    override willUpdate(changed: PropertyValues<this>): void {
-        if (
-            !this.hasUpdated &&
-            this.open.length === 0 &&
-            this.defaultOpen !== undefined
-        ) {
-            this.open = [...this.defaultOpen];
-        }
-        super.willUpdate(changed);
+    get #items(): HmiAccordionItem[] {
+        return Array.from(this.children).filter(
+            (el): el is HmiAccordionItem =>
+                el.localName === 'hmi-accordion-item',
+        );
     }
 
-    #toggle(index: number): void {
-        const next = new Set(this.multiple ? this.open : []);
-        if (this.open.includes(index)) next.delete(index);
-        else next.add(index);
-        const previous = this.open;
-        const open = Array.from(next).sort((a, b) => a - b);
-        this.open = open;
-        const proceed = emit<AccordionOpenChangeDetail>(
-            this,
-            'hmi-open-change',
-            { open },
-            { cancelable: true },
-        );
-        // A listener that cancels puts the old sections back, unless it has set
-        // `open` itself.
-        if (!proceed && this.open === open) this.open = previous;
+    /** An item became open: without `multiple`, the others close. @internal */
+    itemOpened(item: HmiAccordionItem, byUser: boolean): void {
+        if (this.multiple) return;
+        for (const other of this.#items) {
+            if (other === item || !other.open) continue;
+            if (byUser) other.closeForSibling();
+            else other.open = false;
+        }
+    }
+
+    #sync = (): void => {
+        const items = this.#items;
+        for (const item of items) {
+            if (!item.hasAttribute('level')) item.level = this.level;
+        }
+        if (!this.multiple) {
+            const [, ...rest] = items.filter((item) => item.open);
+            for (const item of rest) item.open = false;
+        }
+    };
+
+    /* A hydrated root fires no slotchange for the content the server sent. */
+    protected override firstUpdated(): void {
+        this.#sync();
+    }
+
+    protected override updated(changed: PropertyValues<this>): void {
+        if (
+            this.hasUpdated &&
+            (changed.has('level') || changed.has('multiple'))
+        ) {
+            this.#sync();
+        }
     }
 
     override render() {
         return html`<div part="base" class="base">
-            ${this.items.map((item, index) => {
-                const isOpen = this.open.includes(index);
-                return html`<div part="item" class="item">
-                    <button
-                        part="trigger"
-                        class="trigger"
-                        type="button"
-                        id=${`h-${index}`}
-                        aria-expanded=${isOpen ? 'true' : 'false'}
-                        aria-controls=${`p-${index}`}
-                        ?disabled=${item.disabled}
-                        @click=${() => this.#toggle(index)}
-                    >
-                        <span part="title" class="title"
-                            ><slot name=${`title-${index}`}>${item.title}</slot></span
-                        >
-                        <span part="chevron" class="chevron" aria-hidden="true">
-                            <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-                                <path d="M4 6l4 4 4-4" />
-                            </svg>
-                        </span>
-                    </button>
-                    <section
-                        part="panel"
-                        class="panel"
-                        id=${`p-${index}`}
-                        aria-labelledby=${`h-${index}`}
-                        data-open=${isOpen ? 'true' : 'false'}
-                        ?inert=${!isOpen}
-                    >
-                        <div class="panel-inner">
-                            <div part="body" class="body"
-                                ><slot name=${`body-${index}`}>${item.body}</slot></div
-                            >
-                        </div>
-                    </section>
-                </div>`;
-            })}
+            <slot @slotchange=${this.#sync}></slot>
         </div>`;
     }
 }

@@ -52,6 +52,14 @@ export default defineConfig({
                     dirname,
                     'src/elements/accordion/accordion.react.ts',
                 ),
+                'wc/accordion-item': resolve(
+                    dirname,
+                    'src/elements/accordion-item/accordion-item.ts',
+                ),
+                'react/accordion-item': resolve(
+                    dirname,
+                    'src/elements/accordion-item/accordion-item.react.ts',
+                ),
                 'wc/alert': resolve(dirname, 'src/elements/alert/alert.ts'),
                 'react/alert': resolve(
                     dirname,

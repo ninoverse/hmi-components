@@ -4,91 +4,120 @@
   "modules": [
     {
       "kind": "javascript-module",
-      "path": "src/elements/accordion/accordion.ts",
+      "path": "src/elements/accordion-item/accordion-item.ts",
       "declarations": [
         {
           "kind": "class",
-          "description": "Vertically stacked, collapsible sections. Each trigger is a button with\n`aria-expanded`, and each panel is a region labelled by its trigger. The\npanel of a closed section is `inert`: its content cannot take focus and is\nskipped by assistive technology.\n\n`hmi-open-change` fires with `{ open }`, the sorted indices of the open\nsections, when the user toggles one. The event has its own name because a\ncontrol inside a panel fires `hmi-change`, which also bubbles through the\naccordion. The element owns `open`: to veto a toggle, cancel the event or set\n`open` back from the listener. Without `multiple`, opening a section closes\nthe others.\n\nA section's `title` and `body` are text. For richer content, slot an element\nnamed `title-<index>` or `body-<index>` (the item's position, from 0), which\nreplaces that text.",
-          "name": "HmiAccordion",
+          "description": "One section of an `hmi-accordion`: a heading holding the trigger, a button\nwith `aria-expanded`, and a panel that shows the item's content while it is\nopen. The heading is an `<h3>` unless `level`, or the accordion's `level`,\nsays otherwise, so screen reader users move from section to section by\nheading.\n\nThe heading is the `heading` attribute, or the `heading` slot for inline\nmarkup such as `<code>`. It sits inside the trigger button, so a link or a\nbutton belongs in the body, never in the heading.\n\nA closed panel is `hidden=\"until-found\"`, which keeps its content out of\nsight, out of the Tab order and away from assistive technology, while the\nbrowser's find in page, and a link to text in it, still reach it and open\nthe section, which fires `hmi-open-change` as a click does. A browser\nwithout `until-found` treats the panel as hidden. While it shrinks, the\nclosing panel is `inert`.\n\nThe item owns `open`. When the user toggles it, `open` changes, then\n`hmi-open-change` fires with `{ open }`: cancel it, or set `open` back from\nthe listener, to veto the toggle. Setting `open` from code fires nothing.\nInside an accordion without `multiple`, opening one section closes the\nothers, and each of those fires `hmi-open-change` with `{ open: false }`,\nwhich can't be cancelled.",
+          "name": "HmiAccordionItem",
           "cssParts": [
             {
-              "description": "The stack of sections.",
+              "description": "The section: its heading and its panel.",
               "name": "base"
             },
             {
-              "description": "One section.",
-              "name": "item"
+              "description": "The heading element, `<h2>` to `<h6>`.",
+              "name": "heading"
             },
             {
-              "description": "A section's header button.",
+              "description": "The button that opens and closes the section.",
               "name": "trigger"
             },
             {
-              "description": "A section's title.",
+              "description": "The heading's text.",
               "name": "title"
             },
             {
-              "description": "A section's chevron.",
+              "description": "The chevron.",
               "name": "chevron"
             },
             {
-              "description": "A section's panel.",
+              "description": "The panel.",
               "name": "panel"
             },
             {
-              "description": "A section's body.",
+              "description": "The panel's content.",
               "name": "body"
             }
           ],
           "slots": [
             {
-              "description": "Rich title for the section at that position.",
-              "name": "title-<index>"
+              "description": "The section's content, shown while it is open.",
+              "name": ""
             },
             {
-              "description": "Rich body for the section at that position.",
-              "name": "body-<index>"
+              "description": "The heading's text and inline markup. Defaults to `heading`.",
+              "name": "heading"
             }
           ],
           "members": [
             {
               "kind": "field",
-              "name": "items",
-              "type": {
-                "text": "AccordionItem[]"
-              },
-              "default": "[]",
-              "description": "The sections. Set it as a property; a JSON attribute is accepted.",
-              "attribute": "items"
-            },
-            {
-              "kind": "field",
-              "name": "multiple",
+              "name": "open",
               "type": {
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Allow several sections to be open at once.",
-              "attribute": "multiple"
+              "description": "The section is open.",
+              "attribute": "open",
+              "reflects": true
             },
             {
               "kind": "field",
-              "name": "open",
+              "name": "disabled",
               "type": {
-                "text": "number[]"
+                "text": "boolean"
               },
-              "default": "[]",
-              "description": "The indices of the open sections. Seeded from `default-open` when empty at first render.",
-              "attribute": "open"
+              "default": "false",
+              "description": "The trigger can't be pressed, and the section stays as it is.",
+              "attribute": "disabled",
+              "reflects": true
             },
             {
               "kind": "field",
-              "name": "defaultOpen",
+              "name": "heading",
               "type": {
-                "text": "| number[]\n        | undefined"
+                "text": "string"
               },
-              "description": "Indices open at first render, when `open` is not set.",
-              "attribute": "default-open"
+              "default": "''",
+              "description": "The heading as plain text: the default of the `heading` slot.",
+              "attribute": "heading"
+            },
+            {
+              "kind": "field",
+              "name": "level",
+              "type": {
+                "text": "AccordionLevel"
+              },
+              "default": "3",
+              "description": "The heading's level, 2 to 6; any other value is 3. An accordion's `level` sets it when the item has no `level` attribute.",
+              "attribute": "level"
+            },
+            {
+              "kind": "field",
+              "name": "inner",
+              "type": {
+                "text": "HTMLElement | null"
+              },
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "#byUser",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "#closing",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false"
             },
             {
               "kind": "method",
@@ -98,12 +127,51 @@
                 "type": {
                   "text": "void"
                 }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#change",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
               },
               "parameters": [
                 {
-                  "name": "index",
+                  "name": "open",
                   "type": {
-                    "text": "number"
+                    "text": "boolean"
+                  }
+                },
+                {
+                  "name": "cancelable",
+                  "type": {
+                    "text": "boolean"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "field",
+              "name": "#beforeMatch",
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "#closed",
+              "privacy": "private"
+            },
+            {
+              "kind": "method",
+              "name": "#heading",
+              "privacy": "private",
+              "parameters": [
+                {
+                  "name": "content",
+                  "type": {
+                    "text": "unknown"
                   }
                 }
               ]
@@ -112,47 +180,152 @@
           "events": [
             {
               "type": {
-                "text": "CustomEvent<AccordionOpenChangeDetail>"
+                "text": "CustomEvent<AccordionItemOpenChangeDetail>"
               },
-              "description": "The user toggled a section, and `open` already holds the result. Cancelable: `preventDefault()` puts the old `open` back.",
+              "description": "The user opened or closed the section, and `open` already holds the result. Cancelable when the user toggled this section: `preventDefault()` puts the old `open` back.",
               "name": "hmi-open-change"
             }
           ],
           "attributes": [
             {
-              "name": "items",
+              "name": "open",
               "type": {
-                "text": "AccordionItem[]"
+                "text": "boolean"
               },
-              "default": "[]",
-              "description": "The sections. Set it as a property; a JSON attribute is accepted.",
-              "fieldName": "items"
+              "default": "false",
+              "description": "The section is open.",
+              "fieldName": "open"
             },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "The trigger can't be pressed, and the section stays as it is.",
+              "fieldName": "disabled"
+            },
+            {
+              "name": "heading",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "The heading as plain text: the default of the `heading` slot.",
+              "fieldName": "heading"
+            },
+            {
+              "name": "level",
+              "type": {
+                "text": "AccordionLevel"
+              },
+              "default": "3",
+              "description": "The heading's level, 2 to 6; any other value is 3. An accordion's `level` sets it when the item has no `level` attribute.",
+              "fieldName": "level"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "hmi-accordion-item",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "HmiAccordionItem",
+          "declaration": {
+            "name": "HmiAccordionItem",
+            "module": "src/elements/accordion-item/accordion-item.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "hmi-accordion-item",
+          "declaration": {
+            "name": "HmiAccordionItem",
+            "module": "src/elements/accordion-item/accordion-item.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/elements/accordion/accordion.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "Vertically stacked, collapsible sections: a group of `hmi-accordion-item`\nchildren. Each item is a heading holding a button with `aria-expanded`, and a\npanel with the item's own content, which find in page still reaches while it\nis closed.\n\nWithout `multiple`, one section is open at a time: opening one, by the user\nor from code, closes the others. When the markup opens several, or\n`multiple` is turned off, only the first of them stays open. A section the\nuser's opening closes fires `hmi-open-change` with `{ open: false }`.\n\n`level` is the heading level of every item that has no `level` attribute of\nits own, 3 by default. The accordion sets it once it runs in the browser: on\na page rendered on the server, set `level` on each item too.\n\nEach item fires `hmi-open-change` with `{ open }` when the user toggles it,\nand the event bubbles, so a listener on the accordion hears every section:\n`event.target` is the item.",
+          "name": "HmiAccordion",
+          "cssParts": [
+            {
+              "description": "The stack of sections.",
+              "name": "base"
+            }
+          ],
+          "slots": [
+            {
+              "description": "The sections: `hmi-accordion-item` elements.",
+              "name": ""
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "multiple",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Let several sections be open at once.",
+              "attribute": "multiple",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "level",
+              "type": {
+                "text": "AccordionLevel"
+              },
+              "default": "3",
+              "description": "The heading level, 2 to 6, of every item without a `level` attribute; any other value is 3.",
+              "attribute": "level"
+            },
+            {
+              "kind": "field",
+              "name": "#items",
+              "privacy": "private",
+              "type": {
+                "text": "HmiAccordionItem[]"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "#sync",
+              "privacy": "private"
+            }
+          ],
+          "attributes": [
             {
               "name": "multiple",
               "type": {
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Allow several sections to be open at once.",
+              "description": "Let several sections be open at once.",
               "fieldName": "multiple"
             },
             {
-              "name": "open",
+              "name": "level",
               "type": {
-                "text": "number[]"
+                "text": "AccordionLevel"
               },
-              "default": "[]",
-              "description": "The indices of the open sections. Seeded from `default-open` when empty at first render.",
-              "fieldName": "open"
-            },
-            {
-              "name": "default-open",
-              "type": {
-                "text": "| number[]\n        | undefined"
-              },
-              "description": "Indices open at first render, when `open` is not set.",
-              "fieldName": "defaultOpen"
+              "default": "3",
+              "description": "The heading level, 2 to 6, of every item without a `level` attribute; any other value is 3.",
+              "fieldName": "level"
             }
           ],
           "superclass": {
@@ -164,6 +337,22 @@
         }
       ],
       "exports": [
+        {
+          "kind": "js",
+          "name": "AccordionItemOpenChangeDetail",
+          "declaration": {
+            "name": "AccordionItemOpenChangeDetail",
+            "module": "../accordion-item/accordion-item.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "AccordionLevel",
+          "declaration": {
+            "name": "AccordionLevel",
+            "module": "../accordion-item/accordion-item.js"
+          }
+        },
         {
           "kind": "js",
           "name": "HmiAccordion",

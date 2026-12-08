@@ -5,19 +5,17 @@ import { html } from 'lit';
 import { expect, it } from 'vitest';
 import './accordion.js';
 
-it('renders declarative shadow DOM with the sections on the server', async () => {
+it('renders declarative shadow DOM with its sections on the server', async () => {
     const out = await collectResult(
         render(
-            html`<hmi-accordion
-                .items=${[
-                    { title: 'First', body: 'First body' },
-                    { title: 'Second', body: 'Second body' },
-                ]}
-                .open=${[0]}
+            html`<hmi-accordion multiple
+                ><hmi-accordion-item heading="First" open>First body</hmi-accordion-item
+                ><hmi-accordion-item heading="Second">Second body</hmi-accordion-item
             ></hmi-accordion>`,
         ),
     );
     expect(out).toContain('<template shadowroot');
+    expect(out).toContain('part="base"');
     expect(out).toContain('aria-expanded="true"');
     expect(out).toContain('aria-expanded="false"');
     expect(out).toContain('First');

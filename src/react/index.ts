@@ -1,11 +1,12 @@
 /* React barrel — every `@lit/react` wrapper is re-exported here, plus
    `useTheme`. Built to dist/react/index.js. Keep the list alphabetical. */
 
+export { Accordion } from '../elements/accordion/accordion.react.js';
 export {
-    Accordion,
-    type AccordionItem,
-    type AccordionOpenChangeDetail,
-} from '../elements/accordion/accordion.react.js';
+    AccordionItem,
+    type AccordionItemOpenChangeDetail,
+    type AccordionLevel,
+} from '../elements/accordion-item/accordion-item.react.js';
 export { Alert, type AlertVariant } from '../elements/alert/alert.react.js';
 export {
     AreaChart,

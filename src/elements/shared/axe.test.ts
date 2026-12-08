@@ -618,6 +618,23 @@ const cases: ReadonlyArray<{ name: string; template: TemplateResult }> = [
             <h2><hmi-visually-hidden>Account settings</hmi-visually-hidden></h2>`,
     },
     {
+        name: 'hmi-accordion, two of them with the same headings, one open, a disabled section and a rich heading',
+        template: html`<div
+            ><hmi-accordion
+                ><hmi-accordion-item heading="Shipping" open
+                    >Ships in two days. <a href="#returns">Returns</a></hmi-accordion-item
+                ><hmi-accordion-item heading="Returns">Free for 30 days.</hmi-accordion-item
+                ><hmi-accordion-item heading="Gift wrap" disabled>Not yet.</hmi-accordion-item
+                ><hmi-accordion-item
+                    ><span slot="heading">Install with <code>pnpm add</code></span>Run it.</hmi-accordion-item
+                ></hmi-accordion
+            ><hmi-accordion multiple level="2"
+                ><hmi-accordion-item heading="Shipping" open>Ships in a week.</hmi-accordion-item
+                ><hmi-accordion-item heading="Returns" open>Free for 14 days.</hmi-accordion-item
+            ></hmi-accordion
+        ></div>`,
+    },
+    {
         name: 'hmi-list with avatars, a labelled avatar, start and end slots, named by the host',
         template: html`<hmi-list
             aria-label="Team"
