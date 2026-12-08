@@ -1,6 +1,7 @@
 import { html, LitElement, type PropertyValues } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { baseStyles } from '../shared/base.styles.js';
+import { shimmerStyles } from '../shared/shimmer.styles.js';
 import { styles } from './skeleton.styles.js';
 
 export type SkeletonVariant = 'text' | 'rect' | 'circle';
@@ -51,7 +52,7 @@ const given = (value: string | number | undefined) =>
  */
 @customElement('hmi-skeleton')
 export class HmiSkeleton extends LitElement {
-    static override styles = [baseStyles, styles];
+    static override styles = [baseStyles, shimmerStyles, styles];
 
     /** Shape preset. @default 'text' */
     @property({ reflect: true }) accessor variant: SkeletonVariant = 'text';
@@ -108,7 +109,7 @@ export class HmiSkeleton extends LitElement {
     }
 
     override render() {
-        return html`<span part="base" class="base"></span>`;
+        return html`<span part="base" class="base shimmer"></span>`;
     }
 }
 

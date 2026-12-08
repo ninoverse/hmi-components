@@ -1,7 +1,11 @@
+// The Playwright provider's types give `cdp()` its `send`.
+import type {} from '@vitest/browser-playwright';
 import { html, render } from 'lit';
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cdp } from 'vitest/browser';
+import '../card/card.js';
 import './image.js';
 import type { HmiImage, ImageLoadDetail } from './image.js';
 import { Image } from './image.react.js';
@@ -11,6 +15,8 @@ const GOOD =
 const GOOD2 =
     "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='30'%3E%3Crect width='40' height='30' fill='%231f5b58'/%3E%3C/svg%3E";
 const BAD = '/this-image-does-not-exist.png';
+/* GOOD with its spaces escaped, as a `srcset` candidate needs. */
+const SPACELESS = GOOD.replaceAll(' ', '%20');
 
 async function fixture(template: ReturnType<typeof html>): Promise<HmiImage> {
     const host = document.createElement('div');
@@ -38,8 +44,38 @@ async function until(el: HmiImage, wanted: string) {
     expect(status(el)).toBe(wanted);
 }
 
+/* Runs `check` with media features emulated, then clears them. */
+async function withMedia(
+    features: { name: string; value: string }[],
+    check: () => void | Promise<void>,
+) {
+    const session = cdp();
+    await session.send('Emulation.setEmulatedMedia', { features });
+    try {
+        await check();
+    } finally {
+        await session.send('Emulation.setEmulatedMedia', { features: [] });
+    }
+}
+
+/* A lazy image far below the fold, never fetched, so it stays loading. */
+let held = 0;
+const HELD = () => `/held-by-lazy-loading.png?${++held}`;
+async function loadingFixture(
+    template: ReturnType<typeof html>,
+): Promise<HmiImage> {
+    const host = document.createElement('div');
+    host.style.marginTop = '30000px';
+    document.body.append(host);
+    render(template, host);
+    const el = host.querySelector('hmi-image') as HmiImage;
+    await el.updateComplete;
+    return el;
+}
+
 afterEach(() => {
     document.body.replaceChildren();
+    vi.restoreAllMocks();
 });
 
 describe('hmi-image', () => {
@@ -190,6 +226,241 @@ describe('hmi-image', () => {
         expect(i.referrerPolicy).toBe('no-referrer');
     });
 
+    describe('a failed image keeps its alt', () => {
+        it('draws the alt under the icon and is read as an image named by it', async () => {
+            const el = await fixture(
+                html`<hmi-image src=${BAD} alt="Q3 sales by region" ratio="4/3" width="240"></hmi-image>`,
+            );
+            await until(el, 'error');
+            const fallback = part(el, 'fallback');
+            expect(fallback.getAttribute('role')).toBe('img');
+            expect(fallback.getAttribute('aria-label')).toBe(
+                'Q3 sales by region',
+            );
+            const caption = part(el, 'caption');
+            expect(caption.textContent).toBe('Q3 sales by region');
+            expect(caption.getBoundingClientRect().height).toBeGreaterThan(0);
+        });
+
+        it('keeps the icon alone in a box too narrow for words', async () => {
+            const el = await fixture(
+                html`<hmi-image src=${BAD} alt="Q3 sales by region" ratio="1" width="90"></hmi-image>`,
+            );
+            await until(el, 'error');
+            expect(getComputedStyle(part(el, 'caption')).display).toBe('none');
+            expect(part(el, 'fallback').getAttribute('aria-label')).toBe(
+                'Q3 sales by region',
+            );
+        });
+
+        it('reads a slotted fallback after the alt', async () => {
+            const el = await fixture(
+                html`<hmi-image src=${BAD} alt="Q3 sales by region" ratio="2" width="200"><span slot="fallback">Image unavailable</span></hmi-image>`,
+            );
+            await until(el, 'error');
+            const fallback = part(el, 'fallback');
+            expect(fallback.hasAttribute('role')).toBe(false);
+            expect(
+                fallback.querySelector('.visually-hidden')?.textContent,
+            ).toBe('Q3 sales by region');
+        });
+
+        it('keeps the alt of a slotted image that fails', async () => {
+            const el = await fixture(
+                html`<hmi-image ratio="2" width="200"><img src=${BAD} alt="Broken chart" /></hmi-image>`,
+            );
+            await until(el, 'error');
+            expect(part(el, 'fallback').getAttribute('aria-label')).toBe(
+                'Broken chart',
+            );
+        });
+
+        it('stays decorative with alt=""', async () => {
+            const el = await fixture(
+                html`<hmi-image src=${BAD} alt="" ratio="2" width="200"></hmi-image>`,
+            );
+            await until(el, 'error');
+            expect(part(el, 'fallback').hasAttribute('role')).toBe(false);
+            expect(part(el, 'caption')).toBeNull();
+        });
+    });
+
+    it('gives the image no alt when none is set, and warns once', async () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+        const el = await fixture(html`<hmi-image src=${GOOD}></hmi-image>`);
+        expect(img(el).hasAttribute('alt')).toBe(false);
+        el.radius = 'large';
+        await el.updateComplete;
+        expect(warn).toHaveBeenCalledTimes(1);
+        expect(String(warn.mock.calls[0]?.[0])).toContain('has no alt');
+        await fixture(html`<hmi-image src=${GOOD} alt=""></hmi-image>`);
+        expect(warn).toHaveBeenCalledTimes(1);
+    });
+
+    it('shows the fallback, without hmi-error, when there is nothing to load', async () => {
+        const host = document.createElement('div');
+        document.body.append(host);
+        let errors = 0;
+        render(
+            html`<hmi-image alt="Cover" width="200" @hmi-error=${() => errors++}></hmi-image>`,
+            host,
+        );
+        const el = host.querySelector('hmi-image') as HmiImage;
+        await until(el, 'empty');
+        expect(el.shadowRoot?.querySelector('img')).toBeNull();
+        expect(part(el, 'loader')).toBeNull();
+        expect(part(el, 'fallback').getAttribute('aria-label')).toBe('Cover');
+        expect(errors).toBe(0);
+        el.src = GOOD;
+        await until(el, 'loaded');
+    });
+
+    it('reserves a 16:9 box until an unsized image loads, then takes its shape', async () => {
+        const el = await fixture(
+            html`<hmi-image src=${BAD} alt="" width="320"></hmi-image>`,
+        );
+        await until(el, 'error');
+        expect(part(el, 'base').getBoundingClientRect().height).toBe(180);
+        el.src = GOOD;
+        await until(el, 'loaded');
+        // GOOD is 40 by 30.
+        expect(part(el, 'base').getBoundingClientRect().height).toBe(240);
+    });
+
+    it('reads a ratio written as a number, 16/9, 16 / 9 or 16:9', async () => {
+        for (const ratio of ['2', '16/9', '16 / 9', '16:9']) {
+            const el = await fixture(
+                html`<hmi-image src=${GOOD} alt="" width="320" ratio=${ratio}></hmi-image>`,
+            );
+            expect(part(el, 'base').getBoundingClientRect().height).toBe(
+                ratio === '2' ? 160 : 180,
+            );
+        }
+    });
+
+    it('paints the surface and the placeholder only until the image loads', async () => {
+        const plain = await fixture(
+            html`<hmi-image src=${GOOD} alt="" width="200"></hmi-image>`,
+        );
+        await until(plain, 'loaded');
+        expect(getComputedStyle(part(plain, 'base')).backgroundColor).toBe(
+            'rgba(0, 0, 0, 0)',
+        );
+        const custom = await fixture(
+            html`<hmi-image src=${GOOD} alt="" width="200" placeholder="#1f5b58"></hmi-image>`,
+        );
+        await until(custom, 'loaded');
+        expect(part(custom, 'base').style.background).toBe('');
+    });
+
+    it('covers the box with a url() placeholder', async () => {
+        const el = await loadingFixture(
+            html`<hmi-image src=${HELD()} alt="" ratio="2" width="200" placeholder=${`url("${GOOD}")`}></hmi-image>`,
+        );
+        const style = getComputedStyle(part(el, 'base'));
+        expect(style.backgroundSize).toBe('cover');
+        expect(style.backgroundRepeat).toBe('no-repeat');
+    });
+
+    describe('the shimmer', () => {
+        const sweep = (el: HmiImage) =>
+            getComputedStyle(part(el, 'loader'), '::after');
+
+        it('moves a highlight by transform from the inline start', async () => {
+            const el = await loadingFixture(
+                html`<hmi-image src=${HELD()} alt="" ratio="2" width="200"></hmi-image>`,
+            );
+            expect(getComputedStyle(part(el, 'loader')).animationName).toBe(
+                'none',
+            );
+            expect(sweep(el).animationName).toBe('shimmer');
+            const rtl = await loadingFixture(
+                html`<div dir="rtl"><hmi-image src=${HELD()} alt="" ratio="2" width="200"></hmi-image></div>`,
+            );
+            expect(status(rtl)).toBe('loading');
+            expect(sweep(rtl).animationName).toBe('shimmer-rtl');
+        });
+
+        it('stops under reduced motion', async () => {
+            const el = await loadingFixture(
+                html`<hmi-image src=${HELD()} alt="" ratio="2" width="200"></hmi-image>`,
+            );
+            await withMedia(
+                [{ name: 'prefers-reduced-motion', value: 'reduce' }],
+                () => {
+                    expect(sweep(el).display).toBe('none');
+                },
+            );
+        });
+
+        it("takes an ink card's track colour, as the failed box does", async () => {
+            const card = (src: string) => html`<hmi-card
+                variant="ink"
+                style="--inverse-surface: rgb(0, 0, 0); --inverse-on-surface: rgb(255, 255, 255); --surface-container-high: rgb(250, 250, 250); --surface-container-highest: rgb(250, 250, 250)"
+                ><hmi-image src=${src} alt="" ratio="2" width="200" loading=${src === BAD ? 'eager' : 'lazy'}></hmi-image
+            ></hmi-card>`;
+            const loading = await loadingFixture(card(HELD()));
+            /* The card's text, white, at 20% over its black surface. */
+            expect(
+                getComputedStyle(part(loading, 'loader')).backgroundColor,
+            ).toBe('color(srgb 0.2 0.2 0.2)');
+            const failed = await fixture(card(BAD));
+            await until(failed, 'error');
+            expect(getComputedStyle(part(failed, 'base')).backgroundColor).toBe(
+                'color(srgb 0.2 0.2 0.2)',
+            );
+        });
+    });
+
+    it("draws the empty box's edge in forced colours", async () => {
+        const el = await fixture(
+            html`<hmi-image src=${BAD} alt="" ratio="2" width="200"></hmi-image>`,
+        );
+        await until(el, 'error');
+        await withMedia([{ name: 'forced-colors', value: 'active' }], () => {
+            expect(getComputedStyle(part(el, 'base')).outlineStyle).toBe(
+                'solid',
+            );
+        });
+    });
+
+    it('renders sources as a picture around the built-in image', async () => {
+        const el = await fixture(
+            html`<hmi-image src=${BAD} alt="Cover" ratio="2" width="200" fit="contain" .sources=${[{ srcset: SPACELESS, type: 'image/svg+xml' }, { srcset: GOOD2, media: '(min-width: 1px)', sizes: '100vw' }]}></hmi-image>`,
+        );
+        const picture = el.shadowRoot?.querySelector('picture');
+        const sources = [...(picture?.querySelectorAll('source') ?? [])];
+        expect(sources.map((s) => s.getAttribute('type'))).toEqual([
+            'image/svg+xml',
+            null,
+        ]);
+        expect(sources[1]?.getAttribute('media')).toBe('(min-width: 1px)');
+        await until(el, 'loaded');
+        const i = img(el);
+        expect(i.currentSrc).toBe(SPACELESS);
+        expect(getComputedStyle(i).objectFit).toBe('contain');
+        expect(i.getBoundingClientRect().width).toBe(200);
+        el.sources = [];
+        await until(el, 'error');
+    });
+
+    it('takes crossOrigin, referrerPolicy and fetchPriority as properties', async () => {
+        const el = await fixture(
+            html`<hmi-image src=${GOOD} alt=""></hmi-image>`,
+        );
+        el.crossOrigin = 'anonymous';
+        el.referrerPolicy = 'no-referrer';
+        el.fetchPriority = 'high';
+        await el.updateComplete;
+        expect(img(el).crossOrigin).toBe('anonymous');
+        expect(img(el).referrerPolicy).toBe('no-referrer');
+        expect(img(el).fetchPriority).toBe('high');
+        const attrs = await fixture(
+            html`<hmi-image src=${GOOD} alt="" fetchpriority="low"></hmi-image>`,
+        );
+        expect(attrs.fetchPriority).toBe('low');
+    });
+
     describe('slotted image', () => {
         it('replaces the built-in image, and its load clears the shimmer', async () => {
             const el = await fixture(
@@ -247,6 +518,7 @@ describe('Image (React wrapper)', () => {
                     Image,
                     {
                         alt: 'x',
+                        fetchPriority: 'high',
                         onLoad: () => seen.push('load'),
                         onError: () => seen.push('error'),
                     },
@@ -257,6 +529,7 @@ describe('Image (React wrapper)', () => {
         const el = host.querySelector('hmi-image') as HmiImage;
         await until(el, 'loaded');
         expect(seen).toEqual(['load']);
+        expect(el.fetchPriority).toBe('high');
         await act(async () => root.unmount());
     });
 });
