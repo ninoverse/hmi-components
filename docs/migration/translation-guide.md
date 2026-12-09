@@ -185,14 +185,17 @@ chart-tooltip `items[].label/value`, legend `items[].label`, list
 `options[].label`, segmented-control `options[].label/icon`, select
 `options[].label/icon`, sidebar `items[].label/icon/badge`, stepper
 `steps[].label/description`, table `columns[].label`, tabs `options[].label/icon`,
-timeline `items[].title/description/time/icon`, tree `nodes[].label/icon`,
+tree `nodes[].label/icon`,
 command-palette `commands[].icon/shortcut`.
 
 Accordion is the exception: its sections are `hmi-accordion-item` children,
 each with its own `open`, since a section's heading and body are the page's own
 markup, and its open state belongs to the section, not to a position. So is
 carousel: its slides are `hmi-carousel-item` children, each named and hidden
-by itself, since a slide is the page's own markup.
+by itself, since a slide is the page's own markup. So is timeline: its events
+are `hmi-timeline-item` children, each with its own `heading`, `time` and
+`variant`, since an event is the page's own markup and a live log prepends
+them, which index-keyed slots would hand to the wrong event.
 
 Rule (R6): the field becomes `string`; icons become a string key into the
 library icon map; each rendered item exposes a slot keyed by the item's

@@ -37080,75 +37080,228 @@
     },
     {
       "kind": "javascript-module",
-      "path": "src/elements/timeline/timeline.ts",
+      "path": "src/elements/timeline-item/timeline-item.ts",
       "declarations": [
         {
           "kind": "class",
-          "description": "Vertical timeline of events, each with a colour-coded marker, a title and an\noptional time and description. An ordered list. `divider` adds a hairline\nbetween events.\n\nAn item's `title`, `description` and `time` are text. For richer content, slot\nan element named `title-<index>`, `description-<index>` or `time-<index>` (the\nitem's position, from 0), which replaces that text. An icon in the marker is\nan element slotted as `icon-<index>`; the marker is empty without one.",
-          "name": "HmiTimeline",
+          "description": "One event of an `hmi-timeline`: a marker on the timeline's rail, then a\nheading, an optional time beside it, and the event's description, which is\nthe item's own content.\n\nThe heading is the `heading` attribute, or the `heading` slot for inline\nmarkup; the time is the `time` attribute, or the `time` slot. With\n`datetime`, the time is a `<time>` element whose `datetime` holds the\nmachine-readable moment, such as `2026-12-09T10:02`.\n\n`variant` colours the marker. The status variants, `info`, `success`,\n`warning` and `danger`, also draw a glyph in it, a triangle for `warning`,\nand screen readers hear the tone before the heading, such as \"Error:\", since\nthe colour and the glyph only show it; `variant-label` rewords it. `default`\nand `primary` are plain markers with no word. An element slotted as `icon`\nreplaces the glyph. An unknown variant draws as `default`.\n\nThe item is a list item of its timeline. Inside an `hmi-timeline` it is\njoined to the next event by the rail, and the timeline's `divider` draws a\nhairline under it.",
+          "name": "HmiTimelineItem",
           "cssParts": [
             {
-              "description": "The list of events.",
+              "description": "The event: its rail and its body.",
               "name": "base"
             },
             {
-              "description": "One event.",
-              "name": "item"
-            },
-            {
-              "description": "An event's marker.",
+              "description": "The marker on the rail.",
               "name": "marker"
             },
             {
-              "description": "An event's icon.",
+              "description": "The marker's glyph or slotted icon.",
               "name": "icon"
             },
             {
-              "description": "An event's title row and description.",
+              "description": "The heading row and the description.",
               "name": "body"
             },
             {
-              "description": "An event's title.",
+              "description": "The heading.",
               "name": "title"
             },
             {
-              "description": "An event's time.",
+              "description": "The time.",
               "name": "time"
             },
             {
-              "description": "An event's description.",
+              "description": "The description, around the default slot.",
               "name": "description"
             }
           ],
           "slots": [
             {
-              "description": "Rich title for the event at that position.",
-              "name": "title-<index>"
+              "description": "The event's description: text, or any markup, such as a paragraph or a link.",
+              "name": ""
             },
             {
-              "description": "Rich description for the event at that position.",
-              "name": "description-<index>"
+              "description": "The heading's text and inline markup. Defaults to `heading`.",
+              "name": "heading"
             },
             {
-              "description": "Rich time for the event at that position.",
-              "name": "time-<index>"
+              "description": "The time's text and inline markup. Defaults to `time`.",
+              "name": "time"
             },
             {
-              "description": "Icon in the marker of the event at that position.",
-              "name": "icon-<index>"
+              "description": "An icon in the marker, in place of the status glyph.",
+              "name": "icon"
             }
           ],
           "members": [
             {
               "kind": "field",
-              "name": "items",
+              "name": "heading",
               "type": {
-                "text": "TimelineItem[]"
+                "text": "string"
               },
-              "default": "[]",
-              "description": "The events, in chronological order. Set it as a property; a JSON attribute is accepted.",
-              "attribute": "items"
+              "default": "''",
+              "description": "The heading as plain text: the default of the `heading` slot.",
+              "attribute": "heading"
             },
+            {
+              "kind": "field",
+              "name": "time",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "The time as shown, such as \"10:02\" or \"2 minutes ago\": the default of the `time` slot.",
+              "attribute": "time"
+            },
+            {
+              "kind": "field",
+              "name": "datetime",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "The machine-readable moment of `time`, a valid `datetime` value such as `2026-12-09T10:02`; set, the time is a `<time>` element.",
+              "attribute": "datetime"
+            },
+            {
+              "kind": "field",
+              "name": "variant",
+              "type": {
+                "text": "TimelineItemVariant"
+              },
+              "default": "'default'",
+              "description": "How the event went: `default`, `primary`, `info`, `success`, `warning` or `danger`.",
+              "attribute": "variant",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "variantLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "The tone screen readers hear before the heading; empty uses the variant's: \"Info:\", \"Success:\", \"Warning:\" or \"Error:\", and none for `default` and `primary`.",
+              "attribute": "variant-label"
+            },
+            {
+              "kind": "field",
+              "name": "slotted",
+              "type": {
+                "text": "object"
+              },
+              "privacy": "private",
+              "default": "{ time: true, description: true, }"
+            },
+            {
+              "kind": "field",
+              "name": "#internals",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "#read",
+              "privacy": "private"
+            }
+          ],
+          "attributes": [
+            {
+              "name": "heading",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "The heading as plain text: the default of the `heading` slot.",
+              "fieldName": "heading"
+            },
+            {
+              "name": "time",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "The time as shown, such as \"10:02\" or \"2 minutes ago\": the default of the `time` slot.",
+              "fieldName": "time"
+            },
+            {
+              "name": "datetime",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "The machine-readable moment of `time`, a valid `datetime` value such as `2026-12-09T10:02`; set, the time is a `<time>` element.",
+              "fieldName": "datetime"
+            },
+            {
+              "name": "variant",
+              "type": {
+                "text": "TimelineItemVariant"
+              },
+              "default": "'default'",
+              "description": "How the event went: `default`, `primary`, `info`, `success`, `warning` or `danger`.",
+              "fieldName": "variant"
+            },
+            {
+              "name": "variant-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "The tone screen readers hear before the heading; empty uses the variant's: \"Info:\", \"Success:\", \"Warning:\" or \"Error:\", and none for `default` and `primary`.",
+              "fieldName": "variantLabel"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "hmi-timeline-item",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "HmiTimelineItem",
+          "declaration": {
+            "name": "HmiTimelineItem",
+            "module": "src/elements/timeline-item/timeline-item.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "hmi-timeline-item",
+          "declaration": {
+            "name": "HmiTimelineItem",
+            "module": "src/elements/timeline-item/timeline-item.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/elements/timeline/timeline.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A vertical timeline of events: a list of `hmi-timeline-item` children, each a marker on a rail that joins it to the next, a heading, an\noptional time and a description. `divider` adds a hairline between events.\n\nThe list's order is its reading order: put the events oldest first for a\nhistory, or newest first for a log that grows at the top. Each event is the\npage's own markup, so a framework adds, removes and reorders them by key, and\na page rendered on the server shows them before any script runs.\n\nFor a live event log, whose new events a screen reader should announce, put\nthe timeline in a container with `role=\"log\"` and a name, such as\n`<div role=\"log\" aria-label=\"Event log\">`: what is added to it is read out.",
+          "name": "HmiTimeline",
+          "cssParts": [
+            {
+              "description": "The list of events.",
+              "name": "base"
+            }
+          ],
+          "slots": [
+            {
+              "description": "The events: `hmi-timeline-item` elements.",
+              "name": ""
+            }
+          ],
+          "members": [
             {
               "kind": "field",
               "name": "divider",
@@ -37159,18 +37312,15 @@
               "description": "Draw a hairline between events.",
               "attribute": "divider",
               "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "#internals",
+              "privacy": "private",
+              "readonly": true
             }
           ],
           "attributes": [
-            {
-              "name": "items",
-              "type": {
-                "text": "TimelineItem[]"
-              },
-              "default": "[]",
-              "description": "The events, in chronological order. Set it as a property; a JSON attribute is accepted.",
-              "fieldName": "items"
-            },
             {
               "name": "divider",
               "type": {
@@ -37190,6 +37340,14 @@
         }
       ],
       "exports": [
+        {
+          "kind": "js",
+          "name": "TimelineItemVariant",
+          "declaration": {
+            "name": "TimelineItemVariant",
+            "module": "../timeline-item/timeline-item.js"
+          }
+        },
         {
           "kind": "js",
           "name": "HmiTimeline",

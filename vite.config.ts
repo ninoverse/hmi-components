@@ -623,6 +623,14 @@ export default defineConfig({
                     dirname,
                     'src/elements/timeline/timeline.react.ts',
                 ),
+                'wc/timeline-item': resolve(
+                    dirname,
+                    'src/elements/timeline-item/timeline-item.ts',
+                ),
+                'react/timeline-item': resolve(
+                    dirname,
+                    'src/elements/timeline-item/timeline-item.react.ts',
+                ),
                 'wc/toast': resolve(dirname, 'src/elements/toast/toast.ts'),
                 'react/toast': resolve(
                     dirname,

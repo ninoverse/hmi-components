@@ -3,6 +3,7 @@
 
 import './control.css';
 import { html, nothing, render } from 'lit';
+import { repeat } from 'lit/directives/repeat.js';
 import '../../src/elements/alert/alert.js';
 import '../../src/elements/badge/badge.js';
 import '../../src/elements/banner/banner.js';
@@ -20,16 +21,14 @@ import '../../src/elements/slider/slider.js';
 import '../../src/elements/switch/switch.js';
 import '../../src/elements/text/text.js';
 import '../../src/elements/timeline/timeline.js';
+import '../../src/elements/timeline-item/timeline-item.js';
 import '../../src/elements/tooltip/tooltip.js';
 import '../../src/elements/value-scale-selector/value-scale-selector.js';
 import type { NumberInputValueDetail } from '../../src/elements/number-input/number-input.js';
 import type { SegmentedControlChangeDetail } from '../../src/elements/segmented-control/segmented-control.js';
 import type { CheckedDetail } from '../../src/elements/shared/checkable.js';
 import type { SliderChangeDetail } from '../../src/elements/slider/slider.js';
-import type {
-    TimelineColor,
-    TimelineItem,
-} from '../../src/elements/timeline/timeline.js';
+import type { TimelineItemVariant } from '../../src/elements/timeline-item/timeline-item.js';
 import { toast } from '../../src/elements/toast/toast.js';
 import type { ValueScaleSelectorChangeDetail } from '../../src/elements/value-scale-selector/value-scale-selector.js';
 import { mountShell } from '../shared/shell.js';
@@ -75,7 +74,17 @@ const machine = {
 let confirmEmergency = false;
 let confirmSetup = false;
 let maintenanceShown = true;
-let log: TimelineItem[] = [];
+interface LogEntry {
+    id: number;
+    heading: string;
+    variant: TimelineItemVariant;
+    time: string;
+    datetime: string;
+    description?: string;
+}
+
+let log: LogEntry[] = [];
+let logged = 0;
 
 const clock = () =>
     new Date().toLocaleTimeString('en-GB', {
@@ -84,10 +93,20 @@ const clock = () =>
         second: '2-digit',
     });
 
-function record(title: string, color: TimelineColor, description?: string) {
-    const item: TimelineItem = { title, color, time: clock() };
-    if (description) item.description = description;
-    log = [item, ...log].slice(0, 6);
+function record(
+    heading: string,
+    variant: TimelineItemVariant,
+    description?: string,
+) {
+    const entry: LogEntry = {
+        id: logged++,
+        heading,
+        variant,
+        time: clock(),
+        datetime: new Date().toISOString(),
+    };
+    if (description) entry.description = description;
+    log = [entry, ...log].slice(0, 6);
 }
 
 function start(): void {
@@ -110,7 +129,7 @@ function emergencyStop(): void {
     machine.status = 'stopped';
     machine.pressure = 0;
     machine.rpm = 0;
-    record('Emergency stop', 'error', 'The part in the die is scrapped');
+    record('Emergency stop', 'danger', 'The part in the die is scrapped');
     toast.danger(
         'Emergency stop',
         'Press 2 stopped. Clear the area before a restart.',
@@ -446,7 +465,22 @@ const view = () => {
                 <hmi-heading slot="header" level="2" size="small">Event log</hmi-heading>
                 ${
                     log.length > 0
-                        ? html`<hmi-timeline .items=${log}></hmi-timeline>`
+                        ? html`<div role="log" aria-label="Event log">
+                              <hmi-timeline>
+                                  ${repeat(
+                                      log,
+                                      (entry) => entry.id,
+                                      (entry) =>
+                                          html`<hmi-timeline-item
+                                              heading=${entry.heading}
+                                              time=${entry.time}
+                                              datetime=${entry.datetime}
+                                              variant=${entry.variant}
+                                              >${entry.description ?? nothing}</hmi-timeline-item
+                                          >`,
+                                  )}
+                              </hmi-timeline>
+                          </div>`
                         : html`<hmi-text tone="muted">Nothing yet: start the press, or change a setpoint.</hmi-text>`
                 }
             </hmi-card>

@@ -2,17 +2,19 @@ import { createComponent } from '@lit/react';
 import * as React from 'react';
 import { HmiTimeline } from './timeline.js';
 
-export type { TimelineColor, TimelineItem } from './timeline.js';
+export type { TimelineItemVariant } from './timeline.js';
 
 /**
  * React wrapper for `<hmi-timeline>`.
  *
- * Rich titles, descriptions, times and icons are children with
- * `slot="title-<index>"`, `slot="description-<index>"`, `slot="time-<index>"`
- * or `slot="icon-<index>"`. `divider` adds a hairline between events.
+ * The children are `TimelineItem` events, in reading order: key them by the
+ * event, so adding one at the top moves nothing else. `divider` adds a hairline
+ * between events.
  *
  * @example
- * <Timeline divider items={[{ title: 'Deployed', time: '2m ago', color: 'success' }]} />
+ * <Timeline divider>
+ *   {events.map((e) => <TimelineItem key={e.id} heading={e.title} time={e.time} variant={e.variant}>{e.text}</TimelineItem>)}
+ * </Timeline>
  */
 export const Timeline = createComponent({
     tagName: 'hmi-timeline',

@@ -89,6 +89,7 @@ export * from './tabs/tabs.js';
 export * from './text/text.js';
 export * from './textarea/textarea.js';
 export * from './timeline/timeline.js';
+export * from './timeline-item/timeline-item.js';
 export * from './toast/toast.js';
 export * from './tooltip/tooltip.js';
 export * from './tree/tree.js';

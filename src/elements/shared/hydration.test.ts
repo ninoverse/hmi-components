@@ -141,8 +141,10 @@ const cases: Case[] = [
         { value: 'all', label: 'All' },
         { value: 'mine', label: 'Mine' },
     ]}><span slot="icon-all">◎</span><i slot="badge-all">9</i></hmi-tabs>`,
-    row('hmi-timeline')`<hmi-timeline .items=${[{ title: 'Created' }]}
-        ><span slot="icon-0">•</span><i slot="time-0">09:00</i><i slot="description-0">By Ada</i></hmi-timeline>`,
+    row('hmi-timeline')`<hmi-timeline
+        ><hmi-timeline-item heading="Created" variant="success"
+            ><span slot="icon">•</span><i slot="time">09:00</i>By Ada</hmi-timeline-item
+        ><hmi-timeline-item heading="Empty">  </hmi-timeline-item></hmi-timeline>`,
     row(
         'hmi-tooltip',
     )`<hmi-tooltip><button slot="trigger">Save</button><span slot="label">Saves the file</span></hmi-tooltip>`,
