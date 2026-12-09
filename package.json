@@ -323,6 +323,10 @@
             "types": "./dist/elements/box/box.react.d.ts",
             "import": "./dist/react/box.js"
         },
+        "./react/breadcrumb-item": {
+            "types": "./dist/elements/breadcrumb-item/breadcrumb-item.react.d.ts",
+            "import": "./dist/react/breadcrumb-item.js"
+        },
         "./react/breadcrumbs": {
             "types": "./dist/elements/breadcrumbs/breadcrumbs.react.d.ts",
             "import": "./dist/react/breadcrumbs.js"
@@ -795,6 +799,10 @@
         "./wc/box": {
             "types": "./dist/elements/box/box.d.ts",
             "import": "./dist/wc/box.js"
+        },
+        "./wc/breadcrumb-item": {
+            "types": "./dist/elements/breadcrumb-item/breadcrumb-item.d.ts",
+            "import": "./dist/wc/breadcrumb-item.js"
         },
         "./wc/breadcrumbs": {
             "types": "./dist/elements/breadcrumbs/breadcrumbs.d.ts",

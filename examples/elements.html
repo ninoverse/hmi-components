@@ -1003,15 +1003,28 @@ export function Example() {
 
         <section>
             <h2>Breadcrumbs</h2>
-            <!-- Items are a property. hmi-nav fires on a link, with { value, index }, and
-                 can be cancelled; a crumb without href never navigates. The third
-                 trail has a slotted separator and a rich label. -->
+            <!-- Crumbs are hmi-breadcrumb-item children; the last is the current page.
+                 Each fires the cancelable hmi-nav { value, href }: a crumb without
+                 href is a button, which the first trail uses to change view without
+                 a URL. The second draws the chevron and an icon; the third
+                 collapses to max-items. -->
             <div style="display: flex; flex-direction: column; gap: 1.5rem">
-                <hmi-breadcrumbs id="crumbs-live"></hmi-breadcrumbs>
-                <hmi-breadcrumbs id="crumbs-arrow" separator="›"></hmi-breadcrumbs>
-                <hmi-breadcrumbs id="crumbs-rich">
-                    <span slot="label-0">🏠 Home</span>
-                    <svg slot="separator" width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4l4 4-4 4" /></svg>
+                <hmi-breadcrumbs id="crumbs-live">
+                    <hmi-breadcrumb-item value="home">Home</hmi-breadcrumb-item>
+                    <hmi-breadcrumb-item value="library">Library</hmi-breadcrumb-item>
+                    <hmi-breadcrumb-item>Components</hmi-breadcrumb-item>
+                </hmi-breadcrumbs>
+                <hmi-breadcrumbs separator="chevron">
+                    <hmi-breadcrumb-item href="#"><svg slot="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><path d="M2 7.5 8 2l6 5.5V14H2z" /></svg>Home</hmi-breadcrumb-item>
+                    <hmi-breadcrumb-item href="#">Guides</hmi-breadcrumb-item>
+                    <hmi-breadcrumb-item>Getting started</hmi-breadcrumb-item>
+                </hmi-breadcrumbs>
+                <hmi-breadcrumbs max-items="3" separator="›">
+                    <hmi-breadcrumb-item href="#">Plant</hmi-breadcrumb-item>
+                    <hmi-breadcrumb-item href="#">Hall B</hmi-breadcrumb-item>
+                    <hmi-breadcrumb-item href="#">Line 3</hmi-breadcrumb-item>
+                    <hmi-breadcrumb-item href="#">Station 7</hmi-breadcrumb-item>
+                    <hmi-breadcrumb-item>Spindle</hmi-breadcrumb-item>
                 </hmi-breadcrumbs>
             </div>
         </section>
@@ -1810,27 +1823,12 @@ export function Example() {
             document.getElementById('acc-multi').addEventListener('hmi-open-change', (event) => console.log('accordion', event.target.heading, event.detail));
 
             const crumbs = document.getElementById('crumbs-live');
-            const trail = (current) => [
-                { label: 'Home', value: 'home' },
-                { label: 'Library', value: 'library' },
-                { label: 'Components', value: 'components' },
-                { label: current },
-            ];
-            crumbs.items = trail('Components');
             crumbs.addEventListener('hmi-nav', (event) => {
                 console.log('breadcrumbs hmi-nav', event.detail);
-                crumbs.items = trail(event.detail.value);
+                // Drop the crumbs after the one chosen, which becomes the current page.
+                const chosen = event.target;
+                while (chosen.nextElementSibling) chosen.nextElementSibling.remove();
             });
-            document.getElementById('crumbs-arrow').items = [
-                { label: 'Docs', href: '#' },
-                { label: 'Guides', href: '#' },
-                { label: 'Getting started' },
-            ];
-            document.getElementById('crumbs-rich').items = [
-                { label: 'Home', href: '#' },
-                { label: 'Library', href: '#' },
-                { label: 'Settings' },
-            ];
             const navbar = document.getElementById('navbar-live');
             navbar.links = [
                 { value: 'overview', label: 'Overview' },

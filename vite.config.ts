@@ -122,6 +122,14 @@ export default defineConfig({
                 ),
                 'wc/box': resolve(dirname, 'src/elements/box/box.ts'),
                 'react/box': resolve(dirname, 'src/elements/box/box.react.ts'),
+                'wc/breadcrumb-item': resolve(
+                    dirname,
+                    'src/elements/breadcrumb-item/breadcrumb-item.ts',
+                ),
+                'react/breadcrumb-item': resolve(
+                    dirname,
+                    'src/elements/breadcrumb-item/breadcrumb-item.react.ts',
+                ),
                 'wc/breadcrumbs': resolve(
                     dirname,
                     'src/elements/breadcrumbs/breadcrumbs.ts',

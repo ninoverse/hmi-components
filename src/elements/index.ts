@@ -14,6 +14,7 @@ export * from './banner/banner.js';
 export * from './bar-chart/bar-chart.js';
 export * from './blockquote/blockquote.js';
 export * from './box/box.js';
+export * from './breadcrumb-item/breadcrumb-item.js';
 export * from './breadcrumbs/breadcrumbs.js';
 export * from './bullet-chart/bullet-chart.js';
 export * from './button/button.js';
