@@ -288,6 +288,36 @@ describe('hmi-timeline-item', () => {
         expect(line(last as HmiTimelineItem).content).toBe('none');
     });
 
+    it('centres the marker on the heading’s first line, whatever the page’s line height', async () => {
+        for (const lineHeight of ['normal', '1', '1.5', '2', '40px']) {
+            const el = await fixture(
+                html`<hmi-timeline-item
+                    style=${`line-height: ${lineHeight}`}
+                    heading="A heading long enough to wrap onto a second line here"
+                ></hmi-timeline-item>`,
+            );
+            const title = part(el, 'title');
+            const text = Array.from(
+                title.querySelector('slot')?.childNodes ?? [],
+            ).find((node) => node.nodeType === Node.TEXT_NODE) as Text;
+            const range = document.createRange();
+            range.setStart(text, 0);
+            range.setEnd(text, 1);
+            const glyph = range.getBoundingClientRect();
+            const marker = part(el, 'marker').getBoundingClientRect();
+            expect(
+                Math.abs(
+                    marker.top +
+                        marker.height / 2 -
+                        (glyph.top + glyph.height / 2),
+                ),
+                lineHeight,
+                // Chromium rounds the half-leading to whole pixels.
+            ).toBeLessThanOrEqual(1);
+            el.parentElement?.remove();
+        }
+    });
+
     it('places the line and the hairline at the inline start in right-to-left text', async () => {
         const host = document.createElement('div');
         host.dir = 'rtl';

@@ -17,6 +17,10 @@ export const styles = css`
         display: block;
         --_marker: calc(var(--_base) * 2);
         --_line: var(--on-panel-track, var(--outline-variant));
+        /* Centres the marker on the heading's first line, whatever line height
+           the page gives it: 1lh is resolved where this is used, in the base,
+           its line and the marker, which all take the heading's font. */
+        --_marker-top: calc((1lh - var(--_marker)) / 2);
     }
 
     .base {
@@ -24,6 +28,8 @@ export const styles = css`
         display: flex;
         gap: var(--space-6);
         padding-block-end: var(--space-10);
+        font-family: var(--font-default);
+        font-size: calc(var(--_base) * 1.875);
     }
 
     :host(:last-child) .base {
@@ -35,8 +41,8 @@ export const styles = css`
         content: '';
         position: absolute;
         inset-inline-start: calc((var(--_marker) - var(--_base) * 0.25) / 2);
-        top: calc(var(--space-1) + var(--_marker) + var(--_base) * 0.25);
-        bottom: calc(var(--_base) * 0.25 - var(--space-1));
+        top: calc(var(--_marker-top) + var(--_marker) + var(--_base) * 0.25);
+        bottom: calc(var(--_base) * 0.25 - var(--_marker-top));
         border-inline-start: calc(var(--_base) * 0.25) solid var(--_line);
     }
 
@@ -59,7 +65,7 @@ export const styles = css`
         justify-content: center;
         width: var(--_marker);
         height: var(--_marker);
-        margin-top: var(--space-1);
+        margin-top: var(--_marker-top);
         border-radius: var(--corner-full);
         background: var(--on-panel-outline, var(--outline));
         color: var(--on-panel-on-fill, var(--on-primary));
@@ -109,7 +115,6 @@ export const styles = css`
     .body {
         flex: 1;
         min-width: 0;
-        padding-top: calc(var(--_base) * 0.125);
     }
 
     .head {
