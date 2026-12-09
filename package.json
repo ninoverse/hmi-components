@@ -615,6 +615,10 @@
             "types": "./dist/elements/timeline/timeline.react.d.ts",
             "import": "./dist/react/timeline.js"
         },
+        "./react/timeline-item": {
+            "types": "./dist/elements/timeline-item/timeline-item.react.d.ts",
+            "import": "./dist/react/timeline-item.js"
+        },
         "./react/toast": {
             "types": "./dist/elements/toast/toast.react.d.ts",
             "import": "./dist/react/toast.js"
@@ -1087,6 +1091,10 @@
         "./wc/timeline": {
             "types": "./dist/elements/timeline/timeline.d.ts",
             "import": "./dist/wc/timeline.js"
+        },
+        "./wc/timeline-item": {
+            "types": "./dist/elements/timeline-item/timeline-item.d.ts",
+            "import": "./dist/wc/timeline-item.js"
         },
         "./wc/toast": {
             "types": "./dist/elements/toast/toast.d.ts",

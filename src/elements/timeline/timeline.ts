@@ -1,117 +1,54 @@
-import { html, LitElement } from 'lit';
+import { html, isServer, LitElement } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
+import '../timeline-item/timeline-item.js';
 import { baseStyles } from '../shared/base.styles.js';
-import { readSlots } from '../shared/dom.js';
 import { styles } from './timeline.styles.js';
 
-export type TimelineColor =
-    | 'default'
-    | 'primary'
-    | 'success'
-    | 'warning'
-    | 'error';
-
-/** One event of a timeline. */
-export interface TimelineItem {
-    /** The event title: plain text, or the fallback of the `title-<index>` slot. */
-    title: string;
-    /** Supporting text under the title: plain text, or the fallback of the `description-<index>` slot. */
-    description?: string;
-    /** A timestamp beside the title: plain text, or the fallback of the `time-<index>` slot. */
-    time?: string;
-    /** The marker colour. @default 'default' */
-    color?: TimelineColor;
-}
-
-/** Hides the parent of a slot that has no content and no text fallback. */
-const toggleEmpty = (event: Event, hasText: boolean) => {
-    const slot = event.target as HTMLSlotElement;
-    (slot.parentElement as HTMLElement).hidden =
-        slot.assignedNodes().length === 0 && !hasText;
-};
+export type { TimelineItemVariant } from '../timeline-item/timeline-item.js';
 
 /**
- * Vertical timeline of events, each with a colour-coded marker, a title and an
- * optional time and description. An ordered list. `divider` adds a hairline
- * between events.
+ * A vertical timeline of events: a list of `hmi-timeline-item` children, each a marker on a rail that joins it to the next, a heading, an
+ * optional time and a description. `divider` adds a hairline between events.
  *
- * An item's `title`, `description` and `time` are text. For richer content, slot
- * an element named `title-<index>`, `description-<index>` or `time-<index>` (the
- * item's position, from 0), which replaces that text. An icon in the marker is
- * an element slotted as `icon-<index>`; the marker is empty without one.
+ * The list's order is its reading order: put the events oldest first for a
+ * history, or newest first for a log that grows at the top. Each event is the
+ * page's own markup, so a framework adds, removes and reorders them by key, and
+ * a page rendered on the server shows them before any script runs.
+ *
+ * For a live event log, whose new events a screen reader should announce, put
+ * the timeline in a container with `role="log"` and a name, such as
+ * `<div role="log" aria-label="Event log">`: what is added to it is read out.
  *
  * @tag hmi-timeline
- * @slot title-<index> - Rich title for the event at that position.
- * @slot description-<index> - Rich description for the event at that position.
- * @slot time-<index> - Rich time for the event at that position.
- * @slot icon-<index> - Icon in the marker of the event at that position.
+ * @slot - The events: `hmi-timeline-item` elements.
  * @csspart base - The list of events.
- * @csspart item - One event.
- * @csspart marker - An event's marker.
- * @csspart icon - An event's icon.
- * @csspart body - An event's title row and description.
- * @csspart title - An event's title.
- * @csspart time - An event's time.
- * @csspart description - An event's description.
  *
  * @example
- * <hmi-timeline divider></hmi-timeline>
+ * <hmi-timeline divider>
+ *   <hmi-timeline-item heading="Deployed" time="09:24" variant="success">Version 2.4 is live.</hmi-timeline-item>
+ *   <hmi-timeline-item heading="Awaiting review" time="13:30"></hmi-timeline-item>
+ * </hmi-timeline>
  */
 @customElement('hmi-timeline')
 export class HmiTimeline extends LitElement {
     static override styles = [baseStyles, styles];
 
-    /** The events, in chronological order. Set it as a property; a JSON attribute is accepted. @default [] */
-    @property({ type: Array }) accessor items: TimelineItem[] = [];
-
     /** Draw a hairline between events. @default false */
     @property({ type: Boolean, reflect: true }) accessor divider = false;
 
-    /* A hydrated root fires no slotchange for the slots the server filled. */
-    protected override firstUpdated(): void {
-        readSlots(this.renderRoot);
+    readonly #internals = isServer ? undefined : this.attachInternals();
+
+    /* The host is the list and each item a list item, through their
+       ElementInternals: an <ol> in the shadow root would hold a <slot>, not
+       <li>s. */
+    override connectedCallback(): void {
+        super.connectedCallback();
+        if (isServer || !this.#internals) return;
+        this.#internals.role = 'list';
     }
 
     override render() {
-        return html`<ol part="base" class="base">
-            ${this.items.map(
-                (item, index) => html`<li
-                    part="item"
-                    class="item"
-                    data-color=${item.color ?? 'default'}
-                >
-                    <div part="marker" class="marker">
-                        <span part="icon" class="icon" aria-hidden="true" hidden
-                            ><slot
-                                name=${`icon-${index}`}
-                                @slotchange=${(e: Event) => toggleEmpty(e, false)}
-                            ></slot
-                        ></span>
-                    </div>
-                    <div part="body" class="body">
-                        <div class="head">
-                            <span part="title" class="title"
-                                ><slot name=${`title-${index}`}>${item.title}</slot></span
-                            >
-                            <span part="time" class="time" ?hidden=${item.time == null}
-                                ><slot
-                                    name=${`time-${index}`}
-                                    @slotchange=${(e: Event) => toggleEmpty(e, item.time != null)}
-                                    >${item.time}</slot
-                                ></span
-                            >
-                        </div>
-                        <div part="description" class="description" ?hidden=${item.description == null}
-                            ><slot
-                                name=${`description-${index}`}
-                                @slotchange=${(e: Event) => toggleEmpty(e, item.description != null)}
-                                >${item.description}</slot
-                            ></div
-                        >
-                    </div>
-                </li>`,
-            )}
-        </ol>`;
+        return html`<div part="base" class="base"><slot></slot></div>`;
     }
 }
 

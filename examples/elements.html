@@ -977,13 +977,26 @@ export function Example() {
 
         <section>
             <h2>Timeline</h2>
-            <!-- Items are a property; title, description, time and icon slots carry
-                 rich content. divider draws a hairline between events. -->
+            <!-- Each event is an hmi-timeline-item: heading and time are attributes or
+                 slots, the description is its content, and variant gives the marker a
+                 glyph and a spoken tone. divider draws a hairline between events. -->
             <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 28rem)); gap: 2rem">
-                <hmi-timeline id="timeline-plain"></hmi-timeline>
+                <hmi-timeline id="timeline-plain">
+                    <hmi-timeline-item heading="Project created" time="09:24" datetime="2026-03-14T09:24" variant="primary">Repository scaffolded and first commit pushed.</hmi-timeline-item>
+                    <hmi-timeline-item heading="CI pipeline green" time="10:02" datetime="2026-03-14T10:02" variant="success">Lint, build, and tests all passing.</hmi-timeline-item>
+                    <hmi-timeline-item heading="Flaky test detected" time="11:47" datetime="2026-03-14T11:47" variant="warning">Intermittent failure in the carousel autoplay spec.</hmi-timeline-item>
+                    <hmi-timeline-item heading="Deploy rolled back" time="12:15" datetime="2026-03-14T12:15" variant="danger">Production deploy reverted after error spike.</hmi-timeline-item>
+                    <hmi-timeline-item heading="Awaiting review" time="13:30" datetime="2026-03-14T13:30"></hmi-timeline-item>
+                </hmi-timeline>
                 <hmi-timeline id="timeline-divider" divider>
-                    <svg slot="icon-0" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3 3 7-7" /></svg>
-                    <span slot="description-4">Waiting on <b>two</b> approvals.</span>
+                    <hmi-timeline-item heading="Project created" time="09:24" datetime="2026-03-14T09:24" variant="primary">
+                        <svg slot="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3 3 7-7" /></svg>
+                        Repository scaffolded and first commit pushed.
+                    </hmi-timeline-item>
+                    <hmi-timeline-item heading="CI pipeline green" time="10:02" datetime="2026-03-14T10:02" variant="success">Lint, build, and tests all passing.</hmi-timeline-item>
+                    <hmi-timeline-item heading="Flaky test detected" time="11:47" datetime="2026-03-14T11:47" variant="warning">Intermittent failure in the carousel autoplay spec.</hmi-timeline-item>
+                    <hmi-timeline-item heading="Deploy rolled back" time="12:15" datetime="2026-03-14T12:15" variant="danger">Production deploy reverted after error spike.</hmi-timeline-item>
+                    <hmi-timeline-item heading="Awaiting review" time="13:30" datetime="2026-03-14T13:30">Waiting on <b>two</b> approvals.</hmi-timeline-item>
                 </hmi-timeline>
             </div>
         </section>
@@ -1795,15 +1808,6 @@ export function Example() {
             document.getElementById('rating-readonly').valueText = (v, m) => `Rated ${v} out of ${m} stars`;
 
             document.getElementById('acc-multi').addEventListener('hmi-open-change', (event) => console.log('accordion', event.target.heading, event.detail));
-            const events = [
-                { title: 'Project created', time: '09:24', description: 'Repository scaffolded and first commit pushed.', color: 'primary' },
-                { title: 'CI pipeline green', time: '10:02', description: 'Lint, build, and tests all passing.', color: 'success' },
-                { title: 'Flaky test detected', time: '11:47', description: 'Intermittent failure in the carousel autoplay spec.', color: 'warning' },
-                { title: 'Deploy rolled back', time: '12:15', description: 'Production deploy reverted after error spike.', color: 'error' },
-                { title: 'Awaiting review', time: '13:30' },
-            ];
-            document.getElementById('timeline-plain').items = events;
-            document.getElementById('timeline-divider').items = events;
 
             const crumbs = document.getElementById('crumbs-live');
             const trail = (current) => [

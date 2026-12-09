@@ -26,3 +26,24 @@ export const statusIcon = (variant: StatusVariant) =>
             (d) => svg`<path d=${d} />`,
         )}
     </svg>`;
+
+/* The glyph a status marker draws over its fill, such as a timeline event's:
+   the status icon without its ring, the marker's fill standing in for it. The
+   warning marker is a triangle, so its exclamation mark sits lower. */
+const GLYPH_PATHS: Record<StatusVariant, readonly string[]> = {
+    ...ICON_PATHS,
+    warning: ['M10 9v4.5M10 16.5v.01'],
+};
+
+export const statusGlyph = (variant: StatusVariant) =>
+    html`<svg
+        viewBox="0 0 20 20"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="2.4"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+    >
+        ${GLYPH_PATHS[variant].map((d) => svg`<path d=${d} />`)}
+    </svg>`;

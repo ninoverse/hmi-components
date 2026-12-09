@@ -750,6 +750,20 @@ const cases: ReadonlyArray<{
                 ><span slot="fallback">Image unavailable</span></hmi-image
             >`,
     },
+    {
+        name: 'hmi-timeline with every variant, a divider, a rich heading, a slotted icon and a time',
+        template: html`<hmi-timeline divider
+            ><hmi-timeline-item heading="Created" variant="primary" time="09:24" datetime="2026-12-09T09:24"
+                >Repository scaffolded.</hmi-timeline-item
+            ><hmi-timeline-item heading="Review booked" variant="info"></hmi-timeline-item
+            ><hmi-timeline-item variant="success"
+                ><a slot="heading" href="#ci">CI green</a
+                ><svg slot="icon" viewBox="0 0 16 16" aria-hidden="true"></svg>Tests pass.</hmi-timeline-item
+            ><hmi-timeline-item heading="Flaky test" variant="warning"></hmi-timeline-item
+            ><hmi-timeline-item heading="Rolled back" variant="danger" variant-label="Alarm:"></hmi-timeline-item
+            ><hmi-timeline-item heading="Awaiting review"></hmi-timeline-item
+        ></hmi-timeline>`,
+    },
 ];
 
 afterEach(() => {

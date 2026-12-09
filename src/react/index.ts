@@ -357,11 +357,11 @@ export {
     Textarea,
     type TextareaValueDetail,
 } from '../elements/textarea/textarea.react.js';
+export { Timeline } from '../elements/timeline/timeline.react.js';
 export {
-    Timeline,
-    type TimelineColor,
-    type TimelineItem,
-} from '../elements/timeline/timeline.react.js';
+    TimelineItem,
+    type TimelineItemVariant,
+} from '../elements/timeline-item/timeline-item.react.js';
 export {
     type ToastContent,
     type ToastDismissDetail,
