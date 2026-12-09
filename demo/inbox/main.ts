@@ -25,10 +25,13 @@ import '../../src/elements/radio-group/radio-group.js';
 import '../../src/elements/search-input/search-input.js';
 import '../../src/elements/select/select.js';
 import '../../src/elements/sidebar/sidebar.js';
+import '../../src/elements/sidebar-group/sidebar-group.js';
+import '../../src/elements/sidebar-item/sidebar-item.js';
 import '../../src/elements/switch/switch.js';
 import '../../src/elements/tabs/tabs.js';
 import '../../src/elements/text/text.js';
 import '../../src/elements/textarea/textarea.js';
+import '../../src/elements/visually-hidden/visually-hidden.js';
 import type {
     CommandPaletteActionDetail,
     CommandPaletteCommand,
@@ -38,7 +41,6 @@ import type {
     ListReorderDetail,
 } from '../../src/elements/list/list.js';
 import type { CheckedDetail } from '../../src/elements/shared/checkable.js';
-import type { SidebarGroup } from '../../src/elements/sidebar/sidebar.js';
 import type { HmiTextarea } from '../../src/elements/textarea/textarea.js';
 import { toast } from '../../src/elements/toast/toast.js';
 import { mountShell } from '../shared/shell.js';
@@ -297,21 +299,32 @@ document.addEventListener('keydown', (event) => {
 
 /* ---- Templates ---- */
 
-function sidebarGroups(): SidebarGroup[] {
+/* Each mailbox, with its count read out with words. */
+function mailboxes(): TemplateResult {
     const unread = count('inbox', (message) => !!message.unread);
     const flagged = count('flagged', () => true);
-    const badges: Partial<Record<Folder, number>> = { inbox: unread, flagged };
-    return [
-        {
-            label: 'Mailboxes',
-            items: FOLDER_ORDER.map((value) => ({
-                value,
-                label: FOLDERS[value].label,
-                ...(badges[value] ? { badge: String(badges[value]) } : {}),
-                badgeVariant: value === 'inbox' ? 'primary' : 'default',
-            })),
-        },
-    ];
+    const badges: Partial<Record<Folder, [number, string]>> = {
+        inbox: [unread, 'unread'],
+        flagged: [flagged, 'flagged'],
+    };
+    return html`<hmi-sidebar-group label="Mailboxes"
+        >${FOLDER_ORDER.map((value) => {
+            const badge = badges[value];
+            return html`<hmi-sidebar-item value=${value}
+                >${icon(value, { slot: 'icon' })}${FOLDERS[value].label}${
+                    badge?.[0]
+                        ? html`<hmi-badge
+                              slot="end"
+                              variant=${value === 'inbox' ? 'primary' : 'default'}
+                              >${badge[0]}<hmi-visually-hidden>
+                                  ${badge[1]}</hmi-visually-hidden
+                              ></hmi-badge
+                          >`
+                        : nothing
+                }</hmi-sidebar-item
+            >`;
+        })}</hmi-sidebar-group
+    >`;
 }
 
 function crumbs(): TemplateResult {
@@ -686,16 +699,12 @@ function page(): TemplateResult {
 
         <div class="inbox-layout">
             <hmi-sidebar
-                label="Mailboxes"
-                .groups=${sidebarGroups()}
+                label="Mail"
                 .current=${state.folder}
                 @hmi-nav=${(event: CustomEvent<{ value: Folder }>) =>
                     showFolder(event.detail.value)}
+                >${mailboxes()}</hmi-sidebar
             >
-                ${FOLDER_ORDER.map((value) =>
-                    icon(value, { slot: `icon-${value}` }),
-                )}
-            </hmi-sidebar>
             <hmi-card class="inbox-main">
                 ${message ? keyed(message.id, messageView(message)) : listView()}
             </hmi-card>

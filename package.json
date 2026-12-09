@@ -571,6 +571,14 @@
             "types": "./dist/elements/sidebar/sidebar.react.d.ts",
             "import": "./dist/react/sidebar.js"
         },
+        "./react/sidebar-group": {
+            "types": "./dist/elements/sidebar-group/sidebar-group.react.d.ts",
+            "import": "./dist/react/sidebar-group.js"
+        },
+        "./react/sidebar-item": {
+            "types": "./dist/elements/sidebar-item/sidebar-item.react.d.ts",
+            "import": "./dist/react/sidebar-item.js"
+        },
         "./react/skeleton": {
             "types": "./dist/elements/skeleton/skeleton.react.d.ts",
             "import": "./dist/react/skeleton.js"
@@ -1051,6 +1059,14 @@
         "./wc/sidebar": {
             "types": "./dist/elements/sidebar/sidebar.d.ts",
             "import": "./dist/wc/sidebar.js"
+        },
+        "./wc/sidebar-group": {
+            "types": "./dist/elements/sidebar-group/sidebar-group.d.ts",
+            "import": "./dist/wc/sidebar-group.js"
+        },
+        "./wc/sidebar-item": {
+            "types": "./dist/elements/sidebar-item/sidebar-item.d.ts",
+            "import": "./dist/wc/sidebar-item.js"
         },
         "./wc/skeleton": {
             "types": "./dist/elements/skeleton/skeleton.d.ts",

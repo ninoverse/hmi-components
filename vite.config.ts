@@ -555,6 +555,22 @@ export default defineConfig({
                     dirname,
                     'src/elements/sidebar/sidebar.react.ts',
                 ),
+                'wc/sidebar-group': resolve(
+                    dirname,
+                    'src/elements/sidebar-group/sidebar-group.ts',
+                ),
+                'react/sidebar-group': resolve(
+                    dirname,
+                    'src/elements/sidebar-group/sidebar-group.react.ts',
+                ),
+                'wc/sidebar-item': resolve(
+                    dirname,
+                    'src/elements/sidebar-item/sidebar-item.ts',
+                ),
+                'react/sidebar-item': resolve(
+                    dirname,
+                    'src/elements/sidebar-item/sidebar-item.react.ts',
+                ),
                 'wc/skeleton': resolve(
                     dirname,
                     'src/elements/skeleton/skeleton.ts',

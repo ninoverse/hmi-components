@@ -1,69 +1,60 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
 import './sidebar.js';
-import type { HmiSidebar, SidebarGroup } from './sidebar.js';
+import '../badge/badge.js';
+import '../sidebar-group/sidebar-group.js';
+import '../sidebar-item/sidebar-item.js';
+import '../visually-hidden/visually-hidden.js';
+import type { HmiSidebar } from './sidebar.js';
 
-type Args = Pick<HmiSidebar, 'groups' | 'current' | 'label'>;
+type Args = Pick<HmiSidebar, 'current' | 'label'>;
 
-const GROUPS: SidebarGroup[] = [
-    {
-        label: 'Mail',
-        items: [
-            {
-                value: 'inbox',
-                label: 'Inbox',
-                href: '#inbox',
-                badge: '12',
-                badgeVariant: 'primary',
-            },
-            { value: 'starred', label: 'Starred', href: '#starred' },
-            { value: 'sent', label: 'Sent', href: '#sent' },
-        ],
-    },
-    {
-        label: 'Workspace',
-        items: [
-            {
-                value: 'team',
-                label: 'Team',
-                href: '#team',
-                badge: 'New',
-                badgeVariant: 'success',
-            },
-            { value: 'settings', label: 'Settings', href: '#settings' },
-        ],
-    },
-];
+const icon = (d: string) =>
+    html`<svg slot="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d=${d} /></svg>`;
 
-const ICON =
-    '<svg slot="ICON" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l1.5-5.5A1 1 0 014.5 3h7a1 1 0 011 .5L14 9v3.5a.5.5 0 01-.5.5h-11a.5.5 0 01-.5-.5V9z" /></svg>';
+const INBOX = 'M2 9l1.5-5.5h9L14 9v4H2zM2 9h3l1 2h4l1-2h3';
+const STAR =
+    'M8 2l1.9 3.9 4.3.6-3.1 3 .7 4.3L8 11.8 4.2 13.8l.7-4.3-3.1-3 4.3-.6z';
+const SEND = 'M14 2L7 9M14 2L9.5 14 7 9 2 6.5z';
+
+/* Controlled: the page sets `current` back from `hmi-nav`. */
+const follow = (e: CustomEvent) => {
+    e.preventDefault();
+    (e.currentTarget as HmiSidebar).current = e.detail.value;
+};
 
 const meta = {
     title: 'Components/Navigation/Sidebar',
     component: 'hmi-sidebar',
     tags: ['autodocs'],
-    args: { groups: GROUPS, current: 'inbox', label: 'Sidebar' },
+    args: { current: 'inbox', label: 'Sidebar' },
     argTypes: {
-        groups: { control: 'object' },
         current: { control: 'text' },
         label: { control: 'text' },
     },
-    // Controlled: set `current` back from `hmi-nav`.
     render: (args) =>
-        html`<hmi-sidebar
-            .groups=${args.groups}
-            current=${args.current ?? ''}
-            label=${args.label}
-            @hmi-nav=${(e: CustomEvent) => {
-                e.preventDefault();
-                (e.currentTarget as HmiSidebar).current = e.detail.value;
-            }}
-        ></hmi-sidebar>`,
+        html`<hmi-sidebar current=${args.current ?? ''} label=${args.label} @hmi-nav=${follow}>
+            <hmi-sidebar-group label="Mail">
+                <hmi-sidebar-item href="#inbox" value="inbox"
+                    >Inbox<hmi-badge slot="end" variant="primary"
+                        >12<hmi-visually-hidden> unread</hmi-visually-hidden></hmi-badge
+                    ></hmi-sidebar-item
+                >
+                <hmi-sidebar-item href="#starred" value="starred">Starred</hmi-sidebar-item>
+                <hmi-sidebar-item href="#sent" value="sent">Sent</hmi-sidebar-item>
+            </hmi-sidebar-group>
+            <hmi-sidebar-group label="Workspace">
+                <hmi-sidebar-item href="#team" value="team"
+                    >Team<hmi-badge slot="end" variant="success">New</hmi-badge></hmi-sidebar-item
+                >
+                <hmi-sidebar-item href="#settings" value="settings">Settings</hmi-sidebar-item>
+            </hmi-sidebar-group>
+        </hmi-sidebar>`,
     parameters: {
         docs: {
             description: {
                 component:
-                    'React: `import { Sidebar } from \'@ninoverse/hmi-components/react/sidebar\'` — `<Sidebar groups={groups} current={page} onNav={(e) => setPage(e.detail.value)} />`. Icons, rich labels, group headings, badges and whole links are children with `slot="icon-<value>"`, `slot="label-<value>"`, `slot="group-<index>"`, `slot="badge-<value>"`, `slot="end-<value>"` and `slot="item-<value>"`.',
+                    'A column of links: `hmi-sidebar-item` children, or a router\'s own `<a>`, straight in the sidebar or in `hmi-sidebar-group`s, each a named list. React: `import { Sidebar } from \'@ninoverse/hmi-components/react/sidebar\'`, with `SidebarGroup` and `SidebarItem` from `react/sidebar-group` and `react/sidebar-item` — `<Sidebar current={page} onNav={(e) => setPage(e.detail.value)}><SidebarGroup label="Mail"><SidebarItem href="/inbox" value="inbox">Inbox</SidebarItem></SidebarGroup></Sidebar>`.',
             },
         },
     },
@@ -74,37 +65,50 @@ type Story = StoryObj<Args>;
 
 export const Default: Story = {};
 
-/** An icon is an element slotted as `icon-<value>`. */
+/** An item takes an icon before its text and content after it, such as a badge. */
 export const WithIcons: Story = {
-    render: (args) => {
-        const host = document.createElement('hmi-sidebar') as HmiSidebar;
-        host.groups = args.groups;
-        host.current = args.current;
-        host.innerHTML = ['inbox', 'starred', 'sent', 'team', 'settings']
-            .map((v) => ICON.replace('ICON', `icon-${v}`))
-            .join('');
-        host.addEventListener('hmi-nav', ((e: CustomEvent) => {
-            e.preventDefault();
-            host.current = e.detail.value;
-        }) as EventListener);
-        return host;
-    },
-};
-
-/** `badge-<value>` is content inside the pill; `end-<value>` replaces the pill. */
-export const RichBadges: Story = {
     render: (args) =>
-        html`<hmi-sidebar .groups=${args.groups} current="inbox">
-            <span slot="badge-inbox">🔥 12</span>
-            <span slot="end-sent" style="color: var(--success)">●</span>
+        html`<hmi-sidebar current=${args.current ?? ''} @hmi-nav=${follow}>
+            <hmi-sidebar-item href="#inbox" value="inbox"
+                >${icon(INBOX)}Inbox<hmi-badge slot="end" variant="primary"
+                    >12<hmi-visually-hidden> unread</hmi-visually-hidden></hmi-badge
+                ></hmi-sidebar-item
+            >
+            <hmi-sidebar-item href="#starred" value="starred">${icon(STAR)}Starred</hmi-sidebar-item>
+            <hmi-sidebar-item href="#sent" value="sent">${icon(SEND)}Sent</hmi-sidebar-item>
         </hmi-sidebar>`,
 };
 
-/** `item-<value>` replaces a whole link: a router's own link or a button. A slotted `<a>` is styled like the others. */
-export const SlottedItems: Story = {
+/** A router's own `<a>` is styled like an item. The page marks the current one with `aria-current="page"`. */
+export const RouterLinks: Story = {
+    render: () =>
+        html`<hmi-sidebar>
+            <hmi-sidebar-group label="Guides">
+                <a href="#start" aria-current="page">Getting started</a>
+                <a href="#theming">Theming</a>
+                <a href="#routers">Links and routers</a>
+            </hmi-sidebar-group>
+        </hmi-sidebar>`,
+};
+
+/** An item without `href` is a button that only fires `hmi-nav`, for an app that changes view without a URL. */
+export const Buttons: Story = {
     render: (args) =>
-        html`<hmi-sidebar .groups=${args.groups}>
-            <a slot="item-inbox" href="#inbox" aria-current="page">Inbox (a router link)</a>
-            <a slot="item-settings" href="#settings">Settings (a router link)</a>
+        html`<hmi-sidebar current=${args.current ?? ''} @hmi-nav=${follow}>
+            <hmi-sidebar-item value="inbox">Inbox</hmi-sidebar-item>
+            <hmi-sidebar-item value="sent">Sent</hmi-sidebar-item>
+        </hmi-sidebar>`,
+};
+
+/** A long name wraps inside its link, which keeps its padding and corner. */
+export const LongNames: Story = {
+    render: () =>
+        html`<hmi-sidebar current="report" style="max-width: 200px">
+            <hmi-sidebar-group label="Quarterly operations and maintenance">
+                <hmi-sidebar-item href="#report" value="report"
+                    >Line 3 downtime and maintenance report</hmi-sidebar-item
+                >
+                <hmi-sidebar-item href="#plan">Preventive maintenance plan</hmi-sidebar-item>
+            </hmi-sidebar-group>
         </hmi-sidebar>`,
 };

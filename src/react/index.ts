@@ -291,12 +291,12 @@ export {
     type SelectOpenChangeDetail,
     type SelectOption,
 } from '../elements/select/select.react.js';
+export { Sidebar } from '../elements/sidebar/sidebar.react.js';
+export { SidebarGroup } from '../elements/sidebar-group/sidebar-group.react.js';
 export {
-    Sidebar,
-    type SidebarGroup,
-    type SidebarItem,
-    type SidebarNavDetail,
-} from '../elements/sidebar/sidebar.react.js';
+    SidebarItem,
+    type SidebarItemNavDetail,
+} from '../elements/sidebar-item/sidebar-item.react.js';
 export {
     Skeleton,
     type SkeletonVariant,

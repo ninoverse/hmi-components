@@ -1,313 +1,347 @@
 import { html, render } from 'lit';
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { cdp } from 'vitest/browser';
+import defaultPalette from '../../../public/css/themes/color/default.css?inline';
+import constants from '../../../public/css/themes/constants.css?inline';
+import structure from '../../../public/css/themes/structure/default.css?inline';
+import type { HmiSidebarGroup } from '../sidebar-group/sidebar-group.js';
+import { SidebarGroup } from '../sidebar-group/sidebar-group.react.js';
+import type { HmiSidebarItem } from '../sidebar-item/sidebar-item.js';
+import { SidebarItem } from '../sidebar-item/sidebar-item.react.js';
 import './sidebar.js';
-import type { HmiSidebar, SidebarGroup, SidebarNavDetail } from './sidebar.js';
+import type { HmiSidebar, SidebarItemNavDetail } from './sidebar.js';
 import { Sidebar } from './sidebar.react.js';
 
-const GROUPS: SidebarGroup[] = [
-    {
-        label: 'Mail',
-        items: [
-            {
-                value: 'inbox',
-                label: 'Inbox',
-                badge: '12',
-                badgeVariant: 'primary',
-            },
-            { value: 'sent', label: 'Sent', href: '#sent' },
-        ],
-    },
-    { items: [{ value: 'settings', label: 'Settings' }] },
-];
-
-async function fixture(template: ReturnType<typeof html>) {
+async function fixture(template: ReturnType<typeof html>): Promise<HmiSidebar> {
     const host = document.createElement('div');
+    host.style.width = '320px';
     document.body.append(host);
     render(template, host);
     const el = host.querySelector('hmi-sidebar') as HmiSidebar;
-    await el.updateComplete;
+    await settle(el);
     return el;
 }
 
-/** Wait for slotchange handlers. */
-const settle = () => new Promise((r) => setTimeout(r));
-
-const all = (el: HmiSidebar, name: string) =>
-    Array.from(
-        el.shadowRoot?.querySelectorAll<HTMLElement>(`[part~="${name}"]`) ?? [],
-    );
-
-const slotOf = (el: HmiSidebar, name: string) =>
-    el.shadowRoot?.querySelector<HTMLSlotElement>(
-        `slot[name="${name}"]`,
-    ) as HTMLSlotElement;
-
-function onNav(el: HmiSidebar, cancel = false) {
-    const seen: SidebarNavDetail[] = [];
-    el.addEventListener('hmi-nav', (e) => {
-        seen.push((e as CustomEvent<SidebarNavDetail>).detail);
-        if (cancel) e.preventDefault();
-    });
-    return seen;
+async function settle(el: HmiSidebar) {
+    await el.updateComplete;
+    for (const child of el.querySelectorAll<HmiSidebarItem | HmiSidebarGroup>(
+        'hmi-sidebar-item, hmi-sidebar-group',
+    ))
+        await child.updateComplete;
 }
 
-/** Click a link and report whether the browser would have followed it. */
-function click(target: HTMLElement, init: MouseEventInit = {}) {
+const items = (el: Element) =>
+    Array.from(el.querySelectorAll<HmiSidebarItem>('hmi-sidebar-item'));
+
+const link = (item: HmiSidebarItem) =>
+    item.shadowRoot?.querySelector('[part~="link"]') as HTMLElement;
+
+const current = (el: Element) =>
+    items(el)
+        .filter((i) => link(i).getAttribute('aria-current') === 'page')
+        .map((i) => i.key);
+
+/** Click and report whether the browser would have followed the link. */
+function click(node: HTMLElement, init: MouseEventInit = {}) {
     const event = new MouseEvent('click', {
         bubbles: true,
         cancelable: true,
         composed: true,
         ...init,
     });
-    target.dispatchEvent(event);
+    node.dispatchEvent(event);
     return !event.defaultPrevented;
 }
+
+type AxNode = {
+    nodeId: string;
+    ignored?: boolean;
+    role?: { value: string };
+    name?: { value: string };
+    childIds?: string[];
+};
+
+/** The roles and names Chromium's accessibility tree exposes, in order. */
+async function ax(): Promise<string[]> {
+    const { frameTree } = (await cdp().send('Page.getFrameTree')) as {
+        frameTree: { childFrames: { frame: { id: string } }[] };
+    };
+    const [frame] = frameTree.childFrames;
+    const { nodes } = (await cdp().send(
+        'Accessibility.getFullAXTree',
+        frame ? { frameId: frame.frame.id } : {},
+    )) as { nodes: AxNode[] };
+    const byId = new Map(nodes.map((n) => [n.nodeId, n]));
+    const out: string[] = [];
+    const walk = (node: AxNode | undefined): void => {
+        if (!node) return;
+        const role = node.role?.value ?? '';
+        if (
+            !node.ignored &&
+            [
+                'navigation',
+                'complementary',
+                'list',
+                'listitem',
+                'link',
+                'button',
+                'StaticText',
+            ].includes(role)
+        )
+            out.push(`${role}${node.name?.value ? ` ${node.name.value}` : ''}`);
+        for (const id of node.childIds ?? []) walk(byId.get(id));
+    };
+    walk(nodes[0]);
+    return out.filter((line) => !line.startsWith('StaticText'));
+}
+
+/* The theme's tokens: without them the links have no padding or colours. */
+const theme = document.createElement('style');
+theme.textContent = constants + defaultPalette + structure;
+beforeAll(() => {
+    document.head.append(theme);
+});
+afterAll(() => {
+    theme.remove();
+});
 
 afterEach(() => {
     document.body.replaceChildren();
 });
 
+const MAIL = html`<hmi-sidebar-group label="Mail"
+        ><hmi-sidebar-item href="#inbox" value="inbox">Inbox</hmi-sidebar-item
+        ><hmi-sidebar-item href="#sent" value="sent">Sent</hmi-sidebar-item></hmi-sidebar-group
+    ><hmi-sidebar-group label="Workspace"
+        ><hmi-sidebar-item href="#settings" value="settings"
+            >Settings</hmi-sidebar-item
+        ></hmi-sidebar-group
+    >`;
+
 describe('hmi-sidebar', () => {
-    it('registers', () => {
+    it('registers, with its group and item', () => {
         expect(customElements.get('hmi-sidebar')).toBeDefined();
+        expect(customElements.get('hmi-sidebar-group')).toBeDefined();
+        expect(customElements.get('hmi-sidebar-item')).toBeDefined();
     });
 
-    it('renders a named, panel-like aside with its groups and links', async () => {
-        const el = await fixture(
-            html`<hmi-sidebar .groups=${GROUPS}></hmi-sidebar>`,
-        );
-        const aside = el.shadowRoot?.querySelector('aside');
-        expect(aside?.getAttribute('aria-label')).toBe('Sidebar');
-        expect(aside?.getAttribute('part')).toBe('base panel');
+    it('is a named, panel-like navigation landmark', async () => {
+        const el = await fixture(html`<hmi-sidebar>${MAIL}</hmi-sidebar>`);
+        const nav = el.shadowRoot?.querySelector('nav');
+        expect(nav?.getAttribute('aria-label')).toBe('Sidebar');
+        expect(nav?.getAttribute('part')).toBe('base panel');
+        expect(el.shadowRoot?.querySelector('aside')).toBeNull();
         expect(el.shadowRoot?.querySelector('#liquid-glass')).not.toBeNull();
-        expect(all(el, 'group')).toHaveLength(2);
-        expect(
-            all(el, 'link').map((l) =>
-                l.textContent?.replace(/\s+/g, ' ').trim(),
-            ),
-        ).toEqual(['Inbox 12', 'Sent', 'Settings']);
     });
 
     it('names the landmark from label', async () => {
         const el = await fixture(
-            html`<hmi-sidebar label="Menu" .groups=${GROUPS}></hmi-sidebar>`,
+            html`<hmi-sidebar label="Mailboxes">${MAIL}</hmi-sidebar>`,
         );
         expect(
-            el.shadowRoot?.querySelector('aside')?.getAttribute('aria-label'),
-        ).toBe('Menu');
+            el.shadowRoot?.querySelector('nav')?.getAttribute('aria-label'),
+        ).toBe('Mailboxes');
     });
 
-    it('takes groups as a property only: a groups attribute is ignored', async () => {
-        const el = await fixture(
-            html`<hmi-sidebar groups='[{"items":[]}]'></hmi-sidebar>`,
-        );
-        expect(all(el, 'group')).toHaveLength(0);
-    });
-
-    it('draws a heading only for a group with a label', async () => {
-        const el = await fixture(
-            html`<hmi-sidebar .groups=${GROUPS}></hmi-sidebar>`,
-        );
-        expect(
-            all(el, 'group-label').map((l) => l.textContent?.trim()),
-        ).toEqual(['Mail']);
-    });
-
-    it('slots a rich group heading by position', async () => {
-        const el = await fixture(
-            html`<hmi-sidebar .groups=${GROUPS}
-                ><b slot="group-0">Rich mail</b></hmi-sidebar
+    it('reads as a navigation list, each group a list named by its heading', async () => {
+        await fixture(
+            html`<hmi-sidebar current="sent"
+                >${MAIL}<hmi-sidebar-item value="help">Help</hmi-sidebar-item></hmi-sidebar
             >`,
         );
-        expect(slotOf(el, 'group-0').assignedElements()[0]?.textContent).toBe(
-            'Rich mail',
-        );
-    });
-
-    it('marks the current link', async () => {
-        const el = await fixture(
-            html`<hmi-sidebar current="sent" .groups=${GROUPS}></hmi-sidebar>`,
-        );
-        const links = all(el, 'link');
-        expect(links[1]?.getAttribute('aria-current')).toBe('page');
-        expect(links[1]?.dataset.active).toBe('true');
-        expect(links[0]?.hasAttribute('aria-current')).toBe(false);
-    });
-
-    it('uses # for a link without an href', async () => {
-        const el = await fixture(
-            html`<hmi-sidebar .groups=${GROUPS}></hmi-sidebar>`,
-        );
-        const links = all(el, 'link');
-        expect(links[0]?.getAttribute('href')).toBe('#');
-        expect(links[1]?.getAttribute('href')).toBe('#sent');
-    });
-
-    it('shows an icon only for a link that has one', async () => {
-        const el = await fixture(
-            html`<hmi-sidebar .groups=${GROUPS}
-                ><svg slot="icon-inbox" viewBox="0 0 16 16"></svg
-            ></hmi-sidebar>`,
-        );
-        await settle();
-        const icons = all(el, 'icon');
-        expect(icons[0]?.hidden).toBe(false);
-        expect(icons[1]?.hidden).toBe(true);
-        expect(slotOf(el, 'icon-inbox').assignedElements()).toHaveLength(1);
-    });
-
-    it('slots a rich label by value, with the text as fallback', async () => {
-        const el = await fixture(
-            html`<hmi-sidebar .groups=${GROUPS}
-                ><i slot="label-sent">Outbox</i></hmi-sidebar
-            >`,
-        );
-        expect(
-            slotOf(el, 'label-sent').assignedElements()[0]?.textContent,
-        ).toBe('Outbox');
-        expect(slotOf(el, 'label-inbox').textContent?.trim()).toBe('Inbox');
-    });
-
-    it('lets an item slot replace a whole link', async () => {
-        const el = await fixture(
-            html`<hmi-sidebar .groups=${GROUPS}
-                ><button slot="item-settings">Custom</button></hmi-sidebar
-            >`,
-        );
-        expect(slotOf(el, 'item-settings').assignedElements()[0]?.tagName).toBe(
-            'BUTTON',
-        );
-    });
-
-    it('styles a slotted anchor like a link, current by aria-current', async () => {
-        const el = await fixture(
-            html`<hmi-sidebar .groups=${GROUPS}
-                ><a slot="item-settings" href="#s" aria-current="page"
-                    >Settings</a
-                ></hmi-sidebar
-            >`,
-        );
-        const a = el.querySelector('a') as HTMLElement;
-        const style = getComputedStyle(a);
-        expect(style.textDecorationLine).toBe('none');
-        expect(style.fontWeight).toBe('600');
-    });
-
-    it('gives a slotted non-anchor the active weight but no link padding', async () => {
-        const el = await fixture(
-            html`<hmi-sidebar .groups=${GROUPS}
-                ><span slot="item-settings" aria-current="page">Mine</span></hmi-sidebar
-            >`,
-        );
-        const style = getComputedStyle(el.querySelector('span') as HTMLElement);
-        expect(style.fontWeight).toBe('600');
-        expect(style.paddingLeft).toBe('0px');
-    });
-
-    it('draws a badge with its variant, hiding it without text', async () => {
-        const el = await fixture(
-            html`<hmi-sidebar .groups=${GROUPS}></hmi-sidebar>`,
-        );
-        const badges = all(el, 'badge');
-        expect(badges[0]?.getAttribute('variant')).toBe('primary');
-        expect(badges[0]?.textContent?.trim()).toBe('12');
-        expect(badges[1]?.hidden).toBe(true);
-    });
-
-    it('shows a badge for slotted content, inside the pill', async () => {
-        const el = await fixture(
-            html`<hmi-sidebar .groups=${GROUPS}
-                ><b slot="badge-sent">new</b></hmi-sidebar
-            >`,
-        );
-        await settle();
-        const pill = all(el, 'badge')[1] as HTMLElement;
-        expect(pill.hidden).toBe(false);
-        expect(pill.contains(slotOf(el, 'badge-sent'))).toBe(true);
-    });
-
-    it('lets an end slot replace the pill', async () => {
-        const el = await fixture(
-            html`<hmi-sidebar .groups=${GROUPS}
-                ><i slot="end-inbox">dot</i></hmi-sidebar
-            >`,
-        );
-        expect(slotOf(el, 'end-inbox').assignedElements()[0]?.textContent).toBe(
-            'dot',
-        );
-    });
-});
-
-describe('hmi-sidebar navigation', () => {
-    it('fires hmi-nav with the value and href and lets the browser follow', async () => {
-        const el = await fixture(
-            html`<hmi-sidebar .groups=${GROUPS}></hmi-sidebar>`,
-        );
-        const seen = onNav(el);
-        const [inbox, sent] = all(el, 'link') as HTMLElement[];
-        expect(click(inbox as HTMLElement)).toBe(false);
-        expect(click(sent as HTMLElement)).toBe(true);
-        expect(seen).toEqual([
-            { value: 'inbox', href: undefined },
-            { value: 'sent', href: '#sent' },
+        expect(await ax()).toEqual([
+            'navigation Sidebar',
+            'list',
+            'listitem',
+            'list Mail',
+            'listitem',
+            'link Inbox',
+            'listitem',
+            'link Sent',
+            'listitem',
+            'list Workspace',
+            'listitem',
+            'link Settings',
+            'listitem',
+            'button Help',
         ]);
     });
 
-    it('does not navigate when hmi-nav is cancelled', async () => {
+    it('marks the item whose value is current, in a group or not', async () => {
         const el = await fixture(
-            html`<hmi-sidebar .groups=${GROUPS}></hmi-sidebar>`,
+            html`<hmi-sidebar current="help"
+                >${MAIL}<hmi-sidebar-item value="help">Help</hmi-sidebar-item></hmi-sidebar
+            >`,
         );
-        onNav(el, true);
-        expect(click(all(el, 'link')[1] as HTMLElement)).toBe(false);
+        expect(current(el)).toEqual(['help']);
+        el.current = 'sent';
+        await settle(el);
+        expect(current(el)).toEqual(['sent']);
+        el.current = undefined;
+        await settle(el);
+        expect(current(el)).toEqual([]);
     });
 
-    it('leaves a modified click to the browser', async () => {
+    it('matches an item without value by its text', async () => {
         const el = await fixture(
-            html`<hmi-sidebar .groups=${GROUPS}></hmi-sidebar>`,
+            html`<hmi-sidebar current="Reports"
+                ><hmi-sidebar-item href="#r"> Reports </hmi-sidebar-item></hmi-sidebar
+            >`,
         );
-        const seen = onNav(el, true);
-        expect(
-            click(all(el, 'link')[1] as HTMLElement, { ctrlKey: true }),
-        ).toBe(true);
-        expect(seen).toHaveLength(0);
+        expect(current(el)).toEqual(['Reports']);
     });
 
-    it('is controlled: it keeps current until the consumer sets it', async () => {
+    it('marks an item added later, to the sidebar or to a group', async () => {
         const el = await fixture(
-            html`<hmi-sidebar current="inbox" .groups=${GROUPS}></hmi-sidebar>`,
+            html`<hmi-sidebar current="late">${MAIL}</hmi-sidebar>`,
         );
-        click(all(el, 'link')[2] as HTMLElement);
-        await el.updateComplete;
+        const late = document.createElement('hmi-sidebar-item');
+        late.value = 'late';
+        late.textContent = 'Late';
+        el.querySelector('hmi-sidebar-group')?.append(late);
+        await settle(el);
+        expect(current(el)).toEqual(['late']);
+        late.remove();
+        el.append(late);
+        await settle(el);
+        expect(current(el)).toEqual(['late']);
+    });
+
+    it('is controlled: it keeps current until the page sets it', async () => {
+        const el = await fixture(
+            html`<hmi-sidebar current="inbox">${MAIL}</hmi-sidebar>`,
+        );
+        const seen: SidebarItemNavDetail[] = [];
+        el.addEventListener('hmi-nav', (e) => {
+            seen.push((e as CustomEvent<SidebarItemNavDetail>).detail);
+            e.preventDefault();
+        });
+        click(link(items(el)[1] as HmiSidebarItem));
+        await settle(el);
+        expect(seen).toEqual([{ value: 'sent', href: '#sent' }]);
         expect(el.current).toBe('inbox');
-        el.current = 'settings';
-        await el.updateComplete;
-        expect(all(el, 'link')[2]?.getAttribute('aria-current')).toBe('page');
+        expect(current(el)).toEqual(['inbox']);
     });
-});
 
-describe('Sidebar (React wrapper)', () => {
-    it('mounts through the React wrapper', async () => {
+    it('fires nothing when current is set from code', async () => {
+        const el = await fixture(html`<hmi-sidebar>${MAIL}</hmi-sidebar>`);
+        let fired = 0;
+        el.addEventListener('hmi-nav', () => fired++);
+        el.current = 'sent';
+        await settle(el);
+        expect(fired).toBe(0);
+    });
+
+    it("styles a router's own <a> as a link, current by aria-current", async () => {
+        const el = await fixture(
+            html`<hmi-sidebar current="inbox"
+                ><hmi-sidebar-group label="Mail"
+                    ><hmi-sidebar-item href="#inbox" value="inbox">Inbox</hmi-sidebar-item
+                    ><a href="#sent" aria-current="page">Sent</a></hmi-sidebar-group
+                ><a href="#help">Help</a></hmi-sidebar
+            >`,
+        );
+        const own = link(items(el)[0] as HmiSidebarItem);
+        const [inGroup, direct] = Array.from(el.querySelectorAll('a'));
+        for (const a of [inGroup, direct] as HTMLAnchorElement[]) {
+            const s = getComputedStyle(a);
+            expect(s.paddingInlineStart).toBe(
+                getComputedStyle(own).paddingInlineStart,
+            );
+            expect(s.textDecorationLine).toBe('none');
+            expect(s.display).toBe('flex');
+        }
+        const sent = inGroup as HTMLAnchorElement;
+        expect(getComputedStyle(sent).backgroundColor).toBe(
+            getComputedStyle(own).backgroundColor,
+        );
+        expect(getComputedStyle(sent, '::before').borderInlineStartStyle).toBe(
+            'solid',
+        );
+        expect(
+            getComputedStyle(direct as HTMLAnchorElement).backgroundColor,
+        ).not.toBe(getComputedStyle(own).backgroundColor);
+    });
+
+    it('focuses a slotted <a> with the shared outline ring', async () => {
+        const el = await fixture(
+            html`<hmi-sidebar><a href="#help">Help</a></hmi-sidebar>`,
+        );
+        const a = el.querySelector('a') as HTMLAnchorElement;
+        a.focus({ focusVisible: true } as FocusOptions);
+        expect(getComputedStyle(a).outlineStyle).toBe('solid');
+    });
+
+    it('lets hmi-nav from an item bubble out of the sidebar', async () => {
+        const el = await fixture(html`<hmi-sidebar>${MAIL}</hmi-sidebar>`);
+        const seen: CustomEvent<SidebarItemNavDetail>[] = [];
+        document.addEventListener('hmi-nav', (e) =>
+            seen.push(e as CustomEvent<SidebarItemNavDetail>),
+        );
+        expect(click(link(items(el)[2] as HmiSidebarItem))).toBe(true);
+        expect(seen.map((e) => e.detail)).toEqual([
+            { value: 'settings', href: '#settings' },
+        ]);
+        expect(seen[0]?.cancelable).toBe(true);
+    });
+
+    it('spaces a group from what comes before it', async () => {
+        const el = await fixture(html`<hmi-sidebar>${MAIL}</hmi-sidebar>`);
+        const [first, second] = Array.from(
+            el.querySelectorAll('hmi-sidebar-group'),
+        ) as HmiSidebarGroup[];
+        expect(
+            getComputedStyle(first as HmiSidebarGroup).marginBlockStart,
+        ).toBe('0px');
+        expect(
+            Number.parseFloat(
+                getComputedStyle(second as HmiSidebarGroup).marginBlockStart,
+            ),
+        ).toBeGreaterThan(0);
+    });
+
+    it('mounts through the React wrappers, with its links as children', async () => {
         const host = document.createElement('div');
         document.body.append(host);
         const root = createRoot(host);
-        const seen: SidebarNavDetail[] = [];
+        const seen: SidebarItemNavDetail[] = [];
         await act(async () => {
             root.render(
-                createElement(Sidebar, {
-                    groups: GROUPS,
-                    current: 'sent',
-                    onNav: (e) => seen.push(e.detail),
-                }),
+                createElement(
+                    Sidebar,
+                    {
+                        current: 'inbox',
+                        label: 'Mailboxes',
+                        onNav: (e) => {
+                            e.preventDefault();
+                            seen.push(e.detail);
+                        },
+                    },
+                    createElement(
+                        SidebarGroup,
+                        { label: 'Mail' },
+                        createElement(
+                            SidebarItem,
+                            { value: 'inbox', href: '#inbox' },
+                            'Inbox',
+                        ),
+                        createElement(
+                            SidebarItem,
+                            { value: 'sent', href: '#sent' },
+                            'Sent',
+                        ),
+                    ),
+                ),
             );
         });
         const el = host.querySelector('hmi-sidebar') as HmiSidebar;
-        await el.updateComplete;
-        expect(all(el, 'link')).toHaveLength(3);
-        expect(all(el, 'link')[1]?.getAttribute('aria-current')).toBe('page');
-        click(all(el, 'link')[0] as HTMLElement);
-        expect(seen).toEqual([{ value: 'inbox', href: undefined }]);
+        await settle(el);
+        expect(el.label).toBe('Mailboxes');
+        expect(current(el)).toEqual(['inbox']);
+        click(link(items(el)[1] as HmiSidebarItem));
+        expect(seen).toEqual([{ value: 'sent', href: '#sent' }]);
         await act(async () => root.unmount());
     });
 });
