@@ -42,10 +42,10 @@ const row =
     });
 
 const cases: Case[] = [
-    row('hmi-breadcrumbs')`<hmi-breadcrumbs .items=${[
-        { label: 'Home', href: '/' },
-        { label: 'Settings' },
-    ]}><span slot="label-0">Start</span><b slot="separator">›</b></hmi-breadcrumbs>`,
+    row('hmi-breadcrumbs')`<hmi-breadcrumbs max-items="2" separator="chevron"
+        ><hmi-breadcrumb-item href="/"><i slot="icon">⌂</i>Home</hmi-breadcrumb-item
+        ><hmi-breadcrumb-item>Library</hmi-breadcrumb-item
+        ><hmi-breadcrumb-item>Settings</hmi-breadcrumb-item></hmi-breadcrumbs>`,
     row('hmi-carousel')`<hmi-carousel label="Highlights"
         ><hmi-carousel-item>Slide A</hmi-carousel-item
         ><hmi-carousel-item>Slide B</hmi-carousel-item></hmi-carousel>`,

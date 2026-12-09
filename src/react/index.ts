@@ -37,10 +37,10 @@ export {
     type BoxRadius,
 } from '../elements/box/box.react.js';
 export {
-    type BreadcrumbItem,
-    Breadcrumbs,
-    type BreadcrumbsNavDetail,
-} from '../elements/breadcrumbs/breadcrumbs.react.js';
+    BreadcrumbItem,
+    type BreadcrumbItemNavDetail,
+} from '../elements/breadcrumb-item/breadcrumb-item.react.js';
+export { Breadcrumbs } from '../elements/breadcrumbs/breadcrumbs.react.js';
 export { BulletChart } from '../elements/bullet-chart/bullet-chart.react.js';
 export {
     Button,

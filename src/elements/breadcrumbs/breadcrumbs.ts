@@ -1,161 +1,118 @@
-import { html, LitElement, nothing } from 'lit';
-import { customElement, property, state } from 'lit/decorators.js';
+import { html, LitElement, type PropertyValues } from 'lit';
+import { customElement, property } from 'lit/decorators.js';
+import '../breadcrumb-item/breadcrumb-item.js';
+import type { HmiBreadcrumbItem } from '../breadcrumb-item/breadcrumb-item.js';
 import { baseStyles } from '../shared/base.styles.js';
-import { readSlots } from '../shared/dom.js';
-import { handleNavClick } from '../shared/nav.js';
+import { applyTemplate } from '../shared/format.js';
 import { styles } from './breadcrumbs.styles.js';
 
-/** One crumb of a trail. */
-export interface BreadcrumbItem {
-    /** The crumb text: plain text, or the fallback of the `label-<index>` slot. */
-    label: string;
-    /** Link target. Ignored on the last (current) item. Without it, the crumb only fires `hmi-nav`. */
-    href?: string;
-    /** Reported in `hmi-nav`. @default the label */
-    value?: string;
-}
+export type { BreadcrumbItemNavDetail } from '../breadcrumb-item/breadcrumb-item.js';
 
-/** Detail of `hmi-nav`. */
-export interface BreadcrumbsNavDetail {
-    /** The crumb's `value`, or its label. */
-    value: string;
-    /** The crumb's position, from 0. */
-    index: number;
-    /** The crumb's `href`, or undefined without one. For a router that navigates itself. */
-    href: string | undefined;
-}
+const isItem = (node: Element): node is HmiBreadcrumbItem =>
+    node.localName === 'hmi-breadcrumb-item';
 
 /**
- * Navigation breadcrumb trail. The last item is the current page, marked
- * `aria-current="page"`; every other item is a link.
+ * Navigation breadcrumb trail: a named navigation landmark around a list of
+ * `hmi-breadcrumb-item` crumbs, from the top of the site to the current page.
+ * The last crumb is the current page, read as such.
  *
- * A crumb's `label` is text. For richer content, such as an icon beside the
- * text, slot an element named `label-<index>` (the item's position, from 0),
- * which replaces that text. The separator is a string, or one element in the
- * `separator` slot, which is copied into every gap.
+ * `separator` is the text drawn between crumbs, `/` by default, or `chevron`
+ * for a built-in chevron, which mirrors in right-to-left text.
  *
- * Clicking a link fires the cancelable `hmi-nav`. Cancel it to keep the
- * browser from following `href`, as a router does. A link without `href` never
- * navigates, and a modified click (ctrl, cmd, shift, alt or a non-primary
- * button) fires nothing, so the browser can open it in a new tab.
+ * With `max-items`, a longer trail shows its first crumb, a "…" button and its
+ * last `max-items - 1` crumbs. The button, the `more` part of the first
+ * `hmi-breadcrumb-item`, is named by `more-label`; it shows the whole trail and
+ * moves focus to the first crumb it revealed.
+ *
+ * Each crumb fires the cancelable `hmi-nav`, which bubbles out of the trail:
+ * cancel it to route a link yourself.
  *
  * @tag hmi-breadcrumbs
- * @slot label-<index> - Rich label for the crumb at that position.
- * @slot separator - One element, copied between the crumbs. Copies carry no event listeners or `id`s.
+ * @slot - The trail's `hmi-breadcrumb-item` crumbs, in order.
  * @csspart base - The `<nav>`.
  * @csspart list - The list of crumbs.
- * @csspart item - One crumb with its separator.
- * @csspart link - A crumb that links.
- * @csspart current - The last crumb.
- * @csspart separator - A separator.
- * @fires {CustomEvent<BreadcrumbsNavDetail>} hmi-nav - A link was activated. Cancelable. `detail` is `{ value, index, href }`.
  *
  * @example
- * const crumbs = document.querySelector('hmi-breadcrumbs');
- * crumbs.items = [{ label: 'Home', href: '/' }, { label: 'Settings' }];
+ * <hmi-breadcrumbs>
+ *   <hmi-breadcrumb-item href="/">Home</hmi-breadcrumb-item>
+ *   <hmi-breadcrumb-item href="/library">Library</hmi-breadcrumb-item>
+ *   <hmi-breadcrumb-item>Settings</hmi-breadcrumb-item>
+ * </hmi-breadcrumbs>
  */
 @customElement('hmi-breadcrumbs')
 export class HmiBreadcrumbs extends LitElement {
     static override styles = [baseStyles, styles];
 
-    /** The trail. A property only: there is no attribute. @default [] */
-    @property({ type: Array, attribute: false })
-    accessor items: BreadcrumbItem[] = [];
-
-    /** Text between crumbs, unless a `separator` slot has an element. @default '/' */
+    /** Text drawn between crumbs, or `chevron` for the built-in chevron. @default '/' */
     @property() accessor separator = '/';
 
     /** The name of the navigation landmark. @default 'Breadcrumb' */
     @property() accessor label = 'Breadcrumb';
 
-    @state() private accessor separatorSource: Element | null = null;
+    /** Collapse a longer trail to its first crumb, a "…" button and its last `max-items - 1` crumbs; 0 never collapses. @default 0 */
+    @property({ type: Number, attribute: 'max-items' }) accessor maxItems = 0;
 
-    #copies: { source: Element | null; nodes: Element[] } = {
-        source: null,
-        nodes: [],
+    /** The "…" button's name; `{count}` is the number of crumbs it shows. @default 'Show {count} more' */
+    @property({ attribute: 'more-label' }) accessor moreLabel =
+        'Show {count} more';
+
+    #expanded = false;
+
+    #items(): HmiBreadcrumbItem[] {
+        return Array.from(this.children).filter(isItem);
+    }
+
+    /* Tells each crumb whether it is the current page, what to draw after it,
+       and, in a collapsed trail, whether it is hidden; the first crumb then
+       draws the "…" button. */
+    #sync = (): void => {
+        const items = this.#items();
+        const n = items.length;
+        const keep = Math.max(2, Math.floor(this.maxItems));
+        const hide =
+            !this.#expanded && this.maxItems > 0 && n > keep ? n - keep : 0;
+        items.forEach((item, i) => {
+            item.current = i === n - 1;
+            item.separator = this.separator;
+            item.collapsed = i > 0 && i <= hide;
+            item.more =
+                i === 0 && hide
+                    ? applyTemplate(this.moreLabel, { count: hide })
+                    : undefined;
+        });
     };
 
-    #onSeparatorSlot(event: Event) {
-        this.separatorSource =
-            (event.target as HTMLSlotElement).assignedElements({
-                flatten: true,
-            })[0] ?? null;
+    /** Shows every crumb of a collapsed trail and moves focus to the first one it revealed, as the "…" button does. */
+    async expand(): Promise<void> {
+        const first = this.#items()[1];
+        const wasCollapsed = !!first?.collapsed;
+        this.#expanded = true;
+        this.#sync();
+        if (!wasCollapsed || !first) return;
+        await first.updateComplete;
+        first.shadowRoot?.querySelector<HTMLElement>('.crumb')?.focus();
     }
 
-    /** The separator after crumb `index`: a copy of the slotted element, else the text. */
-    #separator(index: number) {
-        const source = this.separatorSource;
-        if (!source) return this.separator;
-        const needed = Math.max(0, this.items.length - 1);
+    protected override updated(changed: PropertyValues<this>): void {
+        if (changed.has('maxItems')) this.#expanded = false;
         if (
-            this.#copies.source !== source ||
-            this.#copies.nodes.length !== needed
-        ) {
-            this.#copies = {
-                source,
-                nodes: Array.from({ length: needed }, () => {
-                    const copy = source.cloneNode(true) as Element;
-                    copy.removeAttribute('slot');
-                    return copy;
-                }),
-            };
-        }
-        return this.#copies.nodes[index];
+            changed.has('separator') ||
+            changed.has('maxItems') ||
+            changed.has('moreLabel')
+        )
+            this.#sync();
     }
 
-    #onClick(event: MouseEvent, item: BreadcrumbItem, index: number) {
-        handleNavClick<BreadcrumbsNavDetail>(this, event, {
-            value: item.value ?? item.label,
-            index,
-            href: item.href,
-        });
-    }
-
-    /* A hydrated root fires no slotchange for the slots the server filled. */
+    /* A hydrated root fires no slotchange for the crumbs the server sent. */
     protected override firstUpdated(): void {
-        readSlots(this.renderRoot);
+        this.#sync();
     }
 
     override render() {
-        const last = this.items.length - 1;
         return html`<nav part="base" class="base" aria-label=${this.label}>
-            <ol part="list" class="list">
-                ${this.items.map(
-                    (item, index) => html`<li part="item" class="item">
-                        ${
-                            index === last
-                                ? html`<span
-                                      part="current"
-                                      class="current"
-                                      aria-current="page"
-                                      ><slot name=${`label-${index}`}>${item.label}</slot></span
-                                  >`
-                                : html`<a
-                                      part="link"
-                                      class="link"
-                                      href=${item.href ?? '#'}
-                                      @click=${(e: MouseEvent) => this.#onClick(e, item, index)}
-                                      ><slot name=${`label-${index}`}>${item.label}</slot></a
-                                  >`
-                        }
-                        ${
-                            index < last
-                                ? html`<span
-                                      part="separator"
-                                      class="separator"
-                                      aria-hidden="true"
-                                      >${this.#separator(index)}</span
-                                  >`
-                                : nothing
-                        }
-                    </li>`,
-                )}
-            </ol>
-            <slot
-                name="separator"
-                class="separator-source"
-                @slotchange=${this.#onSeparatorSlot}
-            ></slot>
+            <div part="list" class="list" role="list">
+                <slot @slotchange=${this.#sync}></slot>
+            </div>
         </nav>`;
     }
 }

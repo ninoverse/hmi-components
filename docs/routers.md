@@ -1,6 +1,6 @@
 # Links and routers
 
-`hmi-breadcrumbs`, `hmi-navbar` and `hmi-sidebar` render real `<a href>` links, so a
+`hmi-breadcrumb-item`, `hmi-navbar` and `hmi-sidebar` render real `<a href>` links, so a
 plain click is a normal page load and works with no JavaScript wiring. To hand
 navigation to a router instead, there are two ways, and they can be mixed in one
 navbar.
@@ -10,13 +10,14 @@ navbar.
 | Elements | breadcrumbs, navbar, sidebar | navbar, sidebar (`item-<value>`) |
 | Client-side routing | you call the router in the handler | the router's link does it |
 | Prefetching | no | whatever the router's link does |
-| In the server HTML | no: `links` and `groups` are properties, so the element renders empty on the server | yes: a slotted link is light DOM |
-| Active state | `current` | `aria-current="page"` on your link |
+| In the server HTML | breadcrumbs: yes, each crumb is an `hmi-breadcrumb-item` child; navbar and sidebar: no, `links` and `groups` are properties, so the element renders empty on the server | yes: a slotted link is light DOM |
+| Active state | `current`; for breadcrumbs, the last crumb | `aria-current="page"` on your link |
 
 ## Listening to `hmi-nav`
 
 A click on a link fires the cancelable `hmi-nav`. Its detail has the link's `value`
-(and `index` for breadcrumbs) and its `href`. Cancel the event and navigate yourself:
+and its `href`; a breadcrumb's `hmi-nav` comes from its `hmi-breadcrumb-item` and
+bubbles out of the trail. Cancel the event and navigate yourself:
 
 ```tsx
 // Next.js, in a Client Component
@@ -36,7 +37,8 @@ const pathname = usePathname();
 
 - A modified click (ctrl, cmd, shift, alt, a non-primary button) fires nothing, so
   "open in a new tab" keeps working even when your handler cancels the event.
-- A link without `href` never navigates; it only fires `hmi-nav`.
+- A navbar or sidebar link without `href` never navigates; it only fires `hmi-nav`. A
+  breadcrumb without `href` is a button, which fires `hmi-nav` and offers no URL.
 - The elements are controlled: they never change `current`. Set it from the route.
 
 ## Slotting your own link
@@ -143,4 +145,5 @@ a navbar or sidebar.
 - **Server HTML:** `links` and `groups` are properties and are not rendered on the
   server. Slotted links are, so use them for navigation that must be in the server
   HTML.
-- **Breadcrumbs** have no item slot. A crumb is an `<a href>`; use `hmi-nav` to route.
+- **Breadcrumbs** have no item slot. A crumb with `href` is an `<a href>`; use `hmi-nav` to
+  route. Its text is light DOM, so the trail is in the server HTML.

@@ -87,6 +87,24 @@ const cases: ReadonlyArray<{
         >`,
     },
     {
+        name: 'hmi-breadcrumbs with links, a button, an icon, the chevron, and a collapsed trail',
+        template: html`<hmi-breadcrumbs separator="chevron"
+                ><hmi-breadcrumb-item href="#home"
+                    ><svg slot="icon" viewBox="0 0 16 16" aria-hidden="true"></svg>Home</hmi-breadcrumb-item
+                ><hmi-breadcrumb-item>Views</hmi-breadcrumb-item
+                ><hmi-breadcrumb-item>Settings</hmi-breadcrumb-item></hmi-breadcrumbs
+            ><hmi-breadcrumbs label="Folder path" max-items="2"
+                ><hmi-breadcrumb-item href="#a">Inbox</hmi-breadcrumb-item
+                ><hmi-breadcrumb-item href="#b">Line 3</hmi-breadcrumb-item
+                ><hmi-breadcrumb-item>Shift notes</hmi-breadcrumb-item></hmi-breadcrumbs
+            >`,
+        /* The crumbs are list items through their ElementInternals, which
+           axe doesn't read: it sees the list's children as their links.
+           Chromium's tree has list > listitem > link, which
+           breadcrumbs.test.ts checks. */
+        off: ['aria-required-children'],
+    },
+    {
         name: 'hmi-box',
         template: html`<hmi-box
             background="surface-container"

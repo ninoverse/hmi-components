@@ -179,7 +179,7 @@ usually a string (`title`, `label`); use it as the slot's fallback content.
 
 ## 4. Array items → strings + per-item slots
 
-Applies to: breadcrumbs `items[].label`,
+Applies to:
 chart-tooltip `items[].label/value`, legend `items[].label`, list
 `items[].title/subtitle/right`, menu items, navbar `links[].label`, radio-group
 `options[].label`, segmented-control `options[].label/icon`, select
@@ -195,7 +195,11 @@ carousel: its slides are `hmi-carousel-item` children, each named and hidden
 by itself, since a slide is the page's own markup. So is timeline: its events
 are `hmi-timeline-item` children, each with its own `heading`, `time` and
 `variant`, since an event is the page's own markup and a live log prepends
-them, which index-keyed slots would hand to the wrong event.
+them, which index-keyed slots would hand to the wrong event. So are
+breadcrumbs: the crumbs are `hmi-breadcrumb-item` children, each with its own
+`href` and `value`, since a crumb's text is the page's own markup, a trail that
+grows at its start would move index-keyed labels onto the wrong crumb, and a
+server render then holds the whole trail.
 
 Rule (R6): the field becomes `string`; icons become a string key into the
 library icon map; each rendered item exposes a slot keyed by the item's
@@ -305,7 +309,7 @@ Wrapper prop = `on` + PascalCase of the event minus `hmi-`.
 | tree | `onSelect(T)` / `onExpandedChange(T[])` | `hmi-select` / `hmi-expanded-change` (both cancelable) | `{ value: T }` / `{ expanded: T[] }` |
 | command-palette | search text (internal in v5) | `hmi-input` (per keystroke) | `{ value: string }` |
 | navbar, sidebar | `onNav(T)` | `hmi-nav` (cancelable) | `{ value: T, href: string \| undefined }` |
-| breadcrumbs | `items[].onClick()` | `hmi-nav` (cancelable) | `{ value: string, index: number, href: string \| undefined }` |
+| breadcrumbs | `items[].onClick()` | `hmi-nav` from each `hmi-breadcrumb-item` (cancelable), a link's or, without `href`, a button's | `{ value: string, href: string \| undefined }` |
 | carousel | `onIndexChange(n)` | `hmi-index-change`, for a button, a dot, a key, a swipe or rotation (cancelable: `preventDefault()` keeps the slide, and a swipe scrolls back) | `{ index: number }` |
 | list | `onReorder(items)` | `hmi-reorder` (cancelable: `preventDefault()` keeps the old order) | `{ items: ListItem[] }` |
 | table | (internal sort state) | `hmi-sort` (cancelable: `preventDefault()` keeps the old sort) | `{ key: string, dir: 'asc' \| 'desc' }` |
@@ -334,7 +338,7 @@ export function emit<T>(host: HTMLElement, type: `hmi-${string}`, detail: T, ini
 
 ### Links and routers
 
-`hmi-breadcrumbs`, `hmi-navbar` and `hmi-sidebar` render real `<a href>`s and
+`hmi-breadcrumb-item`, `hmi-navbar` and `hmi-sidebar` render real `<a href>`s and
 fire the cancelable `hmi-nav`, which carries the `href`; navbar and sidebar take
 `item-<value>` slots for a router's own link. The Next.js and other router
 recipes, the styling and active-state rules for slotted links, and the

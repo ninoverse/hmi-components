@@ -6,6 +6,7 @@ import { html, nothing, render, svg, type TemplateResult } from 'lit';
 import { keyed } from 'lit/directives/keyed.js';
 import '../../src/elements/avatar/avatar.js';
 import '../../src/elements/badge/badge.js';
+import '../../src/elements/breadcrumb-item/breadcrumb-item.js';
 import '../../src/elements/breadcrumbs/breadcrumbs.js';
 import '../../src/elements/button/button.js';
 import '../../src/elements/card/card.js';
@@ -313,13 +314,17 @@ function sidebarGroups(): SidebarGroup[] {
     ];
 }
 
-function crumbs() {
+function crumbs(): TemplateResult {
     const message = openMessage();
-    return [
-        { label: 'Line 3', href: '../dashboard/' },
-        { label: FOLDERS[state.folder].label, value: 'folder' },
-        ...(message ? [{ label: message.subject }] : []),
-    ];
+    return html`<hmi-breadcrumb-item href="../dashboard/"
+            >Line 3</hmi-breadcrumb-item
+        ><hmi-breadcrumb-item value="folder"
+            >${FOLDERS[state.folder].label}</hmi-breadcrumb-item
+        >${
+            message
+                ? html`<hmi-breadcrumb-item>${message.subject}</hmi-breadcrumb-item>`
+                : nothing
+        }`;
 }
 
 function tabs() {
@@ -648,12 +653,12 @@ function page(): TemplateResult {
         <div class="demo-page-head">
             <div>
                 <hmi-breadcrumbs
-                    .items=${crumbs()}
                     @hmi-nav=${(event: CustomEvent<{ value: string }>) => {
                         if (event.detail.value === 'folder')
                             update({ open: undefined });
                     }}
-                ></hmi-breadcrumbs>
+                    >${crumbs()}</hmi-breadcrumbs
+                >
                 <hmi-heading level="1" size="xlarge">${folder.label}</hmi-heading>
                 <hmi-text tone="muted"
                     >Messages for the Line 3 supervisor: from the other shifts,

@@ -1734,11 +1734,153 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/elements/breadcrumb-item/breadcrumb-item.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "One crumb of an `hmi-breadcrumbs` trail. Its content is the crumb's text,\nwith any inline markup.\n\nWith `href` the crumb is a link. Without one it is a button that only fires\n`hmi-nav`, for an app that changes view without a URL, so the browser never\noffers to open a page that doesn't exist. The trail's last crumb is the\ncurrent page: it is text, read as the current page, and its `href` is not\nused.\n\nA plain click on a link fires the cancelable `hmi-nav`; cancel it to keep the\nbrowser from following `href`, as a router does. A modified click (ctrl,\ncmd, shift, alt or a non-primary button) fires nothing, so the browser can\nopen it in a new tab.\n\nAn element slotted as `icon`, such as an `<svg>` or an `<img>`, sits before\nthe text, centred on its capitals.",
+          "name": "HmiBreadcrumbItem",
+          "cssParts": [
+            {
+              "description": "The crumb and the separator after it.",
+              "name": "base"
+            },
+            {
+              "description": "The crumb's link or button, unless it is the current page.",
+              "name": "link"
+            },
+            {
+              "description": "The crumb, when it is the current page.",
+              "name": "current"
+            },
+            {
+              "description": "The separator after the crumb.",
+              "name": "separator"
+            },
+            {
+              "description": "The \"…\" button after the first crumb of a collapsed trail.",
+              "name": "more"
+            }
+          ],
+          "slots": [
+            {
+              "description": "The crumb's text and inline markup.",
+              "name": ""
+            },
+            {
+              "description": "An icon before the text, an `<svg>` or `<img>`, centred on the text's capitals.",
+              "name": "icon"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "href",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The page the crumb links to. Without it, the crumb is a button that only fires `hmi-nav`. Not used on the current page.",
+              "default": "undefined",
+              "attribute": "href"
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "What `hmi-nav` reports; empty reports the crumb's text.",
+              "attribute": "value"
+            },
+            {
+              "kind": "field",
+              "name": "#internals",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "#expand",
+              "privacy": "private"
+            },
+            {
+              "kind": "method",
+              "name": "#onClick",
+              "privacy": "private",
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "MouseEvent"
+                  }
+                }
+              ]
+            }
+          ],
+          "events": [
+            {
+              "type": {
+                "text": "CustomEvent<BreadcrumbItemNavDetail>"
+              },
+              "description": "The crumb was activated. Cancelable. `detail` is `{ value, href }`. Bubbles out of the trail.",
+              "name": "hmi-nav"
+            }
+          ],
+          "attributes": [
+            {
+              "name": "href",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The page the crumb links to. Without it, the crumb is a button that only fires `hmi-nav`. Not used on the current page.",
+              "default": "undefined",
+              "fieldName": "href"
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "What `hmi-nav` reports; empty reports the crumb's text.",
+              "fieldName": "value"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "hmi-breadcrumb-item",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "HmiBreadcrumbItem",
+          "declaration": {
+            "name": "HmiBreadcrumbItem",
+            "module": "src/elements/breadcrumb-item/breadcrumb-item.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "hmi-breadcrumb-item",
+          "declaration": {
+            "name": "HmiBreadcrumbItem",
+            "module": "src/elements/breadcrumb-item/breadcrumb-item.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/elements/breadcrumbs/breadcrumbs.ts",
       "declarations": [
         {
           "kind": "class",
-          "description": "Navigation breadcrumb trail. The last item is the current page, marked\n`aria-current=\"page\"`; every other item is a link.\n\nA crumb's `label` is text. For richer content, such as an icon beside the\ntext, slot an element named `label-<index>` (the item's position, from 0),\nwhich replaces that text. The separator is a string, or one element in the\n`separator` slot, which is copied into every gap.\n\nClicking a link fires the cancelable `hmi-nav`. Cancel it to keep the\nbrowser from following `href`, as a router does. A link without `href` never\nnavigates, and a modified click (ctrl, cmd, shift, alt or a non-primary\nbutton) fires nothing, so the browser can open it in a new tab.",
+          "description": "Navigation breadcrumb trail: a named navigation landmark around a list of\n`hmi-breadcrumb-item` crumbs, from the top of the site to the current page.\nThe last crumb is the current page, read as such.\n\n`separator` is the text drawn between crumbs, `/` by default, or `chevron`\nfor a built-in chevron, which mirrors in right-to-left text.\n\nWith `max-items`, a longer trail shows its first crumb, a \"…\" button and its\nlast `max-items - 1` crumbs. The button, the `more` part of the first\n`hmi-breadcrumb-item`, is named by `more-label`; it shows the whole trail and\nmoves focus to the first crumb it revealed.\n\nEach crumb fires the cancelable `hmi-nav`, which bubbles out of the trail:\ncancel it to route a link yourself.",
           "name": "HmiBreadcrumbs",
           "cssParts": [
             {
@@ -1748,44 +1890,15 @@
             {
               "description": "The list of crumbs.",
               "name": "list"
-            },
-            {
-              "description": "One crumb with its separator.",
-              "name": "item"
-            },
-            {
-              "description": "A crumb that links.",
-              "name": "link"
-            },
-            {
-              "description": "The last crumb.",
-              "name": "current"
-            },
-            {
-              "description": "A separator.",
-              "name": "separator"
             }
           ],
           "slots": [
             {
-              "description": "Rich label for the crumb at that position.",
-              "name": "label-<index>"
-            },
-            {
-              "description": "One element, copied between the crumbs. Copies carry no event listeners or `id`s.",
-              "name": "separator"
+              "description": "The trail's `hmi-breadcrumb-item` crumbs, in order.",
+              "name": ""
             }
           ],
           "members": [
-            {
-              "kind": "field",
-              "name": "items",
-              "type": {
-                "text": "BreadcrumbItem[]"
-              },
-              "default": "[]",
-              "description": "The trail. A property only: there is no attribute."
-            },
             {
               "kind": "field",
               "name": "separator",
@@ -1793,7 +1906,7 @@
                 "text": "string"
               },
               "default": "'/'",
-              "description": "Text between crumbs, unless a `separator` slot has an element.",
+              "description": "Text drawn between crumbs, or `chevron` for the built-in chevron.",
               "attribute": "separator"
             },
             {
@@ -1808,82 +1921,57 @@
             },
             {
               "kind": "field",
-              "name": "separatorSource",
+              "name": "maxItems",
               "type": {
-                "text": "Element | null"
+                "text": "number"
               },
-              "privacy": "private",
-              "default": "null"
+              "default": "0",
+              "description": "Collapse a longer trail to its first crumb, a \"…\" button and its last `max-items - 1` crumbs; 0 never collapses.",
+              "attribute": "max-items"
             },
             {
               "kind": "field",
-              "name": "#copies",
+              "name": "moreLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Show {count} more'",
+              "description": "The \"…\" button's name; `{count}` is the number of crumbs it shows.",
+              "attribute": "more-label"
+            },
+            {
+              "kind": "field",
+              "name": "#expanded",
               "privacy": "private",
               "type": {
-                "text": "{ source: Element | null; nodes: Element[] }"
+                "text": "boolean"
               },
-              "default": "{ source: null, nodes: [], }"
+              "default": "false"
             },
             {
               "kind": "method",
-              "name": "#onSeparatorSlot",
+              "name": "#items",
               "privacy": "private",
-              "parameters": [
-                {
-                  "name": "event",
-                  "type": {
-                    "text": "Event"
-                  }
+              "return": {
+                "type": {
+                  "text": "HmiBreadcrumbItem[]"
                 }
-              ]
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#sync",
+              "privacy": "private"
             },
             {
               "kind": "method",
-              "name": "#separator",
-              "privacy": "private",
-              "parameters": [
-                {
-                  "name": "index",
-                  "type": {
-                    "text": "number"
-                  }
+              "name": "expand",
+              "return": {
+                "type": {
+                  "text": "Promise<void>"
                 }
-              ],
-              "description": "The separator after crumb `index`: a copy of the slotted element, else the text."
-            },
-            {
-              "kind": "method",
-              "name": "#onClick",
-              "privacy": "private",
-              "parameters": [
-                {
-                  "name": "event",
-                  "type": {
-                    "text": "MouseEvent"
-                  }
-                },
-                {
-                  "name": "item",
-                  "type": {
-                    "text": "BreadcrumbItem"
-                  }
-                },
-                {
-                  "name": "index",
-                  "type": {
-                    "text": "number"
-                  }
-                }
-              ]
-            }
-          ],
-          "events": [
-            {
-              "type": {
-                "text": "CustomEvent<BreadcrumbsNavDetail>"
               },
-              "description": "A link was activated. Cancelable. `detail` is `{ value, index, href }`.",
-              "name": "hmi-nav"
+              "description": "Shows every crumb of a collapsed trail and moves focus to the first one it revealed, as the \"…\" button does."
             }
           ],
           "attributes": [
@@ -1893,7 +1981,7 @@
                 "text": "string"
               },
               "default": "'/'",
-              "description": "Text between crumbs, unless a `separator` slot has an element.",
+              "description": "Text drawn between crumbs, or `chevron` for the built-in chevron.",
               "fieldName": "separator"
             },
             {
@@ -1904,6 +1992,24 @@
               "default": "'Breadcrumb'",
               "description": "The name of the navigation landmark.",
               "fieldName": "label"
+            },
+            {
+              "name": "max-items",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "Collapse a longer trail to its first crumb, a \"…\" button and its last `max-items - 1` crumbs; 0 never collapses.",
+              "fieldName": "maxItems"
+            },
+            {
+              "name": "more-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Show {count} more'",
+              "description": "The \"…\" button's name; `{count}` is the number of crumbs it shows.",
+              "fieldName": "moreLabel"
             }
           ],
           "superclass": {
@@ -1915,6 +2021,14 @@
         }
       ],
       "exports": [
+        {
+          "kind": "js",
+          "name": "BreadcrumbItemNavDetail",
+          "declaration": {
+            "name": "BreadcrumbItemNavDetail",
+            "module": "../breadcrumb-item/breadcrumb-item.js"
+          }
+        },
         {
           "kind": "js",
           "name": "HmiBreadcrumbs",
