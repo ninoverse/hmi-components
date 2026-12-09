@@ -1535,10 +1535,14 @@ export function Example() {
                  default is loading="lazy". hmi-load and hmi-error fire with { src }. Put your own <img> in the
                  default slot (here, one with object-fit set inline) to render the
                  image yourself, as an image library would; slot="fallback" replaces
-                 the broken-image icon. -->
+                 the broken-image icon. A failed image keeps its alt, drawn under the
+                 icon and read as the image's name; alt="" marks one decorative.
+                 sources (a property) wraps the image in a <picture> for modern
+                 formats; the surface clears once the image loads, so a transparent
+                 one shows the page behind it. -->
             <div style="display: flex; gap: 1.5rem; flex-wrap: wrap; align-items: flex-start">
-                <hmi-image loading="eager" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='360'%3E%3Crect width='480' height='360' fill='%23e87a5d'/%3E%3Ctext x='240' y='195' font-size='44' text-anchor='middle' fill='white' font-family='sans-serif'%3ENinoverse%3C/text%3E%3C/svg%3E" alt="Ninoverse cover" ratio="1.3333" width="280" radius="large"></hmi-image>
-                <hmi-image loading="eager" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='420'%3E%3Crect width='300' height='420' fill='%231f5b58'/%3E%3Ctext x='150' y='220' font-size='40' text-anchor='middle' fill='white' font-family='sans-serif'%3EHMI%3C/text%3E%3C/svg%3E" alt="HMI poster, contained" ratio="1.3333" width="280" fit="contain" radius="medium"></hmi-image>
+                <hmi-image loading="eager" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='360'%3E%3Crect width='480' height='360' fill='%23e87a5d'/%3E%3Ctext x='240' y='195' font-size='44' text-anchor='middle' fill='white' font-family='sans-serif'%3ENinoverse%3C/text%3E%3C/svg%3E" alt="Ninoverse cover" ratio="4/3" width="280" radius="large"></hmi-image>
+                <hmi-image loading="eager" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='420'%3E%3Crect width='300' height='420' fill='%231f5b58'/%3E%3Ctext x='150' y='220' font-size='40' text-anchor='middle' fill='white' font-family='sans-serif'%3EHMI%3C/text%3E%3C/svg%3E" alt="HMI poster, contained" ratio="4/3" width="280" fit="contain" radius="medium"></hmi-image>
                 <hmi-image loading="eager" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='360'%3E%3Crect width='480' height='360' fill='%23e87a5d'/%3E%3Ctext x='240' y='195' font-size='44' text-anchor='middle' fill='white' font-family='sans-serif'%3ENinoverse%3C/text%3E%3C/svg%3E" alt="Circular crop" width="180" height="180" radius="full"></hmi-image>
                 <hmi-image id="image-missing" loading="eager" src="/this-image-does-not-exist.png" alt="Missing image" ratio="1.3333" width="280" radius="large"></hmi-image>
                 <hmi-image loading="eager" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='360'%3E%3Crect width='480' height='360' fill='%23e87a5d'/%3E%3Ctext x='240' y='195' font-size='44' text-anchor='middle' fill='white' font-family='sans-serif'%3ENinoverse%3C/text%3E%3C/svg%3E" alt="Top-aligned crop" ratio="1.3333" width="280" position="top" placeholder="#1f5b58" radius="large"></hmi-image>
@@ -1548,6 +1552,9 @@ export function Example() {
                 <hmi-image loading="eager" src="/this-image-does-not-exist.png" alt="Custom fallback" ratio="1.3333" width="280" radius="large">
                     <span slot="fallback" style="padding: 1rem; text-align: center">Image unavailable</span>
                 </hmi-image>
+                <hmi-image loading="eager" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Ccircle cx='100' cy='100' r='70' fill='none' stroke='%237a3cc2' stroke-width='18'/%3E%3Cpath d='M60 100h80' stroke='%237a3cc2' stroke-width='18'/%3E%3C/svg%3E" alt="A transparent logo" ratio="1" width="180" radius="large"></hmi-image>
+                <hmi-image id="image-sources" loading="eager" src="/this-image-does-not-exist.png" alt="From a picture source" ratio="4/3" width="280" radius="large"></hmi-image>
+                <hmi-image alt="No source yet" ratio="4/3" width="280" radius="large"></hmi-image>
             </div>
         </section>
 
@@ -2293,6 +2300,12 @@ export function Example() {
             reorder.addEventListener('hmi-reorder', (event) => console.log('list hmi-reorder', event.detail));
 
             document.getElementById('image-missing').addEventListener('hmi-error', (event) => console.log('image hmi-error', event.detail));
+            document.getElementById('image-sources').sources = [
+                {
+                    srcset: "data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20width='480'%20height='360'%3E%3Crect%20width='480'%20height='360'%20fill='%231f5b58'/%3E%3C/svg%3E",
+                    type: 'image/svg+xml',
+                },
+            ];
             document.getElementById('carousel-live').addEventListener('hmi-index-change', (event) => console.log('carousel', event.detail));
 
             const password = document.getElementById('password-live');

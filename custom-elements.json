@@ -14182,8 +14182,18 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Image with loading and error states, aspect-ratio reservation, `object-fit`\nand `object-position`, radius presets, a placeholder while it loads, and a\nfallback when the source fails. It lazy-loads by default.\n\n`hmi-load` and `hmi-error` fire with `{ src }` when the image loads or fails.\nA new `src` starts loading again.\n\nTo render the image yourself, for example with an image-optimization library,\nput your own `<img>`, `<picture>` or similar in the default slot. The shell\nstill reserves the space, rounds the corners and shows the placeholder, and it\nhears the element's `load` and `error` events to clear the placeholder or show\nthe fallback. `fit` and `position` reach a slotted `<img>` as defaults: its own\ninline styles win. With Next.js, slot `<NextImage fill … />`, or pass the\nprops of `getImageProps()` (`src`, `srcset`, `sizes`) to this element.",
+          "description": "Image with loading and error states, aspect-ratio reservation, `object-fit`\nand `object-position`, radius presets, a placeholder while it loads, and a\nfallback when the source fails. It lazy-loads by default.\n\n**Alternative text.** Give every image that means something an `alt`. Set\n`alt=\"\"` for an image that only decorates. Left out, the built-in `<img>`\nhas no `alt`, as a native one would, so checkers flag it and screen readers\nfall back to the file name, and the console warns once.\n\n**A failed image keeps its alt.** The default fallback draws a broken-image\nicon with the alt text under it, when the box is at least 120px wide, and is\nread as an image named by the alt. A slotted fallback is read as written,\nafter the alt as text only screen readers read. With no `src`, `srcset` or\n`sources` and nothing slotted, the fallback shows, without `hmi-error`.\n\n**The box.** `ratio` (a number, or `16/9`, `16 / 9`, `16:9`), `width` and\n`height` size the shell. Until the image loads, a shell with neither `ratio`\nnor `height` reserves a 16:9 box at its width, so the placeholder and the\nfallback show; once it loads, the image's own shape takes over. Give a\n`ratio` to keep the page from moving when the image arrives. The surface and\nthe placeholder paint only until the image loads, so a transparent image\nshows what is behind it. A `url(...)` placeholder, such as a small blurred\npreview, covers the box.\n\n**Formats and art direction.** `sources` renders the built-in image inside a\n`<picture>`, one `<source>` per entry, so a browser takes the first format\nor media query it supports and falls back to `src`. `fit`, `position`, the\nplaceholder and the fallback apply as to a plain image.\n\n`hmi-load` and `hmi-error` fire with `{ src }` when the image loads or fails.\nA new `src`, `srcset` or `sources` starts loading again.\n\nTo render the image yourself, for example with an image-optimization library,\nput your own `<img>`, `<picture>` or similar in the default slot. The shell\nstill reserves the space, rounds the corners and shows the placeholder, and it\nhears the image's `load` and `error` events to clear the placeholder or show\nthe fallback. `fit` and `position` reach a slotted `<img>` as defaults: its own\ninline styles win. An image inside a slotted wrapper is yours to size:\n`hmi-image picture img { display: block; width: 100%; height: 100%;\nobject-fit: cover; }`. With Next.js, slot `<NextImage fill … />`, or pass the\nprops of `getImageProps()` (`src`, `srcset`, `sizes`) to this element.\n\nThe shimmer is the skeleton's: it sweeps from the inline start, stops under\n`prefers-reduced-motion: reduce`, and takes the track colour in an ink card.\n`position` takes CSS `object-position`, whose keywords are physical: `left`\nstays left in right-to-left text.",
           "name": "HmiImage",
+          "cssProperties": [
+            {
+              "description": "The shimmer's surface, as `hmi-skeleton` reads it.",
+              "name": "--skeleton-bg"
+            },
+            {
+              "description": "The shimmer's sweeping highlight, as `hmi-skeleton` reads it.",
+              "name": "--skeleton-highlight"
+            }
+          ],
           "cssParts": [
             {
               "description": "The shell: the sized, rounded box.",
@@ -14200,6 +14210,10 @@
             {
               "description": "The fallback shown on error.",
               "name": "fallback"
+            },
+            {
+              "description": "The alt text under the default fallback's icon.",
+              "name": "caption"
             }
           ],
           "slots": [
@@ -14208,7 +14222,7 @@
               "name": ""
             },
             {
-              "description": "Content shown if the image fails to load; a broken-image icon by default.",
+              "description": "Content shown if the image fails to load; a broken-image icon and the alt text by default.",
               "name": "fallback"
             }
           ],
@@ -14227,19 +14241,20 @@
               "kind": "field",
               "name": "alt",
               "type": {
-                "text": "string"
+                "text": "string | undefined"
               },
-              "default": "''",
-              "description": "Alternative text, required for accessibility.",
+              "description": "Alternative text. `''` marks the image decorative; left out, the image\nhas none, and the console warns.",
+              "default": "undefined",
               "attribute": "alt"
             },
             {
               "kind": "field",
               "name": "ratio",
               "type": {
-                "text": "number | undefined"
+                "text": "number | string | undefined"
               },
-              "description": "Aspect ratio to reserve while loading, such as `1.78` (16 / 9).",
+              "description": "Aspect ratio of the box: a number, such as `1.5`, or `16/9`, `16 / 9` or\n`16:9`.",
+              "default": "undefined",
               "attribute": "ratio"
             },
             {
@@ -14259,6 +14274,7 @@
                 "text": "string | undefined"
               },
               "description": "The `object-position` of the image, such as `top`.",
+              "default": "undefined",
               "attribute": "position"
             },
             {
@@ -14279,7 +14295,7 @@
                 "text": "string"
               },
               "default": "'shimmer'",
-              "description": "What shows behind the image while it loads: `'shimmer'` animates, `'none'`\nshows nothing, and any other value is the shell's CSS `background`, such\nas a colour or a `url(...)`.",
+              "description": "What shows behind the image while it loads: `'shimmer'` animates, `'none'`\nshows nothing, and any other value is the shell's CSS `background`, such\nas a colour or a `url(...)`, which covers the box.",
               "attribute": "placeholder"
             },
             {
@@ -14289,6 +14305,7 @@
                 "text": "number | string | undefined"
               },
               "description": "Width: a number or numeric string is pixels; any CSS length is accepted.",
+              "default": "undefined",
               "attribute": "width"
             },
             {
@@ -14298,6 +14315,7 @@
                 "text": "number | string | undefined"
               },
               "description": "Height: a number or numeric string is pixels; any CSS length is accepted.",
+              "default": "undefined",
               "attribute": "height"
             },
             {
@@ -14317,6 +14335,7 @@
                 "text": "string | undefined"
               },
               "description": "`srcset` of the built-in `<img>`.",
+              "default": "undefined",
               "attribute": "srcset"
             },
             {
@@ -14326,34 +14345,66 @@
                 "text": "string | undefined"
               },
               "description": "`sizes` of the built-in `<img>`.",
+              "default": "undefined",
               "attribute": "sizes"
             },
             {
               "kind": "field",
-              "name": "crossorigin",
+              "name": "sources",
+              "type": {
+                "text": "readonly ImageSource[]"
+              },
+              "default": "[]",
+              "description": "Sources of a `<picture>` around the built-in image, in order: the\nbrowser takes the first whose `type` and `media` it supports, and `src`\notherwise."
+            },
+            {
+              "kind": "field",
+              "name": "crossOrigin",
               "type": {
                 "text": "| 'anonymous'\n        | 'use-credentials'\n        | undefined"
               },
               "description": "`crossorigin` of the built-in `<img>`.",
+              "default": "undefined",
               "attribute": "crossorigin"
             },
             {
               "kind": "field",
-              "name": "referrerpolicy",
+              "name": "referrerPolicy",
               "type": {
-                "text": "string | undefined"
+                "text": "| string\n        | undefined"
               },
               "description": "`referrerpolicy` of the built-in `<img>`.",
+              "default": "undefined",
               "attribute": "referrerpolicy"
+            },
+            {
+              "kind": "field",
+              "name": "fetchPriority",
+              "type": {
+                "text": "| ImageFetchPriority\n        | undefined"
+              },
+              "description": "`fetchpriority` of the built-in `<img>`: `high` for the page's main\nimage, with `loading=\"eager\"`.",
+              "default": "undefined",
+              "attribute": "fetchpriority"
             },
             {
               "kind": "field",
               "name": "status",
               "type": {
-                "text": "'loading' | 'loaded' | 'error'"
+                "text": "Status"
               },
               "privacy": "private",
               "default": "'loading'"
+            },
+            {
+              "kind": "field",
+              "name": "slottedAlt",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "private",
+              "default": "''",
+              "description": "The alt of a slotted image that failed, which the fallback keeps."
             },
             {
               "kind": "field",
@@ -14362,6 +14413,35 @@
                 "text": "HTMLElement | null"
               },
               "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "#warned",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "#customFallback",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Whether the page slotted its own fallback, read before each render."
+            },
+            {
+              "kind": "method",
+              "name": "#hasSource",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              }
             },
             {
               "kind": "method",
@@ -14425,7 +14505,27 @@
               "type": {
                 "text": "object"
               },
-              "default": "{ capture: true, handleEvent: (event: Event) => { if (!(event.target instanceof HTMLImageElement)) return; // The built-in image stays in the tree, unrendered, behind a slotted one. if ( this.#hasSlotted() && event.target.parentElement instanceof HTMLSlotElement ) { return; } this.#settle( event.type === 'load' ? 'loaded' : 'error', event.target, ); }, }"
+              "default": "{ capture: true, handleEvent: (event: Event) => { if (!(event.target instanceof HTMLImageElement)) return; // The built-in image stays in the tree, unrendered, behind a slotted one. if (this.#hasSlotted() && !this.contains(event.target)) return; this.#settle( event.type === 'load' ? 'loaded' : 'error', event.target, ); }, }"
+            },
+            {
+              "kind": "method",
+              "name": "#warn",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#renderImage",
+              "privacy": "private"
+            },
+            {
+              "kind": "method",
+              "name": "#renderFallback",
+              "privacy": "private"
             }
           ],
           "events": [
@@ -14457,18 +14557,19 @@
             {
               "name": "alt",
               "type": {
-                "text": "string"
+                "text": "string | undefined"
               },
-              "default": "''",
-              "description": "Alternative text, required for accessibility.",
+              "description": "Alternative text. `''` marks the image decorative; left out, the image\nhas none, and the console warns.",
+              "default": "undefined",
               "fieldName": "alt"
             },
             {
               "name": "ratio",
               "type": {
-                "text": "number | undefined"
+                "text": "number | string | undefined"
               },
-              "description": "Aspect ratio to reserve while loading, such as `1.78` (16 / 9).",
+              "description": "Aspect ratio of the box: a number, such as `1.5`, or `16/9`, `16 / 9` or\n`16:9`.",
+              "default": "undefined",
               "fieldName": "ratio"
             },
             {
@@ -14486,6 +14587,7 @@
                 "text": "string | undefined"
               },
               "description": "The `object-position` of the image, such as `top`.",
+              "default": "undefined",
               "fieldName": "position"
             },
             {
@@ -14503,7 +14605,7 @@
                 "text": "string"
               },
               "default": "'shimmer'",
-              "description": "What shows behind the image while it loads: `'shimmer'` animates, `'none'`\nshows nothing, and any other value is the shell's CSS `background`, such\nas a colour or a `url(...)`.",
+              "description": "What shows behind the image while it loads: `'shimmer'` animates, `'none'`\nshows nothing, and any other value is the shell's CSS `background`, such\nas a colour or a `url(...)`, which covers the box.",
               "fieldName": "placeholder"
             },
             {
@@ -14512,6 +14614,7 @@
                 "text": "number | string | undefined"
               },
               "description": "Width: a number or numeric string is pixels; any CSS length is accepted.",
+              "default": "undefined",
               "fieldName": "width"
             },
             {
@@ -14520,6 +14623,7 @@
                 "text": "number | string | undefined"
               },
               "description": "Height: a number or numeric string is pixels; any CSS length is accepted.",
+              "default": "undefined",
               "fieldName": "height"
             },
             {
@@ -14537,6 +14641,7 @@
                 "text": "string | undefined"
               },
               "description": "`srcset` of the built-in `<img>`.",
+              "default": "undefined",
               "fieldName": "srcset"
             },
             {
@@ -14545,6 +14650,7 @@
                 "text": "string | undefined"
               },
               "description": "`sizes` of the built-in `<img>`.",
+              "default": "undefined",
               "fieldName": "sizes"
             },
             {
@@ -14553,15 +14659,26 @@
                 "text": "| 'anonymous'\n        | 'use-credentials'\n        | undefined"
               },
               "description": "`crossorigin` of the built-in `<img>`.",
-              "fieldName": "crossorigin"
+              "default": "undefined",
+              "fieldName": "crossOrigin"
             },
             {
               "name": "referrerpolicy",
               "type": {
-                "text": "string | undefined"
+                "text": "| string\n        | undefined"
               },
               "description": "`referrerpolicy` of the built-in `<img>`.",
-              "fieldName": "referrerpolicy"
+              "default": "undefined",
+              "fieldName": "referrerPolicy"
+            },
+            {
+              "name": "fetchpriority",
+              "type": {
+                "text": "| ImageFetchPriority\n        | undefined"
+              },
+              "description": "`fetchpriority` of the built-in `<img>`: `high` for the page's main\nimage, with `loading=\"eager\"`.",
+              "default": "undefined",
+              "fieldName": "fetchPriority"
             }
           ],
           "superclass": {
@@ -14570,6 +14687,10 @@
           },
           "tagName": "hmi-image",
           "customElement": true
+        },
+        {
+          "kind": "variable",
+          "name": "height"
         }
       ],
       "exports": [

@@ -151,12 +151,12 @@ describe('hmi-skeleton', () => {
 
     it('sweeps from the inline start in both directions', async () => {
         const ltr = await fixture(html`<hmi-skeleton></hmi-skeleton>`);
-        expect(highlight(ltr).animationName).toBe('skeleton-shimmer');
+        expect(highlight(ltr).animationName).toBe('shimmer');
         const rtl = await fixture(
             html`<div dir="rtl"><hmi-skeleton></hmi-skeleton></div>`,
         ).then((div) => div.firstElementChild as HmiSkeleton);
         await rtl.updateComplete;
-        expect(highlight(rtl).animationName).toBe('skeleton-shimmer-rtl');
+        expect(highlight(rtl).animationName).toBe('shimmer-rtl');
     });
 
     it('moves the highlight with transform, not the background', async () => {

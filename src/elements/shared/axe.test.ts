@@ -720,6 +720,36 @@ const cases: ReadonlyArray<{
             ><b slot="title-b">Drafts</b></hmi-list
         >`,
     },
+    {
+        name: 'hmi-image described, decorative, with sources and slotted',
+        template: html`<hmi-image
+                ratio="16/9"
+                alt="A green field"
+                src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='90'/%3E"
+            ></hmi-image
+            ><hmi-image
+                alt=""
+                src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='90'/%3E"
+            ></hmi-image
+            ><hmi-image
+                alt="A green field"
+                src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='90'/%3E"
+                .sources=${[{ srcset: 'data:image/svg+xml,%3Csvg%20xmlns=%27http://www.w3.org/2000/svg%27/%3E', type: 'image/svg+xml' }]}
+            ></hmi-image
+            ><hmi-image
+                ><img
+                    alt="A green field"
+                    src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='90'/%3E" /></hmi-image
+        >`,
+    },
+    {
+        name: 'hmi-image with nothing to show, described, decorative and with a slotted fallback',
+        template: html`<hmi-image alt="A green field" ratio="2"></hmi-image
+            ><hmi-image alt="" ratio="2"></hmi-image
+            ><hmi-image alt="A green field" ratio="2"
+                ><span slot="fallback">Image unavailable</span></hmi-image
+            >`,
+    },
 ];
 
 afterEach(() => {
