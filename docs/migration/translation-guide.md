@@ -140,7 +140,7 @@ this applies to (from the v5 sources):
 | navbar | `brand`, `right` | `brand`, `right` |
 | select | `placeholder` | `placeholder` |
 | stat | `label`, `value`, `icon`, `delta`, `helpText` | `label`, `value`, `icon`, `delta`, `help-text` |
-| carousel | `slides: ReactNode[]` | children with `slot="slide"` |
+| carousel | `slides: ReactNode[]` | `hmi-carousel-item` children |
 | toast | `title`, `body` | none: `string \| Node` options of `toast.show()` |
 
 Pattern:
@@ -190,7 +190,9 @@ command-palette `commands[].icon/shortcut`.
 
 Accordion is the exception: its sections are `hmi-accordion-item` children,
 each with its own `open`, since a section's heading and body are the page's own
-markup, and its open state belongs to the section, not to a position.
+markup, and its open state belongs to the section, not to a position. So is
+carousel: its slides are `hmi-carousel-item` children, each named and hidden
+by itself, since a slide is the page's own markup.
 
 Rule (R6): the field becomes `string`; icons become a string key into the
 library icon map; each rendered item exposes a slot keyed by the item's
@@ -301,7 +303,7 @@ Wrapper prop = `on` + PascalCase of the event minus `hmi-`.
 | command-palette | search text (internal in v5) | `hmi-input` (per keystroke) | `{ value: string }` |
 | navbar, sidebar | `onNav(T)` | `hmi-nav` (cancelable) | `{ value: T, href: string \| undefined }` |
 | breadcrumbs | `items[].onClick()` | `hmi-nav` (cancelable) | `{ value: string, index: number, href: string \| undefined }` |
-| carousel | `onIndexChange(n)` | `hmi-index-change` (cancelable: `preventDefault()` keeps the slide) | `{ index: number }` |
+| carousel | `onIndexChange(n)` | `hmi-index-change`, for a button, a dot, a key, a swipe or rotation (cancelable: `preventDefault()` keeps the slide, and a swipe scrolls back) | `{ index: number }` |
 | list | `onReorder(items)` | `hmi-reorder` (cancelable: `preventDefault()` keeps the old order) | `{ items: ListItem[] }` |
 | table | (internal sort state) | `hmi-sort` (cancelable: `preventDefault()` keeps the old sort) | `{ key: string, dir: 'asc' \| 'desc' }` |
 | image | `onLoad` / `onError` (and those a `renderImage` was handed) | `hmi-load` / `hmi-error` | `{ src: string }` |

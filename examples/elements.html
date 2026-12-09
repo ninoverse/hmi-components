@@ -1553,21 +1553,29 @@ export function Example() {
 
         <section>
             <h2>Carousel</h2>
-            <!-- Every element child is a slide. hmi-index-change fires with { index }.
-                 no-loop, hide-arrows and hide-dots turn the defaults off. -->
+            <!-- Each hmi-carousel-item is a slide, named by its label or "2 of 3".
+                 hmi-index-change fires with { index }. variant, indicator,
+                 placement, surface, arrows and peek set the controls' look;
+                 auto-play adds a stop/start button. -->
             <div style="display: flex; flex-direction: column; gap: 2rem; max-width: 30rem">
                 <hmi-carousel id="carousel-live" label="Highlights">
-                    <hmi-image loading="eager" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='360'%3E%3Crect width='480' height='360' fill='%23e87a5d'/%3E%3Ctext x='240' y='195' font-size='44' text-anchor='middle' fill='white' font-family='sans-serif'%3ENinoverse%3C/text%3E%3C/svg%3E" alt="Ninoverse cover" ratio="1.7778"></hmi-image>
-                    <div style="aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: center; background: var(--secondary-container); color: var(--on-secondary-container); font-size: 1.5rem; font-weight: 600">Rich slide content</div>
-                    <hmi-image loading="eager" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='420'%3E%3Crect width='300' height='420' fill='%231f5b58'/%3E%3Ctext x='150' y='220' font-size='40' text-anchor='middle' fill='white' font-family='sans-serif'%3EHMI%3C/text%3E%3C/svg%3E" alt="HMI poster" ratio="1.7778" fit="contain"></hmi-image>
+                    <hmi-carousel-item label="Ninoverse cover">
+                        <hmi-image loading="eager" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='480' height='360'%3E%3Crect width='480' height='360' fill='%23e87a5d'/%3E%3Ctext x='240' y='195' font-size='44' text-anchor='middle' fill='white' font-family='sans-serif'%3ENinoverse%3C/text%3E%3C/svg%3E" alt="Ninoverse cover" ratio="1.7778"></hmi-image>
+                    </hmi-carousel-item>
+                    <hmi-carousel-item label="Rich slide">
+                        <div style="aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: center; background: var(--secondary-container); color: var(--on-secondary-container); font-size: 1.5rem; font-weight: 600">Rich slide content</div>
+                    </hmi-carousel-item>
+                    <hmi-carousel-item label="HMI poster">
+                        <hmi-image loading="eager" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='420'%3E%3Crect width='300' height='420' fill='%231f5b58'/%3E%3Ctext x='150' y='220' font-size='40' text-anchor='middle' fill='white' font-family='sans-serif'%3EHMI%3C/text%3E%3C/svg%3E" alt="HMI poster" ratio="1.7778" fit="contain"></hmi-image>
+                    </hmi-carousel-item>
                 </hmi-carousel>
-                <hmi-carousel label="No loop, no dots" no-loop hide-dots>
-                    <div style="aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: center; background: var(--primary-container); color: var(--on-primary-container)">First</div>
-                    <div style="aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: center; background: var(--tertiary-container); color: var(--on-tertiary-container)">Second</div>
+                <hmi-carousel label="Rotating, every five seconds" auto-play="5000" variant="inline" indicator="counter">
+                    <hmi-carousel-item><div style="aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: center; background: var(--primary-container); color: var(--on-primary-container)">First</div></hmi-carousel-item>
+                    <hmi-carousel-item><div style="aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: center; background: var(--tertiary-container); color: var(--on-tertiary-container)">Second</div></hmi-carousel-item>
                 </hmi-carousel>
-                <hmi-carousel label="No arrows" hide-arrows>
-                    <div style="aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: center; background: var(--primary-container); color: var(--on-primary-container)">First</div>
-                    <div style="aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: center; background: var(--tertiary-container); color: var(--on-tertiary-container)">Second</div>
+                <hmi-carousel label="Right to left, no loop" dir="rtl" no-loop indicator="scrubber" surface="bar" peek>
+                    <hmi-carousel-item><div style="aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: center; background: var(--primary-container); color: var(--on-primary-container)">الأولى</div></hmi-carousel-item>
+                    <hmi-carousel-item><div style="aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: center; background: var(--tertiary-container); color: var(--on-tertiary-container)">الثانية</div></hmi-carousel-item>
                 </hmi-carousel>
             </div>
         </section>

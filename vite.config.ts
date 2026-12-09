@@ -156,6 +156,14 @@ export default defineConfig({
                     dirname,
                     'src/elements/carousel/carousel.react.ts',
                 ),
+                'wc/carousel-item': resolve(
+                    dirname,
+                    'src/elements/carousel-item/carousel-item.ts',
+                ),
+                'react/carousel-item': resolve(
+                    dirname,
+                    'src/elements/carousel-item/carousel-item.react.ts',
+                ),
                 'wc/cartesian-grid': resolve(
                     dirname,
                     'src/elements/cartesian-grid/cartesian-grid.ts',

@@ -2620,24 +2620,104 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/elements/carousel-item/carousel-item.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "One slide of an `hmi-carousel`: any content, such as an image, a card or a\nparagraph. Assistive technology reads it as a group described as a slide and\nnamed by `label`, or by its place, \"2 of 5\" from the carousel's\n`slide-label`, when `label` is unset.\n\nThe carousel says which slide is shown: the others are `inert`, out of the\nTab order and away from assistive technology, while they stay in the layout,\nso a swipe draws the next one as it comes in.",
+          "name": "HmiCarouselItem",
+          "cssParts": [
+            {
+              "description": "The slide's box.",
+              "name": "base"
+            }
+          ],
+          "slots": [
+            {
+              "description": "The slide's content.",
+              "name": ""
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The slide's name, read with it; unset, the name is its place, such as \"2 of 5\".",
+              "default": "undefined",
+              "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "#internals",
+              "privacy": "private",
+              "readonly": true
+            }
+          ],
+          "attributes": [
+            {
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The slide's name, read with it; unset, the name is its place, such as \"2 of 5\".",
+              "default": "undefined",
+              "fieldName": "label"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "hmi-carousel-item",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "HmiCarouselItem",
+          "declaration": {
+            "name": "HmiCarouselItem",
+            "module": "src/elements/carousel-item/carousel-item.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "hmi-carousel-item",
+          "declaration": {
+            "name": "HmiCarouselItem",
+            "module": "src/elements/carousel-item/carousel-item.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/elements/carousel/carousel.ts",
       "declarations": [
         {
           "kind": "class",
-          "description": "Sliding content carousel with arrows, dot pagination, looping, autoplay and\nkeyboard (left and right arrow) support. Every element child is a slide.\n\n`hmi-index-change` fires with `{ index }` whenever the shown slide changes\nthrough the arrows, the dots, the keyboard or autoplay. The element owns\n`index`: to veto a change, cancel the event or set `index` back from the\nlistener; autoplay then tries again at its next tick. Autoplay pauses\nwhile the pointer is over the carousel or focus is inside it.\n\nThe element never changes your slides. A slide that is not shown is\n`visibility: hidden` (through a style the element injects for its position),\nso its content takes no focus and is skipped by assistive technology. To\nannounce slides as \"slide 2 of 3\", put `role=\"group\"`,\n`aria-roledescription=\"slide\"` and an `aria-label` on your own slides. The\ncarousel region is named by `label`.",
+          "description": "A row of slides shown one at a time: a group of `hmi-carousel-item`\nchildren. The slides sit in a native scroller that snaps to each, so touch\nswipes, a trackpad and right-to-left text work as the browser has them.\n\nUnder the slides, one row of controls: the previous and next buttons, an\nindicator of the shown slide, and, with `auto-play`, a button that stops and\nstarts rotation. The row comes first in the Tab order, before the slides, as\nthe WAI-ARIA carousel pattern asks. The left and right arrow keys move\nbetween slides while focus is inside the carousel, and not in a field; in\nright-to-left text, left is next.\n\nThe controls' look is set on independent axes, any value of one with any of\nanother:\n- `variant`, the arrows: `ghost` (no outline until hover), `ring`, `tonal`,\n  `split` (both arrows in one pill) or `inline` (inside the indicator's\n  current mark, which ignores `placement`);\n- `indicator`: `dots`, `numbers`, `segments` or `labels`, a button per\n  slide; `counter`, \"2 / 4\" as text; `scrubber`, a slider whose thumb is\n  dragged; or `none`;\n- `placement`, the arrows: `center` beside the indicator, `edges` at the\n  row's ends, `end` together at its end, or `sides` beside the slides;\n- `surface`: `none`, `pill`, one capsule around the row, or `bar`, a bar\n  that also shows the slide's label;\n- `arrows`: `always`, `pointer`, drawn only where a mouse or trackpad is\n  present since touch users swipe, or `none`;\n- `peek`: the neighbouring slides show at the edges, and pressing one goes\n  to it.\n\nWith `auto-play`, the slides advance every so many milliseconds. Rotation\npauses while the mouse is over the carousel, and stops when focus enters\nit, or when the user presses the stop button: then only the start button\nstarts it again. Under `prefers-reduced-motion: reduce` it starts stopped.\nWhile it rotates, the slides aren't announced; once it stops, a slide the\nuser brings in is read.\n\n`hmi-index-change` fires with `{ index }` whenever the user changes the\nshown slide, by a button, a dot, a key, a swipe or rotation, and `index`\nalready holds it: cancel it, or set `index` back from the listener, to veto\nthe change, and a swipe scrolls back. Setting `index` from code fires\nnothing.\n\nThe scroller stays out of the Tab order while the arrows or a picker are\ndrawn. Without either, as with `arrows=\"none\"` and `indicator=\"counter\"`,\nit is a tab stop, so the arrow keys still reach every slide.\n\nLabel the carousel with `label`: it is then a region landmark, and without\na label a group. Only `hmi-carousel-item` children are slides; any other\nchild is not drawn.",
           "name": "HmiCarousel",
           "cssParts": [
             {
-              "description": "The carousel region.",
+              "description": "The carousel: its controls and its slides.",
               "name": "base"
             },
             {
-              "description": "The clipped window onto the slides.",
+              "description": "The row of controls under the slides.",
+              "name": "controls"
+            },
+            {
+              "description": "The scroller that holds the slides.",
               "name": "viewport"
             },
             {
-              "description": "The row of slides that slides sideways.",
-              "name": "track"
+              "description": "The button that stops and starts rotation.",
+              "name": "rotation"
             },
             {
               "description": "A previous or next button.",
@@ -2652,17 +2732,41 @@
               "name": "next"
             },
             {
-              "description": "The row of dots.",
-              "name": "dots"
+              "description": "The indicator: the marks, the counter or the scrubber.",
+              "name": "indicator"
             },
             {
-              "description": "One dot.",
-              "name": "dot"
+              "description": "A button showing its slide: a dot, a number, a segment or a label.",
+              "name": "mark"
+            },
+            {
+              "description": "The mark of the shown slide.",
+              "name": "current"
+            },
+            {
+              "description": "The counter's text.",
+              "name": "counter"
+            },
+            {
+              "description": "The scrubber's track, a slider.",
+              "name": "track"
+            },
+            {
+              "description": "The scrubber's thumb.",
+              "name": "thumb"
+            },
+            {
+              "description": "With `variant=\"inline\"`, the current mark with the arrows inside it.",
+              "name": "capsule"
+            },
+            {
+              "description": "With `surface=\"bar\"`, the shown slide's label.",
+              "name": "caption"
             }
           ],
           "slots": [
             {
-              "description": "The slides: each element child is one.",
+              "description": "The slides: `hmi-carousel-item` elements.",
               "name": ""
             }
           ],
@@ -2674,17 +2778,8 @@
                 "text": "number"
               },
               "default": "0",
-              "description": "Index of the shown slide.",
+              "description": "Index of the shown slide, from 0; kept within the slides.",
               "attribute": "index"
-            },
-            {
-              "kind": "field",
-              "name": "defaultIndex",
-              "type": {
-                "text": "number | undefined"
-              },
-              "description": "Index shown at first render, when `index` is not set.",
-              "attribute": "default-index"
             },
             {
               "kind": "field",
@@ -2702,37 +2797,84 @@
               "type": {
                 "text": "number | undefined"
               },
-              "description": "Auto-advance interval in milliseconds; off when unset.",
+              "description": "Rotation interval in milliseconds; no rotation when unset.",
+              "default": "undefined",
               "attribute": "auto-play"
             },
             {
               "kind": "field",
-              "name": "hideArrows",
+              "name": "variant",
               "type": {
-                "text": "boolean"
+                "text": "CarouselVariant"
               },
-              "default": "false",
-              "description": "Hide the previous and next arrows.",
-              "attribute": "hide-arrows"
+              "default": "'ghost'",
+              "description": "How the previous and next buttons look: `ghost`, `ring`, `tonal`, `split` or `inline`.",
+              "attribute": "variant",
+              "reflects": true
             },
             {
               "kind": "field",
-              "name": "hideDots",
+              "name": "indicator",
+              "type": {
+                "text": "CarouselIndicator"
+              },
+              "default": "'dots'",
+              "description": "What shows the shown slide: `dots`, `counter`, `numbers`, `segments`, `scrubber`, `labels` or `none`.",
+              "attribute": "indicator",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "placement",
+              "type": {
+                "text": "CarouselPlacement"
+              },
+              "default": "'center'",
+              "description": "Where the previous and next buttons sit: `center`, `edges`, `end` or `sides`.",
+              "attribute": "placement",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "surface",
+              "type": {
+                "text": "CarouselSurface"
+              },
+              "default": "'none'",
+              "description": "What holds the controls: `none`, `pill` or `bar`.",
+              "attribute": "surface",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "arrows",
+              "type": {
+                "text": "CarouselArrows"
+              },
+              "default": "'always'",
+              "description": "When the previous and next buttons are drawn: `always`, `pointer` (only with a mouse or trackpad) or `none`.",
+              "attribute": "arrows",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "peek",
               "type": {
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Hide the dot pagination.",
-              "attribute": "hide-dots"
+              "description": "Show the neighbouring slides at the edges; pressing one goes to it.",
+              "attribute": "peek",
+              "reflects": true
             },
             {
               "kind": "field",
               "name": "label",
               "type": {
-                "text": "string"
+                "text": "string | undefined"
               },
-              "default": "'Carousel'",
-              "description": "Accessible name of the carousel region.",
+              "description": "Accessible name of the carousel, which makes it a region landmark; it shouldn't say \"carousel\".",
+              "default": "undefined",
               "attribute": "label"
             },
             {
@@ -2757,34 +2899,93 @@
             },
             {
               "kind": "field",
+              "name": "pickerLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Choose a slide'",
+              "description": "Accessible name of the picker: the group of marks, or the scrubber.",
+              "attribute": "picker-label"
+            },
+            {
+              "kind": "field",
               "name": "dotLabel",
               "type": {
                 "text": "string"
               },
-              "default": "'Go to slide {n}'",
-              "description": "Accessible name of each dot; `{n}` is the slide number.",
+              "default": "'Slide {n}'",
+              "description": "Name of a mark whose slide has no `label`; `{n}` is the slide's number.",
               "attribute": "dot-label"
+            },
+            {
+              "kind": "field",
+              "name": "slideLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'{n} of {count}'",
+              "description": "Name of a slide without a `label`; `{n}` is its number and `{count}` how many there are.",
+              "attribute": "slide-label"
+            },
+            {
+              "kind": "field",
+              "name": "counterLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'{n} / {count}'",
+              "description": "Text of the counter; `{n}` is the shown slide's number and `{count}` how many there are.",
+              "attribute": "counter-label"
+            },
+            {
+              "kind": "field",
+              "name": "stopLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Stop slide rotation'",
+              "description": "Accessible name of the rotation button while the slides rotate.",
+              "attribute": "stop-label"
+            },
+            {
+              "kind": "field",
+              "name": "startLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Start slide rotation'",
+              "description": "Accessible name of the rotation button once rotation is stopped.",
+              "attribute": "start-label"
             },
             {
               "kind": "field",
               "name": "slides",
               "type": {
-                "text": "Element[]"
+                "text": "HmiCarouselItem[]"
               },
               "privacy": "private",
               "default": "[]"
             },
             {
               "kind": "field",
-              "name": "slot_",
+              "name": "stopped",
               "type": {
-                "text": "HTMLSlotElement | null"
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "viewport",
+              "type": {
+                "text": "HTMLElement | null"
               },
               "privacy": "private"
             },
             {
               "kind": "field",
-              "name": "#paused",
+              "name": "#hovered",
               "privacy": "private",
               "type": {
                 "text": "boolean"
@@ -2798,6 +2999,50 @@
               "type": {
                 "text": "number | undefined"
               }
+            },
+            {
+              "kind": "field",
+              "name": "#timerKey",
+              "privacy": "private",
+              "type": {
+                "text": "string"
+              },
+              "default": "''"
+            },
+            {
+              "kind": "field",
+              "name": "#pressingRotation",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "#jumpNext",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true"
+            },
+            {
+              "kind": "field",
+              "name": "#scrollIdle",
+              "privacy": "private",
+              "type": {
+                "text": "number | undefined"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#byUser",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false"
             },
             {
               "kind": "field",
@@ -2816,6 +3061,32 @@
                 "text": "number"
               },
               "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "#rotating",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "#resize",
+              "privacy": "private",
+              "type": {
+                "text": "ResizeObserver | undefined"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#wanted",
+              "privacy": "private",
+              "type": {
+                "text": "number"
+              },
+              "default": "0"
             },
             {
               "kind": "method",
@@ -2847,7 +3118,7 @@
             },
             {
               "kind": "method",
-              "name": "#pause",
+              "name": "#hover",
               "privacy": "private",
               "return": {
                 "type": {
@@ -2856,12 +3127,46 @@
               },
               "parameters": [
                 {
-                  "name": "paused",
+                  "name": "hovered",
                   "type": {
                     "text": "boolean"
                   }
+                },
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "PointerEvent"
+                  }
                 }
               ]
+            },
+            {
+              "kind": "method",
+              "name": "#onFocusIn",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "FocusEvent"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#toggleRotation",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
             },
             {
               "kind": "method",
@@ -2871,7 +3176,15 @@
                 "type": {
                   "text": "void"
                 }
-              }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "Event"
+                  }
+                }
+              ]
             },
             {
               "kind": "method",
@@ -2892,26 +3205,82 @@
               ]
             },
             {
-              "kind": "field",
-              "name": "#hiddenSheet",
+              "kind": "method",
+              "name": "#nearest",
               "privacy": "private",
-              "type": {
-                "text": "CSSStyleSheet | undefined"
+              "return": {
+                "type": {
+                  "text": "number"
+                }
               }
             },
             {
+              "kind": "field",
+              "name": "#onScrollEnd",
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "#onUserScroll",
+              "privacy": "private",
+              "type": {
+                "text": "object"
+              },
+              "default": "{ handleEvent: (): void => { this.#byUser = true; }, passive: true, }"
+            },
+            {
+              "kind": "field",
+              "name": "#onScroll",
+              "privacy": "private"
+            },
+            {
               "kind": "method",
-              "name": "#syncHiddenSlides",
+              "name": "#scrollToCurrent",
               "privacy": "private",
               "return": {
                 "type": {
                   "text": "void"
                 }
-              }
+              },
+              "parameters": [
+                {
+                  "name": "jump",
+                  "type": {
+                    "text": "boolean"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "field",
+              "name": "#variant",
+              "privacy": "private",
+              "type": {
+                "text": "CarouselVariant"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "#indicator",
+              "privacy": "private",
+              "type": {
+                "text": "CarouselIndicator"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "#arrowsMode",
+              "privacy": "private",
+              "type": {
+                "text": "CarouselArrows"
+              },
+              "readonly": true
             },
             {
               "kind": "method",
-              "name": "#hiddenSlidesStyle",
+              "name": "#slideName",
               "privacy": "private",
               "return": {
                 "type": {
@@ -2920,7 +3289,25 @@
               },
               "parameters": [
                 {
-                  "name": "current",
+                  "name": "i",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#markName",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "i",
                   "type": {
                     "text": "number"
                   }
@@ -2937,8 +3324,107 @@
                   "type": {
                     "text": "'prev' | 'next'"
                   }
+                },
+                {
+                  "name": "where",
+                  "default": "''"
                 }
               ]
+            },
+            {
+              "kind": "method",
+              "name": "#rotation",
+              "privacy": "private"
+            },
+            {
+              "kind": "method",
+              "name": "#capsule",
+              "privacy": "private",
+              "parameters": [
+                {
+                  "name": "content",
+                  "type": {
+                    "text": "unknown"
+                  }
+                },
+                {
+                  "name": "where",
+                  "default": "''"
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#mark",
+              "privacy": "private",
+              "parameters": [
+                {
+                  "name": "i",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "kind",
+                  "type": {
+                    "text": "CarouselIndicator"
+                  }
+                },
+                {
+                  "name": "inCapsule",
+                  "type": {
+                    "text": "boolean"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#indicatorFor",
+              "privacy": "private",
+              "parameters": [
+                {
+                  "name": "kind",
+                  "type": {
+                    "text": "CarouselIndicator"
+                  }
+                },
+                {
+                  "name": "inline",
+                  "type": {
+                    "text": "boolean"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "field",
+              "name": "#onTrackKey",
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "#scrubbing",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "#onScrub",
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "#endScrub",
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "#onViewportClick",
+              "privacy": "private"
             }
           ],
           "events": [
@@ -2946,7 +3432,7 @@
               "type": {
                 "text": "CustomEvent<CarouselIndexChangeDetail>"
               },
-              "description": "The shown slide changed, and `index` already holds it. Cancelable: `preventDefault()` puts the old slide back.",
+              "description": "The user changed the shown slide, and `index` already holds it. Cancelable: `preventDefault()` puts the old slide back.",
               "name": "hmi-index-change"
             }
           ],
@@ -2957,16 +3443,8 @@
                 "text": "number"
               },
               "default": "0",
-              "description": "Index of the shown slide.",
+              "description": "Index of the shown slide, from 0; kept within the slides.",
               "fieldName": "index"
-            },
-            {
-              "name": "default-index",
-              "type": {
-                "text": "number | undefined"
-              },
-              "description": "Index shown at first render, when `index` is not set.",
-              "fieldName": "defaultIndex"
             },
             {
               "name": "no-loop",
@@ -2982,34 +3460,71 @@
               "type": {
                 "text": "number | undefined"
               },
-              "description": "Auto-advance interval in milliseconds; off when unset.",
+              "description": "Rotation interval in milliseconds; no rotation when unset.",
+              "default": "undefined",
               "fieldName": "autoPlay"
             },
             {
-              "name": "hide-arrows",
+              "name": "variant",
               "type": {
-                "text": "boolean"
+                "text": "CarouselVariant"
               },
-              "default": "false",
-              "description": "Hide the previous and next arrows.",
-              "fieldName": "hideArrows"
+              "default": "'ghost'",
+              "description": "How the previous and next buttons look: `ghost`, `ring`, `tonal`, `split` or `inline`.",
+              "fieldName": "variant"
             },
             {
-              "name": "hide-dots",
+              "name": "indicator",
+              "type": {
+                "text": "CarouselIndicator"
+              },
+              "default": "'dots'",
+              "description": "What shows the shown slide: `dots`, `counter`, `numbers`, `segments`, `scrubber`, `labels` or `none`.",
+              "fieldName": "indicator"
+            },
+            {
+              "name": "placement",
+              "type": {
+                "text": "CarouselPlacement"
+              },
+              "default": "'center'",
+              "description": "Where the previous and next buttons sit: `center`, `edges`, `end` or `sides`.",
+              "fieldName": "placement"
+            },
+            {
+              "name": "surface",
+              "type": {
+                "text": "CarouselSurface"
+              },
+              "default": "'none'",
+              "description": "What holds the controls: `none`, `pill` or `bar`.",
+              "fieldName": "surface"
+            },
+            {
+              "name": "arrows",
+              "type": {
+                "text": "CarouselArrows"
+              },
+              "default": "'always'",
+              "description": "When the previous and next buttons are drawn: `always`, `pointer` (only with a mouse or trackpad) or `none`.",
+              "fieldName": "arrows"
+            },
+            {
+              "name": "peek",
               "type": {
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Hide the dot pagination.",
-              "fieldName": "hideDots"
+              "description": "Show the neighbouring slides at the edges; pressing one goes to it.",
+              "fieldName": "peek"
             },
             {
               "name": "label",
               "type": {
-                "text": "string"
+                "text": "string | undefined"
               },
-              "default": "'Carousel'",
-              "description": "Accessible name of the carousel region.",
+              "description": "Accessible name of the carousel, which makes it a region landmark; it shouldn't say \"carousel\".",
+              "default": "undefined",
               "fieldName": "label"
             },
             {
@@ -3031,13 +3546,58 @@
               "fieldName": "nextLabel"
             },
             {
+              "name": "picker-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Choose a slide'",
+              "description": "Accessible name of the picker: the group of marks, or the scrubber.",
+              "fieldName": "pickerLabel"
+            },
+            {
               "name": "dot-label",
               "type": {
                 "text": "string"
               },
-              "default": "'Go to slide {n}'",
-              "description": "Accessible name of each dot; `{n}` is the slide number.",
+              "default": "'Slide {n}'",
+              "description": "Name of a mark whose slide has no `label`; `{n}` is the slide's number.",
               "fieldName": "dotLabel"
+            },
+            {
+              "name": "slide-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'{n} of {count}'",
+              "description": "Name of a slide without a `label`; `{n}` is its number and `{count}` how many there are.",
+              "fieldName": "slideLabel"
+            },
+            {
+              "name": "counter-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'{n} / {count}'",
+              "description": "Text of the counter; `{n}` is the shown slide's number and `{count}` how many there are.",
+              "fieldName": "counterLabel"
+            },
+            {
+              "name": "stop-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Stop slide rotation'",
+              "description": "Accessible name of the rotation button while the slides rotate.",
+              "fieldName": "stopLabel"
+            },
+            {
+              "name": "start-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Start slide rotation'",
+              "description": "Accessible name of the rotation button once rotation is stopped.",
+              "fieldName": "startLabel"
             }
           ],
           "superclass": {

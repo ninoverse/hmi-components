@@ -47,7 +47,8 @@ const cases: Case[] = [
         { label: 'Settings' },
     ]}><span slot="label-0">Start</span><b slot="separator">›</b></hmi-breadcrumbs>`,
     row('hmi-carousel')`<hmi-carousel label="Highlights"
-        ><div>Slide A</div><div>Slide B</div></hmi-carousel>`,
+        ><hmi-carousel-item>Slide A</hmi-carousel-item
+        ><hmi-carousel-item>Slide B</hmi-carousel-item></hmi-carousel>`,
     row('hmi-chart-tooltip')`<hmi-chart-tooltip .items=${[
         { label: 'Revenue', value: '$48k', color: 'red' },
     ]}><b slot="heading">Jan 2026</b><i slot="label-0">Net revenue</i></hmi-chart-tooltip>`,
