@@ -563,6 +563,13 @@ describe('control edges reach 3:1 in every look', () => {
                         .updateComplete,
             ),
         );
+        // A field under the pointer, left there by an earlier test file,
+        // draws its hover edge: the pointer rests in the host's padding.
+        await cdp().send('Input.dispatchMouseEvent', {
+            type: 'mouseMoved',
+            x: 0,
+            y: 0,
+        });
     });
 
     afterAll(async () => {
