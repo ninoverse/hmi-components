@@ -161,6 +161,9 @@ function makeFormats(locale: string): Formats {
  * trigger's text through `Intl`, and `week-start` the first day of the week, from 0
  * (Sunday) to 6, default 1 (Monday). The names of the buttons are properties.
  *
+ * Inside an ink or accent card its edge takes the card's `--on-panel-outline`,
+ * as a switch's off track does, so it reads against the card.
+ *
  * @tag hmi-date-picker
  * @csspart base - The trigger `<button>`.
  * @csspart icon - The calendar icon in the trigger.

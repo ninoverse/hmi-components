@@ -70,6 +70,9 @@ export type TextareaResize = 'vertical' | 'none' | 'auto';
  * `select()`, `setSelectionRange()`, `selectionStart` and `selectionEnd` act on
  * the text as on a native textarea.
  *
+ * Inside an ink or accent card its edge takes the card's `--on-panel-outline`,
+ * as a switch's off track does, so it reads against the card.
+ *
  * @tag hmi-textarea
  * @fires {CustomEvent<TextareaValueDetail>} hmi-input - The value changed (every keystroke).
  * @fires {CustomEvent<TextareaValueDetail>} hmi-change - The value was committed.

@@ -50,6 +50,9 @@ const MIRRORED = new Set(['ArrowLeft', 'ArrowRight']);
  * nothing fires for `checked` set from code. To choose from a list of options,
  * use `hmi-radio-group`.
  *
+ * Inside an ink or accent card its edge takes the card's `--on-panel-outline`,
+ * as a switch's off track does, so it reads against the card.
+ *
  * In forced colours the circle draws in system colours, its edge and dot in
  * `Highlight` while checked.
  *

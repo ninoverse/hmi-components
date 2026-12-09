@@ -29,7 +29,9 @@ export type { CheckedDetail as CheckboxChangeDetail } from '../shared/checkable.
  * `:state(user-invalid)` meanwhile.
  *
  * Inside an ink card a checked box fills with `--on-panel-fill` and draws its
- * glyph in `--on-panel-on-fill`. In forced colours it fills with `Highlight`.
+ * glyph in `--on-panel-on-fill`. Inside an ink or accent card its edge takes
+ * the card's `--on-panel-outline`, as a switch's off track does. In forced
+ * colours it fills with `Highlight`.
  *
  * @tag hmi-checkbox
  * @slot - Rich label content, instead of the `label` text.

@@ -17,7 +17,7 @@ export const styles = css`
         height: calc(var(--_base) * 5);
         padding: 0 var(--space-6);
         background: var(--surface-container-lowest);
-        border: calc(var(--_base) * 0.125) solid var(--outline);
+        border: calc(var(--_base) * 0.125) solid var(--on-panel-outline, var(--outline));
         border-start-start-radius: var(--corner-tl);
         border-start-end-radius: var(--corner-tr);
         border-end-end-radius: var(--corner-br);

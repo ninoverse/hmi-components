@@ -66,6 +66,9 @@ const GAP = ' ';
  * naming the host or a `<label>` around it. `aria-describedby` and
  * `aria-description` on the host describe it, after the hint or error.
  *
+ * Inside an ink or accent card its edge takes the card's `--on-panel-outline`,
+ * as a switch's off track does, so it reads against the card.
+ *
  * @tag hmi-multi-input
  * @fires {CustomEvent<MultiInputValueDetail>} hmi-input - The value changed (every edit).
  * @fires {CustomEvent<MultiInputValueDetail>} hmi-change - The value was committed (Enter or blur) after a change.

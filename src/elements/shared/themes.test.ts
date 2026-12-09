@@ -18,6 +18,7 @@ import roundedStructure from '../../../public/css/themes/structure/rounded.css?i
 import sharpStructure from '../../../public/css/themes/structure/sharp.css?inline';
 import '../button/button.js';
 import '../card/card.js';
+import '../checkbox/checkbox.js';
 import '../color-picker/color-picker.js';
 import '../combobox/combobox.js';
 import '../date-picker/date-picker.js';
@@ -29,8 +30,10 @@ import '../meter/meter.js';
 import '../multi-input/multi-input.js';
 import '../number-input/number-input.js';
 import '../progress/progress.js';
+import '../radio/radio.js';
 import '../select/select.js';
 import '../stat/stat.js';
+import '../switch/switch.js';
 import '../text/text.js';
 import '../textarea/textarea.js';
 import { renderLiquidFilter } from './panel.js';
@@ -190,19 +193,35 @@ const fixture = html`
     </hmi-card>
 `;
 
-/* The field elements, for their edges: apart from the text fixture, whose
-   screenshots they would only slow. */
-const fields = html`
-    <span class="page-colour"></span>
-    <hmi-input data-edge="hmi-input" data-edge-part="base"></hmi-input>
-    <hmi-textarea data-edge="hmi-textarea" data-edge-part="base"></hmi-textarea>
-    <hmi-number-input data-edge="hmi-number-input" data-edge-part="base"></hmi-number-input>
-    <hmi-multi-input data-edge="hmi-multi-input" data-edge-part="cell"></hmi-multi-input>
-    <hmi-select data-edge="hmi-select" data-edge-part="base"></hmi-select>
-    <hmi-combobox data-edge="hmi-combobox" data-edge-part="base"></hmi-combobox>
-    <hmi-date-picker data-edge="hmi-date-picker" data-edge-part="base"></hmi-date-picker>
-    <hmi-color-picker data-edge="hmi-color-picker" data-edge-part="base"></hmi-color-picker>
-    <hmi-file-upload data-edge="hmi-file-upload" data-edge-part="zone"></hmi-file-upload>
+/* The controls whose edge tells them apart from what is behind them: the off
+   switch's track, the boxes of checkbox and radio, and each field's edge, on
+   the page and in the default, ink and accent cards. Apart from the text
+   fixture, whose screenshots they would only slow. */
+const controls = (where: string) => html`
+    <hmi-switch label="Switch" data-edge="${where} hmi-switch" data-edge-part="track"></hmi-switch>
+    <hmi-checkbox label="Checkbox" data-edge="${where} hmi-checkbox" data-edge-part="box"></hmi-checkbox>
+    <hmi-radio label="Radio" data-edge="${where} hmi-radio" data-edge-part="box"></hmi-radio>
+    <hmi-input data-edge="${where} hmi-input" data-edge-part="base"></hmi-input>
+    <hmi-textarea data-edge="${where} hmi-textarea" data-edge-part="base"></hmi-textarea>
+    <hmi-number-input data-edge="${where} hmi-number-input" data-edge-part="base"></hmi-number-input>
+    <hmi-multi-input data-edge="${where} hmi-multi-input" data-edge-part="cell"></hmi-multi-input>
+    <hmi-select data-edge="${where} hmi-select" data-edge-part="base"></hmi-select>
+    <hmi-combobox data-edge="${where} hmi-combobox" data-edge-part="base"></hmi-combobox>
+    <hmi-date-picker data-edge="${where} hmi-date-picker" data-edge-part="base"></hmi-date-picker>
+    <hmi-color-picker data-edge="${where} hmi-color-picker" data-edge-part="base"></hmi-color-picker>
+    <hmi-file-upload data-edge="${where} hmi-file-upload" data-edge-part="zone"></hmi-file-upload>
+`;
+
+const edges = html`
+    ${renderLiquidFilter()}
+    <div class="controls">${controls('page')}</div>
+    ${['default', 'ink', 'accent'].map(
+        (variant) => html`
+            <hmi-card variant=${variant}>
+                <div class="controls">${controls(`${variant} card`)}</div>
+            </hmi-card>
+        `,
+    )}
 `;
 
 const fixtureCss = `
@@ -217,7 +236,11 @@ const fixtureCss = `
     #themes.hide-text [data-t] { visibility: hidden; }
     #themes.hide-all { visibility: hidden; }
     #backdrop { position: fixed; inset: 0; pointer-events: none; }
-    #fields .page-colour { background: var(--background); }
+    #edges { display: grid; gap: 16px; padding: 16px; width: 1200px; }
+    #edges { --duration-short-3: 0s; }
+    #edges .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+    #edges.hide-edges [data-edge] { visibility: hidden; }
+    #edges.hide-all { visibility: hidden; }
 `;
 
 /* An sRGB colour as the page paints it, read back through a canvas, which
@@ -515,18 +538,26 @@ describe('bars in an ink card reach 3:1 against their track', () => {
     }
 });
 
-/* A field's edge is what tells it apart from the page: 3:1 against the page,
-   WCAG 1.4.11, in each colour and scheme. In solid the page is
-   --background; the structures change no colour. */
-describe('field edges reach 3:1 against the page', () => {
+/* A control's edge is what tells it apart from what is behind it: 3:1,
+   WCAG 1.4.11, in every look. The edge is the off switch's track, or the
+   border of a box or field. For each look it takes a screenshot with the
+   controls hidden and compares each edge's computed colour with every pixel
+   under its box; one on the page may sit anywhere on the glass and liquid
+   backdrop, so it is compared with every pixel of the viewport, as the page's
+   text is. */
+describe('control edges reach 3:1 in every look', () => {
     const host = document.createElement('div');
-    host.id = 'fields';
+    host.id = 'edges';
 
     beforeAll(async () => {
+        // Taller than the text check's, to hold every control: a liquid panel
+        // past the viewport's edge shoots torn.
+        await page.viewport(1240, 1600);
+        root.style.display = 'none';
         document.body.append(host);
-        render(fields, host);
+        render(edges, host);
         await Promise.all(
-            [...host.querySelectorAll('[data-edge]')].map(
+            [...host.querySelectorAll('hmi-card, [data-edge]')].map(
                 (el) =>
                     (el as HTMLElement & { updateComplete: Promise<unknown> })
                         .updateComplete,
@@ -534,45 +565,91 @@ describe('field edges reach 3:1 against the page', () => {
         );
     });
 
-    afterAll(() => host.remove());
+    afterAll(async () => {
+        host.remove();
+        root.style.display = '';
+        await page.viewport(1240, 1400);
+    });
 
-    for (const scheme of schemes) {
-        it(scheme, async () => {
-            await cdp().send('Emulation.setEmulatedMedia', {
-                features: [{ name: 'prefers-color-scheme', value: scheme }],
-            });
-            const html = document.documentElement;
-            html.setAttribute('data-structure', 'default');
-            html.setAttribute('data-material', 'solid');
-            const low: string[] = [];
-            for (const colour of colours) {
-                html.setAttribute('data-theme', colour);
-                await frame();
-                const pageColour = getComputedStyle(
-                    host.querySelector('.page-colour') as Element,
-                ).backgroundColor;
-                const [pr, pg, pb] = rgba(pageColour);
-                for (const field of host.querySelectorAll<HTMLElement>(
-                    '[data-edge]',
-                )) {
-                    const box = field.shadowRoot?.querySelector(
-                        `[part~="${field.dataset.edgePart}"]`,
-                    ) as Element;
-                    const [er, eg, eb] = rgba(
-                        getComputedStyle(box).borderTopColor,
-                    );
-                    const r = ratio(
-                        luminance(er, eg, eb),
-                        luminance(pr, pg, pb),
-                    );
-                    if (r < 3) {
-                        low.push(
-                            `${field.dataset.edge} in ${colour} ${scheme}: ${r.toFixed(2)}:1`,
-                        );
-                    }
-                }
-            }
-            expect(low).toEqual([]);
+    async function measureEdges(): Promise<
+        { target: string; ratio: number }[]
+    > {
+        const origin = host.getBoundingClientRect();
+        const measured = [
+            ...host.querySelectorAll<HTMLElement>('[data-edge]'),
+        ].map((control) => {
+            const box = control.shadowRoot?.querySelector(
+                `[part~="${control.dataset.edgePart}"]`,
+            ) as Element;
+            const style = getComputedStyle(box);
+            return {
+                target: control.dataset.edge as string,
+                colour: rgba(
+                    control.dataset.edgePart === 'track'
+                        ? style.backgroundColor
+                        : style.borderTopColor,
+                ),
+                rect: box.getBoundingClientRect(),
+            };
         });
+        host.classList.add('hide-edges');
+        await frame();
+        const bg = await pixels(host);
+        host.classList.replace('hide-edges', 'hide-all');
+        await frame();
+        const view = await pixels(backdrop);
+        host.classList.remove('hide-all');
+        const scale = bg.width / origin.width;
+        const whole = [{ x0: 0, y0: 0, x1: view.width, y1: view.height }];
+        return measured.map(({ target, colour, rect }) => {
+            if (target.startsWith('page ')) {
+                return { target, ratio: worst(view, colour, whole, 2) };
+            }
+            const under = {
+                x0: Math.max(0, Math.floor((rect.left - origin.left) * scale)),
+                y0: Math.max(0, Math.floor((rect.top - origin.top) * scale)),
+                x1: Math.min(
+                    bg.width,
+                    Math.ceil((rect.right - origin.left) * scale),
+                ),
+                y1: Math.min(
+                    bg.height,
+                    Math.ceil((rect.bottom - origin.top) * scale),
+                ),
+            };
+            return { target, ratio: worst(bg, colour, [under], 1) };
+        });
+    }
+
+    /* One test per colour, material and scheme, so each stays well inside the
+       time a test may take. */
+    for (const scheme of schemes) {
+        for (const colour of colours) {
+            for (const material of materials) {
+                it(`${colour} ${material}, ${scheme}`, async () => {
+                    await cdp().send('Emulation.setEmulatedMedia', {
+                        features: [
+                            { name: 'prefers-color-scheme', value: scheme },
+                        ],
+                    });
+                    const html = document.documentElement;
+                    const low: string[] = [];
+                    for (const structure of structures) {
+                        html.setAttribute('data-theme', colour);
+                        html.setAttribute('data-structure', structure);
+                        html.setAttribute('data-material', material);
+                        await frame();
+                        for (const m of await measureEdges()) {
+                            if (m.ratio < 3) {
+                                low.push(
+                                    `${m.target} in ${colour} ${structure} ${material} ${scheme}: ${m.ratio.toFixed(2)}:1`,
+                                );
+                            }
+                        }
+                    }
+                    expect(low).toEqual([]);
+                });
+            }
+        }
     }
 });

@@ -185,10 +185,12 @@ stem (`AreaChart`), the tag is `hmi-<kebab>`, the class is `Hmi<Pascal>`,
   ink card also sets `--on-panel-track`, `--on-panel-fill`,
   `--on-panel-on-fill`, `--on-panel-success`, `--on-panel-warning` and
   `--on-panel-error`, which a bar (progress, meter, slider) reads before its
-  own colours, as a checkbox reads the fill and its glyph, a switch the fill,
-  its thumb and `--on-panel-outline` for its off track (which the accent card
-  sets too), and the
-  skeleton reads the track for its surface. They
+  own colours, as a checkbox reads the fill and its glyph, a switch the fill
+  and its thumb, and the
+  skeleton reads the track for its surface. The ink and accent cards set
+  `--on-panel-outline`, which a control reads before `--outline` for the edge
+  that sets it apart from the card: a switch's off track, a checkbox's or
+  radio's box, a field's edge, value-scale-selector's empty icons. Panels
   embed the shared
   liquid filter template (`renderLiquidFilter()` from
   `src/elements/shared/panel.ts`) so the liquid material's
@@ -199,7 +201,8 @@ stem (`AreaChart`), the tag is `hmi-<kebab>`, the class is `Hmi<Pascal>`,
   fix goes in `material/glass.css` or `material/liquid.css`: they set a token
   the element reads, whose default, in `constants.css` or the element's
   `var()` fallback, is solid's value, as `--panel-ink-bg`, the ink card's
-  `--panel-ink-link` and `--panel-ink-error`, and the `--panel-in-ink-*`
+  `--panel-ink-link`, `--panel-ink-error` and `--panel-ink-outline`, the
+  accent card's `--panel-accent-outline`, and the `--panel-in-ink-*`
   surfaces of a panel inside it are. Never change solid's look, add a theme role, or
   write one material's case into an element's styles for a material's
   problem. `shared/themes.test.ts` measures every material; a review also

@@ -518,9 +518,24 @@ do **not** cross the boundary, which changes how themes may be written:
     and `--panel-in-ink-filter`, what a panel inside the card, such as a stat,
     paints from: the panel tokens by default, the solid surface under `glass`
     and `liquid`, since a see-through panel can't lift text off the ink;
-  - `--panel-ink-outline`, a switch's off track in the card: the card's mix
-    of its text by default, 80% of it under `liquid`, whose sheen and page
-    pull the track toward the card.
+  - `--panel-ink-outline`, the edges of the controls in the card: the card's
+    mix of its text by default, 80% of it under `liquid`, whose sheen and
+    page pull the edges toward the card.
+- **The accent card under liquid.** In dark, liquid's sheen and the page
+  through the card pull it toward its controls' edges, so `liquid` sets
+  `--panel-accent-outline`, the accent card's `--on-panel-outline`, to its
+  text at 75% over its surface rather than 60%: 3.8:1 or more where it was
+  2.9:1.
+- **Control edges on a panel.** `hmi-switch`'s off track, the box of
+  `hmi-checkbox` and `hmi-radio`, and the edge of every field (`hmi-input`,
+  `hmi-textarea`, `hmi-number-input`, `hmi-multi-input`, `hmi-select`,
+  `hmi-combobox`, `hmi-date-picker`, `hmi-color-picker`, `hmi-file-upload`)
+  read `--on-panel-outline` before `--outline`. The `ink` and `accent` cards
+  set it, so the edges hold 3:1 against the card in every look, where
+  `--outline` fell to 1.5:1 in a liquid ink card and 2.9:1 in a solid accent
+  card in dark. `src/elements/shared/themes.test.ts` measures each edge
+  against what is behind it, on the page and in the default, ink and accent
+  cards, in every look.
 - **Text on a panel.** `hmi-text`, `hmi-heading` and `hmi-link` read
   `--on-panel`, `--on-panel-variant` and `--on-panel-link`, and fall back to
   `--on-surface`, `--on-surface-variant` and `--primary`. `hmi-card`
