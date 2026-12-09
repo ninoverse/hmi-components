@@ -288,34 +288,61 @@ describe('hmi-timeline-item', () => {
         expect(line(last as HmiTimelineItem).content).toBe('none');
     });
 
-    it('centres the marker on the heading’s first line, whatever the page’s line height', async () => {
-        for (const lineHeight of ['normal', '1', '1.5', '2', '40px']) {
-            const el = await fixture(
-                html`<hmi-timeline-item
-                    style=${`line-height: ${lineHeight}`}
-                    heading="A heading long enough to wrap onto a second line here"
-                ></hmi-timeline-item>`,
-            );
-            const title = part(el, 'title');
-            const text = Array.from(
-                title.querySelector('slot')?.childNodes ?? [],
-            ).find((node) => node.nodeType === Node.TEXT_NODE) as Text;
-            const range = document.createRange();
-            range.setStart(text, 0);
-            range.setEnd(text, 1);
-            const glyph = range.getBoundingClientRect();
-            const marker = part(el, 'marker').getBoundingClientRect();
-            expect(
-                Math.abs(
-                    marker.top +
-                        marker.height / 2 -
-                        (glyph.top + glyph.height / 2),
-                ),
-                lineHeight,
-                // Chromium rounds the half-leading to whole pixels.
-            ).toBeLessThanOrEqual(1);
-            el.parentElement?.remove();
+    it('centres the marker on the heading’s capitals, whatever the font and the page’s line height', async () => {
+        // A local font made to sit high in its line, as some display faces
+        // do: a line's middle is then well below its capitals.
+        const tall = document.createElement('style');
+        tall.textContent = `@font-face {
+            font-family: hmi-test-tall;
+            src: local('DejaVu Sans'), local('Liberation Sans'), local('FreeSans'), local('Arial');
+            ascent-override: 150%;
+            descent-override: 0%;
+        }`;
+        document.head.append(tall);
+        expect(await document.fonts.load('15px hmi-test-tall')).not.toEqual([]);
+        const fonts = ['sans-serif', 'serif', 'monospace', 'hmi-test-tall'];
+        const lineHeights = ['normal', '1', '1.5', '2', '40px'];
+        for (const font of fonts) {
+            for (const lineHeight of lineHeights) {
+                const el = await fixture(
+                    html`<hmi-timeline-item
+                        style=${`--font-default: ${font}; line-height: ${lineHeight}`}
+                        heading="Heading long enough to wrap onto a second line here"
+                    ></hmi-timeline-item>`,
+                );
+                const title = part(el, 'title');
+                const text = Array.from(
+                    title.querySelector('slot')?.childNodes ?? [],
+                ).find((node) => node.nodeType === Node.TEXT_NODE) as Text;
+                const range = document.createRange();
+                range.setStart(text, 0);
+                range.setEnd(text, 1);
+                // The first glyph's box is the font's content area: its
+                // ascent above the baseline and its descent below.
+                const glyph = range.getBoundingClientRect();
+                const style = getComputedStyle(title);
+                const context = document
+                    .createElement('canvas')
+                    .getContext('2d') as CanvasRenderingContext2D;
+                context.font = `${style.fontWeight} ${style.fontSize} ${style.fontFamily}`;
+                const metrics = context.measureText('H');
+                const baseline = glyph.top + metrics.fontBoundingBoxAscent;
+                const capMiddle =
+                    baseline - metrics.actualBoundingBoxAscent / 2;
+                const marker = part(el, 'marker').getBoundingClientRect();
+                // Chromium rounds the text's position to whole pixels.
+                expect(
+                    Math.abs(marker.top + marker.height / 2 - capMiddle),
+                    `${font}, line-height ${lineHeight}`,
+                ).toBeLessThanOrEqual(1);
+                // The marker stays inside the item.
+                expect(marker.top).toBeGreaterThanOrEqual(
+                    el.getBoundingClientRect().top - 0.01,
+                );
+                el.parentElement?.remove();
+            }
         }
+        tall.remove();
     });
 
     it('places the line and the hairline at the inline start in right-to-left text', async () => {

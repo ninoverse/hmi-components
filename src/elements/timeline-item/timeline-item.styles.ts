@@ -17,17 +17,30 @@ export const styles = css`
         display: block;
         --_marker: calc(var(--_base) * 2);
         --_line: var(--on-panel-track, var(--outline-variant));
-        /* Centres the marker on the heading's first line, whatever line height
-           the page gives it: 1lh is resolved where this is used, in the base,
-           its line and the marker, which all take the heading's font. */
-        --_marker-top: calc((1lh - var(--_marker)) / 2);
+        /* The marker is centred on the heading's capitals, whatever the font and
+           the page's line height: the heading and the time are trimmed to their
+           capitals, so the body starts at the top of the capitals, and the
+           marker sits half a cap height down, less half itself. When the marker
+           is taller than the capitals, the base's top padding keeps it inside
+           the item. cap and lh resolve where these are used, in the base, its
+           line and the marker, which all take the heading's font. */
+        --_pad-top: max(0px, calc(var(--_marker) / 2 - 0.5cap));
+        --_marker-top: calc(0.5cap - var(--_marker) / 2);
+    }
+
+    /* Without text-box, the marker is centred on the heading's first line. */
+    @supports not (text-box: trim-start cap alphabetic) {
+        :host {
+            --_pad-top: 0px;
+            --_marker-top: calc((1lh - var(--_marker)) / 2);
+        }
     }
 
     .base {
         position: relative;
         display: flex;
         gap: var(--space-6);
-        padding-block-end: var(--space-10);
+        padding-block: var(--_pad-top) var(--space-10);
         font-family: var(--font-default);
         font-size: calc(var(--_base) * 1.875);
     }
@@ -41,8 +54,13 @@ export const styles = css`
         content: '';
         position: absolute;
         inset-inline-start: calc((var(--_marker) - var(--_base) * 0.25) / 2);
-        top: calc(var(--_marker-top) + var(--_marker) + var(--_base) * 0.25);
-        bottom: calc(var(--_base) * 0.25 - var(--_marker-top));
+        top: calc(
+            var(--_pad-top) + var(--_marker-top) + var(--_marker) + var(--_base) *
+                0.25
+        );
+        bottom: calc(
+            var(--_base) * 0.25 - var(--_pad-top) - var(--_marker-top)
+        );
         border-inline-start: calc(var(--_base) * 0.25) solid var(--_line);
     }
 
@@ -129,6 +147,13 @@ export const styles = css`
     .description {
         min-width: 0;
         overflow-wrap: anywhere;
+    }
+
+    /* Both start at their capitals, so the time can't rise above the heading's
+       and the body's top is the heading's cap height. */
+    .title,
+    .time {
+        text-box: trim-start cap alphabetic;
     }
 
     .title {
