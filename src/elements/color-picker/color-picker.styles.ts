@@ -21,7 +21,7 @@ export const styles = css`
         gap: var(--space-4);
         padding: var(--space-2) var(--space-4) var(--space-2) var(--space-2);
         background: var(--surface-container-high);
-        border: calc(var(--_base) * 0.125) solid var(--outline);
+        border: calc(var(--_base) * 0.125) solid var(--on-panel-outline, var(--outline));
         border-radius: var(--corner-small);
         color: var(--on-surface);
         font-family: var(--font-default);

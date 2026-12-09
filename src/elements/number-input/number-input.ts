@@ -136,6 +136,9 @@ const decimals = (n: number): number => String(n).split('.')[1]?.length ?? 0;
  * The value is a JavaScript number, exact to 15 significant digits: an ID or a
  * card number belongs in `hmi-input` with `inputmode="numeric"`.
  *
+ * Inside an ink or accent card its edge takes the card's `--on-panel-outline`,
+ * as a switch's off track does, so it reads against the card.
+ *
  * @tag hmi-number-input
  * @fires {CustomEvent<NumberInputValueDetail>} hmi-input - The value changed (every edit).
  * @fires {CustomEvent<NumberInputValueDetail>} hmi-change - The value was committed, clamped to `min` and `max`.

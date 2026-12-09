@@ -90,6 +90,9 @@ function normalizeHex(input: unknown): string | null {
  * focus back to the trigger. The picker is named by `label`, else by the host's
  * `aria-label`, else `Choose color`.
  *
+ * Inside an ink or accent card its edge takes the card's `--on-panel-outline`,
+ * as a switch's off track does, so it reads against the card.
+ *
  * @tag hmi-color-picker
  * @csspart base - The trigger `<button>`.
  * @csspart preview - The colour box in the trigger.

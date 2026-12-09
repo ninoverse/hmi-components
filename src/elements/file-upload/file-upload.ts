@@ -89,6 +89,9 @@ const toDescriptor = (f: File): FileDescriptor => ({
  * selection as serialisable descriptors (name, size, type). The real `File`s
  * are the `files` property, which can also be set to replace the selection.
  *
+ * Inside an ink or accent card its edge takes the card's `--on-panel-outline`,
+ * as a switch's off track does, so it reads against the card.
+ *
  * @tag hmi-file-upload
  * @fires {CustomEvent<FileUploadChangeDetail>} hmi-change - The selection changed.
  * @fires {CustomEvent<FileUploadRejectDetail>} hmi-reject - Files were left out. Cancelable: `preventDefault()` keeps the field's own message from showing.

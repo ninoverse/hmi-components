@@ -100,6 +100,9 @@ const check = html`<svg
  * `menuitemradio` with `aria-checked`, and carries a check mark. The select is
  * named by `label`, else by the trigger's content.
  *
+ * Inside an ink or accent card its edge takes the card's `--on-panel-outline`,
+ * as a switch's off track does, so it reads against the card.
+ *
  * @tag hmi-select
  * @slot placeholder - Rich placeholder, shown while nothing is chosen. Defaults to `placeholder`.
  * @slot label-<value> - Rich label for the option with that value, in the list.

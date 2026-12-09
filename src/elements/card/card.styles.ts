@@ -22,8 +22,10 @@ import { css } from 'lit';
    inverse surface, opaque so the glass and liquid sheens don't thin it,
    --on-panel-fill for progress's and slider's fill, a checked checkbox and a
    switch's on track, --on-panel-on-fill for the checkbox's glyph and the
-   switch's thumb on it, --on-panel-outline for a switch's off track, which
-   the accent card sets too and liquid's ink through --panel-ink-outline, and
+   switch's thumb on it, --on-panel-outline for the edges of a switch's off
+   track, a checkbox, a radio and a field, which the accent card sets too,
+   liquid's ink through --panel-ink-outline and liquid's accent in dark
+   through --panel-accent-outline, and
    --on-panel-success,
    --on-panel-warning and --on-panel-error for meter's levels and slider's
    error, each blended toward the card's text. Progress, meter and slider
@@ -129,10 +131,9 @@ export const styles = css`
     :host([variant='accent']) .panel {
         --on-panel: var(--on-primary-container);
         --on-panel-link: var(--primary);
-        --on-panel-outline: color-mix(
-            in oklab,
-            var(--on-primary-container) 60%,
-            var(--primary-container)
+        --on-panel-outline: var(
+            --panel-accent-outline,
+            color-mix(in oklab, var(--on-primary-container) 60%, var(--primary-container))
         );
         --on-panel-variant: color-mix(
             in oklab,

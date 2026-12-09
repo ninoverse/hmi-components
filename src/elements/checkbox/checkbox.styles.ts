@@ -28,7 +28,7 @@ export const styles = css`
         /* Centred on the label's first line, whose height is 1.4em. */
         margin-block: calc((1.4em - var(--_box)) / 2);
         background: var(--surface-container-lowest);
-        border: calc(var(--_base) * 0.25) solid var(--outline);
+        border: calc(var(--_base) * 0.25) solid var(--on-panel-outline, var(--outline));
         border-start-start-radius: var(--corner-extra-small);
         border-start-end-radius: var(--corner-extra-small);
         border-end-end-radius: var(--corner-extra-small);
@@ -88,7 +88,7 @@ export const styles = css`
     }
 
     .disabled:hover .box {
-        border-color: var(--outline);
+        border-color: var(--on-panel-outline, var(--outline));
     }
 
     .message {

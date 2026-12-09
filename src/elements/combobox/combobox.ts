@@ -128,6 +128,9 @@ const keepFocus = (event: Event) => event.preventDefault();
  * named `label-<value>` or `description-<value>`; the field shows the label text.
  * The field is named by `label`, else by the host's `aria-label`, else "Combobox".
  *
+ * Inside an ink or accent card its edge takes the card's `--on-panel-outline`,
+ * as a switch's off track does, so it reads against the card.
+ *
  * @tag hmi-combobox
  * @slot empty - Rich content shown when no option matches. Defaults to `empty-message`.
  * @slot label-<value> - Rich label for the option with that value, in the list.

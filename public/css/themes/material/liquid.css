@@ -130,11 +130,21 @@
         /* As glass's: the ink card's error tone in the deep error red, which
            reads on the see-through pale ink. */
         --panel-ink-error: var(--error-container);
+        /* The sheen and the page through the accent card pull it toward the
+           edges of its controls, its --on-panel-outline: they lean further
+           toward the card's text. */
+        --panel-accent-outline: color-mix(
+            in oklab,
+            var(--on-primary-container) 75%,
+            var(--primary-container)
+        );
         /* In dark the ink is pale, and the streak only deepens its contrast. */
         --liquid-ink-sheen: var(--liquid-sheen);
+        /* A streak that reaches 14% white: any brighter, and a switch's off
+           track at a card's top corner falls under 3:1 against it. */
         --liquid-sheen: linear-gradient(
             135deg,
-            color-mix(in srgb, white 16%, transparent),
+            color-mix(in srgb, white 14%, transparent),
             transparent 40%,
             transparent 60%,
             color-mix(in srgb, white 5%, transparent)

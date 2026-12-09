@@ -84,6 +84,9 @@ export interface InputValueDetail {
  * `setSelectionRange()`, `selectionStart` and `selectionEnd` act on the text as
  * on a native field.
  *
+ * Inside an ink or accent card its edge takes the card's `--on-panel-outline`,
+ * as a switch's off track does, so it reads against the card.
+ *
  * @tag hmi-input
  * @slot left-icon - Icon before the text.
  * @slot right-icon - Icon after the text.
