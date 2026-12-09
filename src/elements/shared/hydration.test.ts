@@ -103,9 +103,10 @@ const cases: Case[] = [
         >Body<button slot="actions">Save</button></hmi-modal>`,
     row(
         'hmi-navbar',
-    )`<hmi-navbar .links=${[{ value: 'home', label: 'Home', href: '/' }]}
-        ><b slot="brand">Ninoverse</b><button slot="right">Account</button
-        ><i slot="badge-home">3</i></hmi-navbar>`,
+    )`<hmi-navbar brand="Ninoverse" brand-href="/" monogram current="home"
+        ><svg slot="logo" viewBox="0 0 16 16"></svg
+        ><hmi-navbar-item href="/" value="home"><i slot="icon">⌂</i>Home<i slot="end">3</i></hmi-navbar-item
+        ><a href="/docs">Docs</a><button slot="actions">Account</button></hmi-navbar>`,
     row(
         'hmi-popover',
     )`<hmi-popover><button slot="trigger">Open</button>Content</hmi-popover>`,

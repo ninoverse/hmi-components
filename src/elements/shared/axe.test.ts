@@ -313,6 +313,22 @@ const cases: ReadonlyArray<{
         template: html`<hmi-meter value="abc" max="-1" label="Swap"></hmi-meter>`,
     },
     {
+        name: 'hmi-navbar with a logo, a brand link, links, a button item, an icon, a badge and actions, in a row and folded',
+        template: html`<hmi-navbar brand="Ninoverse" brand-href="#home" current="reports"
+                ><svg slot="logo" viewBox="0 0 16 16" aria-hidden="true"></svg
+                ><hmi-navbar-item href="#overview" value="overview">Overview</hmi-navbar-item
+                ><hmi-navbar-item href="#reports" value="reports"
+                    ><svg slot="icon" viewBox="0 0 16 16" aria-hidden="true"></svg>Reports<span slot="end">12</span></hmi-navbar-item
+                ><hmi-navbar-item value="people">People</hmi-navbar-item
+                ><button slot="actions">Sign in</button></hmi-navbar
+            ><div style="width: 320px"
+                ><hmi-navbar brand="Ninoverse" monogram label="Account" current="profile"
+                    ><hmi-navbar-item href="#profile" value="profile">Profile</hmi-navbar-item
+                    ><a href="#billing">Billing</a></hmi-navbar
+                ></div
+            >`,
+    },
+    {
         name: 'hmi-file-upload with a label, a hint, an error, a required field, a prompt and disabled',
         template: html`<hmi-file-upload label="Attachments" hint="PDF only" accept=".pdf" multiple></hmi-file-upload
             ><hmi-file-upload label="Resume" required error="A resume is required."></hmi-file-upload

@@ -20,6 +20,7 @@ import './shell.css';
 import '../../src/elements/button/button.js';
 import '../../src/elements/drawer/drawer.js';
 import '../../src/elements/navbar/navbar.js';
+import '../../src/elements/navbar-item/navbar-item.js';
 import '../../src/elements/radio-group/radio-group.js';
 import type { HmiDrawer } from '../../src/elements/drawer/drawer.js';
 import type { HmiNavbar } from '../../src/elements/navbar/navbar.js';
@@ -67,19 +68,23 @@ export function mountShell(page: DemoPage, root: string): void {
 
     const nav = document.createElement('hmi-navbar') as HmiNavbar;
     nav.brand = 'HMI components';
+    nav.brandHref = root;
+    nav.monogram = true;
     nav.label = 'Demo pages';
     nav.current = page;
-    nav.links = [
-        ...PAGES.map(({ value, label, path }) => ({
-            value,
-            label,
-            href: `${root}${path}`,
-        })),
-        { value: 'storybook', label: 'Storybook', href: '/' },
-    ];
+    for (const { value, label, path } of [
+        ...PAGES,
+        { value: 'storybook', label: 'Storybook', path: null },
+    ]) {
+        const item = document.createElement('hmi-navbar-item');
+        item.value = value;
+        item.href = path === null ? '/' : `${root}${path}`;
+        item.textContent = label;
+        nav.append(item);
+    }
 
     const appearance = document.createElement('hmi-button');
-    appearance.slot = 'right';
+    appearance.slot = 'actions';
     appearance.variant = 'ghost';
     appearance.size = 'small';
     appearance.textContent = 'Appearance';

@@ -225,11 +225,11 @@ export {
     type MultiInputType,
     type MultiInputValueDetail,
 } from '../elements/multi-input/multi-input.react.js';
+export { Navbar } from '../elements/navbar/navbar.react.js';
 export {
-    Navbar,
-    type NavbarLink,
-    type NavbarNavDetail,
-} from '../elements/navbar/navbar.react.js';
+    NavbarItem,
+    type NavbarItemNavDetail,
+} from '../elements/navbar-item/navbar-item.react.js';
 export {
     NumberInput,
     type NumberInputValueDetail,

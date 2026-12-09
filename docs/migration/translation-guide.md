@@ -137,7 +137,7 @@ this applies to (from the v5 sources):
 | hover-card, popover, tooltip, context-menu | `trigger` | `trigger` |
 | image | `fallback` | `fallback` |
 | input | `leftIcon`, `rightIcon` | `left-icon`, `right-icon` |
-| navbar | `brand`, `right` | `brand`, `right` |
+| navbar | `brand`, `right` | `brand`, `logo`, `actions`; links are `hmi-navbar-item` children |
 | select | `placeholder` | `placeholder` |
 | stat | `label`, `value`, `icon`, `delta`, `helpText` | `label`, `value`, `icon`, `delta`, `help-text` |
 | carousel | `slides: ReactNode[]` | `hmi-carousel-item` children |
@@ -181,7 +181,7 @@ usually a string (`title`, `label`); use it as the slot's fallback content.
 
 Applies to:
 chart-tooltip `items[].label/value`, legend `items[].label`, list
-`items[].title/subtitle/right`, menu items, navbar `links[].label`, radio-group
+`items[].title/subtitle/right`, menu items, radio-group
 `options[].label`, segmented-control `options[].label/icon`, select
 `options[].label/icon`, sidebar `items[].label/icon/badge`, stepper
 `steps[].label/description`, table `columns[].label`, tabs `options[].label/icon`,
@@ -339,8 +339,8 @@ export function emit<T>(host: HTMLElement, type: `hmi-${string}`, detail: T, ini
 ### Links and routers
 
 `hmi-breadcrumb-item`, `hmi-navbar` and `hmi-sidebar` render real `<a href>`s and
-fire the cancelable `hmi-nav`, which carries the `href`; navbar and sidebar take
-`item-<value>` slots for a router's own link. The Next.js and other router
+fire the cancelable `hmi-nav`, which carries the `href`; a navbar takes a
+router's own `<a>` as a child, and a sidebar takes `item-<value>` slots for one. The Next.js and other router
 recipes, the styling and active-state rules for slotted links, and the
 `'use client'` note are in [`docs/routers.md`](../routers.md).
 
