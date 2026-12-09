@@ -507,6 +507,10 @@
             "types": "./dist/elements/navbar/navbar.react.d.ts",
             "import": "./dist/react/navbar.js"
         },
+        "./react/navbar-item": {
+            "types": "./dist/elements/navbar-item/navbar-item.react.d.ts",
+            "import": "./dist/react/navbar-item.js"
+        },
         "./react/number-input": {
             "types": "./dist/elements/number-input/number-input.react.d.ts",
             "import": "./dist/react/number-input.js"
@@ -983,6 +987,10 @@
         "./wc/navbar": {
             "types": "./dist/elements/navbar/navbar.d.ts",
             "import": "./dist/wc/navbar.js"
+        },
+        "./wc/navbar-item": {
+            "types": "./dist/elements/navbar-item/navbar-item.d.ts",
+            "import": "./dist/wc/navbar-item.js"
         },
         "./wc/number-input": {
             "types": "./dist/elements/number-input/number-input.d.ts",

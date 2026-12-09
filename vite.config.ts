@@ -433,6 +433,14 @@ export default defineConfig({
                     dirname,
                     'src/elements/navbar/navbar.react.ts',
                 ),
+                'wc/navbar-item': resolve(
+                    dirname,
+                    'src/elements/navbar-item/navbar-item.ts',
+                ),
+                'react/navbar-item': resolve(
+                    dirname,
+                    'src/elements/navbar-item/navbar-item.react.ts',
+                ),
                 'wc/number-input': resolve(
                     dirname,
                     'src/elements/number-input/number-input.ts',

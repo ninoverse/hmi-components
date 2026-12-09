@@ -19813,11 +19813,139 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/elements/navbar-item/navbar-item.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "One link of an `hmi-navbar`. Its content is the link's text, with any inline\nmarkup.\n\nWith `href` the item is a link. Without one it is a button that only fires\n`hmi-nav`, for an app that changes view without a URL, so the browser never\noffers to open a page that doesn't exist. The navbar marks the item whose\n`value` is its `current` as the current page.\n\nA plain click on a link fires the cancelable `hmi-nav`; cancel it to keep the\nbrowser from following `href`, as a router does. A modified click (ctrl,\ncmd, shift, alt or a non-primary button) fires nothing, so the browser can\nopen it in a new tab.\n\nAn element slotted as `icon` sits before the text; one slotted as `end`,\nsuch as an `hmi-badge`, after it.",
+          "name": "HmiNavbarItem",
+          "cssParts": [
+            {
+              "description": "The item's link or button. The current one has `aria-current=\"page\"`.",
+              "name": "link"
+            }
+          ],
+          "slots": [
+            {
+              "description": "The item's text and inline markup.",
+              "name": ""
+            },
+            {
+              "description": "An icon before the text, such as an `<svg>`.",
+              "name": "icon"
+            },
+            {
+              "description": "Content after the text, such as an `hmi-badge` with a count.",
+              "name": "end"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "href",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The page the item links to. Without it, the item is a button that only fires `hmi-nav`.",
+              "default": "undefined",
+              "attribute": "href"
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "The item's identity: what the navbar's `current` matches and `hmi-nav` reports. Empty uses the item's text.",
+              "attribute": "value"
+            },
+            {
+              "kind": "field",
+              "name": "key",
+              "type": {
+                "text": "string"
+              },
+              "description": "What the navbar's `current` matches: `value`, or the item's text.",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "#onClick",
+              "privacy": "private",
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "MouseEvent"
+                  }
+                }
+              ]
+            }
+          ],
+          "events": [
+            {
+              "type": {
+                "text": "CustomEvent<NavbarItemNavDetail>"
+              },
+              "description": "The item was activated. Cancelable. `detail` is `{ value, href }`. Bubbles out of the navbar.",
+              "name": "hmi-nav"
+            }
+          ],
+          "attributes": [
+            {
+              "name": "href",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The page the item links to. Without it, the item is a button that only fires `hmi-nav`.",
+              "default": "undefined",
+              "fieldName": "href"
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "The item's identity: what the navbar's `current` matches and `hmi-nav` reports. Empty uses the item's text.",
+              "fieldName": "value"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "hmi-navbar-item",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "HmiNavbarItem",
+          "declaration": {
+            "name": "HmiNavbarItem",
+            "module": "src/elements/navbar-item/navbar-item.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "hmi-navbar-item",
+          "declaration": {
+            "name": "HmiNavbarItem",
+            "module": "src/elements/navbar-item/navbar-item.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/elements/navbar/navbar.ts",
       "declarations": [
         {
           "kind": "class",
-          "description": "Responsive top navigation bar: a brand, links with an active state, and a\ntrailing slot. Below 40em the links and the trailing content collapse behind\na menu button.\n\n`brand` is text, drawn with a monogram of its first letter; for anything else,\nslot an element into `brand`. A link's `label` is text; for richer content,\nslot an element named `label-<value>`. A badge is `badge` text, or content\nslotted as `badge-<value>` inside the pill, or an element slotted as\n`end-<value>` in its place. A link can be replaced whole by an element slotted\nas `item-<value>`: a router's own link, a button or a menu. A slotted `<a>`\nis styled like the other links, and `aria-current=\"page\"` on it is its active\nstate. `current` does not apply to a slotted item, and an element\nthat is not an `<a>` is not styled as a link; see `docs/routers.md`.\n\nIt is controlled: the element never changes `current`. A click on a link\nfires the cancelable `hmi-nav`, which carries the `href` for a router; cancel\nit to keep the browser from following the link. A link without `href` never\nnavigates, and a modified click (ctrl, cmd, shift, alt or a non-primary\nbutton) fires nothing, so the browser can open it in a new tab.",
+          "description": "Top navigation bar: a named navigation landmark with a brand, a row of\n`hmi-navbar-item` links and trailing actions.\n\nWhen the links and actions don't fit the bar's own width, they fold behind a\nmenu button, whatever the width of the screen, so the bar works full width\nor in a narrow column. Until the script runs, as in a page rendered on the\nserver, a bar narrower than 40em starts folded. Escape or a press outside\ncloses the open menu, and so does choosing a link in it.\n\nThe item whose `value` is `current` is the current page, marked with a bar\nunder it and read as the current page. A router's own `<a>` can stand in\nfor an item as a direct child: it is styled as a link, and\n`aria-current=\"page\"` on it marks it current. See `docs/routers.md`.\n\nThe brand is `brand` text after an image slotted as `logo`, or, with\n`monogram`, after a square with the brand's first character. With\n`brand-href` the brand is a link, home most often, which fires `hmi-nav` with\nan empty `value`. For anything else, slot an element as `brand`.\n\nIt is controlled: the element never changes `current`. A click on an item\nfires the cancelable `hmi-nav`, which bubbles from the item and carries its\n`href` for a router; cancel it to keep the browser from following the link.",
           "name": "HmiNavbar",
           "cssParts": [
             {
@@ -19833,54 +19961,42 @@
               "name": "brand"
             },
             {
-              "description": "The monogram drawn for a text `brand`.",
-              "name": "brand-mark"
+              "description": "The brand's link, with `brand-href`.",
+              "name": "brand-link"
             },
             {
-              "description": "The row of links.",
+              "description": "The square with the brand's first character, with `monogram`.",
+              "name": "monogram"
+            },
+            {
+              "description": "The links.",
               "name": "links"
             },
             {
-              "description": "A link. The current one has `data-active`.",
-              "name": "link"
+              "description": "The trailing actions.",
+              "name": "actions"
             },
             {
-              "description": "A link's `<hmi-badge>`.",
-              "name": "badge"
-            },
-            {
-              "description": "The trailing content.",
-              "name": "cta"
-            },
-            {
-              "description": "The menu button, shown below 40em.",
+              "description": "The menu button, shown when the links are folded.",
               "name": "toggle"
             }
           ],
           "slots": [
             {
-              "description": "The brand, replacing the monogram and `brand` text.",
+              "description": "The `hmi-navbar-item` links, or a router's own `<a>` elements, in order.",
+              "name": ""
+            },
+            {
+              "description": "An image before the brand text, such as an `<svg>` or `<img>` with its `alt`.",
+              "name": "logo"
+            },
+            {
+              "description": "The whole brand, replacing the logo, the monogram and the `brand` text.",
               "name": "brand"
             },
             {
-              "description": "Trailing content, such as a button or an account menu.",
-              "name": "right"
-            },
-            {
-              "description": "A whole link, replacing the built-in one.",
-              "name": "item-<value>"
-            },
-            {
-              "description": "Rich label for the link with that value.",
-              "name": "label-<value>"
-            },
-            {
-              "description": "Rich content inside the badge of the link with that value.",
-              "name": "badge-<value>"
-            },
-            {
-              "description": "Replaces the badge of the link with that value.",
-              "name": "end-<value>"
+              "description": "Content after the links, such as a button or an account menu.",
+              "name": "actions"
             }
           ],
           "members": [
@@ -19891,17 +20007,28 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "The brand text, drawn with a monogram. For anything else, slot an element into `brand`.",
+              "description": "The brand text. For anything other than text and a logo, slot an element as `brand`.",
               "attribute": "brand"
             },
             {
               "kind": "field",
-              "name": "links",
+              "name": "brandHref",
               "type": {
-                "text": "NavbarLink[]"
+                "text": "| string\n        | undefined"
               },
-              "default": "[]",
-              "description": "The links. A property only: there is no attribute."
+              "description": "Makes the brand a link to this URL, usually home.",
+              "default": "undefined",
+              "attribute": "brand-href"
+            },
+            {
+              "kind": "field",
+              "name": "monogram",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Draws a square with the brand's first character before it, unless an image is slotted as `logo`.",
+              "attribute": "monogram"
             },
             {
               "kind": "field",
@@ -19909,7 +20036,8 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "The `value` of the current link, marked `aria-current=\"page\"`. The element never changes it.",
+              "description": "The `value` of the current item, marked as the current page. The element never changes it.",
+              "default": "undefined",
               "attribute": "current"
             },
             {
@@ -19928,7 +20056,7 @@
               "type": {
                 "text": "string"
               },
-              "default": "'Toggle navigation menu'",
+              "default": "'Menu'",
               "description": "The name of the menu button.",
               "attribute": "toggle-label"
             },
@@ -19943,6 +20071,15 @@
             },
             {
               "kind": "field",
+              "name": "layout",
+              "type": {
+                "text": "Layout"
+              },
+              "privacy": "private",
+              "default": "'auto'"
+            },
+            {
+              "kind": "field",
               "name": "hasBrandSlot",
               "type": {
                 "text": "boolean"
@@ -19952,7 +20089,7 @@
             },
             {
               "kind": "field",
-              "name": "hasRightSlot",
+              "name": "hasLogo",
               "type": {
                 "text": "boolean"
               },
@@ -19960,44 +20097,134 @@
               "default": "false"
             },
             {
-              "kind": "method",
-              "name": "#onLinkClick",
+              "kind": "field",
+              "name": "hasLinks",
+              "type": {
+                "text": "boolean"
+              },
               "privacy": "private",
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "hasActions",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "#observer",
+              "privacy": "private",
+              "type": {
+                "text": "ResizeObserver | undefined"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#abort",
+              "privacy": "private",
+              "type": {
+                "text": "AbortController | undefined"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#items",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "HmiNavbarItem[]"
+                }
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#sync",
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "#measure",
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "#observeContent",
+              "privacy": "private"
+            },
+            {
+              "kind": "method",
+              "name": "#close",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
               "parameters": [
                 {
-                  "name": "event",
+                  "name": "refocus",
                   "type": {
-                    "text": "MouseEvent"
-                  }
-                },
-                {
-                  "name": "link",
-                  "type": {
-                    "text": "NavbarLink"
+                    "text": "boolean"
                   }
                 }
               ]
             },
             {
               "kind": "method",
-              "name": "#renderLink",
+              "name": "#holdsFocus",
               "privacy": "private",
-              "parameters": [
-                {
-                  "name": "link",
-                  "type": {
-                    "text": "NavbarLink"
-                  }
+              "return": {
+                "type": {
+                  "text": "boolean"
                 }
-              ]
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#onOutsidePress",
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "#onKeydown",
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "#onLinksClick",
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "#onBrandClick",
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "#onItemsChange",
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "#slotFlag",
+              "privacy": "private"
+            },
+            {
+              "kind": "method",
+              "name": "#renderBrand",
+              "privacy": "private"
             }
           ],
           "events": [
             {
               "type": {
-                "text": "CustomEvent<NavbarNavDetail>"
+                "text": "CustomEvent<NavbarItemNavDetail>"
               },
-              "description": "A link was activated. Cancelable. `detail` is `{ value, href }`.",
+              "description": "The brand link or an item was activated. Cancelable. `detail` is `{ value, href }`, `value` empty for the brand.",
               "name": "hmi-nav"
             }
           ],
@@ -20008,15 +20235,34 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "The brand text, drawn with a monogram. For anything else, slot an element into `brand`.",
+              "description": "The brand text. For anything other than text and a logo, slot an element as `brand`.",
               "fieldName": "brand"
+            },
+            {
+              "name": "brand-href",
+              "type": {
+                "text": "| string\n        | undefined"
+              },
+              "description": "Makes the brand a link to this URL, usually home.",
+              "default": "undefined",
+              "fieldName": "brandHref"
+            },
+            {
+              "name": "monogram",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Draws a square with the brand's first character before it, unless an image is slotted as `logo`.",
+              "fieldName": "monogram"
             },
             {
               "name": "current",
               "type": {
                 "text": "string | undefined"
               },
-              "description": "The `value` of the current link, marked `aria-current=\"page\"`. The element never changes it.",
+              "description": "The `value` of the current item, marked as the current page. The element never changes it.",
+              "default": "undefined",
               "fieldName": "current"
             },
             {
@@ -20033,7 +20279,7 @@
               "type": {
                 "text": "string"
               },
-              "default": "'Toggle navigation menu'",
+              "default": "'Menu'",
               "description": "The name of the menu button.",
               "fieldName": "toggleLabel"
             }
@@ -20047,6 +20293,14 @@
         }
       ],
       "exports": [
+        {
+          "kind": "js",
+          "name": "NavbarItemNavDetail",
+          "declaration": {
+            "name": "NavbarItemNavDetail",
+            "module": "../navbar-item/navbar-item.js"
+          }
+        },
         {
           "kind": "js",
           "name": "HmiNavbar",

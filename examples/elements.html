@@ -1041,19 +1041,26 @@ export function Example() {
 
         <section>
             <h2>Navbar</h2>
-            <!-- Links are a property; current is controlled. hmi-nav fires with
-                 { value, href } and can be cancelled. Below 40em the links and the
-                 right slot collapse behind a menu button. The second bar slots a
-                 router-style link, a button and a rich badge. -->
+            <!-- Links are hmi-navbar-item children; current is controlled.
+                 hmi-nav fires with { value, href } and can be cancelled. When the
+                 links don't fit on one line, they and the actions fold behind a
+                 Menu button. The second bar slots its own brand, a router-style
+                 <a> and a badge. -->
             <div style="display: flex; flex-direction: column; gap: 2rem">
-                <hmi-navbar id="navbar-live" brand="Ninoverse" current="reports">
-                    <hmi-button slot="right" size="small" variant="primary">Get started</hmi-button>
+                <hmi-navbar id="navbar-live" brand="Ninoverse" brand-href="#" monogram current="reports">
+                    <hmi-navbar-item value="overview">Overview</hmi-navbar-item>
+                    <hmi-navbar-item value="reports"
+                        >Reports<hmi-badge slot="end" variant="primary">12</hmi-badge></hmi-navbar-item
+                    >
+                    <hmi-navbar-item value="people">People</hmi-navbar-item>
+                    <hmi-navbar-item value="settings">Settings</hmi-navbar-item>
+                    <hmi-button slot="actions" size="small" variant="primary">Get started</hmi-button>
                 </hmi-navbar>
                 <hmi-navbar id="navbar-slots" current="overview">
                     <strong slot="brand">★ Custom brand</strong>
-                    <a slot="item-overview" href="#" aria-current="page">Overview (a router link)</a>
-                    <span slot="badge-reports">🔥 12</span>
-                    <hmi-button slot="item-settings" size="small" variant="ghost">Settings (a button)</hmi-button>
+                    <a href="#" aria-current="page">Overview (a router link)</a>
+                    <hmi-navbar-item value="reports">Reports<span slot="end">🔥 12</span></hmi-navbar-item>
+                    <hmi-navbar-item value="settings">Settings</hmi-navbar-item>
                 </hmi-navbar>
             </div>
             <p id="navbar-active" style="color: var(--on-surface-variant)"></p>
@@ -1830,24 +1837,14 @@ export function Example() {
                 while (chosen.nextElementSibling) chosen.nextElementSibling.remove();
             });
             const navbar = document.getElementById('navbar-live');
-            navbar.links = [
-                { value: 'overview', label: 'Overview' },
-                { value: 'reports', label: 'Reports', badge: '12', badgeVariant: 'primary' },
-                { value: 'people', label: 'People' },
-                { value: 'settings', label: 'Settings' },
-            ];
             const activeLabel = document.getElementById('navbar-active');
             activeLabel.textContent = 'Active: reports';
             navbar.addEventListener('hmi-nav', (event) => {
                 console.log('navbar hmi-nav', event.detail);
-                navbar.current = event.detail.value;
-                activeLabel.textContent = `Active: ${event.detail.value}`;
+                // The brand reports an empty value: it leads home.
+                navbar.current = event.detail.value || 'overview';
+                activeLabel.textContent = `Active: ${navbar.current}`;
             });
-            document.getElementById('navbar-slots').links = [
-                { value: 'overview', label: 'Overview' },
-                { value: 'reports', label: 'Reports', badge: '' },
-                { value: 'settings', label: 'Settings' },
-            ];
 
             const sidebar = document.getElementById('sidebar-live');
             sidebar.groups = [
