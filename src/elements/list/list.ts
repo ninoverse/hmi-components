@@ -116,7 +116,9 @@ const DRAG_THRESHOLD = 4;
  *
  * The host's `aria-label`, `aria-labelledby`, `aria-describedby` and
  * `aria-description` name and describe the list. For a bulleted or numbered
- * list in running text, use a native `<ul>` or `<ol>`.
+ * list in running text, use a native `<ul>` or `<ol>`: `base.css` gives it
+ * the structure's indent and markers in the primary colour, and it takes the
+ * font and colour of the text around it.
  *
  * @tag hmi-list
  * @slot item-<id> - The whole row for the item with that id, replacing the avatar, text and end content.
