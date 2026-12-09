@@ -167,7 +167,12 @@ export class HmiNavbar extends LitElement {
         if (!nav) return;
         const shown = nav.dataset.layout;
         nav.dataset.layout = 'row';
-        const fits = nav.scrollWidth <= nav.clientWidth + 1;
+        /* The links shrink to the room left, so their own overflow counts
+           too: the bar alone never overflows once they do. */
+        const links = nav.querySelector<HTMLElement>('.links');
+        const fits =
+            nav.scrollWidth <= nav.clientWidth + 1 &&
+            (!links || links.scrollWidth <= links.clientWidth + 1);
         nav.dataset.layout = shown;
         const layout = fits ? 'row' : 'menu';
         if (layout === this.layout) return;

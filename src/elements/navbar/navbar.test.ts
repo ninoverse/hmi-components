@@ -412,6 +412,29 @@ describe('hmi-navbar folding', () => {
         );
     });
 
+    it('folds rather than run its links under its actions, at any width', async () => {
+        const el = await fixture(
+            html`<hmi-navbar brand="HMI components">${MANY}</hmi-navbar>`,
+            700,
+        );
+        const column = el.parentElement as HTMLElement;
+        const overlaps: number[] = [];
+        for (let width = 700; width <= 1400; width += 10) {
+            column.style.width = `${width}px`;
+            await settle(el);
+            if (folded(el)) continue;
+            const last = items(el).at(-1) as HTMLElement;
+            const action = el.querySelector('[slot="actions"]') as HTMLElement;
+            if (
+                last.getBoundingClientRect().right >
+                action.getBoundingClientRect().left + 1
+            )
+                overlaps.push(width);
+        }
+        expect(overlaps).toEqual([]);
+        expect(folded(el)).toBe(false);
+    });
+
     it('folds four items in a narrow column', async () => {
         const el = await fixture(
             html`<hmi-navbar brand="Ninoverse">${ITEMS}<hmi-navbar-item
