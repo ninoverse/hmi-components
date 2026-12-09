@@ -603,9 +603,18 @@ do **not** cross the boundary, which changes how themes may be written:
   for the v5 React components.
 - **`base.css`** (`public/css/base.css` → `dist/base.css`) is the only global
   stylesheet the Lit elements need besides the themes: `--hmi-base`, `body`
-  defaults, `::selection`, the `glass`/`liquid` body backdrops and the pre-upgrade
-  `:not(:defined)` rules generated from `custom-elements.json` by `pnpm cem`. The
-  React demo and Storybook load it too.
+  defaults, `::selection`, native lists, the `glass`/`liquid` body backdrops and
+  the pre-upgrade `:not(:defined)` rules generated from `custom-elements.json`
+  by `pnpm cem`. The React demo and Storybook load it too.
+- **Native lists.** Every `<ul>` and `<ol>` outside a shadow root, such as a
+  bulleted or numbered list in running text, takes the structure's indent,
+  `--space-12`, and markers in `--on-panel-link`, else `--primary`: the
+  primary colour on the page, and the card's own link colour in an ink card.
+  Numbers take tabular figures. Font, size and colour inherit from the text
+  around the list. Every rule sits in `:where()`, at the lowest specificity,
+  so any rule of the page wins: a nav list's `padding: 0` and
+  `list-style: none` still hold, and `li::marker { color: … }` recolours the
+  markers.
 
 ## Token reference
 

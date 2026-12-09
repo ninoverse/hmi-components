@@ -17,7 +17,9 @@ export type TextAlign = 'start' | 'center' | 'end';
  * `class` (and a React `style`) set its colour, font, size, line height and
  * spacing as on any element. It has no paragraph semantics: wrap it in a
  * `<p>`, or set `role="paragraph"` on the host, where the text is a
- * paragraph. There is no `as` property.
+ * paragraph. There is no `as` property. A list can't sit in a paragraph: put
+ * a native `<ul>` or `<ol>` beside the text, which `base.css` gives the
+ * structure's indent and markers in the primary colour.
  *
  * With `inline` the text is a run inside a sentence: it takes the sentence's
  * font, size, weight, line height and colour, and changes only what `size`,

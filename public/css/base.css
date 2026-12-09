@@ -27,6 +27,23 @@ body {
     color: var(--on-primary-container);
 }
 
+/* Native lists: every <ul> and <ol> outside the elements' shadow roots, such
+   as a bulleted or numbered list in running text. Their font and colour come
+   from body, or from the text around them; this adds the structure's indent,
+   from its spacing scale, and markers in the primary colour, or a panel's
+   link colour inside a panel that sets one, such as an ink card. Numbers
+   take tabular figures, so they line up. :where() keeps every rule at the
+   lowest specificity, so any rule of the page wins: a nav list's
+   `padding: 0` or `list-style: none` still holds. */
+:where(ul, ol) {
+    padding-inline-start: var(--space-12);
+}
+
+:where(:is(ul, ol) > li)::marker {
+    color: var(--on-panel-link, var(--primary));
+    font-variant-numeric: tabular-nums;
+}
+
 /* hmi-kbd's key symbols. None of the theme fonts has the arrows or the
    keyboard symbols (⌘ ⇧ ⌥ ⏎ ⌫ ⎋ ␣), so without this each falls back to
    whatever font the system picks, rarely one that matches its neighbours.

@@ -70,7 +70,7 @@ const meta = {
         docs: {
             description: {
                 component:
-                    'React: `import { List } from \'@ninoverse/hmi-components/react/list\'` — `<List reorderable items={items} onReorder={(e) => setItems(e.detail.items)} />`. Rich content is a child with `slot="start-<id>"`, `slot="title-<id>"`, `slot="subtitle-<id>"`, `slot="end-<id>"`, or `slot="item-<id>"` for the whole row. Name the list with `aria-label` on the host. For a bulleted or numbered list in running text, use a native `<ul>` or `<ol>`.',
+                    'React: `import { List } from \'@ninoverse/hmi-components/react/list\'` — `<List reorderable items={items} onReorder={(e) => setItems(e.detail.items)} />`. Rich content is a child with `slot="start-<id>"`, `slot="title-<id>"`, `slot="subtitle-<id>"`, `slot="end-<id>"`, or `slot="item-<id>"` for the whole row. Name the list with `aria-label` on the host. For a bulleted or numbered list in running text, use a native `<ul>` or `<ol>`, which `base.css` themes.',
             },
         },
     },
