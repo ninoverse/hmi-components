@@ -1,16 +1,20 @@
 import { css } from 'lit';
+import {
+    sideFocus,
+    sideLink,
+    sideLinkCurrent,
+    sideLinkHover,
+    sideMark,
+} from '../sidebar-item/sidebar-item.styles.js';
 
-/* Sidebar — a vertical app navigation panel grouped by section. Each group has
-   an optional uppercase heading and a stack of icon + label links. The current
-   link takes the primary tonal pair so it stands out against the neutral
-   surface. A panel-like element.
+/* Sidebar — a vertical app navigation panel: hmi-sidebar-group sections, each
+   a heading over a stack of links, or links straight in it. A panel-like
+   element: surface and border are the --panel-* tokens, so the glass and
+   liquid materials reach it. The host carries the width, so it behaves as one
+   box in a flex or grid layout.
 
-   Ported from src/components/styled/sidebar.styled.css, with the surface and
-   border re-based onto the --panel-* tokens so the glass and liquid materials
-   reach the sidebar (R4). Under the solid material those tokens resolve to
-   the values the React sidebar used, but for the surface: the low container,
-   a step under v5's high one. The host carries the width, as the
-   v5 <aside> did, so it behaves the same as a flex item. */
+   An <a> the page slots among the items is drawn as an item's link is, from
+   the declarations sidebar-item.styles.ts shares. */
 export const styles = css`
     :host {
         display: block;
@@ -19,9 +23,6 @@ export const styles = css`
     }
 
     .panel {
-        display: flex;
-        flex-direction: column;
-        gap: var(--space-8);
         padding: var(--space-8);
         background: var(--panel-bg);
         border: calc(var(--_base) * 0.125) solid var(--panel-border);
@@ -34,90 +35,105 @@ export const styles = css`
         font-family: var(--font-default);
     }
 
-    .group {
+    /* The variants. Each sets the surface, and the --_side-* colours its links
+       and headings read, which inherit into the slotted items and groups. A
+       hover is a tint of the text over whatever the surface is, so it shows
+       on glass and liquid too. */
+    :host([variant='plain']) .panel {
+        background: none;
+        border-color: transparent;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+
+    :host([variant='ink']) {
+        --_side-text: color-mix(
+            in oklab,
+            var(--inverse-on-surface) 90%,
+            var(--inverse-surface)
+        );
+        --_side-hover: color-mix(
+            in srgb,
+            var(--inverse-on-surface) 14%,
+            transparent
+        );
+        --_side-hover-text: var(--inverse-on-surface);
+        --_side-current: color-mix(
+            in srgb,
+            var(--inverse-primary) 16%,
+            transparent
+        );
+        --_side-current-text: var(--inverse-on-surface);
+        --_side-mark: var(--inverse-primary);
+        --_side-ring: var(--inverse-primary);
+    }
+
+    :host([variant='ink']) .panel {
+        background: var(--panel-ink-bg);
+        border-color: transparent;
+    }
+
+    :host([variant='accent']) {
+        --_side-text: color-mix(
+            in oklab,
+            var(--on-primary-container) 92%,
+            var(--primary-container)
+        );
+        --_side-hover: color-mix(
+            in srgb,
+            var(--on-primary-container) 10%,
+            transparent
+        );
+        --_side-hover-text: var(--on-primary-container);
+        --_side-current: var(--primary);
+        --_side-current-text: var(--on-primary);
+        --_side-mark: var(--on-primary);
+    }
+
+    :host([variant='accent']) .panel {
+        background: var(--panel-accent-bg);
+        border-color: color-mix(
+            in oklab,
+            var(--primary) 18%,
+            var(--panel-border)
+        );
+    }
+
+    .list {
         display: flex;
         flex-direction: column;
         gap: var(--space-1);
     }
 
-    .group-label {
-        padding: 0 var(--space-4) var(--space-2);
-        font-size: calc(var(--_base) * 1.375);
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.08em;
-        color: var(--on-surface-variant);
+    ::slotted(a) {
+        ${sideLink}
     }
 
-    .link,
-    .group slot::slotted(a) {
-        display: flex;
-        align-items: center;
-        gap: var(--space-5);
-        padding: var(--space-4) var(--space-5);
-        border-radius: var(--corner-extra-small);
-        font-family: var(--font-default);
-        font-size: calc(var(--_base) * 1.625);
-        font-weight: 500;
-        color: var(--on-surface-variant);
-        text-decoration: none;
-        transition:
-            background var(--duration-short-3) var(--easing-standard),
-            color var(--duration-short-3) var(--easing-standard),
-            box-shadow var(--duration-short-3) var(--easing-standard);
+    ::slotted(a:hover) {
+        ${sideLinkHover}
     }
 
-    .group:first-child > slot:first-child > .link {
-        border-start-start-radius: var(--corner-tl);
-        border-start-end-radius: var(--corner-tr);
+    ::slotted(a:focus-visible) {
+        ${sideFocus}
     }
 
-    .group:last-child > slot:last-child > .link {
-        border-end-end-radius: var(--corner-br);
-        border-end-start-radius: var(--corner-bl);
+    ::slotted(a[aria-current='page']) {
+        ${sideLinkCurrent}
     }
 
-    .link:hover,
-    .group slot::slotted(a:hover) {
-        background: var(--surface-container);
-        color: var(--on-background);
+    ::slotted(a[aria-current='page'])::before {
+        ${sideMark}
     }
 
-    .link:focus-visible,
-    .group slot::slotted(a:focus-visible) {
-        outline: none;
-        box-shadow: 0 0 0 calc(var(--_base) * 0.375) var(--ring);
+    @media (forced-colors: active) {
+        ::slotted(a) {
+            color: LinkText;
+        }
     }
 
-    .link[data-active='true'],
-    .group slot::slotted([aria-current='page']) {
-        background: var(--primary-container);
-        color: var(--on-primary-container);
-        font-weight: 600;
-    }
-
-    .icon {
-        display: inline-flex;
-        flex: none;
-        color: var(--on-surface-variant);
-    }
-
-    .icon[hidden] {
-        display: none;
-    }
-
-    .icon slot::slotted(svg) {
-        width: calc(var(--_base) * 2);
-        height: calc(var(--_base) * 2);
-    }
-
-    .link[data-active='true'] .icon {
-        color: var(--on-primary-container);
-    }
-
-    .text {
-        flex: 1;
-        min-width: 0;
-        line-height: 1.2;
+    @media (prefers-reduced-motion: reduce) {
+        ::slotted(a) {
+            transition: none;
+        }
     }
 `;

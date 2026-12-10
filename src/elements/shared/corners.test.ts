@@ -272,16 +272,16 @@ const cases: ReadonlyArray<{
         ltr: LEAF,
     },
     {
-        name: "hmi-sidebar's last link",
+        name: "hmi-sidebar's last link, rounded as every link is",
         template: html`<hmi-sidebar
-            .groups=${[
-                {
-                    items: TWO,
-                },
-            ]}
-        ></hmi-sidebar>`,
-        node: (el) => el.shadowRoot?.querySelectorAll('.link')[1],
-        ltr: ['3px', '3px', '12px', '13px'],
+            ><hmi-sidebar-item href="#a">A</hmi-sidebar-item
+            ><hmi-sidebar-item href="#b">B</hmi-sidebar-item></hmi-sidebar
+        >`,
+        node: (el) =>
+            el
+                .querySelectorAll('hmi-sidebar-item')[1]
+                ?.shadowRoot?.querySelector('.link'),
+        ltr: ['3px', '3px', '3px', '3px'],
     },
     {
         name: 'hmi-stat',

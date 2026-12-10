@@ -293,10 +293,13 @@ export {
 } from '../elements/select/select.react.js';
 export {
     Sidebar,
-    type SidebarGroup,
-    type SidebarItem,
-    type SidebarNavDetail,
+    type SidebarVariant,
 } from '../elements/sidebar/sidebar.react.js';
+export { SidebarGroup } from '../elements/sidebar-group/sidebar-group.react.js';
+export {
+    SidebarItem,
+    type SidebarItemNavDetail,
+} from '../elements/sidebar-item/sidebar-item.react.js';
 export {
     Skeleton,
     type SkeletonVariant,

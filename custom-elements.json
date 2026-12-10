@@ -32315,89 +32315,273 @@
     },
     {
       "kind": "javascript-module",
-      "path": "src/elements/sidebar/sidebar.ts",
+      "path": "src/elements/sidebar-group/sidebar-group.ts",
       "declarations": [
         {
           "kind": "class",
-          "description": "Vertical side navigation, in groups: each has an optional uppercase heading\nand a stack of links with an optional icon, a label and a badge. The current\nlink takes the primary tonal pair.\n\nA group's `label` and a link's `label` are text. For richer content, slot an\nelement named `group-<index>` (the group's position, from 0) or\n`label-<value>`. An icon is an element slotted as `icon-<value>`. A badge is\n`badge` text, or content slotted as `badge-<value>` inside the pill, or an\nelement slotted as `end-<value>` in its place. A link can be replaced whole by\nan element slotted as `item-<value>`: a router's own link, a button. A\nslotted `<a>` is styled like the other links, and `aria-current=\"page\"` on it\nis its active state. `current` does not apply to a slotted item, and an element\nthat is not an `<a>` is not styled as a link; see `docs/routers.md`.\n\nIt is controlled: the element never changes `current`. A click on a link\nfires the cancelable `hmi-nav`, which carries the `href` for a router; cancel\nit to keep the browser from following the link. A link without `href` never\nnavigates, and a modified click (ctrl, cmd, shift, alt or a non-primary\nbutton) fires nothing, so the browser can open it in a new tab.",
-          "name": "HmiSidebar",
+          "description": "A titled group of links in an `hmi-sidebar`: a heading over its\n`hmi-sidebar-item`s. The group is read as a list named by its heading, so a\nscreen reader says which group a link is in and how many it holds.\n\nThe heading is `label` text, or rich content slotted as `label`. A router's\nown `<a>` can stand in for an item as a direct child: it is styled as a\nlink, and `aria-current=\"page\"` on it marks it current.",
+          "name": "HmiSidebarGroup",
           "cssParts": [
             {
-              "description": "The `<aside>`.",
-              "name": "base"
+              "description": "The heading.",
+              "name": "label"
             },
             {
-              "description": "The `<aside>`, under its panel-group name.",
-              "name": "panel"
-            },
-            {
-              "description": "One group.",
-              "name": "group"
-            },
-            {
-              "description": "A group's heading.",
-              "name": "group-label"
-            },
-            {
-              "description": "A link. The current one has `data-active`.",
-              "name": "link"
-            },
-            {
-              "description": "A link's icon.",
-              "name": "icon"
-            },
-            {
-              "description": "A link's label.",
-              "name": "text"
-            },
-            {
-              "description": "A link's `<hmi-badge>`.",
-              "name": "badge"
+              "description": "The links.",
+              "name": "list"
             }
           ],
           "slots": [
             {
-              "description": "Rich heading for the group at that position.",
-              "name": "group-<index>"
+              "description": "The group's `hmi-sidebar-item`s, or a router's own `<a>` elements, in order.",
+              "name": ""
             },
             {
-              "description": "A whole link, replacing the built-in one.",
-              "name": "item-<value>"
-            },
-            {
-              "description": "Rich label for the link with that value.",
-              "name": "label-<value>"
-            },
-            {
-              "description": "Icon for the link with that value.",
-              "name": "icon-<value>"
-            },
-            {
-              "description": "Rich content inside the badge of the link with that value.",
-              "name": "badge-<value>"
-            },
-            {
-              "description": "Replaces the badge of the link with that value.",
-              "name": "end-<value>"
+              "description": "A rich heading, replacing the `label` text.",
+              "name": "label"
             }
           ],
           "members": [
             {
               "kind": "field",
-              "name": "groups",
+              "name": "label",
               "type": {
-                "text": "SidebarGroup[]"
+                "text": "string"
               },
-              "default": "[]",
-              "description": "The groups of links. A property only: there is no attribute."
+              "default": "''",
+              "description": "The group's heading. For anything other than text, slot an element as `label`.",
+              "attribute": "label"
             },
+            {
+              "kind": "field",
+              "name": "hasLabelSlot",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "#internals",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "#onLabelChange",
+              "privacy": "private"
+            }
+          ],
+          "attributes": [
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "The group's heading. For anything other than text, slot an element as `label`.",
+              "fieldName": "label"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "hmi-sidebar-group",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "HmiSidebarGroup",
+          "declaration": {
+            "name": "HmiSidebarGroup",
+            "module": "src/elements/sidebar-group/sidebar-group.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "hmi-sidebar-group",
+          "declaration": {
+            "name": "HmiSidebarGroup",
+            "module": "src/elements/sidebar-group/sidebar-group.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/elements/sidebar-item/sidebar-item.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "One link of an `hmi-sidebar`, in an `hmi-sidebar-group` or straight in the\nsidebar. Its content is the link's text, with any inline markup.\n\nWith `href` the item is a link. Without one it is a button that only fires\n`hmi-nav`, for an app that changes view without a URL, so the browser never\noffers to open a page that doesn't exist. The sidebar marks the item whose\n`value` is its `current` as the current page, and it is read as a list item.\n\nA plain click on a link fires the cancelable `hmi-nav`; cancel it to keep the\nbrowser from following `href`, as a router does. A modified click (ctrl,\ncmd, shift, alt or a non-primary button) fires nothing, so the browser can\nopen it in a new tab.\n\nAn element slotted as `icon` sits before the text; one slotted as `end`,\nsuch as an `hmi-badge`, at the end of the row. A badge's number is read\nwith the link's name, so give it words for a screen reader, such as an\n`hmi-visually-hidden` \" unread\" inside it.",
+          "name": "HmiSidebarItem",
+          "cssParts": [
+            {
+              "description": "The item's link or button. The current one has `aria-current=\"page\"`.",
+              "name": "link"
+            }
+          ],
+          "slots": [
+            {
+              "description": "The item's text and inline markup.",
+              "name": ""
+            },
+            {
+              "description": "An icon before the text, such as an `<svg>`.",
+              "name": "icon"
+            },
+            {
+              "description": "Content at the end of the row, such as an `hmi-badge` with a count.",
+              "name": "end"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "href",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The page the item links to. Without it, the item is a button that only fires `hmi-nav`.",
+              "default": "undefined",
+              "attribute": "href"
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "The item's identity: what the sidebar's `current` matches and `hmi-nav` reports. Empty uses the item's text.",
+              "attribute": "value"
+            },
+            {
+              "kind": "field",
+              "name": "#internals",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "key",
+              "type": {
+                "text": "string"
+              },
+              "description": "What the sidebar's `current` matches: `value`, or the item's text.",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "#onClick",
+              "privacy": "private",
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "MouseEvent"
+                  }
+                }
+              ]
+            }
+          ],
+          "events": [
+            {
+              "type": {
+                "text": "CustomEvent<SidebarItemNavDetail>"
+              },
+              "description": "The item was activated. Cancelable. `detail` is `{ value, href }`. Bubbles out of the sidebar.",
+              "name": "hmi-nav"
+            }
+          ],
+          "attributes": [
+            {
+              "name": "href",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The page the item links to. Without it, the item is a button that only fires `hmi-nav`.",
+              "default": "undefined",
+              "fieldName": "href"
+            },
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "The item's identity: what the sidebar's `current` matches and `hmi-nav` reports. Empty uses the item's text.",
+              "fieldName": "value"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "hmi-sidebar-item",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "HmiSidebarItem",
+          "declaration": {
+            "name": "HmiSidebarItem",
+            "module": "src/elements/sidebar-item/sidebar-item.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "hmi-sidebar-item",
+          "declaration": {
+            "name": "HmiSidebarItem",
+            "module": "src/elements/sidebar-item/sidebar-item.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/elements/sidebar/sidebar.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "Vertical side navigation: a named navigation landmark holding\n`hmi-sidebar-group`s, each a heading over its `hmi-sidebar-item` links, or\nlinks straight in it. Each link has an optional icon before its text and\ncontent, such as a badge, at the end of its row. It is read as a list, each\ngroup a list of its own named by its heading.\n\nThe item whose `value` is `current` is the current page, marked with the\nprimary tonal pair and a bar at its start, and read as the current page. A\nrouter's own `<a>` can stand in for an item as a direct child of the\nsidebar or of a group: it is styled as a link, and `aria-current=\"page\"` on\nit marks it current. See `docs/routers.md`.\n\n`variant` picks the surface, as a card's does: the panel by default,\n`plain` for none, so the links sit on the page, `ink` for the inverse\nsurface, and `accent` for the primary tonal fill, where the current page is\nthe solid primary. The links, headings, hover, current page and focus ring\ntake colours that read on each.\n\nIt is controlled: the element never changes `current`. A click on an item\nfires the cancelable `hmi-nav`, which bubbles from the item and carries its\n`href` for a router; cancel it to keep the browser from following the link.",
+          "name": "HmiSidebar",
+          "cssParts": [
+            {
+              "description": "The `<nav>`.",
+              "name": "base"
+            },
+            {
+              "description": "The `<nav>`, under its panel-group name.",
+              "name": "panel"
+            },
+            {
+              "description": "The groups and links.",
+              "name": "list"
+            }
+          ],
+          "slots": [
+            {
+              "description": "The `hmi-sidebar-group`s and `hmi-sidebar-item`s, or a router's own `<a>` elements, in order.",
+              "name": ""
+            }
+          ],
+          "members": [
             {
               "kind": "field",
               "name": "current",
               "type": {
                 "text": "string | undefined"
               },
-              "description": "The `value` of the current link, marked `aria-current=\"page\"`. The element never changes it.",
+              "description": "The `value` of the current item, marked as the current page. The element never changes it.",
+              "default": "undefined",
               "attribute": "current"
             },
             {
@@ -32407,48 +32591,32 @@
                 "text": "string"
               },
               "default": "'Sidebar'",
-              "description": "The name of the landmark.",
+              "description": "The name of the navigation landmark.",
               "attribute": "label"
             },
             {
-              "kind": "method",
-              "name": "#onLinkClick",
-              "privacy": "private",
-              "parameters": [
-                {
-                  "name": "event",
-                  "type": {
-                    "text": "MouseEvent"
-                  }
-                },
-                {
-                  "name": "item",
-                  "type": {
-                    "text": "SidebarItem"
-                  }
-                }
-              ]
+              "kind": "field",
+              "name": "variant",
+              "type": {
+                "text": "SidebarVariant"
+              },
+              "default": "'default'",
+              "description": "The surface: `default`, the panel; `plain`, none; `ink`, the inverse surface; `accent`, the primary tonal fill.",
+              "attribute": "variant",
+              "reflects": true
             },
             {
-              "kind": "method",
-              "name": "#renderItem",
-              "privacy": "private",
-              "parameters": [
-                {
-                  "name": "item",
-                  "type": {
-                    "text": "SidebarItem"
-                  }
-                }
-              ]
+              "kind": "field",
+              "name": "#sync",
+              "privacy": "private"
             }
           ],
           "events": [
             {
               "type": {
-                "text": "CustomEvent<SidebarNavDetail>"
+                "text": "CustomEvent<SidebarItemNavDetail>"
               },
-              "description": "A link was activated. Cancelable. `detail` is `{ value, href }`.",
+              "description": "An item was activated. Cancelable. `detail` is `{ value, href }`.",
               "name": "hmi-nav"
             }
           ],
@@ -32458,7 +32626,8 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "The `value` of the current link, marked `aria-current=\"page\"`. The element never changes it.",
+              "description": "The `value` of the current item, marked as the current page. The element never changes it.",
+              "default": "undefined",
               "fieldName": "current"
             },
             {
@@ -32467,8 +32636,17 @@
                 "text": "string"
               },
               "default": "'Sidebar'",
-              "description": "The name of the landmark.",
+              "description": "The name of the navigation landmark.",
               "fieldName": "label"
+            },
+            {
+              "name": "variant",
+              "type": {
+                "text": "SidebarVariant"
+              },
+              "default": "'default'",
+              "description": "The surface: `default`, the panel; `plain`, none; `ink`, the inverse surface; `accent`, the primary tonal fill.",
+              "fieldName": "variant"
             }
           ],
           "superclass": {
@@ -32480,6 +32658,14 @@
         }
       ],
       "exports": [
+        {
+          "kind": "js",
+          "name": "SidebarItemNavDetail",
+          "declaration": {
+            "name": "SidebarItemNavDetail",
+            "module": "../sidebar-item/sidebar-item.js"
+          }
+        },
         {
           "kind": "js",
           "name": "HmiSidebar",

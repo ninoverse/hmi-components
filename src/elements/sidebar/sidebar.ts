@@ -1,164 +1,95 @@
-import { html, LitElement, nothing } from 'lit';
+import { html, LitElement, type PropertyValues } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
-import '../badge/badge.js';
-import type { BadgeVariant } from '../badge/badge.js';
+import '../sidebar-group/sidebar-group.js';
+import '../sidebar-item/sidebar-item.js';
 import { baseStyles } from '../shared/base.styles.js';
-import { readSlots, toggleEmpty } from '../shared/dom.js';
-import { handleNavClick } from '../shared/nav.js';
 import { renderLiquidFilter } from '../shared/panel.js';
+import type { HmiSidebarItem } from '../sidebar-item/sidebar-item.js';
 import { styles } from './sidebar.styles.js';
 
-/** One link of the sidebar. */
-export interface SidebarItem {
-    /** Identity: matched against `current`, reported in `hmi-nav` and naming the item's slots. */
-    value: string;
-    /** The link text: plain text, or the fallback of the `label-<value>` slot. */
-    label: string;
-    /** Link target. Without it, the link only fires `hmi-nav`. */
-    href?: string;
-    /** Text of a trailing badge: plain text, or the fallback of the `badge-<value>` slot. */
-    badge?: string;
-    /** The badge's variant. @default 'default' */
-    badgeVariant?: BadgeVariant;
-}
+export type { SidebarItemNavDetail } from '../sidebar-item/sidebar-item.js';
 
-/** A titled run of links. */
-export interface SidebarGroup {
-    /** The heading: plain text, or the fallback of the `group-<index>` slot. */
-    label?: string;
-    /** The links of the group. */
-    items: SidebarItem[];
-}
-
-/** Detail of `hmi-nav`. */
-export interface SidebarNavDetail {
-    /** The link's `value`. */
-    value: string;
-    /** The link's `href`, or undefined without one. For a router that navigates itself. */
-    href: string | undefined;
-}
+/** The sidebar's surface: the panel, none, the inverse surface or the primary tonal fill. */
+export type SidebarVariant = 'default' | 'plain' | 'ink' | 'accent';
 
 /**
- * Vertical side navigation, in groups: each has an optional uppercase heading
- * and a stack of links with an optional icon, a label and a badge. The current
- * link takes the primary tonal pair.
+ * Vertical side navigation: a named navigation landmark holding
+ * `hmi-sidebar-group`s, each a heading over its `hmi-sidebar-item` links, or
+ * links straight in it. Each link has an optional icon before its text and
+ * content, such as a badge, at the end of its row. It is read as a list, each
+ * group a list of its own named by its heading.
  *
- * A group's `label` and a link's `label` are text. For richer content, slot an
- * element named `group-<index>` (the group's position, from 0) or
- * `label-<value>`. An icon is an element slotted as `icon-<value>`. A badge is
- * `badge` text, or content slotted as `badge-<value>` inside the pill, or an
- * element slotted as `end-<value>` in its place. A link can be replaced whole by
- * an element slotted as `item-<value>`: a router's own link, a button. A
- * slotted `<a>` is styled like the other links, and `aria-current="page"` on it
- * is its active state. `current` does not apply to a slotted item, and an element
- * that is not an `<a>` is not styled as a link; see `docs/routers.md`.
+ * The item whose `value` is `current` is the current page, marked with the
+ * primary tonal pair and a bar at its start, and read as the current page. A
+ * router's own `<a>` can stand in for an item as a direct child of the
+ * sidebar or of a group: it is styled as a link, and `aria-current="page"` on
+ * it marks it current. See `docs/routers.md`.
  *
- * It is controlled: the element never changes `current`. A click on a link
- * fires the cancelable `hmi-nav`, which carries the `href` for a router; cancel
- * it to keep the browser from following the link. A link without `href` never
- * navigates, and a modified click (ctrl, cmd, shift, alt or a non-primary
- * button) fires nothing, so the browser can open it in a new tab.
+ * `variant` picks the surface, as a card's does: the panel by default,
+ * `plain` for none, so the links sit on the page, `ink` for the inverse
+ * surface, and `accent` for the primary tonal fill, where the current page is
+ * the solid primary. The links, headings, hover, current page and focus ring
+ * take colours that read on each.
+ *
+ * It is controlled: the element never changes `current`. A click on an item
+ * fires the cancelable `hmi-nav`, which bubbles from the item and carries its
+ * `href` for a router; cancel it to keep the browser from following the link.
  *
  * @tag hmi-sidebar
- * @slot group-<index> - Rich heading for the group at that position.
- * @slot item-<value> - A whole link, replacing the built-in one.
- * @slot label-<value> - Rich label for the link with that value.
- * @slot icon-<value> - Icon for the link with that value.
- * @slot badge-<value> - Rich content inside the badge of the link with that value.
- * @slot end-<value> - Replaces the badge of the link with that value.
- * @csspart base - The `<aside>`.
- * @csspart panel - The `<aside>`, under its panel-group name.
- * @csspart group - One group.
- * @csspart group-label - A group's heading.
- * @csspart link - A link. The current one has `data-active`.
- * @csspart icon - A link's icon.
- * @csspart text - A link's label.
- * @csspart badge - A link's `<hmi-badge>`.
- * @fires {CustomEvent<SidebarNavDetail>} hmi-nav - A link was activated. Cancelable. `detail` is `{ value, href }`.
+ * @slot - The `hmi-sidebar-group`s and `hmi-sidebar-item`s, or a router's own `<a>` elements, in order.
+ * @csspart base - The `<nav>`.
+ * @csspart panel - The `<nav>`, under its panel-group name.
+ * @csspart list - The groups and links.
+ * @fires {CustomEvent<SidebarItemNavDetail>} hmi-nav - An item was activated. Cancelable. `detail` is `{ value, href }`.
  *
  * @example
- * const side = document.querySelector('hmi-sidebar');
- * side.groups = [{ label: 'Mail', items: [{ value: 'inbox', label: 'Inbox', badge: '12' }] }];
- * side.current = 'inbox';
+ * <hmi-sidebar label="Mailboxes" current="inbox">
+ *   <hmi-sidebar-group label="Mail">
+ *     <hmi-sidebar-item href="/inbox" value="inbox"
+ *       >Inbox<hmi-badge slot="end" variant="primary">12</hmi-badge></hmi-sidebar-item
+ *     >
+ *     <hmi-sidebar-item href="/sent" value="sent">Sent</hmi-sidebar-item>
+ *   </hmi-sidebar-group>
+ * </hmi-sidebar>
  */
 @customElement('hmi-sidebar')
 export class HmiSidebar extends LitElement {
     static override styles = [baseStyles, styles];
 
-    /** The groups of links. A property only: there is no attribute. @default [] */
-    @property({ type: Array, attribute: false })
-    accessor groups: SidebarGroup[] = [];
-
-    /** The `value` of the current link, marked `aria-current="page"`. The element never changes it. */
+    /** The `value` of the current item, marked as the current page. The element never changes it. @default undefined */
     @property() accessor current: string | undefined;
 
-    /** The name of the landmark. @default 'Sidebar' */
+    /** The name of the navigation landmark. @default 'Sidebar' */
     @property() accessor label = 'Sidebar';
 
-    #onLinkClick(event: MouseEvent, item: SidebarItem) {
-        handleNavClick<SidebarNavDetail>(this, event, {
-            value: item.value,
-            href: item.href,
-        });
+    /** The surface: `default`, the panel; `plain`, none; `ink`, the inverse surface; `accent`, the primary tonal fill. @default 'default' */
+    @property({ reflect: true }) accessor variant: SidebarVariant = 'default';
+
+    /* Marks the current item, in a group or straight in the sidebar. */
+    #sync = (): void => {
+        for (const item of this.querySelectorAll<HmiSidebarItem>(
+            'hmi-sidebar-item',
+        ))
+            item.current =
+                this.current !== undefined && item.key === this.current;
+    };
+
+    protected override updated(changed: PropertyValues): void {
+        if (changed.has('current')) this.#sync();
     }
 
-    #renderItem(item: SidebarItem) {
-        const active = this.current === item.value;
-        return html`<slot name=${`item-${item.value}`}>
-            <a
-                part="link"
-                class="link"
-                href=${item.href ?? '#'}
-                data-active=${active}
-                aria-current=${active ? 'page' : nothing}
-                @click=${(e: MouseEvent) => this.#onLinkClick(e, item)}
-            >
-                <span part="icon" class="icon" aria-hidden="true" hidden
-                    ><slot
-                        name=${`icon-${item.value}`}
-                        @slotchange=${(e: Event) => toggleEmpty(e, false)}
-                    ></slot
-                ></span>
-                <span part="text" class="text"
-                    ><slot name=${`label-${item.value}`}>${item.label}</slot></span
-                >
-                <slot name=${`end-${item.value}`}>
-                    <hmi-badge
-                        part="badge"
-                        variant=${item.badgeVariant ?? 'default'}
-                        ?hidden=${!item.badge}
-                        ><slot
-                            name=${`badge-${item.value}`}
-                            @slotchange=${(e: Event) => toggleEmpty(e, !!item.badge)}
-                            >${item.badge}</slot
-                        ></hmi-badge
-                    >
-                </slot>
-            </a>
-        </slot>`;
-    }
-
-    /* A hydrated root fires no slotchange for the slots the server filled. */
+    /* A hydrated root fires no slotchange for the items the server sent. */
     protected override firstUpdated(): void {
-        readSlots(this.renderRoot);
+        this.#sync();
     }
 
     override render() {
-        return html`<aside part="base panel" class="panel" aria-label=${this.label}>
+        return html`<nav part="base panel" class="panel" aria-label=${this.label}>
             ${renderLiquidFilter()}
-            ${this.groups.map(
-                (group, index) => html`<div part="group" class="group">
-                    ${
-                        group.label
-                            ? html`<div part="group-label" class="group-label"
-                                  ><slot name=${`group-${index}`}>${group.label}</slot></div
-                              >`
-                            : nothing
-                    }
-                    ${group.items.map((item) => this.#renderItem(item))}
-                </div>`,
-            )}
-        </aside>`;
+            <div part="list" class="list" role="list">
+                <slot @slotchange=${this.#sync}></slot>
+            </div>
+        </nav>`;
     }
 }
 

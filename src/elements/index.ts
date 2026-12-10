@@ -78,6 +78,8 @@ export * from './select/select.js';
 // Not an element: the theme module, as `HmiElements.theme` in the drop-in bundle.
 export * as theme from './shared/theme.js';
 export * from './sidebar/sidebar.js';
+export * from './sidebar-group/sidebar-group.js';
+export * from './sidebar-item/sidebar-item.js';
 export * from './skeleton/skeleton.js';
 export * from './slider/slider.js';
 export * from './spacer/spacer.js';

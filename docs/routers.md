@@ -1,23 +1,23 @@
 # Links and routers
 
-`hmi-breadcrumb-item`, `hmi-navbar-item` and `hmi-sidebar` render real `<a href>` links, so a
+`hmi-breadcrumb-item`, `hmi-navbar-item` and `hmi-sidebar-item` render real `<a href>` links, so a
 plain click is a normal page load and works with no JavaScript wiring. To hand
 navigation to a router instead, there are two ways, and they can be mixed in one
-navbar.
+navbar or sidebar.
 
 | | Listen to `hmi-nav` | Slot your router's own link |
 |---|---|---|
-| Elements | breadcrumbs, navbar, sidebar | navbar (an `<a>` child), sidebar (`item-<value>`) |
+| Elements | breadcrumbs, navbar, sidebar | navbar and sidebar (an `<a>` child) |
 | Client-side routing | you call the router in the handler | the router's link does it |
 | Prefetching | no | whatever the router's link does |
-| In the server HTML | breadcrumbs and navbar: yes, each crumb and link is a child element; sidebar: no, `groups` is a property, so the element renders empty on the server | yes: a slotted link is light DOM |
+| In the server HTML | yes: each crumb and link is a child element | yes: a slotted link is light DOM |
 | Active state | `current`; for breadcrumbs, the last crumb | `aria-current="page"` on your link |
 
 ## Listening to `hmi-nav`
 
 A click on a link fires the cancelable `hmi-nav`. Its detail has the link's `value`
-and its `href`; a breadcrumb's or a navbar link's `hmi-nav` comes from its
-`hmi-breadcrumb-item` or `hmi-navbar-item` and bubbles out of the element. Cancel the event and navigate yourself:
+and its `href`; it comes from the `hmi-breadcrumb-item`, `hmi-navbar-item` or
+`hmi-sidebar-item` that was clicked and bubbles out of the element. Cancel the event and navigate yourself:
 
 ```tsx
 // Next.js, in a Client Component
@@ -39,17 +39,15 @@ const pathname = usePathname();
 
 - A modified click (ctrl, cmd, shift, alt, a non-primary button) fires nothing, so
   "open in a new tab" keeps working even when your handler cancels the event.
-- A sidebar link without `href` never navigates; it only fires `hmi-nav`. A
-  breadcrumb or navbar item without `href` is a button, which fires `hmi-nav` and
-  offers no URL.
+- A breadcrumb, navbar or sidebar item without `href` is a button, which fires
+  `hmi-nav` and offers no URL.
 - The elements are controlled: they never change `current`. Set it from the route.
 
 ## Slotting your own link
 
 A navbar takes a router's own `<a>` as a child, beside or instead of its
-`hmi-navbar-item`s. A sidebar entry can be replaced whole by an element slotted as
-`item-<value>`, where `<value>` is the entry's `value`. It takes a router link, a
-button, or later a menu.
+`hmi-navbar-item`s. A sidebar takes one beside its `hmi-sidebar-item`s, as its own
+child or a group's.
 
 **`current` does not apply to your own link.** The built-in link it would mark is
 not the one shown, so the active state is yours to set. What you get depends on the
@@ -57,9 +55,9 @@ element:
 
 | What you slot | Link look (padding, radius, font, hover, focus ring) | Active state |
 |---|---|---|
-| a built-in entry, no slot, or an `hmi-navbar-item` | yes | from `current` |
+| an `hmi-navbar-item` or `hmi-sidebar-item` | yes | from `current` |
 | an `<a>`, including one a framework's link component renders, or one carrying a framework directive | yes, automatically | the same look as a current built-in link, when the `<a>` has `aria-current="page"` |
-| any other element: a custom element, a button | no: style it yourself | sidebar: `aria-current="page"` on it gives the tinted background, text colour and bold weight, without the padding and radius, so style the active state yourself too; navbar: style it yourself |
+| any other element: a custom element, a button | no: style it yourself | style it yourself |
 
 A custom element can use the theme tokens in its own styles, because they inherit
 into it: `--on-surface-variant` for text, `--surface-container` for the hover and
@@ -85,9 +83,8 @@ for you:
 | Angular | `<a routerLink>` | `routerLinkActive` with `ariaCurrentWhenActive="page"` |
 | SvelteKit, plain HTML | `<a href>` | you set it, from the current path |
 
-In a sidebar, the `slot` attribute has to reach the rendered `<a>`. `next/link`
-forwards extra props to its anchor. Check your framework's link component the same
-way. A navbar needs no slot: the `<a>` is a plain child.
+Neither needs a `slot`: the `<a>` is a plain child of the navbar, the sidebar or a
+sidebar group.
 
 ```tsx
 // Next.js
@@ -109,8 +106,10 @@ way. A navbar needs no slot: the `<a>` is a plain child.
 
 ```tsx
 // React Router: NavLink sets aria-current on the anchor itself
-<Sidebar groups={groups}>
-    <NavLink slot="item-docs" to="/docs">Docs</NavLink>
+<Sidebar>
+    <SidebarGroup label="Guides">
+        <NavLink to="/docs">Docs</NavLink>
+    </SidebarGroup>
 </Sidebar>
 ```
 
@@ -147,8 +146,7 @@ a navbar or sidebar.
   not functions. The wrapper is still rendered on the server, and server content passed
   as children stays server-only. An event handler such as `onNav` is a function, so the
   component that passes it must be a Client Component, as above.
-- **Server HTML:** a sidebar's `groups` is a property and is not rendered on the
-  server. Slotted links are, so use them for navigation that must be in the server
-  HTML. A navbar's links are its children, so they always are.
+- **Server HTML:** a navbar's and a sidebar's links are their children, so they are
+  in the server HTML.
 - **Breadcrumbs** have no item slot. A crumb with `href` is an `<a href>`; use `hmi-nav` to
   route. Its text is light DOM, so the trail is in the server HTML.

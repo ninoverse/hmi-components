@@ -329,6 +329,26 @@ const cases: ReadonlyArray<{
             >`,
     },
     {
+        name: 'hmi-sidebar with groups, a rich heading, icons, a badge, a button item, router links and the current page',
+        template: html`<hmi-sidebar label="Mailboxes" current="inbox"
+                ><hmi-sidebar-group label="Mail"
+                    ><hmi-sidebar-item href="#inbox" value="inbox"
+                        ><svg slot="icon" viewBox="0 0 16 16" aria-hidden="true"></svg>Inbox<span slot="end">12</span></hmi-sidebar-item
+                    ><hmi-sidebar-item value="sent">Sent</hmi-sidebar-item
+                    ><a href="#drafts">Drafts</a></hmi-sidebar-group
+                ><hmi-sidebar-group
+                    ><span slot="label">Work<em>space</em></span
+                    ><hmi-sidebar-item href="#settings">Settings</hmi-sidebar-item></hmi-sidebar-group
+                ><hmi-sidebar-item href="#help">Help</hmi-sidebar-item
+                ><a href="#about" aria-current="page">About</a></hmi-sidebar
+            >`,
+        /* The groups and items are list items through their ElementInternals,
+           which axe doesn't read: it sees the lists' children as their
+           links. Chromium's tree has list > listitem > link, which
+           sidebar.test.ts checks. */
+        off: ['aria-required-children'],
+    },
+    {
         name: 'hmi-file-upload with a label, a hint, an error, a required field, a prompt and disabled',
         template: html`<hmi-file-upload label="Attachments" hint="PDF only" accept=".pdf" multiple></hmi-file-upload
             ><hmi-file-upload label="Resume" required error="A resume is required."></hmi-file-upload

@@ -183,7 +183,7 @@ Applies to:
 chart-tooltip `items[].label/value`, legend `items[].label`, list
 `items[].title/subtitle/right`, menu items, radio-group
 `options[].label`, segmented-control `options[].label/icon`, select
-`options[].label/icon`, sidebar `items[].label/icon/badge`, stepper
+`options[].label/icon`, stepper
 `steps[].label/description`, table `columns[].label`, tabs `options[].label/icon`,
 tree `nodes[].label/icon`,
 command-palette `commands[].icon/shortcut`.
@@ -199,7 +199,10 @@ them, which index-keyed slots would hand to the wrong event. So are
 breadcrumbs: the crumbs are `hmi-breadcrumb-item` children, each with its own
 `href` and `value`, since a crumb's text is the page's own markup, a trail that
 grows at its start would move index-keyed labels onto the wrong crumb, and a
-server render then holds the whole trail.
+server render then holds the whole trail. So is sidebar: its groups are
+`hmi-sidebar-group` children and its links `hmi-sidebar-item` children, each
+with its own `href` and `value`, since a link's text, icon and badge are the
+page's own markup, and a server render then holds every link.
 
 Rule (R6): the field becomes `string`; icons become a string key into the
 library icon map; each rendered item exposes a slot keyed by the item's
@@ -338,9 +341,9 @@ export function emit<T>(host: HTMLElement, type: `hmi-${string}`, detail: T, ini
 
 ### Links and routers
 
-`hmi-breadcrumb-item`, `hmi-navbar` and `hmi-sidebar` render real `<a href>`s and
+`hmi-breadcrumb-item`, `hmi-navbar-item` and `hmi-sidebar-item` render real `<a href>`s and
 fire the cancelable `hmi-nav`, which carries the `href`; a navbar takes a
-router's own `<a>` as a child, and a sidebar takes `item-<value>` slots for one. The Next.js and other router
+router's own `<a>` as a child, and so does a sidebar or a sidebar group. The Next.js and other router
 recipes, the styling and active-state rules for slotted links, and the
 `'use client'` note are in [`docs/routers.md`](../routers.md).
 

@@ -124,12 +124,10 @@ const cases: Case[] = [
         'hmi-select',
     )`<hmi-select label="Plan" .options=${[{ value: 'free', label: 'Free' }]}
         ><span slot="icon-free">★</span><span slot="placeholder">Pick a plan</span></hmi-select>`,
-    row('hmi-sidebar')`<hmi-sidebar .groups=${[
-        {
-            label: 'Mail',
-            items: [{ value: 'inbox', label: 'Inbox', href: '#' }],
-        },
-    ]}><span slot="icon-inbox">✉</span><i slot="badge-inbox">12</i></hmi-sidebar>`,
+    row('hmi-sidebar')`<hmi-sidebar current="inbox"
+        ><hmi-sidebar-group><span slot="label">Mail <i>2</i></span
+        ><hmi-sidebar-item href="#" value="inbox"><span slot="icon">✉</span>Inbox<i slot="end">12</i></hmi-sidebar-item
+        ></hmi-sidebar-group><a href="/help">Help</a></hmi-sidebar>`,
     row('hmi-stat')`<hmi-stat trend="up"
         ><span slot="label">Revenue</span><span slot="value">$12.4k</span
         ><span slot="delta">8%</span><span slot="help-text">vs last month</span></hmi-stat>`,
