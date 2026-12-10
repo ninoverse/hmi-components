@@ -131,10 +131,11 @@ const cases: Case[] = [
     row('hmi-stat')`<hmi-stat trend="up"
         ><span slot="label">Revenue</span><span slot="value">$12.4k</span
         ><span slot="delta">8%</span><span slot="help-text">vs last month</span></hmi-stat>`,
-    row('hmi-stepper')`<hmi-stepper current="cart" .steps=${[
-        { value: 'cart', label: 'Cart' },
-        { value: 'pay', label: 'Pay' },
-    ]}><i slot="description-cart">2 items</i></hmi-stepper>`,
+    row('hmi-stepper')`<hmi-stepper current="pay" reached="done"
+        ><hmi-stepper-item value="cart"
+            >Cart<i slot="description">2 items</i></hmi-stepper-item
+        ><hmi-stepper-item value="pay" href="/pay">Pay</hmi-stepper-item
+        ><hmi-stepper-item value="done">Done</hmi-stepper-item></hmi-stepper>`,
     row('hmi-switch')`<hmi-switch>Wi-<b>Fi</b></hmi-switch>`,
     row('hmi-tabs')`<hmi-tabs value="all" .options=${[
         { value: 'all', label: 'All' },

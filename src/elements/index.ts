@@ -87,6 +87,7 @@ export * from './sparkline/sparkline.js';
 export * from './spinner/spinner.js';
 export * from './stat/stat.js';
 export * from './stepper/stepper.js';
+export * from './stepper-item/stepper-item.js';
 export * from './switch/switch.js';
 export * from './table/table.js';
 export * from './tabs/tabs.js';
