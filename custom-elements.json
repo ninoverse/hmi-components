@@ -21580,7 +21580,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Page navigation with previous and next buttons and a window of page numbers,\nwith ellipses for long ranges. The current page is marked\n`aria-current=\"page\"`.\n\nThe element owns `page`: choosing a page sets it and fires the cancelable\n`hmi-change`. Cancel the event, or set `page` back from the listener, to keep\nthe page that was shown. Choosing the current page fires nothing.",
+          "description": "Page navigation: previous and next arrows round a window of page numbers,\nwith an ellipsis for each run of pages left out. The window keeps one\nlength as the page moves, so the arrows stay under the pointer. Nothing\nrenders below two pages.\n\nWithout `href`, the pages are buttons and the element owns `page`: choosing\none sets it and fires the cancelable `hmi-change`. Cancel the event, or set\n`page` back from the listener, to keep the page that was shown. Choosing the\ncurrent page fires nothing.\n\nWith `href`, a URL template such as `?page={page}`, the pages and arrows are\nlinks, Previous and Next with `rel=\"prev\"` and `rel=\"next\"`, and the page\nsets `page`, as for any route. A plain click fires the cancelable `hmi-nav`;\ncancel it to keep the browser from following the link, as a router does. A\nmodified click (ctrl, cmd, shift, alt or a middle click) fires nothing and\nis the browser's, so \"open in a new tab\" works.\n\n`page` and `total` are read as whole numbers, the page kept between 1 and\n`total`. At either end the arrow stays focusable, marked `aria-disabled`, so\nthe focus isn't lost when the last page is reached.\n\nGive each pager on a page its own `label`, such as \"Pages of results, top\",\nso the landmarks can be told apart.",
           "name": "HmiPagination",
           "cssParts": [
             {
@@ -21588,15 +21588,19 @@
               "name": "base"
             },
             {
-              "description": "A page button. The current one has `data-active`.",
-              "name": "button"
+              "description": "A page, a button or a link. The current one is also `current`.",
+              "name": "page"
             },
             {
-              "description": "The previous-page button.",
+              "description": "The current page.",
+              "name": "current"
+            },
+            {
+              "description": "The previous-page arrow.",
               "name": "prev"
             },
             {
-              "description": "The next-page button.",
+              "description": "The next-page arrow.",
               "name": "next"
             },
             {
@@ -21622,8 +21626,28 @@
                 "text": "number"
               },
               "default": "0",
-              "description": "The number of pages.",
+              "description": "The number of pages. Below 2, nothing renders.",
               "attribute": "total"
+            },
+            {
+              "kind": "field",
+              "name": "siblings",
+              "type": {
+                "text": "number"
+              },
+              "default": "1",
+              "description": "The pages shown on each side of the current one, when not every page fits.",
+              "attribute": "siblings"
+            },
+            {
+              "kind": "field",
+              "name": "href",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "A URL template with `{page}`, such as `?page={page}`: with it the pages are links.",
+              "default": "undefined",
+              "attribute": "href"
             },
             {
               "kind": "field",
@@ -21642,7 +21666,7 @@
                 "text": "string"
               },
               "default": "'Previous page'",
-              "description": "The name of the previous-page button.",
+              "description": "The name of the previous-page arrow.",
               "attribute": "prev-label"
             },
             {
@@ -21652,7 +21676,7 @@
                 "text": "string"
               },
               "default": "'Next page'",
-              "description": "The name of the next-page button.",
+              "description": "The name of the next-page arrow.",
               "attribute": "next-label"
             },
             {
@@ -21662,8 +21686,26 @@
                 "text": "string"
               },
               "default": "'Page {page}'",
-              "description": "The name of a page button, with `{page}` for its number.",
+              "description": "The name of a page, with `{page}` for its number.",
               "attribute": "page-label"
+            },
+            {
+              "kind": "field",
+              "name": "#internals",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "#total",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "#page",
+              "privacy": "private",
+              "readonly": true
             },
             {
               "kind": "method",
@@ -21677,6 +21719,88 @@
                   }
                 }
               ]
+            },
+            {
+              "kind": "method",
+              "name": "#url",
+              "privacy": "private",
+              "parameters": [
+                {
+                  "name": "value",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#onLink",
+              "privacy": "private",
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "MouseEvent"
+                  }
+                },
+                {
+                  "name": "value",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#arrow",
+              "privacy": "private",
+              "parameters": [
+                {
+                  "name": "kind",
+                  "type": {
+                    "text": "'prev' | 'next'"
+                  }
+                },
+                {
+                  "name": "value",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "name",
+                  "type": {
+                    "text": "string"
+                  }
+                },
+                {
+                  "name": "path",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#entry",
+              "privacy": "private",
+              "parameters": [
+                {
+                  "name": "entry",
+                  "type": {
+                    "text": "PageEntry"
+                  }
+                },
+                {
+                  "name": "current",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ]
             }
           ],
           "events": [
@@ -21684,8 +21808,15 @@
               "type": {
                 "text": "CustomEvent<PaginationChangeDetail>"
               },
-              "description": "A page was chosen, and `page` already holds it. Cancelable: `preventDefault()` puts the old page back. `detail` is `{ value }`, the 1-based page.",
+              "description": "A page button was chosen, and `page` already holds it. Cancelable: `preventDefault()` puts the old page back. `detail` is `{ value }`, the 1-based page.",
               "name": "hmi-change"
+            },
+            {
+              "type": {
+                "text": "CustomEvent<PaginationNavDetail>"
+              },
+              "description": "With `href`, a link was clicked. Cancelable: `preventDefault()` keeps the browser from following it. `detail` is `{ value, href }`.",
+              "name": "hmi-nav"
             }
           ],
           "attributes": [
@@ -21704,8 +21835,26 @@
                 "text": "number"
               },
               "default": "0",
-              "description": "The number of pages.",
+              "description": "The number of pages. Below 2, nothing renders.",
               "fieldName": "total"
+            },
+            {
+              "name": "siblings",
+              "type": {
+                "text": "number"
+              },
+              "default": "1",
+              "description": "The pages shown on each side of the current one, when not every page fits.",
+              "fieldName": "siblings"
+            },
+            {
+              "name": "href",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "A URL template with `{page}`, such as `?page={page}`: with it the pages are links.",
+              "default": "undefined",
+              "fieldName": "href"
             },
             {
               "name": "label",
@@ -21722,7 +21871,7 @@
                 "text": "string"
               },
               "default": "'Previous page'",
-              "description": "The name of the previous-page button.",
+              "description": "The name of the previous-page arrow.",
               "fieldName": "prevLabel"
             },
             {
@@ -21731,7 +21880,7 @@
                 "text": "string"
               },
               "default": "'Next page'",
-              "description": "The name of the next-page button.",
+              "description": "The name of the next-page arrow.",
               "fieldName": "nextLabel"
             },
             {
@@ -21740,7 +21889,7 @@
                 "text": "string"
               },
               "default": "'Page {page}'",
-              "description": "The name of a page button, with `{page}` for its number.",
+              "description": "The name of a page, with `{page}` for its number.",
               "fieldName": "pageLabel"
             }
           ],

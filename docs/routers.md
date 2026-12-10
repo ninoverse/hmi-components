@@ -1,13 +1,14 @@
 # Links and routers
 
-`hmi-breadcrumb-item`, `hmi-navbar-item` and `hmi-sidebar-item` render real `<a href>` links, so a
+`hmi-breadcrumb-item`, `hmi-navbar-item`, `hmi-sidebar-item` and `hmi-pagination` with an
+`href` render real `<a href>` links, so a
 plain click is a normal page load and works with no JavaScript wiring. To hand
 navigation to a router instead, there are two ways, and they can be mixed in one
 navbar or sidebar.
 
 | | Listen to `hmi-nav` | Slot your router's own link |
 |---|---|---|
-| Elements | breadcrumbs, navbar, sidebar | navbar and sidebar (an `<a>` child) |
+| Elements | breadcrumbs, navbar, sidebar, pagination with `href` | navbar and sidebar (an `<a>` child) |
 | Client-side routing | you call the router in the handler | the router's link does it |
 | Prefetching | no | whatever the router's link does |
 | In the server HTML | yes: each crumb and link is a child element | yes: a slotted link is light DOM |
@@ -42,6 +43,37 @@ const pathname = usePathname();
 - A breadcrumb, navbar or sidebar item without `href` is a button, which fires
   `hmi-nav` and offers no URL.
 - The elements are controlled: they never change `current`. Set it from the route.
+
+## Pagination
+
+`hmi-pagination` renders links when it has an `href`, a URL template with `{page}`:
+
+```html
+<hmi-pagination href="/posts?page={page}" page="3" total="20"></hmi-pagination>
+```
+
+Each page, and Previous and Next with `rel="prev"` and `rel="next"`, is a real
+`<a href>`, so a plain click loads the page with no JavaScript wiring, and a
+modified click opens it in a new tab. A plain click fires the cancelable
+`hmi-nav`, with `{ value, href }`, the page's number and its URL; cancel it and
+navigate yourself, as above. Like the navbar, the pager is then controlled: it
+never changes `page`, so set it from the route.
+
+```tsx
+// Next.js, in a Client Component
+<Pagination
+    page={Number(searchParams.get('page') ?? 1)}
+    total={20}
+    href="/posts?page={page}"
+    onNav={(e) => {
+        e.preventDefault();
+        router.push(e.detail.href);
+    }}
+/>
+```
+
+Without `href`, the pages are buttons for a view with no URL: the pager owns
+`page`, changes it on a click and fires the cancelable `hmi-change` instead.
 
 ## Slotting your own link
 

@@ -298,7 +298,7 @@ Wrapper prop = `on` + PascalCase of the event minus `hmi-`.
 | combobox | `onChange(T \| null)` | `hmi-change`; `hmi-input` for the query text | `{ value: string }` (`''` for none, where v5 passed `null`) / `{ value: string }` |
 | date-picker | `onChange(date \| range \| null)` | `hmi-change` | `{ value: string }` (`YYYY-MM-DD`, `''` for none, where v5 passed an ISO date-time or `null`) / `{ value: { start: string, end: string \| null } \| null }` in `range` mode |
 | file-upload | `onChange(FileDescriptor[])` | `hmi-change` | `{ value: FileDescriptor[] }` |
-| pagination | `onChange(page)` | `hmi-change` (cancelable: `preventDefault()` keeps the old page) | `{ value: number }` |
+| pagination | `onChange(page)` | `hmi-change` (cancelable: `preventDefault()` keeps the old page); with `href`, links firing `hmi-nav` (cancelable: keeps the browser from following) | `{ value: number }`; `hmi-nav` `{ value: number, href: string }` |
 | multi-input | `onComplete(string)` | `hmi-complete` | `{ value: string }` |
 | search-input | none in v5 (new) | `hmi-search` (Enter, changed or not, and clearing) | `{ value: string }` |
 | accordion | `onOpenChange(number[])` | `hmi-open-change` from each `hmi-accordion-item` (cancelable when the user toggled it: `preventDefault()` keeps it as it was; a section closed because another opened fires it too, not cancelable) | `{ open: boolean }` |

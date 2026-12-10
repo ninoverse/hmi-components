@@ -237,6 +237,7 @@ export {
 export {
     Pagination,
     type PaginationChangeDetail,
+    type PaginationNavDetail,
 } from '../elements/pagination/pagination.react.js';
 export {
     PasswordInput,

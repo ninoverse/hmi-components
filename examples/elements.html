@@ -1031,11 +1031,16 @@ export function Example() {
 
         <section>
             <h2>Pagination</h2>
-            <!-- The element owns page: a click moves it and fires the cancelable
-                 hmi-change { value }, logged to the console. -->
+            <!-- Without href the element owns page: a click moves it and fires the
+                 cancelable hmi-change { value }, logged to the console. With href
+                 the pages are links; a plain click fires the cancelable
+                 hmi-nav { value, href }, logged and cancelled here. The window keeps
+                 seven slots, and siblings="0" keeps one page between the ends. -->
             <div style="display: flex; flex-direction: column; gap: 2rem">
                 <hmi-pagination id="pager-short" total="5" page="3"></hmi-pagination>
                 <hmi-pagination id="pager-long" total="20" page="8"></hmi-pagination>
+                <hmi-pagination id="pager-links" label="Pages of posts" total="20" page="8" href="?page={page}"></hmi-pagination>
+                <hmi-pagination id="pager-narrow" label="Pages, narrow" total="20" page="8" siblings="0"></hmi-pagination>
             </div>
         </section>
 
@@ -2259,6 +2264,10 @@ export function Example() {
             document.getElementById('theme-reset').addEventListener('click', () => theme.setTheme(theme.defaultTheme));
             for (const pager of document.querySelectorAll('hmi-pagination')) {
                 pager.addEventListener('hmi-change', (event) => console.log('pagination hmi-change', event.detail));
+                pager.addEventListener('hmi-nav', (event) => {
+                    event.preventDefault();
+                    console.log('pagination hmi-nav', event.detail);
+                });
             }
 
             document.getElementById('list-plain').items = [
