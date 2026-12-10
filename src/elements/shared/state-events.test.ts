@@ -44,11 +44,16 @@ interface Row {
 }
 
 const rows = [{ id: 'a', title: 'A' }, { id: 'b', title: 'B' }, { id: 'c' }];
-const nodes = [
-    { value: 'a', label: 'A', children: [{ value: 'a1', label: 'A1' }] },
-    { value: 'b', label: 'B' },
-    { value: 'c', label: 'C' },
-];
+const tree = html`<hmi-tree
+    ><hmi-tree-item value="a" label="A"
+        ><hmi-tree-item value="a1" label="A1"></hmi-tree-item></hmi-tree-item
+    ><hmi-tree-item value="b" label="B"></hmi-tree-item
+    ><hmi-tree-item value="c" label="C"></hmi-tree-item
+></hmi-tree>`;
+const treeItem = (el: Host, value: string) =>
+    el.querySelector(`hmi-tree-item[value="${value}"]`) as Host & {
+        expanded: boolean;
+    };
 const ids = (items: { id: string }[]) => items.map((i) => i.id).join('');
 
 const cases: readonly Row[] = [
@@ -217,13 +222,8 @@ const cases: readonly Row[] = [
     {
         name: 'hmi-tree',
         event: 'hmi-select',
-        template: html`<hmi-tree .nodes=${nodes}></hmi-tree>`,
-        act: (el) =>
-            (
-                el.shadowRoot?.querySelector(
-                    '[part~="item"][data-value="b"] [part~="row"]',
-                ) as HTMLElement
-            ).click(),
+        template: tree,
+        act: (el) => part(treeItem(el, 'b'), 'row').click(),
         read: (el) => (el as Host & { selected?: string }).selected,
         detail: { value: 'b' },
         other: {
@@ -239,24 +239,12 @@ const cases: readonly Row[] = [
     {
         name: 'hmi-tree',
         event: 'hmi-expanded-change',
-        template: html`<hmi-tree .nodes=${nodes}></hmi-tree>`,
-        act: (el) =>
-            (
-                el.shadowRoot?.querySelector(
-                    '[part~="item"][data-value="a"] [part~="row"]',
-                ) as HTMLElement
-            ).click(),
-        read: (el) =>
-            (el as Host & { expanded?: string[] }).expanded?.join() ?? '',
-        detail: { expanded: ['a'] },
-        other: {
-            set: (el) => {
-                (el as Host & { expanded?: string[] }).expanded = ['c'];
-            },
-            state: 'c',
-        },
+        template: tree,
+        act: (el) => part(treeItem(el, 'a'), 'chevron').click(),
+        read: (el) => treeItem(el, 'a').expanded,
+        detail: { value: 'a', expanded: true },
         program: (el) => {
-            (el as Host & { expanded?: string[] }).expanded = ['a'];
+            treeItem(el, 'a').expanded = true;
         },
     },
 ];

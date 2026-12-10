@@ -148,8 +148,11 @@ const cases: Case[] = [
     row(
         'hmi-tooltip',
     )`<hmi-tooltip><button slot="trigger">Save</button><span slot="label">Saves the file</span></hmi-tooltip>`,
-    row('hmi-tree')`<hmi-tree .nodes=${[{ value: 'src', label: 'src' }]}
-        ><span slot="icon-src">▸</span><i slot="badge-src">4</i></hmi-tree>`,
+    row('hmi-tree')`<hmi-tree selected="main"
+        ><hmi-tree-item value="src" expanded
+            ><span slot="icon">▸</span><b slot="label">src</b><i slot="end">4</i
+            ><hmi-tree-item value="main" label="main.ts"></hmi-tree-item
+        ></hmi-tree-item></hmi-tree>`,
     row(
         'hmi-value-scale-selector',
     )`<hmi-value-scale-selector label="Rating" max="3"

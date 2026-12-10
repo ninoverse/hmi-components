@@ -39698,23 +39698,15 @@
     },
     {
       "kind": "javascript-module",
-      "path": "src/elements/tree/tree.ts",
+      "path": "src/elements/tree-item/tree-item.ts",
       "declarations": [
         {
           "kind": "class",
-          "description": "Accessible tree view (the WAI-ARIA tree pattern): expand and collapse, single\nselection and keyboard navigation. Only expanded levels are rendered.\n\nA node's `label` is text. For richer content, slot an element named\n`label-<value>`; an icon is an element slotted as `icon-<value>`. A badge is\n`badge` text, or content slotted as `badge-<value>` inside the pill, or an\nelement slotted as `end-<value>` in its place.\n\nIt is one tab stop. Arrow Down and Up move through the visible nodes, Home and\nEnd jump to the first and last, Arrow Right opens a closed node or moves to its\nfirst child, Arrow Left closes an open node or moves to its parent, and Enter\nor Space activates. Activating a node selects it, and toggles it when it has\nchildren. Disabled nodes are skipped.\n\nThe element owns `expanded` and `selected`: a click or a key updates them, then\nfires the cancelable `hmi-expanded-change` or `hmi-select`. Cancel the event,\nor set the property back from the listener, to veto the change.",
-          "name": "HmiTree",
+          "description": "One node of an `hmi-tree`. Its label is `label`, or content slotted as\n`label`; its child nodes are `hmi-tree-item` children, to any depth, shown\nwhile it is `expanded`. An element slotted as `icon` goes before the label,\n`badge` is the text of a trailing `hmi-badge`, and content slotted as `end`\ngoes after the label in its place. A click on a button or link slotted into\nthe row is that control's, not the node's; nothing in the row is reachable\nwith the keyboard, so give a node's actions another way in too.\n\n`has-children` draws the expand arrow before any child exists: opening the\nnode fires the tree's `hmi-expanded-change`, and the page appends the\nchildren, with `loading` set while it fetches them.\n\nAn item with `href` is a link: activating it fires the cancelable `hmi-nav`\nand leaves the tree's `selected` to the page, as a route does, and the\nselected link is the current page. A modified click (ctrl, cmd, shift, alt\nor a non-primary button) fires nothing, so the browser can open it in a new\ntab.\n\nThe tree runs the keyboard, the tab stop and the selection. Style an item by\nits state with `:state(selected)`, such as\n`hmi-tree-item:state(selected)::part(label)`.",
+          "name": "HmiTreeItem",
           "cssParts": [
             {
-              "description": "The `role=\"tree\"` root.",
-              "name": "base"
-            },
-            {
-              "description": "One node: the `role=\"treeitem\"`, holding its row and its children.",
-              "name": "item"
-            },
-            {
-              "description": "A node's own row. `data-selected` marks the selected one.",
+              "description": "The node's own row: the `role=\"treeitem\"` element, a link with `href`.",
               "name": "row"
             },
             {
@@ -39722,86 +39714,492 @@
               "name": "chevron"
             },
             {
-              "description": "A node's icon.",
+              "description": "The icon.",
               "name": "icon"
             },
             {
-              "description": "A node's label.",
+              "description": "The label.",
               "name": "label"
             },
             {
-              "description": "A node's `<hmi-badge>`.",
+              "description": "The `hmi-badge`.",
               "name": "badge"
             },
             {
-              "description": "The `role=\"group\"` holding an expanded node's children.",
+              "description": "The `hmi-spinner` shown while `loading`.",
+              "name": "spinner"
+            },
+            {
+              "description": "The `role=\"group\"` holding the child nodes.",
               "name": "group"
             }
           ],
           "slots": [
             {
-              "description": "Rich label for the node with that value.",
-              "name": "label-<value>"
+              "description": "The child nodes: `hmi-tree-item` elements.",
+              "name": ""
             },
             {
-              "description": "Icon for the node with that value.",
-              "name": "icon-<value>"
+              "description": "Rich content for the label, in place of `label`.",
+              "name": "label"
             },
             {
-              "description": "Rich content inside the badge of the node with that value.",
-              "name": "badge-<value>"
+              "description": "An icon before the label.",
+              "name": "icon"
             },
             {
-              "description": "Replaces the badge of the node with that value.",
-              "name": "end-<value>"
+              "description": "Content after the label, in place of the badge.",
+              "name": "end"
             }
           ],
           "members": [
             {
               "kind": "field",
-              "name": "nodes",
+              "name": "value",
               "type": {
-                "text": "TreeNode[]"
+                "text": "string"
               },
-              "default": "[]",
-              "description": "The root nodes. A property only: there is no attribute."
+              "default": "''",
+              "description": "The node's identity: what the tree's `selected` matches and what its events report. Empty uses the label.",
+              "attribute": "value"
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The node's text. Content slotted as `label` replaces it.",
+              "default": "undefined",
+              "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "href",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The node's page. With it, the node is a link firing `hmi-nav`, and the page sets the tree's `selected`.",
+              "default": "undefined",
+              "attribute": "href"
             },
             {
               "kind": "field",
               "name": "expanded",
               "type": {
-                "text": "string[]"
+                "text": "boolean"
               },
-              "default": "[]",
-              "description": "The `value`s of the expanded nodes. A property only: there is no attribute."
+              "default": "false",
+              "description": "The child nodes show. The tree sets it when the user opens or closes the node.",
+              "attribute": "expanded",
+              "reflects": true
             },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "The node can't be selected or opened, and the arrow keys skip it.",
+              "attribute": "disabled",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "hasChildren",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "The node has children not added yet: it draws the expand arrow, and the page appends them when it opens.",
+              "attribute": "has-children",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "loading",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "The children are being fetched: a spinner shows in the row, and the node reads as busy.",
+              "attribute": "loading",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "badge",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Text of a trailing badge, such as a count. None draws no badge.",
+              "default": "undefined",
+              "attribute": "badge"
+            },
+            {
+              "kind": "field",
+              "name": "badgeVariant",
+              "type": {
+                "text": "| BadgeVariant\n        | undefined"
+              },
+              "description": "The badge's variant.",
+              "default": "'default'",
+              "attribute": "badge-variant"
+            },
+            {
+              "kind": "field",
+              "name": "hasItems",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "rowEl",
+              "type": {
+                "text": "HTMLElement | null"
+              },
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "chevronEl",
+              "type": {
+                "text": "HTMLElement | null"
+              },
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "#internals",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "text",
+              "type": {
+                "text": "string"
+              },
+              "description": "The node's text: `label`, or the text slotted as `label`.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "key",
+              "type": {
+                "text": "string"
+              },
+              "description": "What the tree's `selected` matches: `value`, or the node's text.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "branch",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "The node opens: it has child nodes, or `has-children`.",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "focus",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "options",
+                  "optional": true,
+                  "type": {
+                    "text": "FocusOptions"
+                  }
+                }
+              ],
+              "description": "Moves the focus to the node's row."
+            },
+            {
+              "kind": "method",
+              "name": "#tree",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "(Element & TreeHost) | null"
+                }
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#onItems",
+              "privacy": "private"
+            },
+            {
+              "kind": "method",
+              "name": "#renderRow",
+              "privacy": "private",
+              "parameters": [
+                {
+                  "name": "branch",
+                  "type": {
+                    "text": "boolean"
+                  }
+                }
+              ]
+            }
+          ],
+          "events": [
+            {
+              "type": {
+                "text": "CustomEvent<TreeNavDetail>"
+              },
+              "description": "An item with `href` was activated. Cancelable: cancel it to keep the browser from following `href`. `detail` is `{ value, href }`. Bubbles out of the tree.",
+              "name": "hmi-nav"
+            }
+          ],
+          "attributes": [
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "The node's identity: what the tree's `selected` matches and what its events report. Empty uses the label.",
+              "fieldName": "value"
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The node's text. Content slotted as `label` replaces it.",
+              "default": "undefined",
+              "fieldName": "label"
+            },
+            {
+              "name": "href",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The node's page. With it, the node is a link firing `hmi-nav`, and the page sets the tree's `selected`.",
+              "default": "undefined",
+              "fieldName": "href"
+            },
+            {
+              "name": "expanded",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "The child nodes show. The tree sets it when the user opens or closes the node.",
+              "fieldName": "expanded"
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "The node can't be selected or opened, and the arrow keys skip it.",
+              "fieldName": "disabled"
+            },
+            {
+              "name": "has-children",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "The node has children not added yet: it draws the expand arrow, and the page appends them when it opens.",
+              "fieldName": "hasChildren"
+            },
+            {
+              "name": "loading",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "The children are being fetched: a spinner shows in the row, and the node reads as busy.",
+              "fieldName": "loading"
+            },
+            {
+              "name": "badge",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Text of a trailing badge, such as a count. None draws no badge.",
+              "default": "undefined",
+              "fieldName": "badge"
+            },
+            {
+              "name": "badge-variant",
+              "type": {
+                "text": "| BadgeVariant\n        | undefined"
+              },
+              "description": "The badge's variant.",
+              "default": "'default'",
+              "fieldName": "badgeVariant"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "hmi-tree-item",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "HmiTreeItem",
+          "declaration": {
+            "name": "HmiTreeItem",
+            "module": "src/elements/tree-item/tree-item.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "hmi-tree-item",
+          "declaration": {
+            "name": "HmiTreeItem",
+            "module": "src/elements/tree-item/tree-item.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/elements/tree/tree.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "Accessible tree view, the WAI-ARIA tree pattern: `hmi-tree-item` children,\nnested to any depth, that open and close, with one selected node and the\nkeyboard of the pattern.\n\nThe element owns `selected` and each item's `expanded`: a click or a key\nupdates them, then fires the cancelable `hmi-select` or\n`hmi-expanded-change`. Cancel the event, or set the property back from the\nlistener, to keep the old state. Activating a node selects it, and opens or\ncloses it when it has children; a click on its arrow only opens or closes\nit. Items with `href` are links: activating one fires its `hmi-nav`, and\nthe page sets `selected` from its route.\n\nIt is one tab stop: Tab enters on the selected node when it shows, else on\nthe first. Arrow Down and Up move through the nodes that show, Home and End\njump to the first and last, Arrow Right opens a closed node or moves to its\nfirst child, Arrow Left closes an open node or moves to its parent (the two\nswap in right-to-left text), Enter or Space activates, `*` opens every\nsibling of the focused node, and typing moves to the next node whose label\nstarts with what was typed. Disabled nodes are skipped.\n\nName the tree with `label`, or with `aria-label` or `aria-labelledby` on the\nhost.",
+          "name": "HmiTree",
+          "cssParts": [
+            {
+              "description": "The `role=\"tree\"` root.",
+              "name": "base"
+            }
+          ],
+          "slots": [
+            {
+              "description": "The root nodes: `hmi-tree-item` elements.",
+              "name": ""
+            }
+          ],
+          "members": [
             {
               "kind": "field",
               "name": "selected",
               "type": {
                 "text": "string | undefined"
               },
-              "description": "The `value` of the selected node.",
+              "description": "The `value` of the selected node. Selecting a node sets it; for links, the page sets it from its route.",
+              "default": "undefined",
               "attribute": "selected"
             },
             {
               "kind": "field",
               "name": "label",
               "type": {
-                "text": "string"
+                "text": "string | undefined"
               },
-              "default": "'Tree'",
-              "description": "The name of the tree.",
+              "description": "The name of the tree. The host's `aria-label` or `aria-labelledby` name it too.",
+              "default": "undefined",
               "attribute": "label"
             },
             {
               "kind": "field",
-              "name": "active",
+              "name": "base",
               "type": {
-                "text": "string | undefined"
+                "text": "HTMLElement | null"
               },
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "#aria",
               "privacy": "private",
-              "description": "The node that holds the tab stop."
+              "readonly": true,
+              "default": "new HostAriaController(this, () => this.base)"
+            },
+            {
+              "kind": "field",
+              "name": "#active",
+              "privacy": "private",
+              "type": {
+                "text": "HmiTreeItem | undefined"
+              },
+              "description": "The node that last had focus, while the focus is in the tree."
+            },
+            {
+              "kind": "field",
+              "name": "#focusWithin",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "The focus is in the tree, or was on a node that went."
+            },
+            {
+              "kind": "field",
+              "name": "#syncQueued",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "#synced",
+              "privacy": "private",
+              "type": {
+                "text": "Promise<void> | undefined"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#warned",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "#order",
+              "privacy": "private",
+              "type": {
+                "text": "HmiTreeItem[]"
+              },
+              "default": "[]",
+              "description": "The nodes that showed at the last sync, to find a removed node's neighbour."
+            },
+            {
+              "kind": "field",
+              "name": "#typed",
+              "privacy": "private",
+              "type": {
+                "text": "string"
+              },
+              "default": "''"
+            },
+            {
+              "kind": "field",
+              "name": "#typedAt",
+              "privacy": "private",
+              "type": {
+                "text": "number"
+              },
+              "default": "0"
             },
             {
               "kind": "method",
@@ -39809,17 +40207,168 @@
               "privacy": "private",
               "return": {
                 "type": {
-                  "text": "HTMLElement[]"
+                  "text": "HmiTreeItem[]"
                 }
               }
             },
             {
               "kind": "method",
-              "name": "#itemOf",
+              "name": "#parentOf",
               "privacy": "private",
               "return": {
                 "type": {
-                  "text": "HTMLElement | undefined"
+                  "text": "HmiTreeItem | null"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "item",
+                  "type": {
+                    "text": "HmiTreeItem"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#depth",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "number"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "item",
+                  "type": {
+                    "text": "HmiTreeItem"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#shown",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "item",
+                  "type": {
+                    "text": "HmiTreeItem"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#reachable",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "HmiTreeItem[]"
+                }
+              },
+              "description": "The nodes that show and can take the focus, in order."
+            },
+            {
+              "kind": "method",
+              "name": "#nearestShown",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "HmiTreeItem | undefined"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "item",
+                  "type": {
+                    "text": "HmiTreeItem"
+                  }
+                }
+              ],
+              "description": "The node itself, or the nearest node above it that shows and is enabled."
+            },
+            {
+              "kind": "method",
+              "name": "#sync",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#neighbour",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "HmiTreeItem | undefined"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "removed",
+                  "type": {
+                    "text": "HmiTreeItem"
+                  }
+                },
+                {
+                  "name": "reachable",
+                  "type": {
+                    "text": "HmiTreeItem[]"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "field",
+              "name": "#onSlotChange",
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "#onFocusIn",
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "#onFocusOut",
+              "privacy": "private"
+            },
+            {
+              "kind": "method",
+              "name": "#contains",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "node",
+                  "type": {
+                    "text": "Node"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#rowEvent",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "HmiTreeItem | undefined"
                 }
               },
               "parameters": [
@@ -39829,8 +40378,7 @@
                     "text": "Event"
                   }
                 }
-              ],
-              "description": "The tree item an event came from: the innermost one on its path."
+              ]
             },
             {
               "kind": "method",
@@ -39843,9 +40391,9 @@
               },
               "parameters": [
                 {
-                  "name": "value",
+                  "name": "item",
                   "type": {
-                    "text": "string"
+                    "text": "HmiTreeItem"
                   }
                 }
               ]
@@ -39861,9 +40409,9 @@
               },
               "parameters": [
                 {
-                  "name": "value",
+                  "name": "item",
                   "type": {
-                    "text": "string"
+                    "text": "HmiTreeItem"
                   }
                 }
               ]
@@ -39879,83 +40427,26 @@
               },
               "parameters": [
                 {
-                  "name": "value",
+                  "name": "item",
                   "type": {
-                    "text": "string | undefined"
+                    "text": "HmiTreeItem | undefined"
                   }
                 }
               ]
             },
             {
-              "kind": "method",
-              "name": "#step",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "string | undefined"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "flat",
-                  "type": {
-                    "text": "FlatNode[]"
-                  }
-                },
-                {
-                  "name": "from",
-                  "type": {
-                    "text": "number"
-                  }
-                },
-                {
-                  "name": "dir",
-                  "type": {
-                    "text": "1 | -1"
-                  }
-                }
-              ],
-              "description": "The next enabled node from `from` in direction `dir`, in visible order."
-            },
-            {
-              "kind": "method",
+              "kind": "field",
               "name": "#onClick",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "event",
-                  "type": {
-                    "text": "MouseEvent"
-                  }
-                }
-              ]
+              "privacy": "private"
             },
             {
-              "kind": "method",
-              "name": "#onFocusIn",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "event",
-                  "type": {
-                    "text": "FocusEvent"
-                  }
-                }
-              ]
-            },
-            {
-              "kind": "method",
+              "kind": "field",
               "name": "#onKeydown",
+              "privacy": "private"
+            },
+            {
+              "kind": "method",
+              "name": "#typeahead",
               "privacy": "private",
               "return": {
                 "type": {
@@ -39964,48 +40455,34 @@
               },
               "parameters": [
                 {
-                  "name": "event",
+                  "name": "char",
                   "type": {
-                    "text": "KeyboardEvent"
-                  }
-                }
-              ]
-            },
-            {
-              "kind": "method",
-              "name": "#renderLevel",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "TemplateResult[]"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "nodes",
-                  "type": {
-                    "text": "readonly TreeNode[]"
+                    "text": "string"
                   }
                 },
                 {
-                  "name": "depth",
+                  "name": "reachable",
+                  "type": {
+                    "text": "HmiTreeItem[]"
+                  }
+                },
+                {
+                  "name": "index",
                   "type": {
                     "text": "number"
                   }
-                },
-                {
-                  "name": "expanded",
-                  "type": {
-                    "text": "ReadonlySet<string>"
-                  }
-                },
-                {
-                  "name": "tabbable",
-                  "type": {
-                    "text": "string | undefined"
-                  }
                 }
               ]
+            },
+            {
+              "kind": "method",
+              "name": "getUpdateComplete",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "Promise<boolean>"
+                }
+              }
             }
           ],
           "events": [
@@ -40013,14 +40490,14 @@
               "type": {
                 "text": "CustomEvent<TreeSelectDetail>"
               },
-              "description": "The user selected a different node, and `selected` already holds it. Not fired for the node already selected. Cancelable: `preventDefault()` puts the old `selected` back.",
+              "description": "The user selected a different node without `href`, and `selected` already holds it. Cancelable: `preventDefault()` puts the old `selected` back. `detail` is `{ value }`.",
               "name": "hmi-select"
             },
             {
               "type": {
                 "text": "CustomEvent<TreeExpandedChangeDetail>"
               },
-              "description": "A node was expanded or collapsed, and `expanded` already holds the result. Cancelable: `preventDefault()` puts the old `expanded` back.",
+              "description": "The user opened or closed a node, and its `expanded` already says so. Cancelable: `preventDefault()` puts it back. `detail` is `{ value, expanded }`.",
               "name": "hmi-expanded-change"
             }
           ],
@@ -40030,16 +40507,17 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "The `value` of the selected node.",
+              "description": "The `value` of the selected node. Selecting a node sets it; for links, the page sets it from its route.",
+              "default": "undefined",
               "fieldName": "selected"
             },
             {
               "name": "label",
               "type": {
-                "text": "string"
+                "text": "string | undefined"
               },
-              "default": "'Tree'",
-              "description": "The name of the tree.",
+              "description": "The name of the tree. The host's `aria-label` or `aria-labelledby` name it too.",
+              "default": "undefined",
               "fieldName": "label"
             }
           ],
@@ -40052,6 +40530,14 @@
         }
       ],
       "exports": [
+        {
+          "kind": "js",
+          "name": "TreeNavDetail",
+          "declaration": {
+            "name": "TreeNavDetail",
+            "module": "../tree-item/tree-item.js"
+          }
+        },
         {
           "kind": "js",
           "name": "HmiTree",

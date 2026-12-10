@@ -659,6 +659,10 @@
             "types": "./dist/elements/tree/tree.react.d.ts",
             "import": "./dist/react/tree.js"
         },
+        "./react/tree-item": {
+            "types": "./dist/elements/tree-item/tree-item.react.d.ts",
+            "import": "./dist/react/tree-item.js"
+        },
         "./react/value-scale-selector": {
             "types": "./dist/elements/value-scale-selector/value-scale-selector.react.d.ts",
             "import": "./dist/react/value-scale-selector.js"
@@ -1163,6 +1167,10 @@
         "./wc/tree": {
             "types": "./dist/elements/tree/tree.d.ts",
             "import": "./dist/wc/tree.js"
+        },
+        "./wc/tree-item": {
+            "types": "./dist/elements/tree-item/tree-item.d.ts",
+            "import": "./dist/wc/tree-item.js"
         },
         "./wc/value-scale-selector": {
             "types": "./dist/elements/value-scale-selector/value-scale-selector.d.ts",

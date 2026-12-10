@@ -184,7 +184,6 @@ chart-tooltip `items[].label/value`, legend `items[].label`, list
 `items[].title/subtitle/right`, menu items, radio-group
 `options[].label`, segmented-control `options[].label/icon`, select
 `options[].label/icon`, table `columns[].label`,
-tree `nodes[].label/icon`,
 command-palette `commands[].icon/shortcut`.
 
 Accordion is the exception: its sections are `hmi-accordion-item` children,
@@ -211,7 +210,16 @@ So are tabs: the tabs are `hmi-tab` children, each with its own `value`,
 the `panel` slot, since a tab's label is the page's own markup, a plain HTML
 or server-rendered page then declares its tabs and panels without script, and
 the tabs can link each tab to its panel. `options` with its `label-<value>`,
-`icon-<value>`, `badge-<value>` and `end-<value>` slots is gone.
+`icon-<value>`, `badge-<value>` and `end-<value>` slots is gone. So is tree:
+its nodes are `hmi-tree-item` children, nested to any depth, each with its own
+`value`, `label` (or a `label` slot), `href`, `badge`, `expanded`, `disabled`
+and `has-children`, and `icon` and `end` slots, since a node's label is the
+page's own markup, a plain HTML or server-rendered page then declares the
+whole tree without script, a node inserted before the focused one no longer
+moves the focus, and a branch can get its children when it opens. `nodes` and
+`expanded` with their `label-<value>`, `icon-<value>`, `badge-<value>` and
+`end-<value>` slots are gone; the label is an attribute or a slot, not the
+default slot, which holds the child nodes.
 
 Rule (R6): the field becomes `string`; icons become a string key into the
 library icon map; each rendered item exposes a slot keyed by the item's
@@ -318,7 +326,7 @@ Wrapper prop = `on` + PascalCase of the event minus `hmi-`.
 | confirm-dialog | `onCancel()` / `onConfirm()` | `hmi-cancel` (cancelable) / `hmi-confirm` | `{}` |
 | banner | `onDismiss()` | `hmi-dismiss` (cancelable) | `{}` |
 | toast | none in v5 (new) | `hmi-dismiss` (cancelable; the close button only, not the timer or `toast.dismiss()`) | `{ id: number }` |
-| tree | `onSelect(T)` / `onExpandedChange(T[])` | `hmi-select` / `hmi-expanded-change` (both cancelable) | `{ value: T }` / `{ expanded: T[] }` |
+| tree | `onSelect(T)` / `onExpandedChange(T[])` | `hmi-select` / `hmi-expanded-change` (both cancelable), `hmi-nav` from a node with `href` | `{ value: T }` / `{ value: T, expanded: boolean }` / `{ value, href }` |
 | command-palette | search text (internal in v5) | `hmi-input` (per keystroke) | `{ value: string }` |
 | navbar, sidebar | `onNav(T)` | `hmi-nav` (cancelable) | `{ value: T, href: string \| undefined }` |
 | breadcrumbs | `items[].onClick()` | `hmi-nav` from each `hmi-breadcrumb-item` (cancelable), a link's or, without `href`, a button's | `{ value: string, href: string \| undefined }` |

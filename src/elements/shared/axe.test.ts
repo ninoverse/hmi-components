@@ -872,6 +872,26 @@ const cases: ReadonlyArray<{
             ><hmi-timeline-item heading="Awaiting review"></hmi-timeline-item
         ></hmi-timeline>`,
     },
+    {
+        name: 'hmi-tree with nested, disabled, loading and badged nodes, an icon and a rich label; a tree of links; and one named by the host',
+        template: html`<hmi-tree label="Files" selected="main"
+                ><hmi-tree-item value="src" label="src" expanded badge="2"
+                    ><svg slot="icon" viewBox="0 0 1 1" aria-hidden="true"></svg
+                    ><hmi-tree-item value="main" label="main.ts" badge="M" badge-variant="warning"></hmi-tree-item
+                    ><hmi-tree-item value="old" label="old.ts" disabled></hmi-tree-item
+                    ><hmi-tree-item value="lib" label="lib"
+                        ><hmi-tree-item value="deep" label="deep.ts"></hmi-tree-item></hmi-tree-item
+                ></hmi-tree-item
+                ><hmi-tree-item value="remote" label="remote" has-children loading></hmi-tree-item
+                ><hmi-tree-item value="readme"><b slot="label">README</b></hmi-tree-item></hmi-tree
+            ><hmi-tree label="Docs" selected="intro"
+                ><hmi-tree-item value="guide" label="Guide" href="#guide" expanded
+                    ><hmi-tree-item value="intro" label="Introduction" href="#intro"></hmi-tree-item
+                ></hmi-tree-item></hmi-tree
+            ><hmi-tree aria-label="Outline"
+                ><hmi-tree-item label="One"></hmi-tree-item></hmi-tree
+            >`,
+    },
 ];
 
 afterEach(() => {

@@ -389,9 +389,10 @@ export {
 export {
     Tree,
     type TreeExpandedChangeDetail,
-    type TreeNode,
+    type TreeNavDetail,
     type TreeSelectDetail,
 } from '../elements/tree/tree.react.js';
+export { TreeItem } from '../elements/tree-item/tree-item.react.js';
 export {
     ValueScaleSelector,
     type ValueScaleSelectorChangeDetail,

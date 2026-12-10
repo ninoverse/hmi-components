@@ -699,6 +699,14 @@ export default defineConfig({
                     dirname,
                     'src/elements/tree/tree.react.ts',
                 ),
+                'wc/tree-item': resolve(
+                    dirname,
+                    'src/elements/tree-item/tree-item.ts',
+                ),
+                'react/tree-item': resolve(
+                    dirname,
+                    'src/elements/tree-item/tree-item.react.ts',
+                ),
                 'wc/value-scale-selector': resolve(
                     dirname,
                     'src/elements/value-scale-selector/value-scale-selector.ts',
