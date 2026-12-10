@@ -6,25 +6,15 @@
     align-items: start;
 }
 
-/* Four tabs are wider than a phone: the row scrolls instead. */
-.set-card hmi-tabs {
-    max-width: 100%;
-}
-
+/* The form's own rhythm between the tabs and each section. */
 .set-card hmi-tabs::part(base) {
-    min-width: 0;
-    overflow-x: auto;
+    gap: calc(var(--hmi-base) * 3);
 }
 
-.set-card section {
+.set-section {
     display: flex;
     flex-direction: column;
     gap: calc(var(--hmi-base) * 3);
-    padding-top: calc(var(--hmi-base) * 3);
-}
-
-.set-card section[hidden] {
-    display: none;
 }
 
 .set-profile {

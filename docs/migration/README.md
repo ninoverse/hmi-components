@@ -250,8 +250,8 @@ An element is done only when it has been exercised in each host below.
 | Plain HTML | `<script src="…/dist/hmi-elements.iife.js">` + `base.css` + `themes/*` (`examples/elements.html`; `examples/web-components.html` is the r2wc page — never both bundles on one page) | attributes, slots, `addEventListener('hmi-change', e => e.detail)`, theme switching by attribute |
 | React 19 | `import { Badge } from '@ninoverse/hmi-components/react/badge'` | props set as properties, `onChange` receives `CustomEvent` (`e.detail.value`), children and `slot="…"` project, SSR via `@lit-labs/ssr-react` / `@lit-labs/nextjs` |
 | Dioxus web / desktop | IIFE in the HTML shell; `rsx! { hmi-badge { "variant": "success", "Live" } }` | attributes from strings, boolean presence (omit the attribute or set the property in `onmounted`), slotted children, events via `web_sys::EventTarget::add_event_listener_with_callback` |
-| Angular | `CUSTOM_ELEMENTS_SCHEMA`; `<hmi-tabs [options]="tabs" (hmi-change)="onTab($event.detail.value)">` | property binding of arrays, event typing from `custom-elements.json`, Angular SSR renders the tag and the element upgrades on the client |
-| Vue | `compilerOptions.isCustomElement = tag => tag.startsWith('hmi-')`; `<hmi-tabs :options="tabs" @hmi-change="onTab">` | Vue sets properties when they exist on the element; kebab event names bind directly |
+| Angular | `CUSTOM_ELEMENTS_SCHEMA`; `<hmi-select [options]="options" (hmi-change)="onPick($event.detail.value)">` | property binding of arrays, event typing from `custom-elements.json`, Angular SSR renders the tag and the element upgrades on the client |
+| Vue | `compilerOptions.isCustomElement = tag => tag.startsWith('hmi-')`; `<hmi-select :options="options" @hmi-change="onPick">` | Vue sets properties when they exist on the element; kebab event names bind directly |
 
 ## 9. Server-side rendering
 

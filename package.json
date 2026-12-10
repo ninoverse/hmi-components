@@ -615,6 +615,14 @@
             "types": "./dist/elements/switch/switch.react.d.ts",
             "import": "./dist/react/switch.js"
         },
+        "./react/tab": {
+            "types": "./dist/elements/tab/tab.react.d.ts",
+            "import": "./dist/react/tab.js"
+        },
+        "./react/tab-panel": {
+            "types": "./dist/elements/tab-panel/tab-panel.react.d.ts",
+            "import": "./dist/react/tab-panel.js"
+        },
         "./react/table": {
             "types": "./dist/elements/table/table.react.d.ts",
             "import": "./dist/react/table.js"
@@ -1107,6 +1115,14 @@
         "./wc/switch": {
             "types": "./dist/elements/switch/switch.d.ts",
             "import": "./dist/wc/switch.js"
+        },
+        "./wc/tab": {
+            "types": "./dist/elements/tab/tab.d.ts",
+            "import": "./dist/wc/tab.js"
+        },
+        "./wc/tab-panel": {
+            "types": "./dist/elements/tab-panel/tab-panel.d.ts",
+            "import": "./dist/wc/tab-panel.js"
         },
         "./wc/table": {
             "types": "./dist/elements/table/table.d.ts",

@@ -183,7 +183,7 @@ Applies to:
 chart-tooltip `items[].label/value`, legend `items[].label`, list
 `items[].title/subtitle/right`, menu items, radio-group
 `options[].label`, segmented-control `options[].label/icon`, select
-`options[].label/icon`, table `columns[].label`, tabs `options[].label/icon`,
+`options[].label/icon`, table `columns[].label`,
 tree `nodes[].label/icon`,
 command-palette `commands[].icon/shortcut`.
 
@@ -206,6 +206,12 @@ its steps are `hmi-stepper-item` children, each with its own `value`, `href`
 and `description` slot, since a step's title is the page's own markup, a plain
 HTML or server-rendered wizard then declares its steps without script, and
 `steps[].label/description` with their `label-<value>` slots are gone.
+So are tabs: the tabs are `hmi-tab` children, each with its own `value`,
+`href`, `badge` and `icon` slot, and their panels `hmi-tab-panel` children in
+the `panel` slot, since a tab's label is the page's own markup, a plain HTML
+or server-rendered page then declares its tabs and panels without script, and
+the tabs can link each tab to its panel. `options` with its `label-<value>`,
+`icon-<value>`, `badge-<value>` and `end-<value>` slots is gone.
 
 Rule (R6): the field becomes `string`; icons become a string key into the
 library icon map; each rendered item exposes a slot keyed by the item's
@@ -215,23 +221,23 @@ library icon map; each rendered item exposes a slot keyed by the item's
 // element
 ${this.options.map(
     (option) => html`
-        <button part="item" role="tab" data-value=${option.value}>
+        <label part="segment" data-value=${option.value}>
             <slot name=${`label-${option.value}`}>${option.label}</slot>
-        </button>
+        </label>
     `,
 )}
 ```
 
 ```html
-<hmi-tabs options='[{"value":"overview","label":"Overview"},{"value":"alerts","label":"Alerts"}]'>
-    <span slot="label-alerts"><svg>…</svg> Alerts <hmi-badge>3</hmi-badge></span>
-</hmi-tabs>
+<hmi-segmented-control options='[{"value":"day","label":"Day"},{"value":"week","label":"Week"}]'>
+    <span slot="label-week"><svg>…</svg> Week <hmi-badge>3</hmi-badge></span>
+</hmi-segmented-control>
 ```
 
 ```rust
 // Dioxus
-hmi-tabs { "options": OPTIONS_JSON,
-    span { slot: "label-alerts", hmi-badge { "3" } " Alerts" }
+hmi-segmented-control { "options": OPTIONS_JSON,
+    span { slot: "label-week", hmi-badge { "3" } " Week" }
 }
 ```
 

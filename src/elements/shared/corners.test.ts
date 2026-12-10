@@ -299,28 +299,28 @@ const cases: ReadonlyArray<{
     },
     {
         name: 'hmi-tabs',
-        template: html`<hmi-tabs
-            value="a"
-            .options=${TWO}
-        ></hmi-tabs>`,
-        node: (el) => el.shadowRoot?.querySelector('.tabs'),
+        template: html`<hmi-tabs value="a"
+            ><hmi-tab value="a">A</hmi-tab
+            ><hmi-tab value="b">B</hmi-tab></hmi-tabs
+        >`,
+        node: (el) => el.shadowRoot?.querySelector('.list'),
         ltr: LEAF,
     },
     {
         name: "hmi-tabs' indicator on the first tab",
-        template: html`<hmi-tabs
-            value="a"
-            .options=${TWO}
-        ></hmi-tabs>`,
+        template: html`<hmi-tabs value="a"
+            ><hmi-tab value="a">A</hmi-tab
+            ><hmi-tab value="b">B</hmi-tab></hmi-tabs
+        >`,
         node: (el) => el.shadowRoot?.querySelector('.indicator'),
         ltr: ['10px', '3px', '3px', '13px'],
     },
     {
         name: "hmi-tabs' indicator on the last tab",
-        template: html`<hmi-tabs
-            value="b"
-            .options=${TWO}
-        ></hmi-tabs>`,
+        template: html`<hmi-tabs value="b"
+            ><hmi-tab value="a">A</hmi-tab
+            ><hmi-tab value="b">B</hmi-tab></hmi-tabs
+        >`,
         node: (el) => el.shadowRoot?.querySelector('.indicator'),
         ltr: ['3px', '11px', '12px', '3px'],
     },

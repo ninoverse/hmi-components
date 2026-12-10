@@ -48,14 +48,10 @@
     gap: calc(var(--hmi-base) * 1.5);
 }
 
-/* Three tabs fit a phone, but the row may still be wider than the card. */
+/* Three tabs fit a phone, but the row may still be wider than the card:
+   the tabs then scroll. */
 .inbox-toolbar hmi-tabs {
     max-width: 100%;
-}
-
-.inbox-toolbar hmi-tabs::part(base) {
-    min-width: 0;
-    overflow-x: auto;
 }
 
 .inbox-main hmi-search-input,
