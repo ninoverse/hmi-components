@@ -199,6 +199,46 @@ export const styles = css`
         border-inline-start-width: calc(var(--_base) * 0.125);
     }
 
+    /* The stepper's variants. halo and ring draw outside the circle, with
+       box-shadow, so the layout never moves; ring's gap is a transparent
+       border, which shows whatever is under the step, a card included. */
+    [data-variant='halo'][data-status='active'] .indicator {
+        box-shadow: 0 0 0 calc(var(--_base) * 0.5)
+            color-mix(
+                in srgb,
+                var(--on-panel-fill, var(--primary)) 24%,
+                transparent
+            );
+    }
+
+    [data-variant='ring'][data-status='active'] .indicator {
+        border: calc(var(--_base) * 0.25) solid transparent;
+        background-clip: padding-box;
+        box-shadow: 0 0 0 calc(var(--_base) * 0.25)
+            var(--on-panel-fill, var(--primary));
+    }
+
+    [data-variant='done-filled'][data-status='completed'] .indicator {
+        background: var(--on-panel-fill, var(--primary));
+        border-color: var(--on-panel-fill, var(--primary));
+        color: var(--on-panel-on-fill, var(--on-primary));
+    }
+
+    [data-variant='done-filled'][data-status='active'] .indicator {
+        background: transparent;
+        border-width: calc(var(--_base) * 0.25);
+        color: var(--on-panel-fill, var(--primary));
+    }
+
+    [data-variant='plain'] .indicator {
+        background: transparent;
+        border-color: transparent;
+    }
+
+    [data-variant='plain'][data-status='active'] .indicator {
+        color: var(--on-panel-fill, var(--primary));
+    }
+
     @media (forced-colors: active) {
         .connector {
             border-color: CanvasText;
@@ -217,6 +257,33 @@ export const styles = css`
 
         [data-status='completed'] .indicator {
             border-color: CanvasText;
+            color: CanvasText;
+        }
+
+        [data-variant='halo'][data-status='active'] .indicator,
+        [data-variant='ring'][data-status='active'] .indicator {
+            box-shadow: none;
+            border-color: Highlight;
+            background-clip: border-box;
+        }
+
+        [data-variant='done-filled'][data-status='completed'] .indicator {
+            forced-color-adjust: none;
+            background: CanvasText;
+            border-color: CanvasText;
+            color: Canvas;
+        }
+
+        [data-variant='done-filled'][data-status='active'] .indicator,
+        [data-variant='plain'][data-status='active'] .indicator {
+            background: Canvas;
+            color: Highlight;
+        }
+
+        [data-variant='plain'] .indicator {
+            forced-color-adjust: none;
+            background: Canvas;
+            border-color: Canvas;
             color: CanvasText;
         }
     }

@@ -11,6 +11,7 @@ export type {
     StepperItemNavDetail,
     StepperItemStatus,
     StepperOrientation,
+    StepperVariant,
 } from './stepper.js';
 
 /**
@@ -25,8 +26,9 @@ export type {
  * `onNav` receives the `hmi-nav` of a step with `href`, `{ value, href }`:
  * cancel it to route yourself, and set `current` from the route. `reached` is
  * the furthest step reached, `complete` marks every step done, `readonly`
- * stops any step from being chosen, `spacing` is a CSS length string, and
- * `label` replaces `aria-label`.
+ * stops any step from being chosen, `variant` sets how the indicators mark
+ * the steps, `spacing` is a CSS length string, and `label` replaces
+ * `aria-label`.
  *
  * @example
  * <Stepper current={step} onChange={(e) => setStep(e.detail.value)}>

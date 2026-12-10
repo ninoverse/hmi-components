@@ -723,3 +723,120 @@ describe('hmi-stepper in a card', () => {
         ).toBe(outline);
     });
 });
+
+describe('hmi-stepper variants', () => {
+    const resolve = (token: string) => {
+        const probe = document.createElement('span');
+        probe.style.color = `var(${token})`;
+        document.body.append(probe);
+        const color = getComputedStyle(probe).color;
+        probe.remove();
+        return color;
+    };
+    const indicators = async (variant: string) => {
+        const el = await fixture(
+            html`<hmi-stepper current="address" variant=${variant}
+                >${steps}</hmi-stepper
+            >`,
+        );
+        const [cart, address, pay] = items(el) as HmiStepperItem[];
+        return {
+            el,
+            completed: getComputedStyle(
+                part(cart as HmiStepperItem, 'indicator'),
+            ),
+            active: getComputedStyle(
+                part(address as HmiStepperItem, 'indicator'),
+            ),
+            upcoming: getComputedStyle(
+                part(pay as HmiStepperItem, 'indicator'),
+            ),
+        };
+    };
+    const transparent = 'rgba(0, 0, 0, 0)';
+
+    it('defaults to filled, reflected: the active step a solid circle, nothing around it', async () => {
+        const el = await fixture(
+            html`<hmi-stepper current="address">${steps}</hmi-stepper>`,
+        );
+        expect(el.variant).toBe('filled');
+        expect(el.getAttribute('variant')).toBe('filled');
+        const active = getComputedStyle(
+            part(items(el)[1] as HmiStepperItem, 'indicator'),
+        );
+        expect(active.backgroundColor).toBe(resolve('--primary'));
+        expect(active.boxShadow).toBe('none');
+    });
+
+    it('draws a soft ring round the active step with halo', async () => {
+        const { active, completed } = await indicators('halo');
+        expect(active.backgroundColor).toBe(resolve('--primary'));
+        expect(active.boxShadow).toMatch(/0px 0px 0px 4px$/);
+        expect(completed.boxShadow).toBe('none');
+    });
+
+    it('fills the completed steps and outlines the active one with done-filled', async () => {
+        const { active, completed } = await indicators('done-filled');
+        expect(completed.backgroundColor).toBe(resolve('--primary'));
+        expect(completed.color).toBe(resolve('--on-primary'));
+        expect(active.backgroundColor).toBe(transparent);
+        expect(active.borderTopColor).toBe(resolve('--primary'));
+        expect(active.borderTopWidth).toBe('2px');
+        expect(active.color).toBe(resolve('--primary'));
+    });
+
+    it('rings the active circle with a see-through gap with ring', async () => {
+        const { active } = await indicators('ring');
+        expect(active.backgroundColor).toBe(resolve('--primary'));
+        expect(active.backgroundClip).toBe('padding-box');
+        expect(active.borderTopColor).toBe(transparent);
+        expect(active.boxShadow).toBe(
+            `${resolve('--primary')} 0px 0px 0px 2px`,
+        );
+    });
+
+    it('draws no circle with plain, the active number in the fill colour', async () => {
+        const { active, completed, upcoming } = await indicators('plain');
+        for (const style of [active, completed, upcoming]) {
+            expect(style.backgroundColor).toBe(transparent);
+            expect(style.borderTopColor).toBe(transparent);
+        }
+        expect(active.color).toBe(resolve('--primary'));
+    });
+
+    it('treats an unknown variant as filled, and restyles when the variant changes', async () => {
+        const { el, active } = await indicators('bogus');
+        expect(active.backgroundColor).toBe(resolve('--primary'));
+        el.variant = 'plain';
+        await el.updateComplete;
+        const indicator = part(items(el)[1] as HmiStepperItem, 'indicator');
+        await Promise.all(indicator.getAnimations().map((a) => a.finished));
+        expect(getComputedStyle(indicator).backgroundColor).toBe(transparent);
+    });
+
+    it('keeps every variant readable under forced colours', async () => {
+        const el = await fixture(
+            html`<hmi-stepper current="address">${steps}</hmi-stepper>`,
+        );
+        const item = items(el)[0] as HmiStepperItem;
+        const forced = (item.shadowRoot?.adoptedStyleSheets ?? [])
+            .flatMap((sheet) => Array.from(sheet.cssRules))
+            .filter(
+                (r): r is CSSMediaRule =>
+                    r instanceof CSSMediaRule &&
+                    r.conditionText.includes('forced-colors'),
+            )
+            .flatMap((r) => Array.from(r.cssRules) as CSSStyleRule[]);
+        const rule = (selector: string) =>
+            forced.find((r) => r.selectorText.includes(selector))?.style;
+        expect(rule('[data-variant="halo"]')?.boxShadow).toBe('none');
+        expect(rule('[data-variant="ring"]')?.boxShadow).toBe('none');
+        expect(
+            rule('[data-variant="done-filled"][data-status="completed"]')
+                ?.backgroundColor,
+        ).toBe('canvastext');
+        expect(
+            rule('[data-variant="plain"][data-status="active"]')?.color,
+        ).toBe('highlight');
+    });
+});

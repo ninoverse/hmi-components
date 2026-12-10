@@ -4,13 +4,25 @@ import { styleMap } from 'lit/directives/style-map.js';
 import '../stepper-item/stepper-item.js';
 import { baseStyles } from '../shared/base.styles.js';
 import { emit } from '../shared/events.js';
-import type { HmiStepperItem } from '../stepper-item/stepper-item.js';
+import type {
+    HmiStepperItem,
+    StepperVariant,
+} from '../stepper-item/stepper-item.js';
 import { styles } from './stepper.styles.js';
 
 export type {
     StepperItemNavDetail,
     StepperItemStatus,
+    StepperVariant,
 } from '../stepper-item/stepper-item.js';
+
+const VARIANTS: readonly StepperVariant[] = [
+    'filled',
+    'halo',
+    'done-filled',
+    'ring',
+    'plain',
+];
 
 export type StepperOrientation = 'horizontal' | 'vertical';
 
@@ -40,6 +52,11 @@ const isItem = (node: unknown): node is HmiStepperItem =>
  * keep the step that was active. A step with `href` is a link instead: it fires
  * `hmi-nav`, and the page sets `current` from the route. `readonly` makes every
  * step text, for a wizard that cannot go back.
+ *
+ * `variant` sets how the indicators mark the steps: the active step a solid
+ * circle (`filled`, the default), the same with a soft ring (`halo`), the
+ * completed steps solid and the active one outlined (`done-filled`), the
+ * active circle inside a thin ring (`ring`), or no circles (`plain`).
  *
  * A horizontal stepper folds to the vertical layout when a step's title is
  * wider than its column, measured on its own width, so it fits any column.
@@ -77,6 +94,9 @@ export class HmiStepper extends LitElement {
 
     /** The space between steps in the vertical layout, as a CSS length such as `3rem`. Sets `--stepper-item-gap`. @default undefined */
     @property() accessor spacing: string | undefined;
+
+    /** How the indicators mark the steps: `filled`, `halo`, `done-filled`, `ring` or `plain`, as `StepperVariant` describes. An unknown value is `filled`. @default 'filled' */
+    @property({ reflect: true }) accessor variant: StepperVariant = 'filled';
 
     /** Make every step text, so the user cannot go back. @default false */
     @property({ type: Boolean, reflect: true }) accessor readonly = false;
@@ -122,8 +142,8 @@ export class HmiStepper extends LitElement {
         return Array.from(this.children).filter(isItem);
     }
 
-    /* Hands each step its number, status, whether it can be chosen, its line
-       and its status in words. */
+    /* Hands each step its number, status, whether it can be chosen, its line,
+       its status in words and the variant. */
     #sync = (): void => {
         const items = this.#items();
         const keys = items.map((item) => item.key);
@@ -136,7 +156,11 @@ export class HmiStepper extends LitElement {
             this.reached = this.current;
         }
         const last = items.length - 1;
+        const variant = VARIANTS.includes(this.variant)
+            ? this.variant
+            : 'filled';
         items.forEach((item, i) => {
+            item.variant = variant;
             const status = this.complete
                 ? 'completed'
                 : i === current
@@ -228,6 +252,7 @@ export class HmiStepper extends LitElement {
             changed.has('reached') ||
             changed.has('complete') ||
             changed.has('readonly') ||
+            changed.has('variant') ||
             changed.has('completedLabel') ||
             changed.has('upcomingLabel')
         )

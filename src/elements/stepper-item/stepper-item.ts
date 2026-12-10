@@ -9,6 +9,19 @@ import { styles } from './stepper-item.styles.js';
 /** A step's place in the stepper's progress. */
 export type StepperItemStatus = 'completed' | 'active' | 'upcoming';
 
+/**
+ * How a stepper's indicators mark the steps: `filled`, the active step a
+ * solid circle; `halo`, that circle with a soft ring; `done-filled`, the
+ * completed steps solid and the active one outlined; `ring`, the active
+ * circle inside a thin ring; `plain`, the numbers and checks with no circle.
+ */
+export type StepperVariant =
+    | 'filled'
+    | 'halo'
+    | 'done-filled'
+    | 'ring'
+    | 'plain';
+
 /** Detail of `hmi-nav`, fired by a step that links. */
 export interface StepperItemNavDetail {
     /** The step's `value`, or its text. */
@@ -93,6 +106,9 @@ export class HmiStepperItem extends LitElement {
 
     /** The line to the next step is filled; unset, there is none. The stepper sets it. @internal */
     @property({ attribute: false }) accessor line: 'filled' | 'empty' | '' = '';
+
+    /** How the indicator marks the steps: the stepper's `variant`. The stepper sets it. @internal */
+    @property({ attribute: false }) accessor variant: StepperVariant = 'filled';
 
     /** The status in words, read after the title. The stepper sets it. @internal */
     @property({ attribute: false }) accessor statusLabel = '';
@@ -228,7 +244,12 @@ export class HmiStepperItem extends LitElement {
     /* The description sits outside the link or button, which the title alone
        names, and describes it. */
     override render() {
-        return html`<div part="base" class="base" data-status=${this.status}>
+        return html`<div
+            part="base"
+            class="base"
+            data-status=${this.status}
+            data-variant=${this.variant}
+        >
             ${this.#renderControl()}<span
                 part="description"
                 class="description"

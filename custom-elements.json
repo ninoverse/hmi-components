@@ -34907,7 +34907,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Step progress indicator: a named list of `hmi-stepper-item` steps, numbered\nin order and joined by lines. The step whose `value` is `current` is\nactive, the steps before it are completed, and the rest are upcoming.\n\nThe stepper remembers the furthest step reached, `reached`, which moves\nforward with `current`. The user can go back to any step up to it, and\nforward again to it: a completed step keeps its check while the user edits\nan earlier one. Set `reached` back to the current step when an edit means\nthe later steps must be done again. `complete` shows a finished wizard:\nevery step completed and none current, and no step to choose.\n\nThe element owns `current`: choosing a step sets it and fires the cancelable\n`hmi-change`. Cancel the event, or set `current` back from the listener, to\nkeep the step that was active. A step with `href` is a link instead: it fires\n`hmi-nav`, and the page sets `current` from the route. `readonly` makes every\nstep text, for a wizard that cannot go back.\n\nA horizontal stepper folds to the vertical layout when a step's title is\nwider than its column, measured on its own width, so it fits any column.\nRendered on the server, it is horizontal until its script runs.",
+          "description": "Step progress indicator: a named list of `hmi-stepper-item` steps, numbered\nin order and joined by lines. The step whose `value` is `current` is\nactive, the steps before it are completed, and the rest are upcoming.\n\nThe stepper remembers the furthest step reached, `reached`, which moves\nforward with `current`. The user can go back to any step up to it, and\nforward again to it: a completed step keeps its check while the user edits\nan earlier one. Set `reached` back to the current step when an edit means\nthe later steps must be done again. `complete` shows a finished wizard:\nevery step completed and none current, and no step to choose.\n\nThe element owns `current`: choosing a step sets it and fires the cancelable\n`hmi-change`. Cancel the event, or set `current` back from the listener, to\nkeep the step that was active. A step with `href` is a link instead: it fires\n`hmi-nav`, and the page sets `current` from the route. `readonly` makes every\nstep text, for a wizard that cannot go back.\n\n`variant` sets how the indicators mark the steps: the active step a solid\ncircle (`filled`, the default), the same with a soft ring (`halo`), the\ncompleted steps solid and the active one outlined (`done-filled`), the\nactive circle inside a thin ring (`ring`), or no circles (`plain`).\n\nA horizontal stepper folds to the vertical layout when a step's title is\nwider than its column, measured on its own width, so it fits any column.\nRendered on the server, it is horizontal until its script runs.",
           "name": "HmiStepper",
           "cssProperties": [
             {
@@ -34979,6 +34979,17 @@
               "description": "The space between steps in the vertical layout, as a CSS length such as `3rem`. Sets `--stepper-item-gap`.",
               "default": "undefined",
               "attribute": "spacing"
+            },
+            {
+              "kind": "field",
+              "name": "variant",
+              "type": {
+                "text": "StepperVariant"
+              },
+              "default": "'filled'",
+              "description": "How the indicators mark the steps: `filled`, `halo`, `done-filled`, `ring` or `plain`, as `StepperVariant` describes. An unknown value is `filled`.",
+              "attribute": "variant",
+              "reflects": true
             },
             {
               "kind": "field",
@@ -35207,6 +35218,15 @@
               "fieldName": "spacing"
             },
             {
+              "name": "variant",
+              "type": {
+                "text": "StepperVariant"
+              },
+              "default": "'filled'",
+              "description": "How the indicators mark the steps: `filled`, `halo`, `done-filled`, `ring` or `plain`, as `StepperVariant` describes. An unknown value is `filled`.",
+              "fieldName": "variant"
+            },
+            {
               "name": "readonly",
               "type": {
                 "text": "boolean"
@@ -35265,6 +35285,14 @@
           "name": "StepperItemStatus",
           "declaration": {
             "name": "StepperItemStatus",
+            "module": "../stepper-item/stepper-item.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "StepperVariant",
+          "declaration": {
+            "name": "StepperVariant",
             "module": "../stepper-item/stepper-item.js"
           }
         },

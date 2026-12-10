@@ -326,6 +326,7 @@ export {
     Stepper,
     type StepperChangeDetail,
     type StepperOrientation,
+    type StepperVariant,
 } from '../elements/stepper/stepper.react.js';
 export {
     StepperItem,

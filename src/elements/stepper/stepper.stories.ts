@@ -11,6 +11,7 @@ type Args = Pick<
     | 'reached'
     | 'complete'
     | 'orientation'
+    | 'variant'
     | 'spacing'
     | 'readonly'
     | 'label'
@@ -35,6 +36,7 @@ const meta = {
         reached: undefined,
         complete: false,
         orientation: 'horizontal',
+        variant: 'filled',
         spacing: undefined,
         readonly: false,
         label: 'Checkout progress',
@@ -49,6 +51,10 @@ const meta = {
             control: 'inline-radio',
             options: ['horizontal', 'vertical'],
         },
+        variant: {
+            control: 'inline-radio',
+            options: ['filled', 'halo', 'done-filled', 'ring', 'plain'],
+        },
         spacing: { control: 'text' },
         readonly: { control: 'boolean' },
         label: { control: 'text' },
@@ -62,6 +68,7 @@ const meta = {
             reached=${args.reached ?? ''}
             ?complete=${args.complete}
             orientation=${args.orientation}
+            variant=${args.variant}
             spacing=${args.spacing ?? ''}
             ?readonly=${args.readonly}
             label=${args.label}
@@ -99,6 +106,22 @@ export const Reached: Story = { args: { current: 'cart', reached: 'payment' } };
 export const Complete: Story = { args: { complete: true } };
 
 /** `readonly` makes every step text, for a wizard that cannot go back. */
+/** Each way the indicators can mark the steps, `current` at Payment. */
+export const Variants: Story = {
+    render: (args) =>
+        html`<div style="display: grid; gap: 32px">
+            ${(['filled', 'halo', 'done-filled', 'ring', 'plain'] as const).map(
+                (variant) =>
+                    html`<hmi-stepper
+                        current=${args.current ?? ''}
+                        variant=${variant}
+                        label=${`${variant} variant`}
+                        >${steps}</hmi-stepper
+                    >`,
+            )}
+        </div>`,
+};
+
 export const Readonly: Story = { args: { readonly: true } };
 
 /** Steps with `href` are links that fire `hmi-nav`; the page sets `current` from the route. */
