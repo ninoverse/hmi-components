@@ -26,6 +26,8 @@ import { PasswordInput } from '../../src/elements/password-input/password-input.
 import { RadioGroup } from '../../src/elements/radio-group/radio-group.react.js';
 import { Select } from '../../src/elements/select/select.react.js';
 import { Switch } from '../../src/elements/switch/switch.react.js';
+import { Tab } from '../../src/elements/tab/tab.react.js';
+import { TabPanel } from '../../src/elements/tab-panel/tab-panel.react.js';
 import { Tabs } from '../../src/elements/tabs/tabs.react.js';
 import { Text } from '../../src/elements/text/text.react.js';
 import { Textarea } from '../../src/elements/textarea/textarea.react.js';
@@ -94,8 +96,7 @@ const ACCENTS = ['#e87a5d', '#6b86b3', '#5c9a6a', '#d49a3f', '#8a6bb3'];
 type Errors = Partial<Record<string, string>>;
 
 /** A field's panel, so a submit can show the tab of the first invalid one. */
-const panelOf = (element: Element) =>
-    element.closest<HTMLElement>('[data-panel]')?.dataset.panel;
+const panelOf = (element: Element) => element.closest('hmi-tab-panel')?.value;
 
 function Settings() {
     const form = useRef<HTMLFormElement>(null);
@@ -218,230 +219,232 @@ function Settings() {
                     <Tabs
                         label="Settings sections"
                         variant="underline"
-                        options={SECTIONS}
                         value={section}
                         onChange={(event) => setSection(event.detail.value)}
-                    />
-
-                    <section
-                        data-panel="profile"
-                        hidden={section !== 'profile'}
-                        aria-label="Profile"
                     >
-                        <div className="set-profile">
-                            <Avatar name={name} size="xlarge" />
-                            <FileUpload
-                                name="photo"
-                                label="Profile photo"
-                                accept="image/*"
-                                hint="A square image of at least 256 px."
-                            />
-                        </div>
-                        <div className="set-fields">
-                            <Input
-                                name="name"
-                                label="Full name"
-                                defaultValue="Alessandra Rossi"
-                                autocomplete="name"
-                                required
-                                error={errors.name ?? ''}
-                                onInput={(event) =>
-                                    setName(event.detail.value || ' ')
-                                }
-                            />
-                            <Input
-                                name="email"
-                                type="email"
-                                label="Work email"
-                                defaultValue="a.rossi@example.com"
-                                autocomplete="email"
-                                required
-                                error={errors.email ?? ''}
-                            />
-                            <Select
-                                name="role"
-                                label="Role"
-                                options={ROLES}
-                                defaultValue="supervisor"
-                            />
-                            <Combobox
-                                name="site"
-                                label="Plant"
-                                options={SITES}
-                                defaultValue="tor"
-                                placeholder="Search the plants"
-                                required
-                                error={errors.site ?? ''}
-                            />
-                            <Textarea
-                                className="set-wide"
-                                name="bio"
-                                label="About you"
-                                rows={3}
-                                maxlength={280}
-                                counter
-                                hint="Shown to the other operators on your line."
-                            />
-                        </div>
-                    </section>
+                        {SECTIONS.map(({ value, label }) => (
+                            <Tab key={value} value={value}>
+                                {label}
+                            </Tab>
+                        ))}
 
-                    <section
-                        data-panel="preferences"
-                        hidden={section !== 'preferences'}
-                        aria-label="Preferences"
-                    >
-                        <div className="set-fields">
-                            <Select
-                                name="language"
-                                label="Language"
-                                options={LANGUAGES}
-                                defaultValue="en"
-                            />
-                            <DatePicker
-                                name="rotation"
-                                label="Shift rotation starts"
-                                defaultValue="2026-11-02"
-                                hint="Your first day shift of the next rotation."
-                            />
-                            <RadioGroup
-                                name="units"
-                                label="Units"
-                                options={UNITS}
-                                defaultValue="metric"
-                            />
-                            <ColorPicker
-                                name="accent"
-                                label="Marker colour"
-                                swatches={ACCENTS}
-                                defaultValue="#e87a5d"
-                                hint="Your pins and notes on shared charts."
-                            />
-                            <Switch
-                                name="compact"
-                                value="on"
-                                className="set-wide"
-                            >
-                                Compact tables: more rows on a screen
-                            </Switch>
-                        </div>
-                    </section>
+                        <TabPanel slot="panel" value="profile">
+                            <div className="set-section">
+                                <div className="set-profile">
+                                    <Avatar name={name} size="xlarge" />
+                                    <FileUpload
+                                        name="photo"
+                                        label="Profile photo"
+                                        accept="image/*"
+                                        hint="A square image of at least 256 px."
+                                    />
+                                </div>
+                                <div className="set-fields">
+                                    <Input
+                                        name="name"
+                                        label="Full name"
+                                        defaultValue="Alessandra Rossi"
+                                        autocomplete="name"
+                                        required
+                                        error={errors.name ?? ''}
+                                        onInput={(event) =>
+                                            setName(event.detail.value || ' ')
+                                        }
+                                    />
+                                    <Input
+                                        name="email"
+                                        type="email"
+                                        label="Work email"
+                                        defaultValue="a.rossi@example.com"
+                                        autocomplete="email"
+                                        required
+                                        error={errors.email ?? ''}
+                                    />
+                                    <Select
+                                        name="role"
+                                        label="Role"
+                                        options={ROLES}
+                                        defaultValue="supervisor"
+                                    />
+                                    <Combobox
+                                        name="site"
+                                        label="Plant"
+                                        options={SITES}
+                                        defaultValue="tor"
+                                        placeholder="Search the plants"
+                                        required
+                                        error={errors.site ?? ''}
+                                    />
+                                    <Textarea
+                                        className="set-wide"
+                                        name="bio"
+                                        label="About you"
+                                        rows={3}
+                                        maxlength={280}
+                                        counter
+                                        hint="Shown to the other operators on your line."
+                                    />
+                                </div>
+                            </div>
+                        </TabPanel>
 
-                    <section
-                        data-panel="notifications"
-                        hidden={section !== 'notifications'}
-                        aria-label="Notifications"
-                    >
-                        <fieldset className="set-group">
-                            <legend>Reach me by</legend>
-                            <Checkbox
-                                name="channels"
-                                value="email"
-                                defaultChecked
-                            >
-                                Email
-                            </Checkbox>
-                            <Checkbox name="channels" value="sms">
-                                Text message
-                            </Checkbox>
-                            <Checkbox
-                                name="channels"
-                                value="push"
-                                defaultChecked
-                            >
-                                Push, on the shop-floor tablet
-                            </Checkbox>
-                        </fieldset>
-                        <fieldset className="set-group">
-                            <legend>Tell me about</legend>
-                            <Switch
-                                name="alarms"
-                                value="on"
-                                defaultChecked
-                                hint="Always on for supervisors."
-                            >
-                                Critical alarms on my line
-                            </Switch>
-                            <Switch name="reports" value="on" defaultChecked>
-                                The end-of-shift report
-                            </Switch>
-                            <Switch name="maintenance" value="on">
-                                Maintenance windows
-                            </Switch>
-                        </fieldset>
-                        <div className="set-fields">
-                            <NumberInput
-                                name="repeat"
-                                label="Repeat an unacknowledged alarm every"
-                                defaultValue={5}
-                                min={1}
-                                max={60}
-                                hint="In minutes, from 1 to 60."
-                                required
-                                error={errors.repeat ?? ''}
-                            />
-                        </div>
-                    </section>
+                        <TabPanel slot="panel" value="preferences">
+                            <div className="set-section">
+                                <div className="set-fields">
+                                    <Select
+                                        name="language"
+                                        label="Language"
+                                        options={LANGUAGES}
+                                        defaultValue="en"
+                                    />
+                                    <DatePicker
+                                        name="rotation"
+                                        label="Shift rotation starts"
+                                        defaultValue="2026-11-02"
+                                        hint="Your first day shift of the next rotation."
+                                    />
+                                    <RadioGroup
+                                        name="units"
+                                        label="Units"
+                                        options={UNITS}
+                                        defaultValue="metric"
+                                    />
+                                    <ColorPicker
+                                        name="accent"
+                                        label="Marker colour"
+                                        swatches={ACCENTS}
+                                        defaultValue="#e87a5d"
+                                        hint="Your pins and notes on shared charts."
+                                    />
+                                    <Switch
+                                        name="compact"
+                                        value="on"
+                                        className="set-wide"
+                                    >
+                                        Compact tables: more rows on a screen
+                                    </Switch>
+                                </div>
+                            </div>
+                        </TabPanel>
 
-                    <section
-                        data-panel="security"
-                        hidden={section !== 'security'}
-                        aria-label="Security"
-                    >
-                        <div className="set-fields">
-                            <PasswordInput
-                                name="currentPassword"
-                                label="Current password"
-                                autocomplete="current-password"
-                                error={errors.currentPassword ?? ''}
-                            />
-                            <span aria-hidden="true" />
-                            <PasswordInput
-                                name="newPassword"
-                                label="New password"
-                                autocomplete="new-password"
-                                minlength={12}
-                                hint="At least 12 characters."
-                                error={errors.newPassword ?? ''}
-                            />
-                            <PasswordInput
-                                name="confirmPassword"
-                                label="Repeat the new password"
-                                autocomplete="new-password"
-                                error={errors.confirmPassword ?? ''}
-                            />
-                            <Switch
-                                name="twoFactor"
-                                value="on"
-                                defaultChecked
-                                className="set-wide"
-                            >
-                                Two-step sign-in with the authenticator app
-                            </Switch>
-                        </div>
-                        <Heading level={3} size="small">
-                            Signed in on
-                        </Heading>
-                        <List items={SESSIONS} />
-                        <div className="set-row">
-                            <Button
-                                variant="secondary"
-                                onClick={() =>
-                                    toast.info(
-                                        'Signed out',
-                                        'The other two sessions have ended.',
-                                    )
-                                }
-                            >
-                                Sign out the other sessions
-                            </Button>
-                            <Button
-                                variant="danger"
-                                onClick={() => setConfirmDelete(true)}
-                            >
-                                Delete the account
-                            </Button>
-                        </div>
-                    </section>
+                        <TabPanel slot="panel" value="notifications">
+                            <div className="set-section">
+                                <fieldset className="set-group">
+                                    <legend>Reach me by</legend>
+                                    <Checkbox
+                                        name="channels"
+                                        value="email"
+                                        defaultChecked
+                                    >
+                                        Email
+                                    </Checkbox>
+                                    <Checkbox name="channels" value="sms">
+                                        Text message
+                                    </Checkbox>
+                                    <Checkbox
+                                        name="channels"
+                                        value="push"
+                                        defaultChecked
+                                    >
+                                        Push, on the shop-floor tablet
+                                    </Checkbox>
+                                </fieldset>
+                                <fieldset className="set-group">
+                                    <legend>Tell me about</legend>
+                                    <Switch
+                                        name="alarms"
+                                        value="on"
+                                        defaultChecked
+                                        hint="Always on for supervisors."
+                                    >
+                                        Critical alarms on my line
+                                    </Switch>
+                                    <Switch
+                                        name="reports"
+                                        value="on"
+                                        defaultChecked
+                                    >
+                                        The end-of-shift report
+                                    </Switch>
+                                    <Switch name="maintenance" value="on">
+                                        Maintenance windows
+                                    </Switch>
+                                </fieldset>
+                                <div className="set-fields">
+                                    <NumberInput
+                                        name="repeat"
+                                        label="Repeat an unacknowledged alarm every"
+                                        defaultValue={5}
+                                        min={1}
+                                        max={60}
+                                        hint="In minutes, from 1 to 60."
+                                        required
+                                        error={errors.repeat ?? ''}
+                                    />
+                                </div>
+                            </div>
+                        </TabPanel>
+
+                        <TabPanel slot="panel" value="security">
+                            <div className="set-section">
+                                <div className="set-fields">
+                                    <PasswordInput
+                                        name="currentPassword"
+                                        label="Current password"
+                                        autocomplete="current-password"
+                                        error={errors.currentPassword ?? ''}
+                                    />
+                                    <span aria-hidden="true" />
+                                    <PasswordInput
+                                        name="newPassword"
+                                        label="New password"
+                                        autocomplete="new-password"
+                                        minlength={12}
+                                        hint="At least 12 characters."
+                                        error={errors.newPassword ?? ''}
+                                    />
+                                    <PasswordInput
+                                        name="confirmPassword"
+                                        label="Repeat the new password"
+                                        autocomplete="new-password"
+                                        error={errors.confirmPassword ?? ''}
+                                    />
+                                    <Switch
+                                        name="twoFactor"
+                                        value="on"
+                                        defaultChecked
+                                        className="set-wide"
+                                    >
+                                        Two-step sign-in with the authenticator
+                                        app
+                                    </Switch>
+                                </div>
+                                <Heading level={3} size="small">
+                                    Signed in on
+                                </Heading>
+                                <List items={SESSIONS} />
+                                <div className="set-row">
+                                    <Button
+                                        variant="secondary"
+                                        onClick={() =>
+                                            toast.info(
+                                                'Signed out',
+                                                'The other two sessions have ended.',
+                                            )
+                                        }
+                                    >
+                                        Sign out the other sessions
+                                    </Button>
+                                    <Button
+                                        variant="danger"
+                                        onClick={() => setConfirmDelete(true)}
+                                    >
+                                        Delete the account
+                                    </Button>
+                                </div>
+                            </div>
+                        </TabPanel>
+                    </Tabs>
 
                     <div slot="footer" className="set-actions">
                         {dirty ? (

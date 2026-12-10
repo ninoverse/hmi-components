@@ -652,6 +652,27 @@ const cases: ReadonlyArray<{
         off: ['aria-required-children'],
     },
     {
+        name: 'hmi-tabs with panels, badges, an icon and a disabled tab; underline links; and a vertical list',
+        template: html`<hmi-tabs label="Folders" value="sent"
+                ><hmi-tab value="inbox" badge="12"
+                    ><svg slot="icon" viewBox="0 0 1 1" aria-hidden="true"></svg>Inbox</hmi-tab
+                ><hmi-tab value="sent">Sent</hmi-tab
+                ><hmi-tab value="spam" disabled>Spam</hmi-tab
+                ><hmi-tab-panel slot="panel" value="inbox">Twelve unread</hmi-tab-panel
+                ><hmi-tab-panel slot="panel" value="sent"
+                    ><a href="#sent">Sent this week</a></hmi-tab-panel
+                ><hmi-tab-panel slot="panel" value="spam">None</hmi-tab-panel></hmi-tabs
+            ><hmi-tabs label="Account" variant="underline" value="team"
+                ><hmi-tab value="profile" href="#profile">Profile</hmi-tab
+                ><hmi-tab value="team" href="#team">Team</hmi-tab></hmi-tabs
+            ><hmi-tabs label="Settings" orientation="vertical" full-width
+                ><hmi-tab value="general">General</hmi-tab
+                ><hmi-tab value="advanced">Advanced</hmi-tab
+                ><hmi-tab-panel slot="panel" value="general">Language</hmi-tab-panel
+                ><hmi-tab-panel slot="panel" value="advanced">Logs</hmi-tab-panel></hmi-tabs
+            >`,
+    },
+    {
         name: 'hmi-text, a paragraph with an inline run and a truncated line',
         template: html`<hmi-text role="paragraph"
                 >Updated <hmi-text inline tone="muted">2 minutes ago</hmi-text> by

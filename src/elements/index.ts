@@ -89,6 +89,8 @@ export * from './stat/stat.js';
 export * from './stepper/stepper.js';
 export * from './stepper-item/stepper-item.js';
 export * from './switch/switch.js';
+export * from './tab/tab.js';
+export * from './tab-panel/tab-panel.js';
 export * from './table/table.js';
 export * from './tabs/tabs.js';
 export * from './text/text.js';

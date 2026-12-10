@@ -137,10 +137,10 @@ const cases: Case[] = [
         ><hmi-stepper-item value="pay" href="/pay">Pay</hmi-stepper-item
         ><hmi-stepper-item value="done">Done</hmi-stepper-item></hmi-stepper>`,
     row('hmi-switch')`<hmi-switch>Wi-<b>Fi</b></hmi-switch>`,
-    row('hmi-tabs')`<hmi-tabs value="all" .options=${[
-        { value: 'all', label: 'All' },
-        { value: 'mine', label: 'Mine' },
-    ]}><span slot="icon-all">◎</span><i slot="badge-all">9</i></hmi-tabs>`,
+    row('hmi-tabs')`<hmi-tabs value="all"
+        ><hmi-tab value="all"><span slot="icon">◎</span>All<i slot="badge">9</i></hmi-tab
+        ><hmi-tab value="mine">Mine</hmi-tab
+        ><hmi-tab-panel slot="panel" value="all">Every <b>task</b></hmi-tab-panel></hmi-tabs>`,
     row('hmi-timeline')`<hmi-timeline
         ><hmi-timeline-item heading="Created" variant="success"
             ><span slot="icon">•</span><i slot="time">09:00</i>By Ada</hmi-timeline-item

@@ -337,6 +337,8 @@ export {
     Switch,
     type SwitchChangeDetail,
 } from '../elements/switch/switch.react.js';
+export { Tab, type TabNavDetail } from '../elements/tab/tab.react.js';
+export { TabPanel } from '../elements/tab-panel/tab-panel.react.js';
 export {
     Table,
     type TableActionDetail,
@@ -350,9 +352,9 @@ export {
     type TableSortDir,
 } from '../elements/table/table.react.js';
 export {
-    type TabOption,
     Tabs,
     type TabsChangeDetail,
+    type TabsOrientation,
     type TabsVariant,
 } from '../elements/tabs/tabs.react.js';
 export {

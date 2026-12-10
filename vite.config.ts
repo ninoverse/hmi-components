@@ -631,6 +631,16 @@ export default defineConfig({
                     dirname,
                     'src/elements/switch/switch.react.ts',
                 ),
+                'wc/tab': resolve(dirname, 'src/elements/tab/tab.ts'),
+                'react/tab': resolve(dirname, 'src/elements/tab/tab.react.ts'),
+                'wc/tab-panel': resolve(
+                    dirname,
+                    'src/elements/tab-panel/tab-panel.ts',
+                ),
+                'react/tab-panel': resolve(
+                    dirname,
+                    'src/elements/tab-panel/tab-panel.react.ts',
+                ),
                 'wc/table': resolve(dirname, 'src/elements/table/table.ts'),
                 'react/table': resolve(
                     dirname,

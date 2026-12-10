@@ -1,24 +1,35 @@
 import { createComponent, type EventName } from '@lit/react';
 import * as React from 'react';
+import type { TabNavDetail } from '../tab/tab.js';
 import { HmiTabs, type TabsChangeDetail } from './tabs.js';
 
-export type { TabOption, TabsChangeDetail, TabsVariant } from './tabs.js';
+export type {
+    TabNavDetail,
+    TabsChangeDetail,
+    TabsOrientation,
+    TabsVariant,
+} from './tabs.js';
 
 /**
  * React wrapper for `<hmi-tabs>`.
  *
- * `options` is a property and `value` the active tab's `value`. The element
- * owns `value`: a click sets it, then `onChange` receives the event, whose
- * `detail` is `{ value }`. Keep your state in step from it, or set `value` once
- * for the initial tab and let the element keep it, as v5's `defaultValue` did.
- * To refuse a tab, call `event.preventDefault()`: setting the prop back changes
- * nothing when your state did not change.
- * Rich labels, icons and badges are children with `slot="label-<value>"`,
- * `slot="icon-<value>"`, `slot="badge-<value>"` and `slot="end-<value>"`. The
- * `count` of a v5 option is now a `badge` string.
+ * Its children are `Tab` tabs and, with `slot="panel"`, a `TabPanel` for each,
+ * matched by `value`: the tabs show the chosen tab's panel. `value` is the
+ * chosen tab's `value`. The element owns it: a click sets it, then `onChange`
+ * receives the event, whose `detail` is `{ value }`. Keep your state in step
+ * from it, or set `value` once for the first tab and let the element keep it,
+ * as v5's `defaultValue` did. To refuse a tab, call `event.preventDefault()`:
+ * setting the prop back changes nothing when your state did not change. Tabs
+ * with `href` are links: `onNav` receives their `hmi-nav`, and you set `value`
+ * from the route.
  *
  * @example
- * <Tabs options={tabs} value={tab} onChange={(e) => setTab(e.detail.value)} variant="underline" />
+ * <Tabs label="Folders" value={tab} onChange={(e) => setTab(e.detail.value)}>
+ *   <Tab value="inbox" badge="12">Inbox</Tab>
+ *   <Tab value="sent">Sent</Tab>
+ *   <TabPanel slot="panel" value="inbox">…</TabPanel>
+ *   <TabPanel slot="panel" value="sent">…</TabPanel>
+ * </Tabs>
  */
 export const Tabs = createComponent({
     tagName: 'hmi-tabs',
@@ -27,5 +38,6 @@ export const Tabs = createComponent({
     displayName: 'Tabs',
     events: {
         onChange: 'hmi-change' as EventName<CustomEvent<TabsChangeDetail>>,
+        onNav: 'hmi-nav' as EventName<CustomEvent<TabNavDetail>>,
     },
 });

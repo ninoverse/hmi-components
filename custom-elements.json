@@ -36356,6 +36356,338 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/elements/tab-panel/tab-panel.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "One panel of an `hmi-tabs`, in its `panel` slot: the content of the\n`hmi-tab` with the same `value`. The tabs show the chosen tab's panel and\nhide the others, and link each tab and panel, so a screen reader reads the\npanel as the tab's and Tab moves from the chosen tab into its panel.\n\nA hidden panel is `hidden=\"until-found\"`: out of sight, out of the Tab order\nand away from assistive technology, while the browser's find in page, and a\nlink to text in it, still reach it and choose its tab, which fires the tabs'\n`hmi-change` as a click does. A browser without `until-found` treats the\npanel as hidden.",
+          "name": "HmiTabPanel",
+          "cssParts": [
+            {
+              "description": "The panel's box, which takes the focus when its content has none to take.",
+              "name": "base"
+            }
+          ],
+          "slots": [
+            {
+              "description": "The panel's content.",
+              "name": ""
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "The `value` of the tab whose content this is.",
+              "attribute": "value"
+            },
+            {
+              "kind": "field",
+              "name": "#internals",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "key",
+              "type": {
+                "text": "string"
+              },
+              "description": "What the tabs match against their tabs' values.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "#onBeforeMatch",
+              "privacy": "private"
+            }
+          ],
+          "attributes": [
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "The `value` of the tab whose content this is.",
+              "fieldName": "value"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "hmi-tab-panel",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "HmiTabPanel",
+          "declaration": {
+            "name": "HmiTabPanel",
+            "module": "src/elements/tab-panel/tab-panel.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "hmi-tab-panel",
+          "declaration": {
+            "name": "HmiTabPanel",
+            "module": "src/elements/tab-panel/tab-panel.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/elements/tab/tab.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "One tab of an `hmi-tabs`. Its content is the tab's label, with any inline\nmarkup; an element slotted as `icon` goes before it, and `badge` is the text\nof a trailing `hmi-badge`, primary on the chosen tab unless `badge-variant`\nsays otherwise. Content slotted as `badge` replaces that text.\n\nThe tabs mark the tab whose `value` is theirs as chosen, and show the\n`hmi-tab-panel` with the same `value`, which the tab controls. A tab with\n`href` is a link instead: the tabs are then a navigation list of links, the\nchosen one the current page, and choosing one fires the cancelable `hmi-nav`\nand leaves `value` to the page, as a route does. A modified click (ctrl, cmd,\nshift, alt or a non-primary button) fires nothing, so the browser can open it\nin a new tab.\n\nStyle a tab by its state with `:state(selected)`, such as\n`hmi-tab:state(selected)::part(label)`.",
+          "name": "HmiTab",
+          "cssParts": [
+            {
+              "description": "The tab itself: a `role=\"tab\"` button, or a link.",
+              "name": "control"
+            },
+            {
+              "description": "The icon.",
+              "name": "icon"
+            },
+            {
+              "description": "The label.",
+              "name": "label"
+            },
+            {
+              "description": "The `hmi-badge`.",
+              "name": "badge"
+            }
+          ],
+          "slots": [
+            {
+              "description": "The tab's label and inline markup.",
+              "name": ""
+            },
+            {
+              "description": "An icon before the label.",
+              "name": "icon"
+            },
+            {
+              "description": "Rich content inside the badge, in place of `badge`.",
+              "name": "badge"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "The tab's identity: what the tabs' `value` matches, what their events report, and the `value` of the panel it controls. Empty uses the tab's text.",
+              "attribute": "value"
+            },
+            {
+              "kind": "field",
+              "name": "href",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The page of the tab. With it, the tab is a link firing `hmi-nav`, and the page sets the tabs' `value`.",
+              "default": "undefined",
+              "attribute": "href"
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "The tab can't be chosen, and the arrow keys skip it.",
+              "attribute": "disabled",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "badge",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Text of a trailing badge, such as a count. None draws no badge.",
+              "default": "undefined",
+              "attribute": "badge"
+            },
+            {
+              "kind": "field",
+              "name": "badgeVariant",
+              "type": {
+                "text": "| BadgeVariant\n        | undefined"
+              },
+              "description": "The badge's variant. Unset, it is `primary` on the chosen tab and `default` on the others.",
+              "default": "undefined",
+              "attribute": "badge-variant"
+            },
+            {
+              "kind": "field",
+              "name": "hasBadge",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "control",
+              "type": {
+                "text": "HTMLElement | null"
+              },
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "#internals",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "key",
+              "type": {
+                "text": "string"
+              },
+              "description": "What the tabs' `value` matches: `value`, or the tab's text.",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "focus",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "options",
+                  "optional": true,
+                  "type": {
+                    "text": "FocusOptions"
+                  }
+                }
+              ],
+              "description": "Moves the focus to the tab."
+            },
+            {
+              "kind": "field",
+              "name": "#onBadge",
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "#onClick",
+              "privacy": "private"
+            },
+            {
+              "kind": "method",
+              "name": "#renderContent",
+              "privacy": "private"
+            }
+          ],
+          "events": [
+            {
+              "type": {
+                "text": "CustomEvent<TabNavDetail>"
+              },
+              "description": "A tab with `href` was chosen. Cancelable: cancel it to keep the browser from following `href`. `detail` is `{ value, href }`. Bubbles out of the tabs.",
+              "name": "hmi-nav"
+            }
+          ],
+          "attributes": [
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "The tab's identity: what the tabs' `value` matches, what their events report, and the `value` of the panel it controls. Empty uses the tab's text.",
+              "fieldName": "value"
+            },
+            {
+              "name": "href",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The page of the tab. With it, the tab is a link firing `hmi-nav`, and the page sets the tabs' `value`.",
+              "default": "undefined",
+              "fieldName": "href"
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "The tab can't be chosen, and the arrow keys skip it.",
+              "fieldName": "disabled"
+            },
+            {
+              "name": "badge",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Text of a trailing badge, such as a count. None draws no badge.",
+              "default": "undefined",
+              "fieldName": "badge"
+            },
+            {
+              "name": "badge-variant",
+              "type": {
+                "text": "| BadgeVariant\n        | undefined"
+              },
+              "description": "The badge's variant. Unset, it is `primary` on the chosen tab and `default` on the others.",
+              "default": "undefined",
+              "fieldName": "badgeVariant"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "hmi-tab",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "HmiTab",
+          "declaration": {
+            "name": "HmiTab",
+            "module": "src/elements/tab/tab.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "hmi-tab",
+          "declaration": {
+            "name": "HmiTab",
+            "module": "src/elements/tab/tab.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/elements/table/table.ts",
       "declarations": [
         {
@@ -36679,69 +37011,45 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Tab switcher with an animated active indicator. It is the tab strip only:\nswitching the panels is up to you, keyed on `value`.\n\nA tab's `label` is text. For richer content, slot an element named\n`label-<value>`; an icon is an element slotted as `icon-<value>`. A badge is\n`badge` text, or content slotted as `badge-<value>` inside the pill, or an\nelement slotted as `end-<value>` in its place. The badge is `primary` on the\nactive tab and `default` on the others, unless `badgeVariant` says otherwise.\n\nThe element owns `value`: choosing a tab sets it and fires the cancelable\n`hmi-change`. Cancel the event, or set `value` back from the listener, to keep\nthe tab that was active. The tabs are one tab stop; Arrow\nLeft and Right, Home and End move focus and choose. An id cannot point across\nthe shadow boundary, so wire your panels to `value` yourself.",
+          "description": "Tabs: a strip of `hmi-tab` tabs with an indicator that slides to the chosen\none, and, in the `panel` slot, an `hmi-tab-panel` for each tab, matched by\n`value`. The tabs show the chosen tab's panel and hide the others, and link\neach tab to its panel, so a screen reader reads which content a tab\ncontrols. Without panels, the tabs are a strip, and the page shows what\n`value` names.\n\nThe element owns `value`: choosing a tab sets it and fires the cancelable\n`hmi-change`. Cancel the event, or set `value` back from the listener, to keep\nthe tab that was chosen. With no `value`, the first tab that isn't disabled\nis chosen, without an event. The tabs are one tab stop: Arrow Left and Right\n(Up and Down when vertical) move to the next tab and choose it, following\nthe text's direction, and Home and End go to the first and last; Tab then\nmoves into the panel.\n\nTabs with `href` are links: the strip is a navigation list, named by\n`label`, whose chosen tab is the current page. Choosing one fires `hmi-nav`\non the tab, and the page sets `value` from its route; no panel is shown.\n\nTabs that don't fit stay on one line and scroll sideways in the strip, which\nfades at an edge where more tabs are, and keeps the chosen tab in view.\n`full-width` shares the width among the tabs instead. `orientation` sets\nthem in a column beside the panels.",
           "name": "HmiTabs",
           "cssParts": [
             {
-              "description": "The `role=\"tablist\"` row.",
+              "description": "The strip and the panels.",
               "name": "base"
             },
             {
-              "description": "The sliding marker behind (pill) or under (underline) the active tab. Its outer corners follow the strip's when it sits on the first or last tab.",
+              "description": "The strip: the `role=\"tablist\"` row, or a list of links.",
+              "name": "list"
+            },
+            {
+              "description": "The marker behind (pill) or under (underline) the chosen tab. Its outer corners follow the strip's when it sits on the first or last tab.",
               "name": "indicator"
             },
             {
-              "description": "A tab. The active one has `data-active`.",
-              "name": "tab"
-            },
-            {
-              "description": "A tab's icon.",
-              "name": "icon"
-            },
-            {
-              "description": "A tab's label.",
-              "name": "label"
-            },
-            {
-              "description": "A tab's `<hmi-badge>`.",
-              "name": "badge"
+              "description": "The box around the panels.",
+              "name": "panels"
             }
           ],
           "slots": [
             {
-              "description": "Rich label for the tab with that value.",
-              "name": "label-<value>"
+              "description": "The `hmi-tab` tabs, in order.",
+              "name": ""
             },
             {
-              "description": "Icon for the tab with that value.",
-              "name": "icon-<value>"
-            },
-            {
-              "description": "Rich content inside the badge of the tab with that value.",
-              "name": "badge-<value>"
-            },
-            {
-              "description": "Replaces the badge of the tab with that value.",
-              "name": "end-<value>"
+              "description": "The `hmi-tab-panel` panels, one per tab, matched by `value`.",
+              "name": "panel"
             }
           ],
           "members": [
-            {
-              "kind": "field",
-              "name": "options",
-              "type": {
-                "text": "TabOption[]"
-              },
-              "default": "[]",
-              "description": "The tabs. A property only: there is no attribute."
-            },
             {
               "kind": "field",
               "name": "value",
               "type": {
                 "text": "string | undefined"
               },
-              "description": "The `value` of the active tab. Choosing a tab sets it. With none, no tab is active.",
+              "description": "The `value` of the chosen tab. Choosing a tab sets it. With none, the first tab that isn't disabled is chosen.",
+              "default": "undefined",
               "attribute": "value"
             },
             {
@@ -36751,8 +37059,30 @@
                 "text": "TabsVariant"
               },
               "default": "'pill'",
-              "description": "Visual style.",
+              "description": "Visual style: `pill` or `underline`. An unknown value is `pill`.",
               "attribute": "variant",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "orientation",
+              "type": {
+                "text": "TabsOrientation"
+              },
+              "default": "'horizontal'",
+              "description": "The tabs in a row over the panels, or in a column beside them.",
+              "attribute": "orientation",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "fullWidth",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "The tabs share the strip's width equally.",
+              "attribute": "full-width",
               "reflects": true
             },
             {
@@ -36761,12 +37091,31 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "The name of the tab list.",
+              "description": "The name of the tab list, or of the navigation list when the tabs are links.",
+              "default": "undefined",
               "attribute": "label"
             },
             {
               "kind": "field",
-              "name": "base",
+              "name": "linked",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "hasPanels",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "list",
               "type": {
                 "text": "HTMLElement | null"
               },
@@ -36789,6 +37138,86 @@
               }
             },
             {
+              "kind": "field",
+              "name": "#synced",
+              "privacy": "private",
+              "type": {
+                "text": "Promise<void> | undefined"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#reveal",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "true"
+            },
+            {
+              "kind": "method",
+              "name": "#tabs",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "HmiTab[]"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#panels",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "HmiTabPanel[]"
+                }
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#vertical",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "#underline",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "#sync",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#refresh",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "Promise<void>"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#geometry",
+              "privacy": "private"
+            },
+            {
               "kind": "method",
               "name": "#measure",
               "privacy": "private",
@@ -36797,7 +37226,37 @@
                   "text": "void"
                 }
               },
-              "description": "Move the indicator under the active tab. It sets the indicator's own style\ndirectly: a reactive property would schedule a second render after every\nupdate, only to say where a box is."
+              "description": "Moves the indicator to the chosen tab, in the strip's own layout pixels.\nIt sets the indicator's own style directly: a reactive property would\nschedule a second render after every update, only to say where a box is.\nThe first placement has no transition, so nothing slides in on load."
+            },
+            {
+              "kind": "method",
+              "name": "#scrollToChosen",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#fade",
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "#onSlotChange",
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "#onClick",
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "#onKeydown",
+              "privacy": "private"
             },
             {
               "kind": "method",
@@ -36819,27 +37278,13 @@
             },
             {
               "kind": "method",
-              "name": "#onKeydown",
-              "privacy": "private",
+              "name": "getUpdateComplete",
+              "privacy": "protected",
               "return": {
                 "type": {
-                  "text": "void"
+                  "text": "Promise<boolean>"
                 }
-              },
-              "parameters": [
-                {
-                  "name": "event",
-                  "type": {
-                    "text": "KeyboardEvent"
-                  }
-                },
-                {
-                  "name": "index",
-                  "type": {
-                    "text": "number"
-                  }
-                }
-              ]
+              }
             }
           ],
           "events": [
@@ -36847,7 +37292,7 @@
               "type": {
                 "text": "CustomEvent<TabsChangeDetail>"
               },
-              "description": "A tab was chosen, and `value` already holds it. Cancelable: `preventDefault()` puts the old tab back. `detail` is `{ value }`.",
+              "description": "A tab without `href` was chosen, and `value` already holds it. Cancelable: `preventDefault()` puts the old tab back. `detail` is `{ value }`.",
               "name": "hmi-change"
             }
           ],
@@ -36857,7 +37302,8 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "The `value` of the active tab. Choosing a tab sets it. With none, no tab is active.",
+              "description": "The `value` of the chosen tab. Choosing a tab sets it. With none, the first tab that isn't disabled is chosen.",
+              "default": "undefined",
               "fieldName": "value"
             },
             {
@@ -36866,15 +37312,34 @@
                 "text": "TabsVariant"
               },
               "default": "'pill'",
-              "description": "Visual style.",
+              "description": "Visual style: `pill` or `underline`. An unknown value is `pill`.",
               "fieldName": "variant"
+            },
+            {
+              "name": "orientation",
+              "type": {
+                "text": "TabsOrientation"
+              },
+              "default": "'horizontal'",
+              "description": "The tabs in a row over the panels, or in a column beside them.",
+              "fieldName": "orientation"
+            },
+            {
+              "name": "full-width",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "The tabs share the strip's width equally.",
+              "fieldName": "fullWidth"
             },
             {
               "name": "label",
               "type": {
                 "text": "string | undefined"
               },
-              "description": "The name of the tab list.",
+              "description": "The name of the tab list, or of the navigation list when the tabs are links.",
+              "default": "undefined",
               "fieldName": "label"
             }
           ],
@@ -36887,6 +37352,22 @@
         }
       ],
       "exports": [
+        {
+          "kind": "js",
+          "name": "TabNavDetail",
+          "declaration": {
+            "name": "TabNavDetail",
+            "module": "../tab/tab.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "TabsVariant",
+          "declaration": {
+            "name": "TabsVariant",
+            "module": "../tab/tab.js"
+          }
+        },
         {
           "kind": "js",
           "name": "HmiTabs",

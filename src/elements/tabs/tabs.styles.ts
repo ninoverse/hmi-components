@@ -1,96 +1,158 @@
 import { css } from 'lit';
 
-/* Tabs — a segmented row of <button role="tab"> elements with a sliding
-   indicator behind the active tab. Two variants:
-   - pill (default): the tabs sit in a sunken surface and the indicator is an
-     elevated pill that animates between active tabs.
-   - underline: the tabs sit on a baseline and the indicator is a bar pinned to
-     the bottom edge.
-   Ported from src/components/styled/tabs.styled.css. */
+/* Tabs: the strip of hmi-tab tabs, then the panels. Two variants:
+   - pill (default): the tabs sit in a sunken track, which hugs them unless
+     full-width, and the indicator is a raised pill with an edge in
+     --outline, so the chosen tab stands out at 3:1 or more in light and dark;
+   - underline: the tabs sit on a baseline in --outline across the whole
+     host, and the indicator is a bar in --primary on it.
+   The strip is a scroll container: tabs stay on one line and scroll in it,
+   its scrollbar hidden, and a mask fades an edge where more tabs are. The
+   indicator is inside it, so it scrolls with the tabs; the element places
+   it in the strip's layout pixels. Vertical, the strip is a column beside
+   the panels, and the underline runs along its start edge.
+
+   Colours read the panel tokens first, so the tabs read in an ink card:
+   --on-panel-track for the track, --on-panel-fill for the pill, and
+   --on-panel-outline for its edge and the baseline. In forced colours the
+   pill's edge and the bar are Highlight, and the baseline CanvasText. */
 export const styles = css`
     :host {
-        display: inline-flex;
+        display: block;
+        position: relative;
+        min-width: 0;
     }
 
-    .tabs {
+    .base {
+        display: flex;
+        flex-direction: column;
+        gap: var(--space-8);
+        min-width: 0;
+    }
+
+    :host([orientation='vertical']) .base {
+        flex-direction: row;
+        align-items: flex-start;
+    }
+
+    .nav {
+        display: flex;
+        flex-direction: column;
+        min-width: 0;
+    }
+
+    .panels {
+        min-width: 0;
+    }
+
+    .panels[hidden] {
+        display: none;
+    }
+
+    :host([orientation='vertical']) .panels {
+        flex: 1 1 0;
+    }
+
+    .list {
+        --_fs: 0px;
+        --_fe: 0px;
+        --_fade: to right;
         position: relative;
-        display: inline-flex;
-        align-items: center;
+        display: flex;
         gap: var(--space-1);
+        box-sizing: border-box;
+        width: fit-content;
+        max-width: 100%;
+        min-width: 0;
         padding: var(--space-2);
-        background: var(--surface-container);
+        background: var(--on-panel-track, var(--surface-container));
         border-start-start-radius: var(--corner-tl);
         border-start-end-radius: var(--corner-tr);
         border-end-end-radius: var(--corner-br);
         border-end-start-radius: var(--corner-bl);
+        overflow: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: none;
     }
 
-    .tab {
-        position: relative;
-        z-index: 1;
-        display: inline-flex;
-        align-items: center;
-        gap: var(--space-3);
-        height: calc(var(--_base) * 4);
-        margin: 0;
-        padding: 0 var(--space-7);
-        background: transparent;
-        border: 0;
-        border-radius: var(--corner-extra-small);
-        font-family: var(--font-default);
-        font-size: calc(var(--_base) * 1.625);
-        font-weight: 600;
-        color: var(--on-surface-variant);
-        cursor: default;
-        transition: color var(--duration-short-3) var(--easing-standard);
-    }
-
-    .tab:hover {
-        color: var(--on-background);
-    }
-
-    .tab[data-active='true'] {
-        color: var(--on-background);
-    }
-
-    .tab:focus-visible {
-        outline: none;
-        box-shadow: 0 0 0 calc(var(--_base) * 0.375) var(--ring);
-    }
-
-    .icon {
-        display: inline-flex;
-        color: inherit;
-    }
-
-    .icon[hidden] {
+    .list::-webkit-scrollbar {
         display: none;
     }
 
-    .icon slot::slotted(svg) {
-        width: calc(var(--_base) * 1.75);
-        height: calc(var(--_base) * 1.75);
+    :host(:dir(rtl)) .list {
+        --_fade: to left;
     }
 
-    .label {
-        line-height: 1;
+    .list[data-fade] {
+        mask-image: linear-gradient(
+            var(--_fade),
+            transparent,
+            #000 var(--_fs),
+            #000 calc(100% - var(--_fe)),
+            transparent
+        );
+    }
+
+    .list[data-fade~='start'] {
+        --_fs: var(--space-13);
+    }
+
+    .list[data-fade~='end'] {
+        --_fe: var(--space-13);
+    }
+
+    :host([orientation='vertical']) .list {
+        --_fade: to bottom;
+        flex-direction: column;
+        flex: none;
+        max-width: none;
+    }
+
+    :host([full-width]:not([orientation='vertical'])) .list {
+        width: 100%;
+    }
+
+    ::slotted(hmi-tab) {
+        position: relative;
+        z-index: 1;
+        flex: none;
+    }
+
+    /* Equal shares, but never narrower than a tab's label: past that, the
+       strip scrolls. */
+    :host([full-width]:not([orientation='vertical'])) ::slotted(hmi-tab) {
+        flex: 1 1 0;
+        min-width: max-content;
+    }
+
+    /* A panel belongs in the panel slot. */
+    .list ::slotted(:not(hmi-tab)) {
+        display: none;
     }
 
     .indicator {
         position: absolute;
+        top: 0;
         left: 0;
-        top: calc(var(--_base) * 0.5);
-        bottom: calc(var(--_base) * 0.5);
         z-index: 0;
-        background: var(--surface-container-lowest);
+        box-sizing: border-box;
+        width: 0;
+        height: 0;
+        opacity: 0;
+        pointer-events: none;
+        background: var(--on-panel-fill, var(--surface-container-lowest));
+        border: calc(var(--_base) * 0.125) solid
+            var(--on-panel-outline, var(--outline));
         border-radius: var(--corner-extra-small);
         box-shadow: var(--elevation-1);
-        /* Placed by the element once it has measured the active tab. */
-        width: 0;
-        opacity: 0;
+    }
+
+    /* Placed once without a transition, then it slides. */
+    .indicator[data-ready] {
         transition:
             transform var(--duration-medium-1) var(--easing-spring),
             width var(--duration-medium-1) var(--easing-spring),
+            height var(--duration-medium-1) var(--easing-spring),
             opacity var(--duration-short-3) var(--easing-standard),
             border-radius var(--duration-short-3) var(--easing-standard);
     }
@@ -114,32 +176,75 @@ export const styles = css`
         border-end-start-radius: var(--corner-bl);
     }
 
-    :host([variant='underline']) .tabs {
-        background: transparent;
-        padding: 0;
-        gap: var(--space-2);
-        border-radius: 0;
-        border-bottom: calc(var(--_base) * 0.125) solid var(--outline-variant);
+    /* Vertical, the first tab is at the top: its corners are the strip's top
+       ones, the last tab's its bottom ones. */
+    :host([orientation='vertical']:not([variant='underline']))
+        .indicator[data-edge='start'] {
+        border-radius: var(--corner-extra-small);
+        border-start-start-radius: var(--corner-tl);
+        border-start-end-radius: var(--corner-tr);
     }
 
-    :host([variant='underline']) .tab {
-        height: calc(var(--_base) * 5);
-        padding: 0 var(--space-6);
+    :host([orientation='vertical']:not([variant='underline']))
+        .indicator[data-edge='end'] {
+        border-radius: var(--corner-extra-small);
+        border-end-start-radius: var(--corner-bl);
+        border-end-end-radius: var(--corner-br);
+    }
+
+    :host([variant='underline']) .list {
+        width: auto;
+        padding: 0;
+        gap: var(--space-2);
+        background: none;
         border-radius: 0;
+        border-bottom: calc(var(--_base) * 0.125) solid
+            var(--on-panel-outline, var(--outline));
+    }
+
+    :host([variant='underline'][orientation='vertical']) .list {
+        border-bottom: 0;
+        border-inline-start: calc(var(--_base) * 0.125) solid
+            var(--on-panel-outline, var(--outline));
     }
 
     :host([variant='underline']) .indicator {
         top: auto;
-        bottom: calc(var(--_base) * -0.125);
-        height: calc(var(--_base) * 0.25);
-        background: var(--primary);
-        box-shadow: none;
+        bottom: 0;
+        height: 0;
+        background: none;
+        border: 0;
+        border-bottom: calc(var(--_base) * 0.25) solid
+            var(--on-panel-link, var(--primary));
         border-radius: 0;
+        box-shadow: none;
+    }
+
+    :host([variant='underline'][orientation='vertical']) .indicator {
+        top: 0;
+        bottom: auto;
+        left: auto;
+        inset-inline-start: 0;
+        width: 0;
+        border-bottom: 0;
+        border-inline-start: calc(var(--_base) * 0.25) solid
+            var(--on-panel-link, var(--primary));
     }
 
     @media (prefers-reduced-motion: reduce) {
-        .indicator {
-            transition-duration: 0ms;
+        .indicator[data-ready] {
+            transition: none;
+        }
+    }
+
+    @media (forced-colors: active) {
+        .indicator,
+        :host([variant='underline']) .indicator {
+            border-color: Highlight;
+        }
+
+        :host([variant='underline']) .list {
+            border-color: CanvasText;
         }
     }
 `;

@@ -43,11 +43,6 @@ interface Row {
     program: (el: Host) => void;
 }
 
-const tabs = [
-    { value: 'a', label: 'A' },
-    { value: 'b', label: 'B' },
-    { value: 'c', label: 'C' },
-];
 const rows = [{ id: 'a', title: 'A' }, { id: 'b', title: 'B' }, { id: 'c' }];
 const nodes = [
     { value: 'a', label: 'A', children: [{ value: 'a1', label: 'A1' }] },
@@ -71,8 +66,15 @@ const cases: readonly Row[] = [
     {
         name: 'hmi-tabs',
         event: 'hmi-change',
-        template: html`<hmi-tabs value="a" .options=${tabs}></hmi-tabs>`,
-        act: (el) => part(el, 'tab', 1).click(),
+        template: html`<hmi-tabs value="a"
+            ><hmi-tab value="a">A</hmi-tab><hmi-tab value="b">B</hmi-tab
+            ><hmi-tab value="c">C</hmi-tab></hmi-tabs
+        >`,
+        act: (el) =>
+            part(
+                el.querySelectorAll('hmi-tab')[1] as Element,
+                'control',
+            ).click(),
         read: (el) => (el as Host & { value: string }).value,
         detail: { value: 'b' },
         other: {

@@ -1,14 +1,14 @@
 # Links and routers
 
-`hmi-breadcrumb-item`, `hmi-navbar-item`, `hmi-sidebar-item`, `hmi-pagination` and
-`hmi-stepper-item` with an `href` render real `<a href>` links, so a
+`hmi-breadcrumb-item`, `hmi-navbar-item`, `hmi-sidebar-item`, `hmi-pagination`,
+`hmi-stepper-item` and `hmi-tab` with an `href` render real `<a href>` links, so a
 plain click is a normal page load and works with no JavaScript wiring. To hand
 navigation to a router instead, there are two ways, and they can be mixed in one
 navbar or sidebar.
 
 | | Listen to `hmi-nav` | Slot your router's own link |
 |---|---|---|
-| Elements | breadcrumbs, navbar, sidebar, pagination and stepper with `href` | navbar and sidebar (an `<a>` child) |
+| Elements | breadcrumbs, navbar, sidebar, pagination, stepper and tabs with `href` | navbar and sidebar (an `<a>` child) |
 | Client-side routing | you call the router in the handler | the router's link does it |
 | Prefetching | no | whatever the router's link does |
 | In the server HTML | yes: each crumb and link is a child element | yes: a slotted link is light DOM |
@@ -93,6 +93,25 @@ and never `hmi-change`: like the navbar, a stepper of links leaves `current` to 
 page, so set it from the route. The current step and the steps not yet reached are
 text, whatever their `href`. Without `href`, a step is a button: the stepper owns
 `current`, changes it on a click and fires the cancelable `hmi-change` instead.
+
+## Tabs
+
+A tab of `hmi-tabs` with an `href` is a link, and the tabs are then a `<nav>`
+named by their `label`, with the chosen tab as the current page:
+
+```html
+<hmi-tabs label="Account" value="billing">
+    <hmi-tab value="profile" href="/account/profile">Profile</hmi-tab>
+    <hmi-tab value="billing" href="/account/billing">Billing</hmi-tab>
+    <hmi-tab value="team" href="/account/team">Team</hmi-tab>
+</hmi-tabs>
+```
+
+A plain click fires the cancelable `hmi-nav` from the tab, with `{ value, href }`,
+and never `hmi-change`: tabs of links leave `value` to the page, so set it from
+the route. The arrow keys don't move between links; Tab does. Without `href`,
+the tabs are a tab list: they own `value`, change it on a click or an arrow key,
+and fire the cancelable `hmi-change` instead.
 
 ## Slotting your own link
 

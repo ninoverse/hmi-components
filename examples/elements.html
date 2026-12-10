@@ -1098,22 +1098,52 @@ export function Example() {
 
         <section>
             <h2>Tabs</h2>
-            <!-- Options are a property; the element owns value. A click moves it and
-                 fires the cancelable hmi-change { value }. badge is the pill's text (primary on the active tab);
-                 badge-<value> and end-<value> take rich content, icon-<value> an icon. -->
+            <!-- hmi-tab children are the tabs, hmi-tab-panel children in slot="panel" their panels.
+                 The element owns value: a click or an arrow key moves it and fires the cancelable
+                 hmi-change { value }. A tab with href is a link firing hmi-nav, and the page sets value.
+                 badge is a tab's pill text (primary on the chosen tab); slot="icon" an icon,
+                 slot="badge" rich badge content. -->
             <div style="display: flex; flex-direction: column; gap: 3rem">
                 <div>
-                    <hmi-tabs id="tabs-pill" label="Folders" value="inbox"></hmi-tabs>
+                    <hmi-tabs id="tabs-pill" label="Folders" value="inbox">
+                        <hmi-tab value="inbox" badge="12">Inbox</hmi-tab>
+                        <hmi-tab value="sent">Sent</hmi-tab>
+                        <hmi-tab value="archive" badge="3">Archive</hmi-tab>
+                        <hmi-tab value="spam" disabled>Spam</hmi-tab>
+                        <hmi-tab-panel slot="panel" value="inbox"><p>Twelve unread messages.</p></hmi-tab-panel>
+                        <hmi-tab-panel slot="panel" value="sent"><p>Everything you sent this week.</p></hmi-tab-panel>
+                        <hmi-tab-panel slot="panel" value="archive"><p>Three archived threads.</p></hmi-tab-panel>
+                    </hmi-tabs>
                     <p id="tabs-pill-active" style="color: var(--on-surface-variant)"></p>
                 </div>
                 <div>
-                    <hmi-tabs id="tabs-underline" variant="underline" label="Sections" value="overview"></hmi-tabs>
+                    <hmi-tabs id="tabs-underline" variant="underline" label="Sections" value="overview">
+                        <hmi-tab value="overview">Overview</hmi-tab>
+                        <hmi-tab value="usage" badge="24">Usage</hmi-tab>
+                        <hmi-tab value="billing">Billing</hmi-tab>
+                    </hmi-tabs>
                     <p id="tabs-underline-active" style="color: var(--on-surface-variant)"></p>
                 </div>
-                <hmi-tabs id="tabs-slots" value="inbox">
-                    <svg slot="icon-inbox" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l1.5-5.5A1 1 0 014.5 3h7a1 1 0 011 .5L14 9v3.5a.5.5 0 01-.5.5h-11a.5.5 0 01-.5-.5V9z" /></svg>
-                    <span slot="badge-inbox">🔥 12</span>
-                    <span slot="end-archive" style="color: var(--success)">●</span>
+                <hmi-tabs id="tabs-slots" label="Mail" value="inbox" full-width>
+                    <hmi-tab value="inbox"
+                        ><svg slot="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9l1.5-5.5A1 1 0 014.5 3h7a1 1 0 011 .5L14 9v3.5a.5.5 0 01-.5.5h-11a.5.5 0 01-.5-.5V9z" /></svg
+                        >Inbox<span slot="badge">🔥 12</span></hmi-tab
+                    >
+                    <hmi-tab value="sent">Sent</hmi-tab>
+                    <hmi-tab value="archive">Archive</hmi-tab>
+                </hmi-tabs>
+                <hmi-tabs id="tabs-links" variant="underline" label="Account pages" value="profile">
+                    <hmi-tab value="profile" href="#profile">Profile</hmi-tab>
+                    <hmi-tab value="billing" href="#billing">Billing</hmi-tab>
+                    <hmi-tab value="team" href="#team">Team</hmi-tab>
+                </hmi-tabs>
+                <hmi-tabs id="tabs-vertical" orientation="vertical" label="Settings" value="general">
+                    <hmi-tab value="general">General</hmi-tab>
+                    <hmi-tab value="privacy">Privacy</hmi-tab>
+                    <hmi-tab value="advanced">Advanced</hmi-tab>
+                    <hmi-tab-panel slot="panel" value="general"><p>Language, time zone and start page.</p></hmi-tab-panel>
+                    <hmi-tab-panel slot="panel" value="privacy"><p>Who sees your status and history.</p></hmi-tab-panel>
+                    <hmi-tab-panel slot="panel" value="advanced"><p>Developer tools and logs.</p></hmi-tab-panel>
                 </hmi-tabs>
             </div>
         </section>
@@ -1894,27 +1924,18 @@ export function Example() {
                 sidebarActive.textContent = `Active: ${event.detail.value}`;
             });
 
-            const folderTabs = [
-                { value: 'inbox', label: 'Inbox', badge: '12' },
-                { value: 'sent', label: 'Sent' },
-                { value: 'archive', label: 'Archive', badge: '3' },
-            ];
-            for (const [id, options] of [
-                ['tabs-pill', folderTabs],
-                ['tabs-underline', [
-                    { value: 'overview', label: 'Overview' },
-                    { value: 'usage', label: 'Usage', badge: '24' },
-                    { value: 'billing', label: 'Billing' },
-                ]],
-                ['tabs-slots', folderTabs],
-            ]) {
-                const tabs = document.getElementById(id);
-                tabs.options = options;
-                const active = document.getElementById(`${id}-active`);
+            for (const tabs of document.querySelectorAll('hmi-tabs')) {
+                const active = document.getElementById(`${tabs.id}-active`);
                 if (active) active.textContent = `Active: ${tabs.value}`;
                 tabs.addEventListener('hmi-change', (event) => {
-                    console.log(`${id} hmi-change`, event.detail);
+                    console.log(`${tabs.id} hmi-change`, event.detail);
                     if (active) active.textContent = `Active: ${tabs.value}`;
+                });
+                // Links: the page routes, then sets value from the route.
+                tabs.addEventListener('hmi-nav', (event) => {
+                    event.preventDefault();
+                    console.log(`${tabs.id} hmi-nav`, event.detail);
+                    tabs.value = event.detail.value;
                 });
             }
 

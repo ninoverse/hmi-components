@@ -28,6 +28,7 @@ import '../../src/elements/sidebar/sidebar.js';
 import '../../src/elements/sidebar-group/sidebar-group.js';
 import '../../src/elements/sidebar-item/sidebar-item.js';
 import '../../src/elements/switch/switch.js';
+import '../../src/elements/tab/tab.js';
 import '../../src/elements/tabs/tabs.js';
 import '../../src/elements/text/text.js';
 import '../../src/elements/textarea/textarea.js';
@@ -343,19 +344,12 @@ function crumbs(): TemplateResult {
 function tabs() {
     const unread = count(state.folder, (message) => !!message.unread);
     const mentions = count(state.folder, (message) => !!message.mention);
-    return [
-        { value: 'all', label: 'All' },
-        {
-            value: 'unread',
-            label: 'Unread',
-            badge: unread ? String(unread) : undefined,
-        },
-        {
-            value: 'mentions',
-            label: 'Mentions',
-            badge: mentions ? String(mentions) : undefined,
-        },
-    ];
+    return html`<hmi-tab value="all">All</hmi-tab
+        ><hmi-tab value="unread" badge=${unread ? String(unread) : nothing}
+            >Unread</hmi-tab
+        ><hmi-tab value="mentions" badge=${mentions ? String(mentions) : nothing}
+            >Mentions</hmi-tab
+        >`;
 }
 
 function commands(): CommandPaletteCommand[] {
@@ -509,11 +503,11 @@ function listView() {
             <hmi-tabs
                 label="Show"
                 variant="underline"
-                .options=${tabs()}
                 .value=${state.view}
                 @hmi-change=${(event: CustomEvent<{ value: View }>) =>
                     update({ view: event.detail.value, page: 1 })}
-            ></hmi-tabs>
+                >${tabs()}</hmi-tabs
+            >
             <div class="inbox-tools">
                 <hmi-button
                     size="small"
