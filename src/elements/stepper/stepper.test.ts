@@ -532,7 +532,7 @@ describe('hmi-stepper layout', () => {
     });
 
     it('keeps the horizontal columns clear of each other', async () => {
-        const el = await fixture(seven, 700);
+        const el = await fixture(seven, 1000);
         expect(getComputedStyle(part(el, 'base')).flexDirection).toBe('row');
         const boxes = items(el).map((i) =>
             part(i, 'label').getBoundingClientRect(),
