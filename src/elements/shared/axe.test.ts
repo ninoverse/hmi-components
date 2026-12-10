@@ -349,6 +349,20 @@ const cases: ReadonlyArray<{
         off: ['aria-required-children'],
     },
     {
+        name: 'hmi-pagination with buttons at the first page, and with links at the last',
+        template: html`<hmi-pagination
+                label="Pages of results, top"
+                page="1"
+                total="20"
+            ></hmi-pagination
+            ><hmi-pagination
+                label="Pages of results, bottom"
+                href="?page={page}"
+                page="20"
+                total="20"
+            ></hmi-pagination>`,
+    },
+    {
         name: 'hmi-file-upload with a label, a hint, an error, a required field, a prompt and disabled',
         template: html`<hmi-file-upload label="Attachments" hint="PDF only" accept=".pdf" multiple></hmi-file-upload
             ><hmi-file-upload label="Resume" required error="A resume is required."></hmi-file-upload

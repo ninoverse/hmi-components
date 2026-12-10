@@ -548,18 +548,14 @@ function listView() {
                           >${first + 1}–${first + slice.length} of
                           ${messages.length}</hmi-text
                       >
-                      ${
-                          pages > 1
-                              ? html`<hmi-pagination
-                                label="Pages of messages"
-                                .page=${current}
-                                .total=${pages}
-                                @hmi-change=${(
-                                    event: CustomEvent<{ value: number }>,
-                                ) => update({ page: event.detail.value })}
-                            ></hmi-pagination>`
-                              : nothing
-}
+                      <hmi-pagination
+                          label="Pages of messages"
+                          .page=${current}
+                          .total=${pages}
+                          @hmi-change=${(
+                              event: CustomEvent<{ value: number }>,
+                          ) => update({ page: event.detail.value })}
+                      ></hmi-pagination>
                   </div>`
                 : empty()
         }
