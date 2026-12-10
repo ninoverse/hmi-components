@@ -326,8 +326,13 @@ export {
     Stepper,
     type StepperChangeDetail,
     type StepperOrientation,
-    type StepperStep,
+    type StepperVariant,
 } from '../elements/stepper/stepper.react.js';
+export {
+    StepperItem,
+    type StepperItemNavDetail,
+    type StepperItemStatus,
+} from '../elements/stepper-item/stepper-item.react.js';
 export {
     Switch,
     type SwitchChangeDetail,

@@ -1,14 +1,14 @@
 # Links and routers
 
-`hmi-breadcrumb-item`, `hmi-navbar-item`, `hmi-sidebar-item` and `hmi-pagination` with an
-`href` render real `<a href>` links, so a
+`hmi-breadcrumb-item`, `hmi-navbar-item`, `hmi-sidebar-item`, `hmi-pagination` and
+`hmi-stepper-item` with an `href` render real `<a href>` links, so a
 plain click is a normal page load and works with no JavaScript wiring. To hand
 navigation to a router instead, there are two ways, and they can be mixed in one
 navbar or sidebar.
 
 | | Listen to `hmi-nav` | Slot your router's own link |
 |---|---|---|
-| Elements | breadcrumbs, navbar, sidebar, pagination with `href` | navbar and sidebar (an `<a>` child) |
+| Elements | breadcrumbs, navbar, sidebar, pagination and stepper with `href` | navbar and sidebar (an `<a>` child) |
 | Client-side routing | you call the router in the handler | the router's link does it |
 | Prefetching | no | whatever the router's link does |
 | In the server HTML | yes: each crumb and link is a child element | yes: a slotted link is light DOM |
@@ -74,6 +74,25 @@ never changes `page`, so set it from the route.
 
 Without `href`, the pages are buttons for a view with no URL: the pager owns
 `page`, changes it on a click and fires the cancelable `hmi-change` instead.
+
+## Stepper
+
+A step of `hmi-stepper` with an `href` is a link once the user can go back to it,
+which is any step up to the furthest reached:
+
+```html
+<hmi-stepper current="payment">
+    <hmi-stepper-item value="cart" href="/checkout/cart">Cart</hmi-stepper-item>
+    <hmi-stepper-item value="address" href="/checkout/address">Address</hmi-stepper-item>
+    <hmi-stepper-item value="payment" href="/checkout/payment">Payment</hmi-stepper-item>
+</hmi-stepper>
+```
+
+A plain click fires the cancelable `hmi-nav` from the step, with `{ value, href }`,
+and never `hmi-change`: like the navbar, a stepper of links leaves `current` to the
+page, so set it from the route. The current step and the steps not yet reached are
+text, whatever their `href`. Without `href`, a step is a button: the stepper owns
+`current`, changes it on a click and fires the cancelable `hmi-change` instead.
 
 ## Slotting your own link
 

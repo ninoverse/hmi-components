@@ -633,6 +633,25 @@ const cases: ReadonlyArray<{
         >`,
     },
     {
+        name: 'hmi-stepper with buttons, a link, a description, a step reached ahead, and a finished stepper',
+        template: html`<hmi-stepper label="Checkout" current="cart" reached="pay"
+                ><hmi-stepper-item value="cart"
+                    >Cart<span slot="description">3 items</span></hmi-stepper-item
+                ><hmi-stepper-item value="address" href="#address"
+                    >Address</hmi-stepper-item
+                ><hmi-stepper-item value="pay">Payment</hmi-stepper-item
+                ><hmi-stepper-item value="done">Review</hmi-stepper-item></hmi-stepper
+            ><hmi-stepper label="Order" complete orientation="vertical"
+                ><hmi-stepper-item>Ordered</hmi-stepper-item
+                ><hmi-stepper-item>Shipped</hmi-stepper-item></hmi-stepper
+            >`,
+        /* The steps are list items through their ElementInternals, which
+           axe doesn't read: it sees the list's children as their buttons and
+           text. Chromium's tree has list > listitem, which
+           stepper-item.test.ts checks through the role. */
+        off: ['aria-required-children'],
+    },
+    {
         name: 'hmi-text, a paragraph with an inline run and a truncated line',
         template: html`<hmi-text role="paragraph"
                 >Updated <hmi-text inline tone="muted">2 minutes ago</hmi-text> by

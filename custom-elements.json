@@ -34733,41 +34733,31 @@
     },
     {
       "kind": "javascript-module",
-      "path": "src/elements/stepper/stepper.ts",
+      "path": "src/elements/stepper-item/stepper-item.ts",
       "declarations": [
         {
           "kind": "class",
-          "description": "Step progress indicator: an ordered list in which the steps before `current`\nare completed, the current step is active and the rest are upcoming, joined by\nconnector lines. A completed step is a button that fires `hmi-change`, so a\nwizard can go back to it.\n\nA step's `label` and `description` are text. For richer content, slot an\nelement named `label-<value>` or `description-<value>`.\n\nThe element owns `current`: choosing a completed step sets it and fires the\ncancelable `hmi-change`. Cancel the event, or set `current` back from the\nlistener, to keep the step that was active. `readonly` makes the steps\nplain text, for a wizard that cannot go back. Below 40em a horizontal stepper\nfalls back to the vertical layout.",
-          "name": "HmiStepper",
-          "cssProperties": [
-            {
-              "description": "The space between steps in the vertical layout. Set it on the host or an ancestor, or with `spacing`.",
-              "name": "--stepper-item-gap"
-            }
-          ],
+          "description": "One step of an `hmi-stepper`. Its content is the step's title, with any\ninline markup; an element slotted as `description` is a secondary line\nunder it.\n\nThe stepper decides each step's status from its `current`, `reached` and\n`complete`, and numbers the steps. A step the user can go back to is a\nbutton, which moves the stepper's `current`; with `href` it is a link\ninstead, which fires the cancelable `hmi-nav` and leaves `current` to the\npage, as a route does. A modified click (ctrl, cmd, shift, alt or a\nnon-primary button) fires nothing, so the browser can open it in a new tab.\n\nEach step is read as a list item: its title, its status in words (the\nstepper's `completed-label` or `upcoming-label`), then its description,\nwhich describes the link or button the title names. The active step is the\ncurrent step.\n\nStyle a step by its status with `:state(completed)`, `:state(active)` and\n`:state(upcoming)`, such as `hmi-stepper-item:state(active)::part(label)`.",
+          "name": "HmiStepperItem",
           "cssParts": [
             {
-              "description": "The ordered list.",
+              "description": "The step: its control, its description and the line to the next step.",
               "name": "base"
             },
             {
-              "description": "One step. `data-status` is `completed`, `active` or `upcoming`.",
-              "name": "step"
+              "description": "The step's indicator and title: a link or a button for a step the user can choose, else text.",
+              "name": "control"
             },
             {
-              "description": "A step's content: a `<button>` for a completed step, else a `<span>`.",
-              "name": "button"
-            },
-            {
-              "description": "The circle with the number or the check.",
+              "description": "The circle with the number, or the check of a completed step.",
               "name": "indicator"
             },
             {
-              "description": "A step's title.",
+              "description": "The step's title.",
               "name": "label"
             },
             {
-              "description": "A step's secondary line.",
+              "description": "The secondary line.",
               "name": "description"
             },
             {
@@ -34777,32 +34767,197 @@
           ],
           "slots": [
             {
-              "description": "Rich label for the step with that value.",
-              "name": "label-<value>"
+              "description": "The step's title and inline markup.",
+              "name": ""
             },
             {
-              "description": "Rich description for the step with that value.",
-              "name": "description-<value>"
+              "description": "A secondary line under the title.",
+              "name": "description"
             }
           ],
           "members": [
             {
               "kind": "field",
-              "name": "steps",
+              "name": "value",
               "type": {
-                "text": "StepperStep[]"
+                "text": "string"
               },
-              "default": "[]",
-              "description": "The ordered steps. A property only: there is no attribute."
+              "default": "''",
+              "description": "The step's identity: what the stepper's `current` and `reached` match, and what its events report. Empty uses the step's text.",
+              "attribute": "value"
             },
+            {
+              "kind": "field",
+              "name": "href",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The page of the step. With it, a step the user can choose is a link firing `hmi-nav`, and the page sets the stepper's `current`.",
+              "default": "undefined",
+              "attribute": "href"
+            },
+            {
+              "kind": "field",
+              "name": "hasDescription",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "#internals",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "#hadFocus",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "key",
+              "type": {
+                "text": "string"
+              },
+              "description": "What the stepper's `current` and `reached` match: `value`, or the step's text.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "#onDescription",
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "#onClick",
+              "privacy": "private"
+            },
+            {
+              "kind": "method",
+              "name": "#renderControl",
+              "privacy": "private"
+            }
+          ],
+          "events": [
+            {
+              "type": {
+                "text": "CustomEvent<StepperItemNavDetail>"
+              },
+              "description": "A step with `href` was chosen. Cancelable: cancel it to keep the browser from following `href`. `detail` is `{ value, href }`. Bubbles out of the stepper.",
+              "name": "hmi-nav"
+            }
+          ],
+          "attributes": [
+            {
+              "name": "value",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "The step's identity: what the stepper's `current` and `reached` match, and what its events report. Empty uses the step's text.",
+              "fieldName": "value"
+            },
+            {
+              "name": "href",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The page of the step. With it, a step the user can choose is a link firing `hmi-nav`, and the page sets the stepper's `current`.",
+              "default": "undefined",
+              "fieldName": "href"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "hmi-stepper-item",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "HmiStepperItem",
+          "declaration": {
+            "name": "HmiStepperItem",
+            "module": "src/elements/stepper-item/stepper-item.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "hmi-stepper-item",
+          "declaration": {
+            "name": "HmiStepperItem",
+            "module": "src/elements/stepper-item/stepper-item.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/elements/stepper/stepper.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "Step progress indicator: a named list of `hmi-stepper-item` steps, numbered\nin order and joined by lines. The step whose `value` is `current` is\nactive, the steps before it are completed, and the rest are upcoming.\n\nThe stepper remembers the furthest step reached, `reached`, which moves\nforward with `current`. The user can go back to any step up to it, and\nforward again to it: a completed step keeps its check while the user edits\nan earlier one. Set `reached` back to the current step when an edit means\nthe later steps must be done again. `complete` shows a finished wizard:\nevery step completed and none current, and no step to choose.\n\nThe element owns `current`: choosing a step sets it and fires the cancelable\n`hmi-change`. Cancel the event, or set `current` back from the listener, to\nkeep the step that was active. A step with `href` is a link instead: it fires\n`hmi-nav`, and the page sets `current` from the route. `readonly` makes every\nstep text, for a wizard that cannot go back.\n\n`variant` sets how the indicators mark the steps: the active step a solid\ncircle (`filled`, the default), the same with a soft ring (`halo`), the\ncompleted steps solid and the active one outlined (`done-filled`), the\nactive circle inside a thin ring (`ring`), or no circles (`plain`).\n\nA horizontal stepper folds to the vertical layout when a step's title is\nwider than its column, measured on its own width, so it fits any column.\nRendered on the server, it is horizontal until its script runs.",
+          "name": "HmiStepper",
+          "cssProperties": [
+            {
+              "description": "The space between steps in the vertical layout. Set it on the host or an ancestor, or with `spacing`.",
+              "name": "--stepper-item-gap"
+            }
+          ],
+          "cssParts": [
+            {
+              "description": "The list of steps.",
+              "name": "base"
+            }
+          ],
+          "slots": [
+            {
+              "description": "The `hmi-stepper-item` steps, in order.",
+              "name": ""
+            }
+          ],
+          "members": [
             {
               "kind": "field",
               "name": "current",
               "type": {
                 "text": "string | undefined"
               },
-              "description": "The `value` of the active step. Choosing a completed step sets it. With none, every step is upcoming.",
+              "description": "The `value` of the active step. Choosing a step sets it. With none, no step is active.",
+              "default": "undefined",
               "attribute": "current"
+            },
+            {
+              "kind": "field",
+              "name": "reached",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The `value` of the furthest step reached. It moves forward with `current`; set it back to make the later steps upcoming again.",
+              "default": "undefined",
+              "attribute": "reached"
+            },
+            {
+              "kind": "field",
+              "name": "complete",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Every step is completed and none is current, as on a confirmation page. No step can be chosen.",
+              "attribute": "complete",
+              "reflects": true
             },
             {
               "kind": "field",
@@ -34811,7 +34966,7 @@
                 "text": "StepperOrientation"
               },
               "default": "'horizontal'",
-              "description": "Layout direction.",
+              "description": "Layout direction. A horizontal stepper folds to vertical when its titles don't fit.",
               "attribute": "orientation",
               "reflects": true
             },
@@ -34822,7 +34977,19 @@
                 "text": "string | undefined"
               },
               "description": "The space between steps in the vertical layout, as a CSS length such as `3rem`. Sets `--stepper-item-gap`.",
+              "default": "undefined",
               "attribute": "spacing"
+            },
+            {
+              "kind": "field",
+              "name": "variant",
+              "type": {
+                "text": "StepperVariant"
+              },
+              "default": "'filled'",
+              "description": "How the indicators mark the steps: `filled`, `halo`, `done-filled`, `ring` or `plain`, as `StepperVariant` describes. An unknown value is `filled`.",
+              "attribute": "variant",
+              "reflects": true
             },
             {
               "kind": "field",
@@ -34831,7 +34998,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Make completed steps plain text instead of buttons.",
+              "description": "Make every step text, so the user cannot go back.",
               "attribute": "readonly",
               "reflects": true
             },
@@ -34844,6 +35011,127 @@
               "default": "'Progress steps'",
               "description": "The name of the list.",
               "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "completedLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Completed'",
+              "description": "The status read after a completed step's title.",
+              "attribute": "completed-label"
+            },
+            {
+              "kind": "field",
+              "name": "upcomingLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Not completed'",
+              "description": "The status read after an upcoming step's title.",
+              "attribute": "upcoming-label"
+            },
+            {
+              "kind": "field",
+              "name": "folded",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "#observer",
+              "privacy": "private",
+              "type": {
+                "text": "ResizeObserver | undefined"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#abort",
+              "privacy": "private",
+              "type": {
+                "text": "AbortController | undefined"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#width",
+              "privacy": "private",
+              "type": {
+                "text": "number"
+              },
+              "default": "-1"
+            },
+            {
+              "kind": "field",
+              "name": "#synced",
+              "privacy": "private",
+              "type": {
+                "text": "Promise<void> | undefined"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#items",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "HmiStepperItem[]"
+                }
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#sync",
+              "privacy": "private"
+            },
+            {
+              "kind": "method",
+              "name": "#layOut",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "vertical",
+                  "type": {
+                    "text": "boolean"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#measure",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "force",
+                  "default": "false"
+                }
+              ]
+            },
+            {
+              "kind": "field",
+              "name": "#onSlotChange",
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "#onClick",
+              "privacy": "private"
             },
             {
               "kind": "method",
@@ -34865,28 +35153,13 @@
             },
             {
               "kind": "method",
-              "name": "#renderStep",
-              "privacy": "private",
-              "parameters": [
-                {
-                  "name": "step",
-                  "type": {
-                    "text": "StepperStep"
-                  }
-                },
-                {
-                  "name": "index",
-                  "type": {
-                    "text": "number"
-                  }
-                },
-                {
-                  "name": "currentIndex",
-                  "type": {
-                    "text": "number"
-                  }
+              "name": "getUpdateComplete",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "Promise<boolean>"
                 }
-              ]
+              }
             }
           ],
           "events": [
@@ -34894,7 +35167,7 @@
               "type": {
                 "text": "CustomEvent<StepperChangeDetail>"
               },
-              "description": "A completed step was chosen, and `current` already holds it. Cancelable: `preventDefault()` puts the old step back. `detail` is `{ value }`.",
+              "description": "A step without `href` was chosen, and `current` already holds it. Cancelable: `preventDefault()` puts the old step back. `detail` is `{ value }`.",
               "name": "hmi-change"
             }
           ],
@@ -34904,8 +35177,27 @@
               "type": {
                 "text": "string | undefined"
               },
-              "description": "The `value` of the active step. Choosing a completed step sets it. With none, every step is upcoming.",
+              "description": "The `value` of the active step. Choosing a step sets it. With none, no step is active.",
+              "default": "undefined",
               "fieldName": "current"
+            },
+            {
+              "name": "reached",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The `value` of the furthest step reached. It moves forward with `current`; set it back to make the later steps upcoming again.",
+              "default": "undefined",
+              "fieldName": "reached"
+            },
+            {
+              "name": "complete",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Every step is completed and none is current, as on a confirmation page. No step can be chosen.",
+              "fieldName": "complete"
             },
             {
               "name": "orientation",
@@ -34913,7 +35205,7 @@
                 "text": "StepperOrientation"
               },
               "default": "'horizontal'",
-              "description": "Layout direction.",
+              "description": "Layout direction. A horizontal stepper folds to vertical when its titles don't fit.",
               "fieldName": "orientation"
             },
             {
@@ -34922,7 +35214,17 @@
                 "text": "string | undefined"
               },
               "description": "The space between steps in the vertical layout, as a CSS length such as `3rem`. Sets `--stepper-item-gap`.",
+              "default": "undefined",
               "fieldName": "spacing"
+            },
+            {
+              "name": "variant",
+              "type": {
+                "text": "StepperVariant"
+              },
+              "default": "'filled'",
+              "description": "How the indicators mark the steps: `filled`, `halo`, `done-filled`, `ring` or `plain`, as `StepperVariant` describes. An unknown value is `filled`.",
+              "fieldName": "variant"
             },
             {
               "name": "readonly",
@@ -34930,7 +35232,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Make completed steps plain text instead of buttons.",
+              "description": "Make every step text, so the user cannot go back.",
               "fieldName": "readonly"
             },
             {
@@ -34941,6 +35243,24 @@
               "default": "'Progress steps'",
               "description": "The name of the list.",
               "fieldName": "label"
+            },
+            {
+              "name": "completed-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Completed'",
+              "description": "The status read after a completed step's title.",
+              "fieldName": "completedLabel"
+            },
+            {
+              "name": "upcoming-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Not completed'",
+              "description": "The status read after an upcoming step's title.",
+              "fieldName": "upcomingLabel"
             }
           ],
           "superclass": {
@@ -34952,6 +35272,30 @@
         }
       ],
       "exports": [
+        {
+          "kind": "js",
+          "name": "StepperItemNavDetail",
+          "declaration": {
+            "name": "StepperItemNavDetail",
+            "module": "../stepper-item/stepper-item.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "StepperItemStatus",
+          "declaration": {
+            "name": "StepperItemStatus",
+            "module": "../stepper-item/stepper-item.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "StepperVariant",
+          "declaration": {
+            "name": "StepperVariant",
+            "module": "../stepper-item/stepper-item.js"
+          }
+        },
         {
           "kind": "js",
           "name": "HmiStepper",

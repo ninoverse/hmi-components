@@ -48,11 +48,6 @@ const tabs = [
     { value: 'b', label: 'B' },
     { value: 'c', label: 'C' },
 ];
-const steps = [
-    { value: 'a', label: 'A' },
-    { value: 'b', label: 'B' },
-    { value: 'c', label: 'C' },
-];
 const rows = [{ id: 'a', title: 'A' }, { id: 'b', title: 'B' }, { id: 'c' }];
 const nodes = [
     { value: 'a', label: 'A', children: [{ value: 'a1', label: 'A1' }] },
@@ -110,8 +105,16 @@ const cases: readonly Row[] = [
     {
         name: 'hmi-stepper',
         event: 'hmi-change',
-        template: html`<hmi-stepper current="c" .steps=${steps}></hmi-stepper>`,
-        act: (el) => part(el, 'button', 1).click(),
+        template: html`<hmi-stepper current="c"
+            ><hmi-stepper-item value="a">A</hmi-stepper-item
+            ><hmi-stepper-item value="b">B</hmi-stepper-item
+            ><hmi-stepper-item value="c">C</hmi-stepper-item></hmi-stepper
+        >`,
+        act: (el) =>
+            part(
+                el.querySelectorAll('hmi-stepper-item')[1] as Element,
+                'control',
+            ).click(),
         read: (el) => (el as Host & { current: string }).current,
         detail: { value: 'b' },
         other: {

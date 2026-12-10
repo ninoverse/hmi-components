@@ -607,6 +607,10 @@
             "types": "./dist/elements/stepper/stepper.react.d.ts",
             "import": "./dist/react/stepper.js"
         },
+        "./react/stepper-item": {
+            "types": "./dist/elements/stepper-item/stepper-item.react.d.ts",
+            "import": "./dist/react/stepper-item.js"
+        },
         "./react/switch": {
             "types": "./dist/elements/switch/switch.react.d.ts",
             "import": "./dist/react/switch.js"
@@ -1095,6 +1099,10 @@
         "./wc/stepper": {
             "types": "./dist/elements/stepper/stepper.d.ts",
             "import": "./dist/wc/stepper.js"
+        },
+        "./wc/stepper-item": {
+            "types": "./dist/elements/stepper-item/stepper-item.d.ts",
+            "import": "./dist/wc/stepper-item.js"
         },
         "./wc/switch": {
             "types": "./dist/elements/switch/switch.d.ts",

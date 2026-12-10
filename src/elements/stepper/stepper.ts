@@ -1,100 +1,235 @@
-import { html, LitElement, nothing } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { html, isServer, LitElement, type PropertyValues } from 'lit';
+import { customElement, property, state } from 'lit/decorators.js';
 import { styleMap } from 'lit/directives/style-map.js';
+import '../stepper-item/stepper-item.js';
 import { baseStyles } from '../shared/base.styles.js';
-import { readSlots, toggleEmpty } from '../shared/dom.js';
 import { emit } from '../shared/events.js';
+import type {
+    HmiStepperItem,
+    StepperVariant,
+} from '../stepper-item/stepper-item.js';
 import { styles } from './stepper.styles.js';
+
+export type {
+    StepperItemNavDetail,
+    StepperItemStatus,
+    StepperVariant,
+} from '../stepper-item/stepper-item.js';
+
+const VARIANTS: readonly StepperVariant[] = [
+    'filled',
+    'halo',
+    'done-filled',
+    'ring',
+    'plain',
+];
 
 export type StepperOrientation = 'horizontal' | 'vertical';
 
-/** One step. */
-export interface StepperStep {
-    /** Identity: matched against `current`, reported in `hmi-change` and naming the step's slots. */
-    value: string;
-    /** The step title: plain text, or the fallback of the `label-<value>` slot. */
-    label: string;
-    /** A secondary line under the title: plain text, or the fallback of the `description-<value>` slot. */
-    description?: string;
-}
-
 /** Detail of `hmi-change`. */
 export interface StepperChangeDetail {
-    /** The `value` of the completed step that was chosen, which `current` already holds. */
+    /** The `value` of the step that was chosen, which `current` already holds. */
     value: string;
 }
 
-type StepStatus = 'completed' | 'active' | 'upcoming';
-
-const checkIcon = html`<svg
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    stroke-width="3"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-    aria-hidden="true"
->
-    <path d="M5 12l4.5 4.5L19 7" />
-</svg>`;
+const isItem = (node: unknown): node is HmiStepperItem =>
+    node instanceof Element && node.localName === 'hmi-stepper-item';
 
 /**
- * Step progress indicator: an ordered list in which the steps before `current`
- * are completed, the current step is active and the rest are upcoming, joined by
- * connector lines. A completed step is a button that fires `hmi-change`, so a
- * wizard can go back to it.
+ * Step progress indicator: a named list of `hmi-stepper-item` steps, numbered
+ * in order and joined by lines. The step whose `value` is `current` is
+ * active, the steps before it are completed, and the rest are upcoming.
  *
- * A step's `label` and `description` are text. For richer content, slot an
- * element named `label-<value>` or `description-<value>`.
+ * The stepper remembers the furthest step reached, `reached`, which moves
+ * forward with `current`. The user can go back to any step up to it, and
+ * forward again to it: a completed step keeps its check while the user edits
+ * an earlier one. Set `reached` back to the current step when an edit means
+ * the later steps must be done again. `complete` shows a finished wizard:
+ * every step completed and none current, and no step to choose.
  *
- * The element owns `current`: choosing a completed step sets it and fires the
- * cancelable `hmi-change`. Cancel the event, or set `current` back from the
- * listener, to keep the step that was active. `readonly` makes the steps
- * plain text, for a wizard that cannot go back. Below 40em a horizontal stepper
- * falls back to the vertical layout.
+ * The element owns `current`: choosing a step sets it and fires the cancelable
+ * `hmi-change`. Cancel the event, or set `current` back from the listener, to
+ * keep the step that was active. A step with `href` is a link instead: it fires
+ * `hmi-nav`, and the page sets `current` from the route. `readonly` makes every
+ * step text, for a wizard that cannot go back.
+ *
+ * `variant` sets how the indicators mark the steps: the active step a solid
+ * circle (`filled`, the default), the same with a soft ring (`halo`), the
+ * completed steps solid and the active one outlined (`done-filled`), the
+ * active circle inside a thin ring (`ring`), or no circles (`plain`).
+ *
+ * A horizontal stepper folds to the vertical layout when a step's title is
+ * wider than its column, measured on its own width, so it fits any column.
+ * Rendered on the server, it is horizontal until its script runs.
  *
  * @tag hmi-stepper
  * @cssprop --stepper-item-gap - The space between steps in the vertical layout. Set it on the host or an ancestor, or with `spacing`.
- * @slot label-<value> - Rich label for the step with that value.
- * @slot description-<value> - Rich description for the step with that value.
- * @csspart base - The ordered list.
- * @csspart step - One step. `data-status` is `completed`, `active` or `upcoming`.
- * @csspart button - A step's content: a `<button>` for a completed step, else a `<span>`.
- * @csspart indicator - The circle with the number or the check.
- * @csspart label - A step's title.
- * @csspart description - A step's secondary line.
- * @csspart connector - The line to the next step.
- * @fires {CustomEvent<StepperChangeDetail>} hmi-change - A completed step was chosen, and `current` already holds it. Cancelable: `preventDefault()` puts the old step back. `detail` is `{ value }`.
+ * @slot - The `hmi-stepper-item` steps, in order.
+ * @csspart base - The list of steps.
+ * @fires {CustomEvent<StepperChangeDetail>} hmi-change - A step without `href` was chosen, and `current` already holds it. Cancelable: `preventDefault()` puts the old step back. `detail` is `{ value }`.
  *
  * @example
- * const stepper = document.querySelector('hmi-stepper');
- * stepper.steps = [{ value: 'cart', label: 'Cart' }, { value: 'pay', label: 'Payment' }];
- * stepper.current = 'pay';
- * stepper.addEventListener('hmi-change', (e) => showStep(e.detail.value));
+ * <hmi-stepper current="address" label="Checkout">
+ *   <hmi-stepper-item value="cart">Cart</hmi-stepper-item>
+ *   <hmi-stepper-item value="address">Address</hmi-stepper-item>
+ *   <hmi-stepper-item value="pay">Payment</hmi-stepper-item>
+ * </hmi-stepper>
  */
 @customElement('hmi-stepper')
 export class HmiStepper extends LitElement {
     static override styles = [baseStyles, styles];
 
-    /** The ordered steps. A property only: there is no attribute. @default [] */
-    @property({ type: Array, attribute: false }) accessor steps: StepperStep[] =
-        [];
-
-    /** The `value` of the active step. Choosing a completed step sets it. With none, every step is upcoming. */
+    /** The `value` of the active step. Choosing a step sets it. With none, no step is active. @default undefined */
     @property() accessor current: string | undefined;
 
-    /** Layout direction. @default 'horizontal' */
+    /** The `value` of the furthest step reached. It moves forward with `current`; set it back to make the later steps upcoming again. @default undefined */
+    @property() accessor reached: string | undefined;
+
+    /** Every step is completed and none is current, as on a confirmation page. No step can be chosen. @default false */
+    @property({ type: Boolean, reflect: true }) accessor complete = false;
+
+    /** Layout direction. A horizontal stepper folds to vertical when its titles don't fit. @default 'horizontal' */
     @property({ reflect: true }) accessor orientation: StepperOrientation =
         'horizontal';
 
-    /** The space between steps in the vertical layout, as a CSS length such as `3rem`. Sets `--stepper-item-gap`. */
+    /** The space between steps in the vertical layout, as a CSS length such as `3rem`. Sets `--stepper-item-gap`. @default undefined */
     @property() accessor spacing: string | undefined;
 
-    /** Make completed steps plain text instead of buttons. @default false */
+    /** How the indicators mark the steps: `filled`, `halo`, `done-filled`, `ring` or `plain`, as `StepperVariant` describes. An unknown value is `filled`. @default 'filled' */
+    @property({ reflect: true }) accessor variant: StepperVariant = 'filled';
+
+    /** Make every step text, so the user cannot go back. @default false */
     @property({ type: Boolean, reflect: true }) accessor readonly = false;
 
     /** The name of the list. @default 'Progress steps' */
     @property() accessor label = 'Progress steps';
+
+    /** The status read after a completed step's title. @default 'Completed' */
+    @property({ attribute: 'completed-label' }) accessor completedLabel =
+        'Completed';
+
+    /** The status read after an upcoming step's title. @default 'Not completed' */
+    @property({ attribute: 'upcoming-label' }) accessor upcomingLabel =
+        'Not completed';
+
+    @state() private accessor folded = false;
+
+    #observer: ResizeObserver | undefined;
+    #abort: AbortController | undefined;
+    #width = -1;
+    #synced: Promise<void> | undefined;
+
+    override connectedCallback(): void {
+        super.connectedCallback();
+        if (isServer) return;
+        this.#abort = new AbortController();
+        this.#observer = new ResizeObserver(() => this.#measure());
+        this.#observer.observe(this);
+        document.fonts?.addEventListener(
+            'loadingdone',
+            () => this.#measure(true),
+            { signal: this.#abort.signal },
+        );
+    }
+
+    override disconnectedCallback(): void {
+        super.disconnectedCallback();
+        this.#observer?.disconnect();
+        this.#abort?.abort();
+    }
+
+    #items(): HmiStepperItem[] {
+        return Array.from(this.children).filter(isItem);
+    }
+
+    /* Hands each step its number, status, whether it can be chosen, its line,
+       its status in words and the variant. */
+    #sync = (): void => {
+        const items = this.#items();
+        const keys = items.map((item) => item.key);
+        const at = (value: string | undefined) =>
+            value === undefined ? -1 : keys.indexOf(value);
+        const current = this.complete ? -1 : at(this.current);
+        let reached = at(this.reached);
+        if (current > reached) {
+            reached = current;
+            this.reached = this.current;
+        }
+        const last = items.length - 1;
+        const variant = VARIANTS.includes(this.variant)
+            ? this.variant
+            : 'filled';
+        items.forEach((item, i) => {
+            item.variant = variant;
+            const status = this.complete
+                ? 'completed'
+                : i === current
+                  ? 'active'
+                  : i < reached
+                    ? 'completed'
+                    : 'upcoming';
+            item.status = status;
+            item.position = i + 1;
+            item.choosable =
+                !this.readonly &&
+                !this.complete &&
+                i !== current &&
+                i <= reached;
+            item.line =
+                i === last
+                    ? ''
+                    : this.complete || i < reached
+                      ? 'filled'
+                      : 'empty';
+            item.statusLabel =
+                status === 'completed'
+                    ? this.completedLabel
+                    : status === 'upcoming'
+                      ? this.upcomingLabel
+                      : '';
+        });
+    };
+
+    #layOut(vertical: boolean): void {
+        const base = this.renderRoot.querySelector<HTMLElement>('.base');
+        if (base) base.dataset.layout = vertical ? 'vertical' : 'horizontal';
+        for (const item of this.#items()) item.vertical = vertical;
+        this.folded = vertical && this.orientation !== 'vertical';
+    }
+
+    /* Lays a horizontal stepper out as a row and checks whether every step's
+       title fits its column: it folds to the vertical layout when one doesn't.
+       The row is measured whatever is shown, so the answer never depends on
+       the layout it replaces. */
+    #measure(force = false): void {
+        if (this.orientation === 'vertical') {
+            this.#layOut(true);
+            return;
+        }
+        const width = this.clientWidth;
+        if (!force && width === this.#width) return;
+        this.#width = width;
+        this.#layOut(false);
+        this.#layOut(this.#items().some((item) => item.overflows));
+    }
+
+    #onSlotChange = (): void => {
+        this.#sync();
+        this.#measure(true);
+    };
+
+    /* A click on a step's button chooses it; a link navigates by itself. */
+    #onClick = (event: MouseEvent): void => {
+        if (this.readonly || this.complete) return;
+        const path = event.composedPath();
+        const item = path.find(isItem);
+        const button = path.find(
+            (node) =>
+                node instanceof HTMLButtonElement &&
+                node.classList.contains('control'),
+        );
+        if (item && button) this.#choose(item.key);
+    };
 
     // The step changes first, so a listener reads the new one; a listener that
     // cancels puts the old one back, unless it has set `current` itself.
@@ -111,81 +246,56 @@ export class HmiStepper extends LitElement {
         if (!proceed && this.current === value) this.current = previous;
     }
 
-    #renderStep(step: StepperStep, index: number, currentIndex: number) {
-        const status: StepStatus =
-            index < currentIndex
-                ? 'completed'
-                : index === currentIndex
-                  ? 'active'
-                  : 'upcoming';
-        const content = html`<span part="indicator" class="indicator" aria-hidden="true"
-                >${
-                    status === 'completed'
-                        ? checkIcon
-                        : html`<span class="number">${index + 1}</span>`
-                }</span
-            ><span class="text"
-                ><span part="label" class="label"
-                    ><slot name=${`label-${step.value}`}>${step.label}</slot></span
-                ><span part="description" class="description" ?hidden=${!step.description}
-                    ><slot
-                        name=${`description-${step.value}`}
-                        @slotchange=${(e: Event) => toggleEmpty(e, !!step.description)}
-                        >${step.description}</slot
-                    ></span
-                ></span
-            >`;
-        return html`<li
-            part="step"
-            class="item"
-            data-status=${status}
-            aria-current=${status === 'active' ? 'step' : nothing}
-        >
-            ${
-                status === 'completed' && !this.readonly
-                    ? html`<button
-                          type="button"
-                          part="button"
-                          class="button"
-                          @click=${() => this.#choose(step.value)}
-                      >
-                          ${content}
-                      </button>`
-                    : html`<span part="button" class="button">${content}</span>`
-            }
-            ${
-                index < this.steps.length - 1
-                    ? html`<span part="connector" class="connector" aria-hidden="true"></span>`
-                    : nothing
-            }
-        </li>`;
+    protected override updated(changed: PropertyValues<this>): void {
+        if (
+            changed.has('current') ||
+            changed.has('reached') ||
+            changed.has('complete') ||
+            changed.has('readonly') ||
+            changed.has('variant') ||
+            changed.has('completedLabel') ||
+            changed.has('upcomingLabel')
+        )
+            this.#sync();
+        if (changed.has('orientation') && this.hasUpdated) this.#measure(true);
     }
 
-    /* A hydrated root fires no slotchange for the slots the server filled. */
+    /* After the steps' own first render, so hydrating steps keep the
+       server's DOM; a hydrated root fires no slotchange either. */
     protected override firstUpdated(): void {
-        readSlots(this.renderRoot);
+        this.#synced = Promise.all(
+            this.#items().map((item) => item.updateComplete),
+        ).then(() => {
+            this.#sync();
+            this.#measure(true);
+        });
+    }
+
+    /* Resolves once the steps show the stepper's state too. */
+    protected override async getUpdateComplete(): Promise<boolean> {
+        const result = await super.getUpdateComplete();
+        await this.#synced;
+        await Promise.all(this.#items().map((item) => item.updateComplete));
+        return result;
     }
 
     override render() {
-        const currentIndex = this.steps.findIndex(
-            (s) => s.value === this.current,
-        );
-        const orientation =
-            this.orientation === 'vertical' ? 'vertical' : 'horizontal';
-        return html`<ol
+        const vertical = this.orientation === 'vertical' || this.folded;
+        return html`<div
             part="base"
-            class="stepper stepper--${orientation}"
+            class="base"
+            role="list"
             aria-label=${this.label}
+            data-layout=${vertical ? 'vertical' : 'horizontal'}
             style=${styleMap(
                 this.spacing === undefined
                     ? {}
                     : { '--stepper-item-gap': this.spacing },
             )}
+            @click=${this.#onClick}
         >
-            ${this.steps.map((step, index) =>
-                this.#renderStep(step, index, currentIndex),
-            )}
-        </ol>`;
+            <slot @slotchange=${this.#onSlotChange}></slot>
+        </div>`;
     }
 }
 

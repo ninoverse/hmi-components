@@ -618,6 +618,14 @@ export default defineConfig({
                     dirname,
                     'src/elements/stepper/stepper.react.ts',
                 ),
+                'wc/stepper-item': resolve(
+                    dirname,
+                    'src/elements/stepper-item/stepper-item.ts',
+                ),
+                'react/stepper-item': resolve(
+                    dirname,
+                    'src/elements/stepper-item/stepper-item.react.ts',
+                ),
                 'wc/switch': resolve(dirname, 'src/elements/switch/switch.ts'),
                 'react/switch': resolve(
                     dirname,

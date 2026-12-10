@@ -1120,14 +1120,45 @@ export function Example() {
 
         <section>
             <h2>Stepper</h2>
-            <!-- Steps are a property; the element owns current. A completed step is a
-                 button that moves it and fires the cancelable hmi-change { value };
-                 readonly would make it text.
-                 The third stepper sets spacing. -->
+            <!-- Steps are hmi-stepper-item children; the element owns current. A step up
+                 to the furthest reached (reached) is a button that moves current and fires
+                 the cancelable hmi-change { value }; with href it is a link that fires
+                 hmi-nav { value, href } instead. The first stepper has gone back from
+                 Payment, which stays reachable. complete marks every step done; readonly
+                 makes them text. A horizontal stepper folds to vertical when its titles
+                 don't fit, as the narrow one does. -->
             <div style="display: flex; flex-direction: column; gap: 3rem; width: 80rem; max-width: 100%">
-                <hmi-stepper id="stepper-h" label="Checkout progress"></hmi-stepper>
-                <hmi-stepper id="stepper-v" orientation="vertical" label="Checkout progress vertical"></hmi-stepper>
-                <hmi-stepper id="stepper-vs" orientation="vertical" spacing="4rem" label="Checkout progress vertical spacing"></hmi-stepper>
+                <hmi-stepper label="Checkout progress" current="cart" reached="payment">
+                    <hmi-stepper-item value="cart">Cart<span slot="description">3 items</span></hmi-stepper-item>
+                    <hmi-stepper-item value="address">Address<span slot="description">Delivery details</span></hmi-stepper-item>
+                    <hmi-stepper-item value="payment">Payment<span slot="description">Choose method</span></hmi-stepper-item>
+                    <hmi-stepper-item value="review">Review</hmi-stepper-item>
+                </hmi-stepper>
+                <hmi-stepper label="Checkout progress with links" current="payment">
+                    <hmi-stepper-item value="cart" href="#cart">Cart</hmi-stepper-item>
+                    <hmi-stepper-item value="address" href="#address">Address</hmi-stepper-item>
+                    <hmi-stepper-item value="payment" href="#payment">Payment</hmi-stepper-item>
+                    <hmi-stepper-item value="review" href="#review">Review</hmi-stepper-item>
+                </hmi-stepper>
+                <hmi-stepper label="Order progress" complete>
+                    <hmi-stepper-item>Ordered</hmi-stepper-item>
+                    <hmi-stepper-item>Packed</hmi-stepper-item>
+                    <hmi-stepper-item>Shipped</hmi-stepper-item>
+                </hmi-stepper>
+                <div style="max-width: 16rem">
+                    <hmi-stepper label="Checkout progress, narrow" current="payment">
+                        <hmi-stepper-item value="cart">Cart<span slot="description">3 items</span></hmi-stepper-item>
+                        <hmi-stepper-item value="address">Address<span slot="description">Delivery details</span></hmi-stepper-item>
+                        <hmi-stepper-item value="payment">Payment<span slot="description">Choose method</span></hmi-stepper-item>
+                        <hmi-stepper-item value="review">Review</hmi-stepper-item>
+                    </hmi-stepper>
+                </div>
+                <hmi-stepper orientation="vertical" spacing="4rem" label="Checkout progress vertical" current="payment">
+                    <hmi-stepper-item value="cart">Cart<span slot="description">3 items</span></hmi-stepper-item>
+                    <hmi-stepper-item value="address">Address<span slot="description">Delivery details</span></hmi-stepper-item>
+                    <hmi-stepper-item value="payment">Payment<span slot="description">Choose method</span></hmi-stepper-item>
+                    <hmi-stepper-item value="review">Review</hmi-stepper-item>
+                </hmi-stepper>
             </div>
         </section>
 
@@ -1887,16 +1918,13 @@ export function Example() {
                 });
             }
 
-            const checkoutSteps = [
-                { value: 'cart', label: 'Cart', description: '3 items' },
-                { value: 'address', label: 'Address', description: 'Delivery details' },
-                { value: 'payment', label: 'Payment', description: 'Choose method' },
-                { value: 'review', label: 'Review' },
-            ];
             for (const stepper of document.querySelectorAll('hmi-stepper')) {
-                stepper.steps = checkoutSteps;
-                stepper.current = 'payment';
                 stepper.addEventListener('hmi-change', (event) => console.log('stepper hmi-change', event.detail));
+                stepper.addEventListener('hmi-nav', (event) => {
+                    event.preventDefault();
+                    stepper.current = event.detail.value;
+                    console.log('stepper hmi-nav', event.detail);
+                });
             }
 
             const tree = document.getElementById('tree-live');
