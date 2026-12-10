@@ -176,7 +176,7 @@ export const styles = css`
     .connector {
         position: absolute;
         pointer-events: none;
-        border: 0 solid var(--on-panel-outline, var(--outline-variant));
+        border: 0 solid var(--on-panel-outline, var(--outline));
         transition: border-color var(--duration-medium-2)
             var(--easing-standard);
     }

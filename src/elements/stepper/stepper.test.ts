@@ -701,5 +701,25 @@ describe('hmi-stepper in a card', () => {
         );
         expect(active.backgroundColor).toBe(resolve('--on-panel-fill'));
         expect(active.color).toBe(resolve('--on-panel-on-fill'));
+        expect(
+            getComputedStyle(part(address as HmiStepperItem, 'connector'))
+                .borderTopColor,
+        ).toBe(resolve('--on-panel-outline'));
+    });
+
+    it('draws the line to an upcoming step in --outline outside a card, which keeps 3:1 on glass and liquid', async () => {
+        const el = await fixture(
+            html`<hmi-stepper current="address">${steps}</hmi-stepper>`,
+        );
+        const probe = document.createElement('span');
+        probe.style.color = 'var(--outline)';
+        document.body.append(probe);
+        const outline = getComputedStyle(probe).color;
+        probe.remove();
+        const [, address] = items(el) as HmiStepperItem[];
+        expect(
+            getComputedStyle(part(address as HmiStepperItem, 'connector'))
+                .borderTopColor,
+        ).toBe(outline);
     });
 });
