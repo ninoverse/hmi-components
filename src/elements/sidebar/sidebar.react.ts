@@ -2,7 +2,7 @@ import { createComponent, type EventName } from '@lit/react';
 import * as React from 'react';
 import { HmiSidebar, type SidebarItemNavDetail } from './sidebar.js';
 
-export type { SidebarItemNavDetail } from './sidebar.js';
+export type { SidebarItemNavDetail, SidebarVariant } from './sidebar.js';
 
 /**
  * React wrapper for `<hmi-sidebar>`.

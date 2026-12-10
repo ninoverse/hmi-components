@@ -9,6 +9,9 @@ import { styles } from './sidebar.styles.js';
 
 export type { SidebarItemNavDetail } from '../sidebar-item/sidebar-item.js';
 
+/** The sidebar's surface: the panel, none, the inverse surface or the primary tonal fill. */
+export type SidebarVariant = 'default' | 'plain' | 'ink' | 'accent';
+
 /**
  * Vertical side navigation: a named navigation landmark holding
  * `hmi-sidebar-group`s, each a heading over its `hmi-sidebar-item` links, or
@@ -21,6 +24,12 @@ export type { SidebarItemNavDetail } from '../sidebar-item/sidebar-item.js';
  * router's own `<a>` can stand in for an item as a direct child of the
  * sidebar or of a group: it is styled as a link, and `aria-current="page"` on
  * it marks it current. See `docs/routers.md`.
+ *
+ * `variant` picks the surface, as a card's does: the panel by default,
+ * `plain` for none, so the links sit on the page, `ink` for the inverse
+ * surface, and `accent` for the primary tonal fill, where the current page is
+ * the solid primary. The links, headings, hover, current page and focus ring
+ * take colours that read on each.
  *
  * It is controlled: the element never changes `current`. A click on an item
  * fires the cancelable `hmi-nav`, which bubbles from the item and carries its
@@ -52,6 +61,9 @@ export class HmiSidebar extends LitElement {
 
     /** The name of the navigation landmark. @default 'Sidebar' */
     @property() accessor label = 'Sidebar';
+
+    /** The surface: `default`, the panel; `plain`, none; `ink`, the inverse surface; `accent`, the primary tonal fill. @default 'default' */
+    @property({ reflect: true }) accessor variant: SidebarVariant = 'default';
 
     /* Marks the current item, in a group or straight in the sidebar. */
     #sync = (): void => {

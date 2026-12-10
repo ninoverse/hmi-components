@@ -35,6 +35,70 @@ export const styles = css`
         font-family: var(--font-default);
     }
 
+    /* The variants. Each sets the surface, and the --_side-* colours its links
+       and headings read, which inherit into the slotted items and groups. A
+       hover is a tint of the text over whatever the surface is, so it shows
+       on glass and liquid too. */
+    :host([variant='plain']) .panel {
+        background: none;
+        border-color: transparent;
+        -webkit-backdrop-filter: none;
+        backdrop-filter: none;
+    }
+
+    :host([variant='ink']) {
+        --_side-text: color-mix(
+            in oklab,
+            var(--inverse-on-surface) 90%,
+            var(--inverse-surface)
+        );
+        --_side-hover: color-mix(
+            in srgb,
+            var(--inverse-on-surface) 14%,
+            transparent
+        );
+        --_side-hover-text: var(--inverse-on-surface);
+        --_side-current: color-mix(
+            in srgb,
+            var(--inverse-primary) 16%,
+            transparent
+        );
+        --_side-current-text: var(--inverse-on-surface);
+        --_side-mark: var(--inverse-primary);
+        --_side-ring: var(--inverse-primary);
+    }
+
+    :host([variant='ink']) .panel {
+        background: var(--panel-ink-bg);
+        border-color: transparent;
+    }
+
+    :host([variant='accent']) {
+        --_side-text: color-mix(
+            in oklab,
+            var(--on-primary-container) 92%,
+            var(--primary-container)
+        );
+        --_side-hover: color-mix(
+            in srgb,
+            var(--on-primary-container) 10%,
+            transparent
+        );
+        --_side-hover-text: var(--on-primary-container);
+        --_side-current: var(--primary);
+        --_side-current-text: var(--on-primary);
+        --_side-mark: var(--on-primary);
+    }
+
+    :host([variant='accent']) .panel {
+        background: var(--panel-accent-bg);
+        border-color: color-mix(
+            in oklab,
+            var(--primary) 18%,
+            var(--panel-border)
+        );
+    }
+
     .list {
         display: flex;
         flex-direction: column;

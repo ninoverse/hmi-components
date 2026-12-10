@@ -1069,7 +1069,7 @@ export function Example() {
         <section>
             <h2>Sidebar</h2>
             <!-- Items without href are buttons that fire hmi-nav with { value, href };
-                 current is controlled. The second sidebar slots a router-style link. -->
+                 current is controlled. The second sidebar, on the ink surface, slots a router-style link. -->
             <div style="display: flex; gap: 3rem; align-items: flex-start; flex-wrap: wrap">
                 <hmi-sidebar id="sidebar-live" current="inbox">
                     <hmi-sidebar-group label="Mail">
@@ -1083,7 +1083,7 @@ export function Example() {
                         <hmi-sidebar-item value="logout"><svg slot="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3.5H4a1 1 0 00-1 1v7a1 1 0 001 1h5" /><path d="M11 5l3 3-3 3M14 8H7" /></svg>Log out</hmi-sidebar-item>
                     </hmi-sidebar-group>
                 </hmi-sidebar>
-                <hmi-sidebar id="sidebar-slots" label="Links">
+                <hmi-sidebar id="sidebar-slots" label="Links" variant="ink">
                     <hmi-sidebar-item href="#team">Team<span slot="end">🔥 3</span></hmi-sidebar-item>
                     <a href="#" aria-current="page">Settings (a router link)</a>
                 </hmi-sidebar>

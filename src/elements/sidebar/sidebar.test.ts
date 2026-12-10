@@ -287,6 +287,112 @@ describe('hmi-sidebar', () => {
         expect(seen[0]?.cancelable).toBe(true);
     });
 
+    describe('variants', () => {
+        /* A colour as the page computes it, to compare with what a link draws. */
+        const resolve = (value: string, property = 'color') => {
+            const probe = document.createElement('div');
+            probe.style.setProperty(property, value);
+            document.body.append(probe);
+            const computed = getComputedStyle(probe).getPropertyValue(property);
+            probe.remove();
+            return computed;
+        };
+        const panel = (el: HmiSidebar) =>
+            el.shadowRoot?.querySelector('.panel') as HTMLElement;
+        const look = async (variant: string) => {
+            const el = await fixture(
+                html`<hmi-sidebar variant=${variant} current="inbox"
+                    >${MAIL}<a href="#help">Help</a></hmi-sidebar
+                >`,
+            );
+            const [current, other] = items(el).map(link) as [
+                HTMLElement,
+                HTMLElement,
+            ];
+            const label = el
+                .querySelector('hmi-sidebar-group')
+                ?.shadowRoot?.querySelector('.label') as HTMLElement;
+            return {
+                el,
+                panel: getComputedStyle(panel(el)),
+                current: getComputedStyle(current),
+                mark: getComputedStyle(current, '::before'),
+                other: getComputedStyle(other),
+                label: getComputedStyle(label),
+                routerLink: getComputedStyle(
+                    el.querySelector('a') as HTMLElement,
+                ),
+            };
+        };
+
+        it('reflects variant, default by default', async () => {
+            const el = await fixture(html`<hmi-sidebar>${MAIL}</hmi-sidebar>`);
+            expect(el.variant).toBe('default');
+            el.variant = 'ink';
+            await el.updateComplete;
+            expect(el.getAttribute('variant')).toBe('ink');
+        });
+
+        it('draws no surface when plain, and links as in the panel', async () => {
+            const plain = await look('plain');
+            expect(plain.panel.backgroundColor).toBe('rgba(0, 0, 0, 0)');
+            expect(plain.panel.borderTopColor).toBe('rgba(0, 0, 0, 0)');
+            expect(plain.other.color).toBe(
+                resolve('var(--on-surface-variant)'),
+            );
+            expect(plain.current.backgroundColor).toBe(
+                resolve('var(--primary-container)'),
+            );
+        });
+
+        it('draws the inverse surface when ink, with its links in inverse colours', async () => {
+            const ink = await look('ink');
+            expect(ink.panel.backgroundColor).toBe(
+                resolve('var(--inverse-surface)'),
+            );
+            const text = resolve(
+                'color-mix(in oklab, var(--inverse-on-surface) 90%, var(--inverse-surface))',
+            );
+            expect(ink.other.color).toBe(text);
+            expect(ink.label.color).toBe(text);
+            expect(ink.routerLink.color).toBe(text);
+            expect(ink.current.color).toBe(
+                resolve('var(--inverse-on-surface)'),
+            );
+            expect(ink.mark.borderInlineStartColor).toBe(
+                resolve('var(--inverse-primary)'),
+            );
+        });
+
+        it('draws the primary tonal fill when accent, the current page solid primary', async () => {
+            const accent = await look('accent');
+            expect(accent.panel.backgroundColor).toBe(
+                resolve('var(--primary-container)'),
+            );
+            expect(accent.current.backgroundColor).toBe(
+                resolve('var(--primary)'),
+            );
+            expect(accent.current.color).toBe(resolve('var(--on-primary)'));
+            expect(accent.mark.borderInlineStartColor).toBe(
+                resolve('var(--on-primary)'),
+            );
+            const text = resolve(
+                'color-mix(in oklab, var(--on-primary-container) 92%, var(--primary-container))',
+            );
+            expect(accent.other.color).toBe(text);
+            expect(accent.label.color).toBe(text);
+        });
+
+        it('rings a focused link in the inverse primary when ink', async () => {
+            const { el } = await look('ink');
+            const second = link(items(el)[1] as HmiSidebarItem);
+            second.focus({ focusVisible: true } as FocusOptions);
+            expect(getComputedStyle(second).outlineColor).toBe(
+                resolve('var(--inverse-primary)'),
+            );
+        });
+    });
+
     it('spaces a group from what comes before it', async () => {
         const el = await fixture(html`<hmi-sidebar>${MAIL}</hmi-sidebar>`);
         const [first, second] = Array.from(

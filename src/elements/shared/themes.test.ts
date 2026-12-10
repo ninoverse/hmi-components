@@ -32,6 +32,7 @@ import '../number-input/number-input.js';
 import '../progress/progress.js';
 import '../radio/radio.js';
 import '../select/select.js';
+import '../sidebar/sidebar.js';
 import '../stat/stat.js';
 import '../switch/switch.js';
 import '../text/text.js';
@@ -163,6 +164,23 @@ const stat = (trend: string, tone?: string, where = '') => {
     `;
 };
 
+/* A sidebar in each variant: a group heading, the current link, another, and
+   a router's own <a>. The text is a light-DOM span, so hiding it leaves the
+   current link's fill in the screenshot. They fill the stats row's second
+   line, which keeps the fixture inside the viewport. */
+const sidebar = (variant: string) => html`
+    <hmi-sidebar variant=${variant} current="a">
+        <hmi-sidebar-group
+            ><span slot="label" data-t="${variant} sidebar label">Mail</span
+            ><hmi-sidebar-item value="a" href="#"
+                ><span data-t="${variant} sidebar current">Inbox</span></hmi-sidebar-item
+            ><hmi-sidebar-item value="b" href="#"
+                ><span data-t="${variant} sidebar link">Sent</span></hmi-sidebar-item
+            ></hmi-sidebar-group
+        ><a href="#" data-t="${variant} sidebar router link">Help</a>
+    </hmi-sidebar>
+`;
+
 const fixture = html`
     ${renderLiquidFilter()}
     <div class="page" data-t-scope>
@@ -184,6 +202,7 @@ const fixture = html`
         ${stat('up')} ${stat('down')} ${stat('neutral')}
         ${stat('down', 'positive')} ${stat('up', 'negative')}
         <hmi-card variant="ink">${stat('down', undefined, 'ink card ')}</hmi-card>
+        ${['default', 'plain', 'ink', 'accent'].map(sidebar)}
     </div>
     <hmi-card variant="ink" class="bars">
         <hmi-meter value="80" low="30" high="70" data-bar="optimal meter"></hmi-meter>

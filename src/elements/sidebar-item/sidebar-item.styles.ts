@@ -2,7 +2,11 @@ import { css } from 'lit';
 
 /* The look of a sidebar link, shared by the item's own link and an <a> the
    page slots into the sidebar or a group, which style it through ::slotted().
-   Each is a declaration block, interpolated into each element's rules. */
+   Each is a declaration block, interpolated into each element's rules.
+
+   The colours are the sidebar's --_side-* properties, which its variant sets
+   and which inherit into its items; each falls back to the default panel's
+   role, so an item outside a sidebar still draws. */
 
 /** A link at rest: a full-width row, its text wrapping, on a rounded box. */
 export const sideLink = css`
@@ -19,7 +23,7 @@ export const sideLink = css`
     font-size: calc(var(--_base) * 1.625);
     font-weight: 500;
     line-height: 1.2;
-    color: var(--on-surface-variant);
+    color: var(--_side-text, var(--on-surface-variant));
     text-align: start;
     text-decoration: none;
     overflow-wrap: anywhere;
@@ -31,14 +35,14 @@ export const sideLink = css`
 
 /** A hovered link: a neutral tint, which the current page doesn't share. */
 export const sideLinkHover = css`
-    background: var(--surface-container);
-    color: var(--on-surface);
+    background: var(--_side-hover, var(--surface-container));
+    color: var(--_side-hover-text, var(--on-surface));
 `;
 
 /** The current page: the primary tonal pair, heavier. */
 export const sideLinkCurrent = css`
-    background: var(--primary-container);
-    color: var(--on-primary-container);
+    background: var(--_side-current, var(--primary-container));
+    color: var(--_side-current-text, var(--on-primary-container));
     font-weight: 600;
 `;
 
@@ -50,13 +54,14 @@ export const sideMark = css`
     position: absolute;
     inset-inline: 0 auto;
     inset-block: var(--space-2);
-    border-inline-start: calc(var(--_base) * 0.375) solid var(--primary);
+    border-inline-start: calc(var(--_base) * 0.375) solid
+        var(--_side-mark, var(--primary));
     border-radius: var(--corner-full);
 `;
 
 /* The shared focus ring, an outline, which forced colours keep. */
 export const sideFocus = css`
-    outline: calc(var(--_base) * 0.25) solid var(--ring);
+    outline: calc(var(--_base) * 0.25) solid var(--_side-ring, var(--ring));
     outline-offset: calc(var(--_base) * 0.25);
 `;
 
@@ -78,6 +83,7 @@ export const styles = css`
     }
 
     .link:focus-visible {
+        ${sideFocus}
         border-radius: var(--corner-extra-small);
     }
 

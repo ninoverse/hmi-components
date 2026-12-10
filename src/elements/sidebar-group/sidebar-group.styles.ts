@@ -29,7 +29,7 @@ export const styles = css`
         text-transform: uppercase;
         letter-spacing: 0.08em;
         overflow-wrap: anywhere;
-        color: var(--on-surface-variant);
+        color: var(--_side-text, var(--on-surface-variant));
     }
 
     .label[hidden] {

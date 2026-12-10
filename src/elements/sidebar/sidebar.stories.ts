@@ -7,7 +7,7 @@ import '../sidebar-item/sidebar-item.js';
 import '../visually-hidden/visually-hidden.js';
 import type { HmiSidebar } from './sidebar.js';
 
-type Args = Pick<HmiSidebar, 'current' | 'label'>;
+type Args = Pick<HmiSidebar, 'current' | 'label' | 'variant'>;
 
 const icon = (d: string) =>
     html`<svg slot="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d=${d} /></svg>`;
@@ -27,13 +27,22 @@ const meta = {
     title: 'Components/Navigation/Sidebar',
     component: 'hmi-sidebar',
     tags: ['autodocs'],
-    args: { current: 'inbox', label: 'Sidebar' },
+    args: { current: 'inbox', label: 'Sidebar', variant: 'default' },
     argTypes: {
         current: { control: 'text' },
         label: { control: 'text' },
+        variant: {
+            control: 'inline-radio',
+            options: ['default', 'plain', 'ink', 'accent'],
+        },
     },
     render: (args) =>
-        html`<hmi-sidebar current=${args.current ?? ''} label=${args.label} @hmi-nav=${follow}>
+        html`<hmi-sidebar
+            current=${args.current ?? ''}
+            label=${args.label}
+            variant=${args.variant}
+            @hmi-nav=${follow}
+        >
             <hmi-sidebar-group label="Mail">
                 <hmi-sidebar-item href="#inbox" value="inbox"
                     >Inbox<hmi-badge slot="end" variant="primary"
@@ -111,4 +120,33 @@ export const LongNames: Story = {
                 <hmi-sidebar-item href="#plan">Preventive maintenance plan</hmi-sidebar-item>
             </hmi-sidebar-group>
         </hmi-sidebar>`,
+};
+
+/** `variant` picks the surface, as a card's does: the panel, `plain` for none, `ink` for the inverse surface, `accent` for the primary tonal fill, where the current page is solid primary. */
+export const Variants: Story = {
+    render: (args) =>
+        html`<div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start">
+            ${(['default', 'plain', 'ink', 'accent'] as const).map(
+                (variant) =>
+                    html`<hmi-sidebar
+                        variant=${variant}
+                        label=${variant}
+                        current=${args.current ?? ''}
+                        style="width: 200px"
+                        @hmi-nav=${follow}
+                    >
+                        <hmi-sidebar-group label=${variant}>
+                            <hmi-sidebar-item href="#inbox" value="inbox"
+                                >${icon(INBOX)}Inbox<hmi-badge slot="end" variant="primary"
+                                    >12<hmi-visually-hidden> unread</hmi-visually-hidden></hmi-badge
+                                ></hmi-sidebar-item
+                            >
+                            <hmi-sidebar-item href="#starred" value="starred"
+                                >${icon(STAR)}Starred</hmi-sidebar-item
+                            >
+                            <hmi-sidebar-item href="#sent" value="sent">${icon(SEND)}Sent</hmi-sidebar-item>
+                        </hmi-sidebar-group>
+                    </hmi-sidebar>`,
+            )}
+        </div>`,
 };
