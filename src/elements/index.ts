@@ -100,5 +100,6 @@ export * from './timeline-item/timeline-item.js';
 export * from './toast/toast.js';
 export * from './tooltip/tooltip.js';
 export * from './tree/tree.js';
+export * from './tree-item/tree-item.js';
 export * from './value-scale-selector/value-scale-selector.js';
 export * from './visually-hidden/visually-hidden.js';

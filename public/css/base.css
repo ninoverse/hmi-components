@@ -206,6 +206,7 @@ hmi-timeline-item:not(:defined),
 hmi-toast:not(:defined),
 hmi-tooltip:not(:defined),
 hmi-tree:not(:defined),
+hmi-tree-item:not(:defined),
 hmi-value-scale-selector:not(:defined) {
     visibility: hidden;
 }
