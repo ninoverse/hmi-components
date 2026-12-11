@@ -15,18 +15,29 @@ export interface PopoverOpenChangeDetail {
 }
 
 /**
- * Popover: a floating panel anchored under a trigger. The panel is a
+ * Popover: a floating panel anchored to a trigger. The panel is a
  * `popover="auto"` element in the top layer, so it is never clipped by an
  * overflowing ancestor, and the browser closes it on an outside click or Escape
  * and when another popover opens.
  *
  * The element owns `open`: it follows the browser. A press on the trigger, an
- * outside click and Escape change it and fire `hmi-open-change` with the new
- * state; setting `open` yourself opens or closes it and fires nothing. The
- * trigger is the `trigger` slot, and it gets `aria-expanded`, and `aria-haspopup`
- * unless it has its own. The panel opens under the trigger, from its left edge
- * (`align="start"`) or ending at its right edge (`end`), as wide as the trigger
- * at least, and follows it as the page scrolls or resizes.
+ * outside click, Escape and focus moving out of the trigger and the panel
+ * change it and fire `hmi-open-change` with the new state; setting `open`
+ * yourself opens or closes it and fires nothing. The trigger is the `trigger`
+ * slot, and it gets `aria-expanded`: the disclosure pattern, where the panel's
+ * content is read right after the trigger. A trigger that opens a menu or a
+ * dialog says so with its own `aria-haspopup`.
+ *
+ * The panel opens under the trigger, from its start edge (`align="start"`) or
+ * ending at its end edge (`end`), in the trigger's text direction, as wide as
+ * the trigger at least. It stays on the screen: it opens above when there is
+ * more room there, slides along the edge it would cross, and scrolls inside
+ * when it is taller than the room it has. It follows the trigger as the page
+ * scrolls or resizes.
+ *
+ * On open, focus stays on the trigger, or goes to the first element in the
+ * panel with `autofocus`. When the panel closes with focus inside it, focus goes
+ * back to the trigger.
  *
  * Where the browser has no Popover API, the same panel is a fixed-position
  * element that the element shows and hides, and the element closes it on an
@@ -35,7 +46,7 @@ export interface PopoverOpenChangeDetail {
  * @tag hmi-popover
  * @slot - The panel's content.
  * @slot trigger - The element that opens and closes the popover: the first element slotted is the anchor.
- * @fires {CustomEvent<PopoverOpenChangeDetail>} hmi-open-change - The user opened or closed the popover: a press on the trigger, an outside click or Escape. Not cancelable, and not fired when `open` is set from code.
+ * @fires {CustomEvent<PopoverOpenChangeDetail>} hmi-open-change - The user opened or closed the popover: a press on the trigger, an outside click, Escape, or focus leaving it. Not cancelable, and not fired when `open` is set from code.
  * @csspart trigger - The wrapper around the trigger slot.
  * @csspart base - The floating panel.
  * @csspart panel - The floating panel, under its panel-group name.
@@ -43,7 +54,7 @@ export interface PopoverOpenChangeDetail {
  * @example
  * <hmi-popover align="end" width="320">
  *   <hmi-button slot="trigger" variant="secondary">Open</hmi-button>
- *   Anchored to the trigger's right edge.
+ *   Anchored to the trigger's end edge.
  * </hmi-popover>
  */
 @customElement('hmi-popover')
@@ -53,7 +64,7 @@ export class HmiPopover extends LitElement {
     /** Whether the popover is open. @default false */
     @property({ type: Boolean, reflect: true }) accessor open = false;
 
-    /** Which edge of the trigger the panel lines up with: its left edge, or its right edge. @default 'start' */
+    /** Which edge of the trigger the panel lines up with, in its text direction: its start edge, or its end edge. @default 'start' */
     @property({ reflect: true }) accessor align: PopoverAlign = 'start';
 
     /** The panel's minimum width: a number of px, or any CSS length (a plain number in an attribute is px). Defaults to the trigger's width. */
@@ -75,8 +86,13 @@ export class HmiPopover extends LitElement {
     // browser's light dismiss closes it on that very press, so the click that
     // follows must not open it again.
     #openAtPress: boolean | undefined;
-    // The document listeners that close the panel where it has no Popover API.
-    #fallback: AbortController | undefined;
+    // The document listeners while it is open: focus moving out and, where there
+    // is no Popover API, an outside press and Escape.
+    #listeners: AbortController | undefined;
+    // The trigger the popover last gave `aria-expanded` to.
+    #ariaTrigger: Element | undefined;
+    // Whether focus was in the panel as it started closing.
+    #focusWasInside = false;
 
     override connectedCallback(): void {
         super.connectedCallback();
@@ -87,8 +103,8 @@ export class HmiPopover extends LitElement {
 
     override disconnectedCallback(): void {
         super.disconnectedCallback();
-        this.#fallback?.abort();
-        this.#fallback = undefined;
+        this.#listeners?.abort();
+        this.#listeners = undefined;
     }
 
     protected override updated(changed: PropertyValues<this>): void {
@@ -113,15 +129,25 @@ export class HmiPopover extends LitElement {
         }
     }
 
-    // `aria-expanded` follows `open`; `aria-haspopup` is only a default, so a
-    // trigger that says it opens a menu or a dialog keeps saying so.
+    // `aria-expanded` follows `open`, on the current trigger only.
     #syncAria(): void {
         const trigger = this.#trigger();
-        if (!trigger) return;
-        trigger.setAttribute('aria-expanded', String(this.open));
-        if (!trigger.hasAttribute('aria-haspopup')) {
-            trigger.setAttribute('aria-haspopup', 'true');
+        if (this.#ariaTrigger && this.#ariaTrigger !== trigger) {
+            this.#ariaTrigger.removeAttribute('aria-expanded');
         }
+        this.#ariaTrigger = trigger ?? undefined;
+        trigger?.setAttribute('aria-expanded', String(this.open));
+    }
+
+    // Whether focus is in the panel's content, in the tree the popover is in.
+    #focusInside(): boolean {
+        const active = (this.getRootNode() as Document | ShadowRoot)
+            .activeElement;
+        return (
+            !!active &&
+            this.contains(active) &&
+            !this.#trigger()?.contains(active)
+        );
     }
 
     // Brings the panel in step with `open`.
@@ -133,31 +159,78 @@ export class HmiPopover extends LitElement {
         if (this.open) {
             if (native) {
                 if (!panel.matches(':popover-open')) panel.showPopover();
-            } else {
-                this.#listenForDismissal();
             }
+            this.#listen(native);
             this.#position.start();
+            this.#focusOnOpen();
         } else {
+            this.#listeners?.abort();
+            this.#listeners = undefined;
             if (native) {
+                // Its beforetoggle notes whether focus was inside, and its
+                // toggle gives focus back.
                 if (panel.matches(':popover-open')) panel.hidePopover();
             } else {
-                this.#fallback?.abort();
-                this.#fallback = undefined;
+                this.#focusWasInside = this.#focusInside();
+                this.#restoreFocus();
             }
             this.#position.stop();
         }
     }
 
-    // Without the Popover API there is no light dismiss: an outside press or
-    // Escape closes the panel.
-    #listenForDismissal(): void {
-        this.#fallback?.abort();
-        this.#fallback = new AbortController();
-        const { signal } = this.#fallback;
+    // The first element in the panel with `autofocus`. The browser's own
+    // popover focusing steps look only in the panel's tree, which slotted
+    // content is not in.
+    #focusOnOpen(): void {
+        const target = this.querySelector<
+            HTMLElement & { updateComplete?: Promise<unknown> }
+        >(
+            ':scope > :not([slot])[autofocus], :scope > :not([slot]) [autofocus]',
+        );
+        if (!target) return;
+        const focus = () => {
+            if (this.open && !target.contains(document.activeElement)) {
+                target.focus();
+            }
+        };
+        focus();
+        // A custom element that has not rendered yet has nothing to delegate
+        // focus to.
+        void target.updateComplete?.then(focus);
+    }
+
+    // Gives focus back to the trigger if the panel closed with focus inside it,
+    // unless focus has moved on since, such as into another popover's
+    // `autofocus` field as that one opened.
+    #restoreFocus(): void {
+        if (!this.#focusWasInside) return;
+        this.#focusWasInside = false;
+        const active = document.activeElement;
+        if (!active || active === document.body || this.#focusInside()) {
+            (this.#trigger() as HTMLElement | null)?.focus();
+        }
+    }
+
+    // Focus moving out of the trigger and the panel closes it. Without the
+    // Popover API there is no light dismiss either: an outside press or Escape
+    // closes the panel.
+    #listen(native: boolean): void {
+        this.#listeners?.abort();
+        this.#listeners = new AbortController();
+        const { signal } = this.#listeners;
+        const outside = (event: Event) => !event.composedPath().includes(this);
+        document.addEventListener(
+            'focusin',
+            (event) => {
+                if (outside(event)) this.#setOpen(false);
+            },
+            { signal },
+        );
+        if (native) return;
         document.addEventListener(
             'pointerdown',
             (event) => {
-                if (!event.composedPath().includes(this)) this.#setOpen(false);
+                if (outside(event)) this.#setOpen(false);
             },
             { capture: true, signal },
         );
@@ -178,10 +251,20 @@ export class HmiPopover extends LitElement {
         emit<PopoverOpenChangeDetail>(this, 'hmi-open-change', { open });
     }
 
+    // Fires before the panel hides, however it hides, while what it holds can
+    // still have focus.
+    #onBeforeToggle(event: ToggleEvent): void {
+        if (event.newState === 'closed') {
+            this.#focusWasInside = this.#focusInside();
+        }
+    }
+
     // The browser closed the panel by itself: an outside click, Escape, or
     // another popover opening. When the element closed it, `open` is already false.
     #onToggle(event: ToggleEvent): void {
-        if (event.newState === 'closed') this.#setOpen(false);
+        if (event.newState !== 'closed') return;
+        this.#setOpen(false);
+        this.#restoreFocus();
     }
 
     #onPointerDown(): void {
@@ -201,7 +284,8 @@ export class HmiPopover extends LitElement {
     #onTriggerChange(): void {
         if (isServer) return;
         this.#syncAria();
-        if (this.open) this.#position.update();
+        // The anchor may be a new element: measure and observe it.
+        if (this.open) this.#position.start();
     }
 
     override render() {
@@ -220,6 +304,7 @@ export class HmiPopover extends LitElement {
                 part="base panel"
                 class="panel"
                 popover="auto"
+                @beforetoggle=${this.#onBeforeToggle}
                 @toggle=${this.#onToggle}
             >
                 ${renderLiquidFilter()}

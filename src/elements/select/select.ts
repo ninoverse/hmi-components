@@ -147,7 +147,7 @@ export class HmiSelect extends HmiFormField {
     /** Trigger text while nothing is chosen. @default 'Select…' */
     @property() accessor placeholder = 'Select…';
 
-    /** Which edge of the trigger the list lines up with: its left edge, or its right edge. @default 'start' */
+    /** Which edge of the trigger the list lines up with, in its text direction: its start edge, or its end edge. @default 'start' */
     @property({ reflect: true }) accessor align: SelectAlign = 'start';
 
     /** Whether the list is open. @default false */
