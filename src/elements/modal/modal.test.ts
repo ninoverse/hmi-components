@@ -662,6 +662,29 @@ describe('hmi-modal', () => {
             expect(panel).toBeLessThanOrEqual(600);
         });
 
+        it('breaks the row only on a phone, once wrapped labels are not enough', async () => {
+            const many = () =>
+                fixture(
+                    html`<hmi-modal open heading="Edit" style=${SPACES}>
+                        ${[...LABELS, ...LABELS, ...LABELS, ...LABELS].map(
+                            (label) =>
+                                html`<hmi-button slot="actions">${label}</hmi-button>`,
+                        )}
+                    </hmi-modal>`,
+                );
+            const rows = (el: HmiModal) =>
+                new Set(buttons(el).map((b) => Math.round(b.top))).size;
+            await page.viewport(390, 800);
+            const phone = await many();
+            await frame();
+            expect(rows(phone)).toBeGreaterThan(1);
+            phone.parentElement?.remove();
+            await page.viewport(1024, 800);
+            const wide = await many();
+            await frame();
+            expect(rows(wide)).toBe(1);
+        });
+
         it('is not widened by the body, only by the footer', async () => {
             await page.viewport(1024, 800);
             const el = await footer(
