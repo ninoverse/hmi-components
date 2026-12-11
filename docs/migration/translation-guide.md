@@ -269,6 +269,8 @@ export interface TableColumn {
     key: string;                                       // the row property; what the column sorts by
     label: string;                                     // or the `header-<key>` slot
     sortable?: boolean;                                // false opts one column out
+    rowHeader?: boolean;                               // its cells name their rows; the first column by default
+    align?: 'start' | 'center' | 'end';                // mirrors right to left; 'end' lines figures up
     kind?: 'text' | 'format' | 'badge' | 'link' | 'actions'; // 'format' when `format` is set, else 'text'
     format?: string;                                   // '{first} {last}', {value} = this column's value; the text of format, badge and link cells
     badgeVariant?: BadgeVariant | Record<string, BadgeVariant> | ((value, row) => BadgeVariant); // a function is JS only
@@ -276,7 +278,7 @@ export interface TableColumn {
     href?: string;                                     // '/people/{id}' for kind: 'link'; only http(s), mailto, tel and relative destinations link
     actions?: readonly DialogAction[];                 // kind: 'actions' → small <hmi-button>s → hmi-action { value, row }
     render?: (row: TableRow) => string | TemplateResult | Node; // tier 3, wins over `kind`
-    style?: Record<string, string>;                    // header and cells: { textAlign: 'right', width: '12rem' }
+    style?: Record<string, string>;                    // header and cells: { width: '160px' }
 }
 ```
 
@@ -332,7 +334,7 @@ Wrapper prop = `on` + PascalCase of the event minus `hmi-`.
 | breadcrumbs | `items[].onClick()` | `hmi-nav` from each `hmi-breadcrumb-item` (cancelable), a link's or, without `href`, a button's | `{ value: string, href: string \| undefined }` |
 | carousel | `onIndexChange(n)` | `hmi-index-change`, for a button, a dot, a key, a swipe or rotation (cancelable: `preventDefault()` keeps the slide, and a swipe scrolls back) | `{ index: number }` |
 | list | `onReorder(items)` | `hmi-reorder` (cancelable: `preventDefault()` keeps the old order) | `{ items: ListItem[] }` |
-| table | (internal sort state) | `hmi-sort` (cancelable: `preventDefault()` keeps the old sort) | `{ key: string, dir: 'asc' \| 'desc' }` |
+| table | (internal sort state) | `hmi-sort` (cancelable: `preventDefault()` keeps the old sort) | `{ key: string \| null, dir: 'asc' \| 'desc' }`, `key` `null` once a third click puts back the order of `rows` |
 | image | `onLoad` / `onError` (and those a `renderImage` was handed) | `hmi-load` / `hmi-error` | `{ src: string }` |
 | responsive-container | `children(size)` | `hmi-resize` | `{ width: number, height: number }` |
 | charts (14) | none | none | — |

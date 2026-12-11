@@ -1,5 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
+import { ifDefined } from 'lit/directives/if-defined.js';
+import '../card/card.js';
 import './table.js';
 import type {
     HmiTable,
@@ -10,7 +12,15 @@ import type {
 
 type Args = Pick<
     HmiTable,
-    'columns' | 'rows' | 'rowKey' | 'noSort' | 'sortKey' | 'sortDir'
+    | 'columns'
+    | 'rows'
+    | 'rowKey'
+    | 'noSort'
+    | 'sortKey'
+    | 'sortDir'
+    | 'label'
+    | 'emptyLabel'
+    | 'variant'
 >;
 
 const ROWS: TableRow[] = [
@@ -47,7 +57,7 @@ const ROWS: TableRow[] = [
 const COLUMNS: TableColumn[] = [
     { key: 'name', label: 'Name' },
     { key: 'role', label: 'Role' },
-    { key: 'commits', label: 'Commits', style: { textAlign: 'right' } },
+    { key: 'commits', label: 'Commits', align: 'end' },
 ];
 
 const meta = {
@@ -61,6 +71,9 @@ const meta = {
         noSort: false,
         sortKey: null,
         sortDir: 'asc',
+        label: 'Contributors',
+        emptyLabel: 'No data',
+        variant: 'framed',
     },
     argTypes: {
         columns: { control: 'object' },
@@ -69,6 +82,9 @@ const meta = {
         noSort: { control: 'boolean' },
         sortKey: { control: 'text' },
         sortDir: { control: 'inline-radio', options: ['asc', 'desc'] },
+        label: { control: 'text' },
+        emptyLabel: { control: 'text' },
+        variant: { control: 'inline-radio', options: ['framed', 'plain'] },
     },
     render: (args) =>
         html`<hmi-table
@@ -78,6 +94,9 @@ const meta = {
             ?no-sort=${args.noSort}
             .sortKey=${args.sortKey}
             .sortDir=${args.sortDir}
+            label=${ifDefined(args.label)}
+            empty-label=${args.emptyLabel}
+            variant=${args.variant}
         ></hmi-table>`,
     parameters: {
         docs: {
@@ -92,7 +111,7 @@ const meta = {
 export default meta;
 type Story = StoryObj<Args>;
 
-/** Headers sort on click, ascending first and then flipping. `row-key` names a row. */
+/** Headers sort on click: ascending, descending, then the order of `rows` again. The first column names its rows, as row headers. `label` names the table. */
 export const Default: Story = {};
 
 /** `sort-key` and `sort-dir` set the sort from outside; a click on a header updates them. */
@@ -107,7 +126,7 @@ export const ColumnNotSortable: Story = {
         columns: [
             { key: 'name', label: 'Name' },
             { key: 'role', label: 'Role', sortable: false },
-            { key: 'commits', label: 'Commits', style: { textAlign: 'right' } },
+            { key: 'commits', label: 'Commits', align: 'end' },
         ],
     },
 };
@@ -222,4 +241,62 @@ export const Slots: Story = {
             ><b slot="header-name">Who</b
             ><em slot="cell-grace-role">Grace's custom role</em></hmi-table
         >`,
+};
+
+/** A `caption` slot is a visible caption, which names the table. */
+export const Caption: Story = {
+    args: { label: undefined },
+    render: (args) =>
+        html`<hmi-table .columns=${args.columns} .rows=${args.rows} row-key="id"
+            ><span slot="caption">Contributors this quarter</span></hmi-table
+        >`,
+};
+
+/** With no rows the table shows `empty-label`, or what the `empty` slot holds. */
+export const Empty: Story = {
+    args: { rows: [], emptyLabel: 'No contributors yet' },
+};
+
+/** `variant="plain"` drops the frame and the surface, for a table inside a card, and takes the card's colours. */
+export const PlainInACard: Story = {
+    args: { variant: 'plain' },
+    render: (args) =>
+        html`<div style="display: grid; gap: 16px; max-width: 560px">
+            <hmi-card
+                ><hmi-table
+                    variant="plain"
+                    label="Contributors"
+                    .columns=${args.columns}
+                    .rows=${args.rows}
+                    row-key="id"
+                ></hmi-table
+            ></hmi-card>
+            <hmi-card variant="ink"
+                ><hmi-table
+                    variant="plain"
+                    label="Contributors"
+                    sort-key="commits"
+                    sort-dir="desc"
+                    .columns=${args.columns}
+                    .rows=${args.rows}
+                    row-key="id"
+                ></hmi-table
+            ></hmi-card>
+        </div>`,
+};
+
+/** A column's `align` puts its header and cells at the `start`, `center` or `end`, and mirrors right to left; `rowHeader` moves the row headers to another column. */
+export const AlignmentAndRowHeader: Story = {
+    args: {
+        columns: [
+            { key: 'commits', label: 'Commits', align: 'end' },
+            { key: 'name', label: 'Name', rowHeader: true },
+            { key: 'status', label: 'Status', align: 'center' },
+        ],
+    },
+    render: (args) =>
+        html`<div style="display: grid; gap: 16px">
+            <hmi-table .columns=${args.columns} .rows=${args.rows} label="Left to right"></hmi-table>
+            <hmi-table dir="rtl" .columns=${args.columns} .rows=${args.rows} label="Right to left"></hmi-table>
+        </div>`,
 };

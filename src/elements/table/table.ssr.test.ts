@@ -51,6 +51,8 @@ it('renders declarative shadow DOM with the headers and rows on the server', asy
     expect(out).toContain('aria-sort="descending"');
     expect(out).toContain('text-align:right');
     expect(out).toContain('name="cell-ada-name"');
+    // The first column names its rows.
+    expect(out).toContain('scope="row"');
     expect(out).toContain('Ada');
     expect(out).toContain('<hmi-badge');
     expect(out).toContain('variant="success"');
@@ -59,4 +61,20 @@ it('renders declarative shadow DOM with the headers and rows on the server', asy
     expect(out.indexOf('cell-ada-name')).toBeLessThan(
         out.indexOf('cell-alan-name'),
     );
+});
+
+it('renders the empty slot and its label for a table with no rows', async () => {
+    const out = await collectResult(
+        render(
+            html`<hmi-table
+                label="People"
+                empty-label="Nobody yet"
+                .columns=${[{ key: 'name', label: 'Name' }]}
+                .rows=${[]}
+            ></hmi-table>`,
+        ),
+    );
+    expect(out).toContain('aria-label="People"');
+    expect(out).toContain('name="empty"');
+    expect(out).toContain('Nobody yet');
 });

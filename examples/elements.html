@@ -1520,16 +1520,22 @@ export function Example() {
         <section>
             <h2>Table</h2>
             <!-- columns and rows are properties. The first table is the one the React
-                 demo shows: sorting, a right-aligned column and a badge column. The second
-                 shows the cell kinds, a slotted cell and header, and the events: hmi-sort
-                 and hmi-action are logged to the console, and hmi-action also below. -->
+                 demo shows: sorting (a third click puts back the order of rows), a column
+                 aligned to the end and a badge column, named by label. The second has a
+                 caption and shows the cell kinds, a slotted cell and header, and the events:
+                 hmi-sort and hmi-action are logged to the console, and hmi-action also
+                 below. The first column of each names its rows, and each action is
+                 described by it. The third is empty, and the fourth is plain in a card. -->
             <div style="display: flex; flex-direction: column; gap: 2rem; width: 100%">
-                <hmi-table id="table-demo" row-key="id"></hmi-table>
+                <hmi-table id="table-demo" row-key="id" label="Team"></hmi-table>
                 <hmi-table id="table-kinds" row-key="id" sort-key="commits" sort-dir="desc">
+                    <span slot="caption">Contributors</span>
                     <b slot="header-name">Who</b>
                     <em slot="cell-grace-role">Grace's own role</em>
                 </hmi-table>
                 <span style="font-size: 14px; color: var(--on-surface-variant)">Last action: <strong id="table-last">none</strong></span>
+                <hmi-table id="table-empty" label="Invitations" empty-label="No invitations yet"></hmi-table>
+                <hmi-card><hmi-table id="table-plain" variant="plain" label="Team in a card" row-key="id"></hmi-table></hmi-card>
             </div>
         </section>
 
@@ -2195,7 +2201,7 @@ export function Example() {
             tableDemo.columns = [
                 { key: 'name', label: 'Name' },
                 { key: 'role', label: 'Role' },
-                { key: 'commits', label: 'Commits', style: { textAlign: 'right' } },
+                { key: 'commits', label: 'Commits', align: 'end' },
                 tableStatus,
             ];
             tableDemo.rows = tablePeople;
@@ -2204,11 +2210,17 @@ export function Example() {
             tableKinds.columns = [
                 { key: 'name', label: 'Name', kind: 'link', href: '/people/{id}' },
                 { key: 'role', label: 'Role' },
-                { key: 'commits', label: 'Commits', format: '{value} commits', style: { textAlign: 'right' } },
+                { key: 'commits', label: 'Commits', format: '{value} commits', align: 'end' },
                 tableStatus,
                 { key: 'id', label: 'Actions', sortable: false, kind: 'actions', actions: [{ label: 'Edit', value: 'edit' }, { label: 'Delete', value: 'delete', variant: 'danger' }] },
             ];
             tableKinds.rows = tablePeople;
+            const tableEmpty = document.getElementById('table-empty');
+            tableEmpty.columns = [{ key: 'email', label: 'Email' }, { key: 'sent', label: 'Sent' }];
+            tableEmpty.rows = [];
+            const tablePlain = document.getElementById('table-plain');
+            tablePlain.columns = tableDemo.columns;
+            tablePlain.rows = tablePeople;
             tableKinds.addEventListener('hmi-sort', (event) => console.log('table hmi-sort', event.detail));
             tableKinds.addEventListener('hmi-action', (event) => {
                 console.log('table hmi-action', event.detail);
