@@ -69,7 +69,6 @@
     /* Panel tokens consumed by the elements (see constants.css) */
     --panel-bg: var(--liquid-sheen), var(--liquid-surface);
     --panel-bg-strong: var(--liquid-sheen), var(--liquid-surface-strong);
-    --drawer-bg: var(--liquid-sheen), var(--liquid-surface-strong);
     --listbox-bg: var(--liquid-sheen), var(--liquid-surface-strong);
     --palette-bg: var(--liquid-sheen), var(--liquid-surface-strong);
     /* Deeper than the other liquid surfaces: under the sheen, a thinner ink

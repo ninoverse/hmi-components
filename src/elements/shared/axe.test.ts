@@ -972,6 +972,29 @@ const cases: ReadonlyArray<{
             ><p>A preview.</p></hmi-modal
         >`,
     },
+    {
+        name: 'hmi-drawer open at the end, with a title, a description, a long body, a close button and actions',
+        template: html`<hmi-drawer
+            open
+            side="end"
+            heading="Filters"
+            description="They narrow every mailbox until you clear them."
+            .actions=${[
+                { label: 'Clear', value: 'clear' },
+                { label: 'Apply', value: 'apply', variant: 'primary' },
+            ]}
+            >${Array.from(
+                { length: 40 },
+                (_, i) => html`<p>Category ${i + 1}</p>`,
+            )}</hmi-drawer
+        >`,
+    },
+    {
+        name: 'hmi-drawer open at the bottom, named by label, with no title or close button',
+        template: html`<hmi-drawer open side="bottom" label="Quick actions" hide-close
+            ><hmi-button>Share</hmi-button></hmi-drawer
+        >`,
+    },
 ];
 
 afterEach(() => {
@@ -988,10 +1011,14 @@ describe('axe finds no violation', () => {
                 updateComplete: Promise<unknown>;
             };
             await el.updateComplete;
-            /* An element that reads its slots updates again on slotchange:
-               let it settle, or axe reads the attributes as they change. */
-            await new Promise((resolve) => requestAnimationFrame(resolve));
-            await el.updateComplete;
+            /* An element that reads its slots updates again on slotchange,
+               and one that measures, from a ResizeObserver, which runs after
+               the frame's callbacks: let it settle, or axe reads the
+               attributes as they change. */
+            for (let i = 0; i < 2; i++) {
+                await new Promise((resolve) => requestAnimationFrame(resolve));
+                await el.updateComplete;
+            }
 
             const { violations } = await axe.run(host, {
                 rules: Object.fromEntries(

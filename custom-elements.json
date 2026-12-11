@@ -10690,7 +10690,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Drawer: a panel that slides in from an edge of the screen, over a scrim, with\na title, a description, a body and footer actions. It is a native `<dialog>`\nopened with `showModal()`, so the page behind it is inert and focus is trapped\ninside; the page also stops scrolling while it is open.\n\nThe drawer owns its closing, as a native `<dialog>` does. Escape, a press on\nthe scrim, the close button and the invoker command `--close` fire the\ncancelable `hmi-close` with the `reason`, then close it; `preventDefault()`\nkeeps it open. `close-label` names the close button and `hide-close` drops\nit. A `<button commandfor=\"id\" command=\"--open\">` opens it with no script.\nFooter actions given as an `actions` array fire `hmi-action` with the\naction's `value` and do not close it: set `open` to `false` from the listener.\n\n`side` is the edge it comes from. `size` is its width for `left` and `right`\nand its height for `top` and `bottom`: a number of px, or any CSS length. The\ndefault is 40 base units wide, or 36 high, and never more than 90% of the\nscreen. `heading` and `description` are plain-text defaults of the `title` and\n`description` slots. There is no `title` property: `title` is the native\ntooltip attribute on every element. The drawer is named by its title; with no\ntitle, by `label`, or the host's `aria-label`, or its `aria-labelledby`\nnaming an element inside it: the page outside is inert, and is not read.",
+          "description": "Drawer: a panel that slides in from an edge of the screen, over a scrim, with\na title, a description, a body and footer actions. It is a native `<dialog>`\nopened with `showModal()`, so the page behind it is inert and focus is trapped\ninside; the page also stops scrolling while it is open. The header and the\nfooter stay in place, and only the body scrolls. It slides out the way it\ncame, and doesn't move under reduced motion.\n\nThe drawer owns its closing, as a native `<dialog>` does. Escape, a press on\nthe scrim, the close button and the invoker command `--close` fire the\ncancelable `hmi-close` with the `reason`, then close it; `preventDefault()`\nkeeps it open. `close-label` names the close button and `hide-close` drops\nit. A `<button commandfor=\"id\" command=\"--open\">` opens it with no script.\nFooter actions given as an `actions` array fire `hmi-action` with the\naction's `value` and do not close it: set `open` to `false` from the listener.\n\n`side` is the edge it comes from: `left` and `right` are the screen's,\n`start` and `end` follow the text direction, so a `start` drawer is on the\nright in right-to-left text. `size` is the width of a side drawer and the\nheight of a `top` or `bottom` one: a number of px, or any CSS length. A side\ndrawer is 40 base units wide by default, and grows past that, wider than a\nphone, to keep its footer's labels on one line; a `top` or `bottom` drawer\nfits its content. Neither is ever more than 90% of the screen.\n\nThe footer keeps its buttons on one row: wider than a phone their labels\nstay on one line, and on a phone they wrap inside the buttons, and only a\nbutton that still doesn't fit goes to a second row. `heading` and `description` are plain-text defaults of the `title` and\n`description` slots. There is no `title` property: `title` is the native\ntooltip attribute on every element. The drawer is named by its title; with no\ntitle, by `label`, or the host's `aria-label`, or its `aria-labelledby`\nnaming an element inside it: the page outside is inert, and is not read.",
           "name": "HmiDrawer",
           "cssParts": [
             {
@@ -10718,11 +10718,11 @@
               "name": "close"
             },
             {
-              "description": "The area around the default slot.",
+              "description": "The area around the default slot, which scrolls.",
               "name": "body"
             },
             {
-              "description": "The row around the actions.",
+              "description": "The row around the actions, under a rule.",
               "name": "footer"
             },
             {
@@ -10732,7 +10732,7 @@
           ],
           "slots": [
             {
-              "description": "The body, in a scrolling area between the description and the footer.",
+              "description": "The body, in the area that scrolls between the header and the footer.",
               "name": ""
             },
             {
@@ -10756,7 +10756,7 @@
                 "text": "DrawerSide"
               },
               "default": "'right'",
-              "description": "The edge the panel slides in from.",
+              "description": "The edge the panel slides in from: `left`, `right`, `top` or `bottom`, or `start` or `end`, which follow the text direction.",
               "attribute": "side",
               "reflects": true
             },
@@ -10766,7 +10766,7 @@
               "type": {
                 "text": "string | number | undefined"
               },
-              "description": "The panel's width for `left` and `right`, its height for `top` and `bottom`: a number of px, or any CSS length. Defaults to 40 base units wide, 36 high; never more than 90% of the screen.",
+              "description": "The width of a side drawer, the height of a `top` or `bottom` one: a number of px, or any CSS length. A side drawer is 40 base units wide by default, a `top` or `bottom` one fits its content; never more than 90% of the screen.",
               "attribute": "size"
             },
             {
@@ -11262,7 +11262,7 @@
                 "text": "DrawerSide"
               },
               "default": "'right'",
-              "description": "The edge the panel slides in from.",
+              "description": "The edge the panel slides in from: `left`, `right`, `top` or `bottom`, or `start` or `end`, which follow the text direction.",
               "fieldName": "side"
             },
             {
@@ -11270,7 +11270,7 @@
               "type": {
                 "text": "string | number | undefined"
               },
-              "description": "The panel's width for `left` and `right`, its height for `top` and `bottom`: a number of px, or any CSS length. Defaults to 40 base units wide, 36 high; never more than 90% of the screen.",
+              "description": "The width of a side drawer, the height of a `top` or `bottom` one: a number of px, or any CSS length. A side drawer is 40 base units wide by default, a `top` or `bottom` one fits its content; never more than 90% of the screen.",
               "fieldName": "size"
             },
             {

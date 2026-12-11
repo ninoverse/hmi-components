@@ -35,7 +35,6 @@
     /* Panel tokens consumed by the elements (see constants.css) */
     --panel-bg: var(--glass-surface);
     --panel-bg-strong: var(--glass-surface-strong);
-    --drawer-bg: var(--glass-surface-strong);
     --listbox-bg: var(--glass-surface-strong);
     --palette-bg: var(--glass-surface-strong);
     /* Deeper than the other glass surfaces, as liquid's ink is: a thinner ink

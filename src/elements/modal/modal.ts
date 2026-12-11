@@ -6,7 +6,7 @@ import {
     type DialogCloseReason,
     HmiDialog,
 } from '../shared/dialog.js';
-import { dialogHeaderStyles } from '../shared/dialog.styles.js';
+import { dialogStyles } from '../shared/dialog.styles.js';
 import { styles } from './modal.styles.js';
 
 export type { DialogAction } from '../shared/dialog.js';
@@ -76,7 +76,7 @@ export type ModalActionDetail = DialogActionDetail;
  */
 @customElement('hmi-modal')
 export class HmiModal extends HmiDialog {
-    static override styles = [baseStyles, dialogHeaderStyles, styles];
+    static override styles = [baseStyles, dialogStyles, styles];
 
     /** The width preset. @default 'medium' */
     @property({ reflect: true }) accessor size: ModalSize = 'medium';

@@ -173,11 +173,12 @@ stem (`AreaChart`), the tag is `hmi-<kebab>`, the class is `Hmi<Pascal>`,
   cap's font, has no default: the element falls back to `--font-display`, and
   `journal` and `pixel` set it to `--font-default`. `--card-flat-border`, a flat card's edge, defaults
   in `constants.css` to a mix of `--outline` and `--outline-variant`; `glass` and
-  `liquid` set their stroke. The drawer's surface, `--drawer-bg`, the combobox
-  listbox's, `--listbox-bg`, and the command palette's, `--palette-bg`, are hooks
-  of a different kind: their default in
+  `liquid` set their stroke. The combobox
+  listbox's surface, `--listbox-bg`, and the command palette's, `--palette-bg`,
+  are hooks of a different kind: their default in
   `constants.css` is the lowest surface v5 painted, and `glass` and `liquid`
-  override them with their strong surface.
+  override them with their strong surface. The drawer's, `--drawer-bg`, defaults
+  to `--panel-bg-strong`, as the modal's surface.
 - **Panel-like elements** (card, stat, navbar, sidebar, popover, hover-card,
   context-menu, toast, modal, drawer, command-palette, combobox listbox,
   chart-tooltip) expose `part="panel"` and paint from `--panel-bg` (or

@@ -664,7 +664,7 @@ when `options` change while the field still shows the label it last put there (`
 so options that arrive after the value fill the field in, and options replaced by a server
 search never overwrite text the user is typing. A close without a choice puts the label back.
 `--listbox-bg` is the list's surface: the lowest surface under the solid material, as v5
-painted it, and the strong panel surface under glass and liquid, as `--drawer-bg` is.
+painted it, and the strong panel surface under glass and liquid, as `--palette-bg` is.
 
 `hmi-date-picker` is built on `hmi-popover`, as the select is: the trigger is a slotted `<button>`, the
 calendar is the popover's content, and the picker stops the popover's `hmi-open-change` and emits its own.

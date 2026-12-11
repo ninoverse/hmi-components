@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
 import '../button/button.js';
+import '../input/input.js';
 import type { DialogAction } from '../shared/dialog-actions.js';
 import './drawer.js';
 import type { DrawerSide, HmiDrawer } from './drawer.js';
@@ -42,7 +43,7 @@ const meta = {
     argTypes: {
         side: {
             control: 'inline-radio',
-            options: ['left', 'right', 'top', 'bottom'],
+            options: ['left', 'right', 'start', 'end', 'top', 'bottom'],
         },
         size: { control: 'text' },
         heading: { control: 'text' },
@@ -94,7 +95,17 @@ export const Top: Story = {
     args: { side: 'top', heading: 'Announcements', actions: [] },
 };
 
-/** Bottom-anchored: common on mobile. */
+/** `start` and `end` follow the text direction: in right-to-left text a `start` drawer comes from the right. */
+export const Start: Story = {
+    args: {
+        side: 'start',
+        heading: 'Workspace',
+        description: 'On the left here, on the right in right-to-left text.',
+        actions: [],
+    },
+};
+
+/** Bottom-anchored: common on mobile. A top or bottom drawer fits its content, up to 90% of the screen. */
 export const Bottom: Story = {
     args: {
         side: 'bottom',
@@ -104,7 +115,74 @@ export const Bottom: Story = {
     },
 };
 
-/** `size` is the width of a left or right drawer, and the height of a top or bottom one: a number of px, or any CSS length. */
+/** `size` is the width of a side drawer, and the height of a top or bottom one: a number of px, or any CSS length. */
 export const CustomSize: Story = {
-    args: { size: '60rem' },
+    args: { size: 480 },
+};
+
+/** A long body scrolls on its own: the title and the buttons stay in view. */
+export const LongBody: Story = {
+    render: (args) =>
+        html`<hmi-button @click=${open}>Open drawer</hmi-button>
+            <hmi-drawer
+                side=${args.side}
+                heading=${args.heading}
+                description=${args.description}
+                .actions=${args.actions}
+                @hmi-action=${close}
+            >
+                ${Array.from(
+                    { length: 30 },
+                    (_, i) =>
+                        html`<p style="margin: 0 0 12px">
+                            Category ${i + 1}: messages from the team that
+                            looks after it.
+                        </p>`,
+                )}
+            </hmi-drawer>`,
+};
+
+/**
+ * A form in a drawer: its submit button is slotted into the footer and names
+ * the form with `form`, and `autofocus` starts on the first field. The footer
+ * keeps one row: wider than a phone the drawer grows to keep each label on one
+ * line.
+ */
+export const Form: Story = {
+    render: () =>
+        html`<hmi-button @click=${open}>Edit profile</hmi-button>
+            <hmi-drawer
+                heading="Edit profile"
+                description="Changes apply as soon as you save."
+                @hmi-close=${close}
+            >
+                <form
+                    id="drawer-profile"
+                    style="display: grid; gap: 12px"
+                    @submit=${(event: SubmitEvent) => {
+                        event.preventDefault();
+                        const form = event.currentTarget as HTMLFormElement;
+                        (form.closest('hmi-drawer') as HmiDrawer).open = false;
+                    }}
+                >
+                    <hmi-input label="Name" name="name" value="Ada Lovelace" autofocus></hmi-input>
+                    <hmi-input label="Email" name="email" value="ada@example.com"></hmi-input>
+                </form>
+                <hmi-button slot="actions" variant="danger">Delete account</hmi-button>
+                <hmi-button
+                    slot="actions"
+                    variant="ghost"
+                    @click=${(event: Event) => {
+                        (
+                            (event.currentTarget as HTMLElement).closest(
+                                'hmi-drawer',
+                            ) as HmiDrawer
+                        ).open = false;
+                    }}
+                    >Cancel</hmi-button
+                >
+                <hmi-button slot="actions" variant="primary" type="submit" form="drawer-profile"
+                    >Save changes</hmi-button
+                >
+            </hmi-drawer>`,
 };

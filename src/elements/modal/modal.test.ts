@@ -456,6 +456,23 @@ describe('hmi-modal', () => {
         expect(getComputedStyle(body).overflowY).toBe('auto');
     });
 
+    it('scrolls the body, not the panel, to focused content placed absolutely', async () => {
+        const long = Array.from(
+            { length: 60 },
+            (_, i) => html`<p>Paragraph ${i}</p>`,
+        );
+        const el = await fixture(
+            html`<hmi-modal open heading="Filters" .actions=${ACTIONS}
+                >${long}<button style="position: absolute">Last</button></hmi-modal
+            >`,
+        );
+        el.querySelector('button')?.focus();
+        const body = part(el, 'body') as HTMLElement;
+        expect(dialog(el).scrollHeight).toBe(dialog(el).clientHeight);
+        expect(dialog(el).scrollTop).toBe(0);
+        expect(body.scrollTop).toBeGreaterThan(0);
+    });
+
     it('is a tab stop in the body only while the body scrolls', async () => {
         const el = await fixture(
             html`<hmi-modal open heading="Terms" style=${SPACES}
