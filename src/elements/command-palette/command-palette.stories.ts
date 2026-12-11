@@ -42,8 +42,8 @@ const COMMANDS: CommandPaletteCommand[] = [
     { value: 'export-pdf', label: 'Export as PDF', group: 'Share' },
 ];
 
-// The palette is controlled: a story opens it from a button and closes it from
-// `hmi-close`. Closed by default, so the autodocs page, which mounts every story
+// A story opens the palette from a button; it closes itself on Escape, a press
+// outside and a chosen command. Closed by default, so the autodocs page, which mounts every story
 // at once, does not stack scrims.
 const open = (event: Event) => {
     const palette = (event.currentTarget as HTMLElement)
@@ -92,7 +92,7 @@ const meta = {
         docs: {
             description: {
                 component:
-                    "React: `import { CommandPalette } from '@ninoverse/hmi-components/react/command-palette'` — `<CommandPalette open={open} commands={commands} onAction={(e) => run(e.detail.value)} onClose={() => setOpen(false)} />`. The palette is controlled: it never closes itself, so set `open` to `false` from `hmi-close`, which also fires after a command is chosen (`reason` is `select`).",
+                    "React: `import { CommandPalette } from '@ninoverse/hmi-components/react/command-palette'` — `<CommandPalette open={open} commands={commands} onAction={(e) => run(e.detail.value)} onClose={() => setOpen(false)} />`. Escape, a press outside and a chosen command close it after the cancelable `hmi-close` (`reason` is `select` for a command): set `open` to `false` from `onClose` so the prop follows, or call `preventDefault()` to keep it open.",
             },
         },
     },

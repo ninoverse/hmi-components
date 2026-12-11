@@ -126,7 +126,7 @@ export const styles = css`
     }
 
     .description {
-        margin: 0;
+        margin: var(--space-6) 0 0;
         font-size: calc(var(--_base) * 1.75);
         color: var(--on-surface-variant);
     }
@@ -136,19 +136,13 @@ export const styles = css`
         min-height: 0;
     }
 
-    .actions {
+    .footer {
         display: flex;
         gap: var(--space-4);
         flex-wrap: wrap;
         justify-content: flex-end;
         padding-top: var(--space-4);
         border-top: calc(var(--_base) * 0.0625) solid var(--outline-variant);
-    }
-
-    .title[hidden],
-    .description[hidden],
-    .actions[hidden] {
-        display: none;
     }
 
     @keyframes drawer-scrim-fade {

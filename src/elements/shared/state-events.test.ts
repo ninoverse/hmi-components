@@ -8,7 +8,11 @@ import '../index.js';
    `preventDefault()` puts the old state back, unless the listener set the
    property itself, and a change made from code fires nothing. Each row is
    one such event, so a new element, or a change to one of these, that breaks
-   the rule fails here. */
+   the rule fails here.
+
+   A dialog asks first instead: its close event fires while it is still open,
+   and it closes only if no listener cancelled it, as a native `<dialog>`'s
+   `cancel` does, so a veto never closes it and opens it again. */
 
 type Host = HTMLElement & { updateComplete: Promise<boolean> };
 
@@ -318,6 +322,101 @@ describe('state events', () => {
                 });
                 row.program(el);
                 await el.updateComplete;
+                expect(fired).toBe(0);
+            });
+        });
+    }
+});
+
+interface DialogRow {
+    name: string;
+    event: string;
+    template: TemplateResult;
+    /** The user's action that asks to close it. */
+    act: (el: Host) => void;
+}
+
+type Dialog = Host & { open: boolean };
+
+const inner = (el: Element) =>
+    el.shadowRoot?.querySelector('hmi-modal') as Element;
+
+const dialogs: readonly DialogRow[] = [
+    {
+        name: 'hmi-modal',
+        event: 'hmi-close',
+        template: html`<hmi-modal open heading="Edit"></hmi-modal>`,
+        act: (el) => part(el, 'close').click(),
+    },
+    {
+        name: 'hmi-drawer',
+        event: 'hmi-close',
+        template: html`<hmi-drawer open heading="Filters"></hmi-drawer>`,
+        act: (el) => part(el, 'close').click(),
+    },
+    {
+        name: 'hmi-command-palette',
+        event: 'hmi-close',
+        template: html`<hmi-command-palette open></hmi-command-palette>`,
+        act: (el) =>
+            el.dispatchEvent(
+                Object.assign(new Event('command'), { command: '--close' }),
+            ),
+    },
+    {
+        name: 'hmi-confirm-dialog',
+        event: 'hmi-cancel',
+        template: html`<hmi-confirm-dialog open heading="Delete?"></hmi-confirm-dialog>`,
+        act: (el) => part(el, 'cancel').click(),
+    },
+];
+
+describe('dialog close events', () => {
+    for (const row of dialogs) {
+        describe(`${row.name} ${row.event}`, () => {
+            const settle = async (el: Dialog) => {
+                await el.updateComplete;
+                const modal = inner(el) as Host | undefined;
+                await modal?.updateComplete;
+            };
+
+            it('asks while open, with a cancelable, composed event, then closes', async () => {
+                const el = (await fixture(row.template)) as Dialog;
+                let event: CustomEvent | undefined;
+                let during: boolean | undefined;
+                const listen = (e: Event) => {
+                    event = e as CustomEvent;
+                    during = el.open;
+                };
+                document.addEventListener(row.event, listen);
+                row.act(el);
+                await settle(el);
+                document.removeEventListener(row.event, listen);
+                expect(event?.bubbles).toBe(true);
+                expect(event?.composed).toBe(true);
+                expect(event?.cancelable).toBe(true);
+                expect(during).toBe(true);
+                expect(el.open).toBe(false);
+            });
+
+            it('stays open when cancelled', async () => {
+                const el = (await fixture(row.template)) as Dialog;
+                el.addEventListener(row.event, (e) => e.preventDefault());
+                row.act(el);
+                await settle(el);
+                expect(el.open).toBe(true);
+            });
+
+            it('fires nothing when open is set from code', async () => {
+                const el = (await fixture(row.template)) as Dialog;
+                let fired = 0;
+                el.addEventListener(row.event, () => {
+                    fired += 1;
+                });
+                el.open = false;
+                await settle(el);
+                el.open = true;
+                await settle(el);
                 expect(fired).toBe(0);
             });
         });

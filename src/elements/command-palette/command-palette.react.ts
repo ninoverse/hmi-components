@@ -20,10 +20,10 @@ export type {
 /**
  * React wrapper for `<hmi-command-palette>`.
  *
- * The palette is controlled, as the v5 component was: it never closes itself.
- * `onClose` receives the event for Escape, a press outside it and a chosen command
- * (`event.detail.reason` is `escape`, `backdrop` or `select`): set `open` to
- * `false` from it, as `onOpenChange={setOpen}` did. `onAction` replaces the
+ * The palette closes itself on Escape, a press outside it and a chosen command,
+ * after `onClose` (`event.detail.reason` is `escape`, `backdrop`, `select` or
+ * `command`): set `open` to `false` from it, as `onOpenChange={setOpen}` did, so
+ * the prop follows, or call `event.preventDefault()` to keep it open. `onAction` replaces the
  * palette's `onAction` and each command's `onSelect`: read `event.detail.value`,
  * the command's `value` (v5's `id`). `commands` is a property, an icon is a child
  * with `slot="icon-<value>"`, and `emptyMessage` has an `empty` slot.

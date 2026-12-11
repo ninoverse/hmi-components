@@ -20,13 +20,14 @@ const ACTIVATABLE =
  * Confirmation dialog: a modal with a cancel and a confirm button, for a
  * destructive or irreversible action. It is an `<hmi-modal>` inside its own
  * root, so it has the modal's panel, scrim, focus trap and scroll lock, and
- * forwards its `panel`, `title`, `description` and `actions` parts.
+ * forwards its `panel`, `header`, `title`, `description`, `body` and `footer`
+ * parts.
  *
- * The dialog is controlled, as the v5 component was: it never closes itself.
- * The cancel button, Escape and a press on the backdrop fire `hmi-cancel`, and
- * the confirm button and Enter fire `hmi-confirm`; set `open` to `false` from
- * either listener to close it, or keep it open while the work runs, with
- * `loading`.
+ * The cancel button, Escape and a press on the backdrop fire the cancelable
+ * `hmi-cancel`, then close the dialog; `preventDefault()` keeps it open. The
+ * confirm button and Enter fire `hmi-confirm` and leave the dialog open: set
+ * `open` to `false` from the listener, or keep it open while the work runs,
+ * with `loading`. It has no close button: Cancel is its way out.
  *
  * Enter confirms from anywhere except a focused button, link or select, which
  * keep their own action: a Tab to Cancel, then Enter, cancels. `confirm-on-button`
@@ -43,13 +44,15 @@ const ACTIVATABLE =
  * @slot description - Supporting text under the title. Defaults to `description`.
  * @slot confirm-label - The confirm button's text. Defaults to `confirm-label`.
  * @slot cancel-label - The cancel button's text. Defaults to `cancel-label`.
- * @fires {CustomEvent<ConfirmDialogCancelDetail>} hmi-cancel - The cancel button, Escape or a press on the backdrop. Cancelable, but the dialog does not close itself either way: set `open` to `false`.
+ * @fires {CustomEvent<ConfirmDialogCancelDetail>} hmi-cancel - The cancel button, Escape or a press on the backdrop, before the dialog closes. Cancelable: `preventDefault()` keeps it open.
  * @fires {CustomEvent<ConfirmDialogConfirmDetail>} hmi-confirm - The confirm button, or Enter.
  * @csspart base - The `<dialog>`, from the modal.
  * @csspart panel - The `<dialog>`, under its panel-group name.
+ * @csspart header - The row around the title and the description.
  * @csspart title - The `<h2>` around the title.
  * @csspart description - The paragraph around the description.
- * @csspart actions - The footer around the two buttons.
+ * @csspart body - The area between the header and the footer, empty unless styled.
+ * @csspart footer - The row around the two buttons.
  * @csspart cancel - The cancel button.
  * @csspart confirm - The confirm button.
  *
@@ -90,13 +93,17 @@ export class HmiConfirmDialog extends LitElement {
     @property({ type: Boolean, attribute: 'confirm-on-button' })
     accessor confirmOnButton = false;
 
-    #cancel(): void {
-        emit<ConfirmDialogCancelDetail>(
+    // Fires `hmi-cancel`, then closes unless a listener cancelled it. Returns
+    // whether it closes.
+    #cancel(): boolean {
+        const proceed = emit<ConfirmDialogCancelDetail>(
             this,
             'hmi-cancel',
             {},
             { cancelable: true },
         );
+        if (proceed) this.open = false;
+        return proceed;
     }
 
     #confirm(): void {
@@ -105,10 +112,11 @@ export class HmiConfirmDialog extends LitElement {
     }
 
     // Escape and a press on the backdrop: the modal's `hmi-close`, which stays
-    // inside this element, becomes `hmi-cancel`.
+    // inside this element, becomes `hmi-cancel`, and the modal stays open when
+    // that is cancelled.
     #onModalClose(event: Event): void {
         event.stopPropagation();
-        this.#cancel();
+        if (!this.#cancel()) event.preventDefault();
     }
 
     #onKeydown(event: KeyboardEvent): void {
@@ -133,7 +141,8 @@ export class HmiConfirmDialog extends LitElement {
 
     override render() {
         return html`<hmi-modal
-            exportparts="base, panel, title, description, actions"
+            exportparts="base, panel, header, title, description, body, footer"
+            hide-close
             ?open=${this.open}
             heading=${this.heading}
             description=${this.description}

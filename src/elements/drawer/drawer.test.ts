@@ -227,8 +227,10 @@ describe('hmi-drawer', () => {
         expect(part(el, 'description')?.textContent?.trim()).toBe(
             'Tune the result set.',
         );
-        expect(dialog(el).getAttribute('aria-labelledby')).toBe('title');
-        expect(dialog(el).getAttribute('aria-describedby')).toBe('description');
+        expect(dialog(el).ariaLabelledByElements).toEqual([part(el, 'title')]);
+        expect(dialog(el).ariaDescribedByElements).toEqual([
+            part(el, 'description'),
+        ]);
     });
 
     it('takes a slotted title and description in place of the strings', async () => {
@@ -246,8 +248,8 @@ describe('hmi-drawer', () => {
         const el = await fixture(html`<hmi-drawer open>body</hmi-drawer>`);
         expect(part(el, 'title')?.hidden).toBe(true);
         expect(part(el, 'description')?.hidden).toBe(true);
-        expect(part(el, 'actions')?.hidden).toBe(true);
-        expect(dialog(el).hasAttribute('aria-labelledby')).toBe(false);
+        expect(part(el, 'footer')?.hidden).toBe(true);
+        expect(dialog(el).ariaLabelledByElements).toBeNull();
     });
 
     it('names a drawer with no title from label', async () => {
@@ -269,7 +271,7 @@ describe('hmi-drawer', () => {
         const order = Array.from(dialog(el).children)
             .map((c) => c.getAttribute('part'))
             .filter(Boolean);
-        expect(order).toEqual(['title', 'description', 'body', 'actions']);
+        expect(order).toEqual(['header', 'body', 'footer']);
     });
 
     it('renders the actions array as buttons, and fires hmi-action with the value, staying open', async () => {
@@ -297,21 +299,49 @@ describe('hmi-drawer', () => {
                 style="--outline-variant: rgb(1, 2, 3)"
             ></hmi-drawer>`,
         );
-        const style = getComputedStyle(part(el, 'actions') as Element);
+        const style = getComputedStyle(part(el, 'footer') as Element);
         expect(style.borderTopStyle).toBe('solid');
         expect(style.borderTopColor).toBe('rgb(1, 2, 3)');
     });
 
-    it('asks to close on Escape, and stays open until open is set to false', async () => {
+    it('closes on Escape after a cancelable hmi-close', async () => {
         const el = await fixture(
             html`<hmi-drawer open heading="Filters"></hmi-drawer>`,
         );
         const events = listen<DrawerCloseDetail>(el, 'hmi-close');
         await userEvent.keyboard('{Escape}');
+        await el.updateComplete;
         expect(events.map((e) => e.detail)).toEqual([{ reason: 'escape' }]);
         expect(events[0]?.cancelable).toBe(true);
+        expect(el.open).toBe(false);
+        expect(dialog(el).open).toBe(false);
+    });
+
+    it('stays open when hmi-close is cancelled', async () => {
+        const el = await fixture(
+            html`<hmi-drawer open heading="Filters"></hmi-drawer>`,
+        );
+        el.addEventListener('hmi-close', (e) => e.preventDefault());
+        await userEvent.keyboard('{Escape}');
+        await el.updateComplete;
         expect(el.open).toBe(true);
-        expect(dialog(el).open).toBe(true);
+        expect(dialog(el).matches(':modal')).toBe(true);
+    });
+
+    it('closes from its close button, named by close-label, which hide-close drops', async () => {
+        const el = await fixture(
+            html`<hmi-drawer open heading="Filters" close-label="Close filters"></hmi-drawer>`,
+        );
+        const events = listen<DrawerCloseDetail>(el, 'hmi-close');
+        const close = part(el, 'close') as HTMLButtonElement;
+        expect(close.getAttribute('aria-label')).toBe('Close filters');
+        close.click();
+        await el.updateComplete;
+        expect(events.map((e) => e.detail)).toEqual([{ reason: 'button' }]);
+        expect(el.open).toBe(false);
+        el.hideClose = true;
+        await el.updateComplete;
+        expect(part(el, 'close')).toBeNull();
     });
 
     it('asks to close on a press outside the panel, through the scrim', async () => {

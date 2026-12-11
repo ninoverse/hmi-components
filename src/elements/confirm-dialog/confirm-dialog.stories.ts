@@ -19,8 +19,8 @@ type Args = Pick<
     | 'confirmOnButton'
 >;
 
-// The dialog is controlled: a story opens it from a button and closes it from
-// `hmi-cancel` and `hmi-confirm`. Closed by default, so the autodocs page, which
+// A story opens the dialog from a button; Cancel, Escape and the backdrop close
+// it after `hmi-cancel`, and `hmi-confirm` closes it here. Closed by default, so the autodocs page, which
 // mounts every story at once, does not stack scrims.
 const open = (event: Event) => {
     const dialog = (event.currentTarget as HTMLElement)
@@ -73,7 +73,7 @@ const meta = {
         docs: {
             description: {
                 component:
-                    'React: `import { ConfirmDialog } from \'@ninoverse/hmi-components/react/confirm-dialog\'` — `<ConfirmDialog open={open} heading="Delete?" variant="danger" onCancel={close} onConfirm={remove} />`. The dialog is controlled: it never closes itself, so set `open` to `false` from `hmi-cancel` and `hmi-confirm`.',
+                    'React: `import { ConfirmDialog } from \'@ninoverse/hmi-components/react/confirm-dialog\'` — `<ConfirmDialog open={open} heading="Delete?" variant="danger" onCancel={close} onConfirm={remove} />`. Cancel, Escape and the backdrop close it after the cancelable `hmi-cancel`; `hmi-confirm` only reports, so set `open` to `false` from `onConfirm` once the work is done.',
             },
         },
     },
