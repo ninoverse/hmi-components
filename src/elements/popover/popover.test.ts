@@ -1,8 +1,8 @@
 import { html, render } from 'lit';
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
-import { afterEach, describe, expect, it } from 'vitest';
-import { userEvent } from 'vitest/browser';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { page, userEvent } from 'vitest/browser';
 import './popover.js';
 import type { HmiPopover, PopoverOpenChangeDetail } from './popover.js';
 import { Popover } from './popover.react.js';
@@ -42,6 +42,12 @@ const BASIC = html`<hmi-popover>
     <button slot="trigger" style="display: block; width: 120px; height: 32px">Open</button>
     <p id="content" style="margin: 0">Content</p>
 </hmi-popover>`;
+
+// A viewport with room on every side of the trigger: the panel moves to stay
+// on the screen, which the placement tests don't want.
+beforeEach(async () => {
+    await page.viewport(1000, 800);
+});
 
 afterEach(() => {
     document.body.replaceChildren();
@@ -93,7 +99,7 @@ describe('hmi-popover', () => {
         expect(style.color).toBe('rgb(7, 8, 9)');
     });
 
-    it('opens under the trigger, from its left edge, with a gap of 6px', async () => {
+    it('opens under the trigger, from its start edge, with a gap of 6px', async () => {
         const el = await fixture(BASIC);
         el.open = true;
         await el.updateComplete;
@@ -103,9 +109,9 @@ describe('hmi-popover', () => {
         expect(p.left).toBeCloseTo(t.left, 1);
     });
 
-    it('ends at the trigger’s right edge with align="end"', async () => {
+    it('ends at the trigger’s end edge with align="end"', async () => {
         const el = await fixture(
-            html`<hmi-popover align="end" width="320">
+            html`<hmi-popover align="end" width="320" style="display: block; margin-left: 300px">
                 <button slot="trigger" style="display: block; width: 120px; height: 32px">Open</button>x
             </hmi-popover>`,
         );
@@ -181,10 +187,10 @@ describe('hmi-popover', () => {
         expect(panel(el).style.top).toBe(before);
     });
 
-    it('gives the trigger aria-expanded, and aria-haspopup unless it has its own', async () => {
+    it('gives the trigger aria-expanded, and no aria-haspopup: a menu or dialog trigger says so itself', async () => {
         const el = await fixture(BASIC);
         expect(trigger(el).getAttribute('aria-expanded')).toBe('false');
-        expect(trigger(el).getAttribute('aria-haspopup')).toBe('true');
+        expect(trigger(el).hasAttribute('aria-haspopup')).toBe(false);
         el.open = true;
         await el.updateComplete;
         expect(trigger(el).getAttribute('aria-expanded')).toBe('true');
@@ -192,6 +198,27 @@ describe('hmi-popover', () => {
             html`<hmi-popover><button slot="trigger" aria-haspopup="menu">Open</button>x</hmi-popover>`,
         );
         expect(trigger(menu).getAttribute('aria-haspopup')).toBe('menu');
+    });
+
+    it('lets go of a replaced trigger: its aria-expanded goes, and the panel follows the new one', async () => {
+        const el = await fixture(BASIC);
+        el.open = true;
+        await el.updateComplete;
+        const old = trigger(el);
+        const next = document.createElement('button');
+        next.slot = 'trigger';
+        next.textContent = 'New';
+        next.style.cssText =
+            'display: block; width: 80px; height: 32px; margin-top: 60px';
+        old.replaceWith(next);
+        await frame();
+        await frame();
+        expect(old.hasAttribute('aria-expanded')).toBe(false);
+        expect(next.getAttribute('aria-expanded')).toBe('true');
+        expect(panel(el).getBoundingClientRect().top).toBeCloseTo(
+            next.getBoundingClientRect().bottom + 6,
+            1,
+        );
     });
 
     it('opens on a press on the trigger, and tells the consumer', async () => {
@@ -297,18 +324,202 @@ describe('hmi-popover', () => {
         expect(isShown(el)).toBe(true);
     });
 
-    it('slides in only while shown', async () => {
+    it('scales in from the trigger and out again, staying in the top layer while it leaves', async () => {
         const el = await fixture(
-            html`<hmi-popover style="--duration-short-4: 200ms; --easing-spring: ease">
-                <button slot="trigger">Open</button>x
+            html`<hmi-popover style="--duration-short-2: 100ms; --duration-short-4: 200ms; --easing-standard-accelerate: ease-in; --easing-spring: ease">
+                <button slot="trigger" style="display: block; width: 120px; height: 32px">Open</button>Content
             </hmi-popover>`,
         );
-        expect(getComputedStyle(panel(el)).animationName).toBe('none');
+        const style = getComputedStyle(panel(el));
+        expect(style.transitionProperty).toContain('overlay');
+        expect(style.transitionProperty).toContain('display');
         el.open = true;
         await el.updateComplete;
-        expect(getComputedStyle(panel(el)).animationName).toContain(
-            'popover-in',
-        );
+        await frame();
+        // It grows from the middle of the trigger, at the panel's top edge.
+        expect(panel(el).style.getPropertyValue('--_origin')).toBe('60px top');
+    });
+
+    describe('focus', () => {
+        const FORM = html`<hmi-popover>
+            <button slot="trigger" id="t">Filters</button>
+            <input id="field" />
+            <button id="apply">Apply</button>
+        </hmi-popover>
+        <button id="after">After</button>`;
+
+        it('goes back to the trigger when Escape closes the panel with focus inside it', async () => {
+            const el = await fixture(FORM);
+            await userEvent.click(trigger(el));
+            (el.querySelector('#field') as HTMLElement).focus();
+            await userEvent.keyboard('{Escape}');
+            await el.updateComplete;
+            expect(el.open).toBe(false);
+            expect(document.activeElement).toBe(trigger(el));
+        });
+
+        it('goes back to the trigger when the page closes the panel with focus inside it', async () => {
+            const el = await fixture(FORM);
+            el.open = true;
+            await el.updateComplete;
+            (el.querySelector('#apply') as HTMLElement).focus();
+            el.open = false;
+            await el.updateComplete;
+            await new Promise((resolve) => setTimeout(resolve, 0));
+            expect(document.activeElement).toBe(trigger(el));
+        });
+
+        it('stays where it went when the panel closes with focus outside it', async () => {
+            const el = await fixture(FORM);
+            await userEvent.click(trigger(el));
+            const after = el.ownerDocument.getElementById(
+                'after',
+            ) as HTMLElement;
+            await userEvent.click(after);
+            await el.updateComplete;
+            expect(el.open).toBe(false);
+            expect(document.activeElement).toBe(after);
+        });
+
+        it('goes to an element with autofocus in the panel on open, a custom one too, and is not taken back by a popover that closes', async () => {
+            const el = await fixture(html`<hmi-popover>
+                <button slot="trigger">Open</button>
+                <input id="first" /><input id="auto" autofocus />
+            </hmi-popover>`);
+            await userEvent.click(trigger(el));
+            expect(document.activeElement?.id).toBe('auto');
+            await import('../input/input.js');
+            const custom = await fixture(html`<hmi-popover>
+                <button slot="trigger">Open</button>
+                <hmi-input label="Name" autofocus></hmi-input>
+            </hmi-popover>`);
+            custom.open = true;
+            await custom.updateComplete;
+            await new Promise((resolve) => setTimeout(resolve, 0));
+            expect(document.activeElement?.tagName).toBe('HMI-INPUT');
+        });
+
+        it('closes the panel when it leaves the trigger and the panel, and tells the consumer', async () => {
+            const el = await fixture(FORM);
+            trigger(el).focus();
+            await userEvent.keyboard('{Enter}');
+            const events = listen(el);
+            await userEvent.tab();
+            await userEvent.tab();
+            expect(el.open).toBe(true);
+            await userEvent.tab();
+            await el.updateComplete;
+            expect(document.activeElement?.id).toBe('after');
+            expect(el.open).toBe(false);
+            expect(isShown(el)).toBe(false);
+            expect(events.map((e) => e.detail)).toEqual([{ open: false }]);
+        });
+
+        it('keeps the panel open when it moves into a popover inside it', async () => {
+            const el = await fixture(html`<hmi-popover id="outer">
+                <button slot="trigger">Outer</button>
+                <hmi-popover id="inner"><button slot="trigger" id="it">Inner</button><input id="deep" /></hmi-popover>
+            </hmi-popover>`);
+            await userEvent.click(trigger(el));
+            await userEvent.click(el.querySelector('#it') as HTMLElement);
+            (el.querySelector('#deep') as HTMLElement).focus();
+            await el.updateComplete;
+            expect(el.open).toBe(true);
+            expect((el.querySelector('#inner') as HmiPopover).open).toBe(true);
+        });
+    });
+
+    describe('on the screen', () => {
+        const at = (style: string, content = 'Content', attrs = '') => {
+            const host = document.createElement('div');
+            document.body.append(host);
+            host.innerHTML = `<div style="position: fixed; ${style}"><hmi-popover ${attrs}><button slot="trigger" style="display: block; width: 100px; height: 32px">Open</button>${content}</hmi-popover></div>`;
+            const el = host.querySelector('hmi-popover') as HmiPopover;
+            return el.updateComplete.then(async () => {
+                el.open = true;
+                await el.updateComplete;
+                return el;
+            });
+        };
+        const view = () => ({
+            width: document.documentElement.clientWidth,
+            height: document.documentElement.clientHeight,
+        });
+
+        it('slides in from the right edge of the screen, 8px from it', async () => {
+            const el = await at(
+                'right: 4px; top: 100px',
+                'Content',
+                'width="320"',
+            );
+            const p = panel(el).getBoundingClientRect();
+            expect(p.right).toBeCloseTo(view().width - 8, 1);
+            expect(p.top).toBeCloseTo(
+                trigger(el).getBoundingClientRect().bottom + 6,
+                1,
+            );
+        });
+
+        it('opens above the trigger at the bottom of the screen, and grows from there', async () => {
+            const el = await at(
+                'left: 100px; bottom: 4px',
+                '<div style="height: 120px">Content</div>',
+            );
+            const t = trigger(el).getBoundingClientRect();
+            const p = panel(el).getBoundingClientRect();
+            expect(p.bottom).toBeCloseTo(t.top - 6, 1);
+            expect(panel(el).dataset.side).toBe('top');
+            expect(panel(el).style.getPropertyValue('--_origin')).toMatch(
+                / bottom$/,
+            );
+        });
+
+        it('takes the height it has room for, and scrolls inside', async () => {
+            const lines = Array.from(
+                { length: 80 },
+                (_, i) => `<div>Line ${i}</div>`,
+            ).join('');
+            const el = await at('left: 100px; top: 100px', lines);
+            const p = panel(el).getBoundingClientRect();
+            expect(p.bottom).toBeLessThanOrEqual(view().height - 8 + 0.5);
+            expect(panel(el).scrollHeight).toBeGreaterThan(
+                panel(el).clientHeight,
+            );
+        });
+
+        it('lines up with the trigger’s start edge in right-to-left text, and its end edge with end', async () => {
+            const start = await at(
+                'left: 400px; top: 100px',
+                'Content',
+                'dir="rtl" width="240"',
+            );
+            expect(panel(start).getBoundingClientRect().right).toBeCloseTo(
+                trigger(start).getBoundingClientRect().right,
+                1,
+            );
+            const end = await at(
+                'left: 400px; top: 300px',
+                'Content',
+                'dir="rtl" align="end" width="240"',
+            );
+            expect(panel(end).getBoundingClientRect().left).toBeCloseTo(
+                trigger(end).getBoundingClientRect().left,
+                1,
+            );
+        });
+
+        it('stays against the trigger under CSS zoom', async () => {
+            document.body.style.zoom = '2';
+            try {
+                const el = await at('left: 50px; top: 50px');
+                const t = trigger(el).getBoundingClientRect();
+                const p = panel(el).getBoundingClientRect();
+                expect(p.left).toBeCloseTo(t.left, 0);
+                expect(p.top).toBeCloseTo(t.bottom + 12, 0);
+            } finally {
+                document.body.style.zoom = '';
+            }
+        });
     });
 
     describe('where the browser has no Popover API', () => {

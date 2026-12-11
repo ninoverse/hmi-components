@@ -10,74 +10,179 @@ export type PlacementSide = 'top' | 'bottom' | 'left' | 'right';
 /** How the panel lines up with the anchor along that side. */
 export type PlacementAlign = 'start' | 'center' | 'end';
 
-/** The box of an anchor, and the viewport it is measured in, in px. */
+/** The box of an anchor and of its panel, and the viewport they are measured in, in px. */
 export interface PlacementInput {
     anchor: Pick<
         DOMRect,
         'left' | 'top' | 'right' | 'bottom' | 'width' | 'height'
     >;
+    /** The panel's own size, at rest: no inset, height cap or transform. */
+    panel: { width: number; height: number };
     viewport: { width: number; height: number };
     side: PlacementSide;
     align: PlacementAlign;
     /** The gap between the anchor and the panel. */
     offset: number;
+    /** The anchor's direction: `start` and `end` follow it along a top or bottom side. @default 'ltr' */
+    dir?: 'ltr' | 'rtl';
+    /** The room kept between the panel and the viewport's edges. @default 8 */
+    margin?: number;
 }
 
-/** What to write on a `position: fixed` panel: each inset, and a `translate`. */
-export interface PlacementStyle {
+/** Where a `position: fixed` panel goes, and what it may take. */
+export interface Placement {
+    /** The insets to write: two are `auto`. */
     top: string;
     right: string;
     bottom: string;
     left: string;
-    translate: string;
+    /** The side it ended on: the one asked for, or the opposite one when that has more room. */
+    side: PlacementSide;
+    /** The most height the panel has room for on that side. */
+    maxHeight: string;
+    /** Where it grows from: the point of its edge nearest the anchor's middle. */
+    origin: string;
 }
 
-const px = (value: number) => `${value}px`;
+const px = (value: number) => `${Math.round(value * 100) / 100}px`;
+const clamp = (value: number, min: number, max: number) =>
+    Math.max(min, Math.min(value, max));
+const OPPOSITE: Record<PlacementSide, PlacementSide> = {
+    top: 'bottom',
+    bottom: 'top',
+    left: 'right',
+    right: 'left',
+};
 
 /**
- * Where a `position: fixed` panel goes to sit against an anchor. A panel in the
- * top layer is positioned against the viewport, so the insets are measured from
- * the viewport's edges: `bottom` and `right` count from the far edge, which lets
- * a panel above or to the left of its anchor grow away from it. A centred panel
- * is moved back by half its own size with `translate`, which composes with an
- * entry animation's `transform`.
+ * Where a `position: fixed` panel goes to sit against an anchor, on the screen.
+ * A panel in the top layer is positioned against the viewport. It goes on the
+ * side asked for, or on the opposite side when it doesn't fit there and that
+ * side has more room. Along that side it lines up as `align` says, `start` and
+ * `end` following the text direction above or below the anchor, then slides
+ * as far as it must to stay `margin` from the viewport's edges. It may take the
+ * height its side has room for, so a tall panel scrolls inside rather than
+ * leaving the screen. A panel above or to the left of its anchor is set by its
+ * `bottom` or `right` inset, so it grows away from the anchor.
  */
 export function placement({
     anchor,
+    panel,
     viewport,
     side,
     align,
     offset,
-}: PlacementInput): PlacementStyle {
-    const style: PlacementStyle = {
+    dir = 'ltr',
+    margin = 8,
+}: PlacementInput): Placement {
+    const room: Record<PlacementSide, number> = {
+        top: anchor.top - offset - margin,
+        bottom: viewport.height - anchor.bottom - offset - margin,
+        left: anchor.left - offset - margin,
+        right: viewport.width - anchor.right - offset - margin,
+    };
+    const vertical = side === 'top' || side === 'bottom';
+    const need = vertical ? panel.height : panel.width;
+    const flipped = OPPOSITE[side];
+    const placed =
+        need > room[side] && room[flipped] > room[side] ? flipped : side;
+    const out: Placement = {
         top: 'auto',
         right: 'auto',
         bottom: 'auto',
         left: 'auto',
-        translate: 'none',
+        side: placed,
+        maxHeight: px(Math.max(0, viewport.height - margin * 2)),
+        origin: '',
     };
-    if (side === 'bottom') style.top = px(anchor.bottom + offset);
-    else if (side === 'top') {
-        style.bottom = px(viewport.height - anchor.top + offset);
-    } else if (side === 'right') style.left = px(anchor.right + offset);
-    else style.right = px(viewport.width - anchor.left + offset);
-
-    if (side === 'top' || side === 'bottom') {
-        if (align === 'start') style.left = px(anchor.left);
-        else if (align === 'end') {
-            style.right = px(viewport.width - anchor.right);
-        } else {
-            style.left = px(anchor.left + anchor.width / 2);
-            style.translate = '-50% 0';
-        }
-    } else if (align === 'start') style.top = px(anchor.top);
-    else if (align === 'end') {
-        style.bottom = px(viewport.height - anchor.bottom);
+    // Along the side: where the panel's start (its left or top) goes, kept
+    // inside the margins, and the anchor's middle measured from there.
+    const along = (
+        from: number,
+        to: number,
+        size: number,
+        extent: number,
+        edge: PlacementAlign,
+    ) => {
+        const at =
+            edge === 'start'
+                ? from
+                : edge === 'end'
+                  ? to - size
+                  : (from + to - size) / 2;
+        const start = clamp(
+            at,
+            margin,
+            Math.max(margin, extent - margin - size),
+        );
+        return { start, middle: clamp((from + to) / 2 - start, 0, size) };
+    };
+    if (vertical) {
+        const physical =
+            dir === 'rtl' && align !== 'center'
+                ? align === 'start'
+                    ? 'end'
+                    : 'start'
+                : align;
+        const x = along(
+            anchor.left,
+            anchor.right,
+            panel.width,
+            viewport.width,
+            physical,
+        );
+        out.left = px(x.start);
+        if (placed === 'bottom') out.top = px(anchor.bottom + offset);
+        else out.bottom = px(viewport.height - anchor.top + offset);
+        out.maxHeight = px(Math.max(0, room[placed]));
+        out.origin = `${px(x.middle)} ${placed === 'bottom' ? 'top' : 'bottom'}`;
     } else {
-        style.top = px(anchor.top + anchor.height / 2);
-        style.translate = '0 -50%';
+        const y = along(
+            anchor.top,
+            anchor.bottom,
+            panel.height,
+            viewport.height,
+            align,
+        );
+        out.top = px(y.start);
+        if (placed === 'right') out.left = px(anchor.right + offset);
+        else out.right = px(viewport.width - anchor.left + offset);
+        out.origin = `${placed === 'right' ? 'left' : 'right'} ${px(y.middle)}`;
     }
-    return style;
+    return out;
+}
+
+// The panel's border box in its own CSS pixels: computed sizes, which an entry
+// animation's transform doesn't shrink and which aren't rounded, as offsetWidth is.
+function restingSize(panel: HTMLElement): { width: number; height: number } {
+    const style = getComputedStyle(panel);
+    const extra = (...names: string[]) =>
+        style.boxSizing === 'border-box'
+            ? 0
+            : names.reduce(
+                  (sum, name) =>
+                      sum +
+                      (Number.parseFloat(style.getPropertyValue(name)) || 0),
+                  0,
+              );
+    return {
+        width:
+            Number.parseFloat(style.width) +
+            extra(
+                'padding-left',
+                'padding-right',
+                'border-left-width',
+                'border-right-width',
+            ),
+        height:
+            Number.parseFloat(style.height) +
+            extra(
+                'padding-top',
+                'padding-bottom',
+                'border-top-width',
+                'border-bottom-width',
+            ),
+    };
 }
 
 export interface PositionOptions {
@@ -96,9 +201,9 @@ export interface PositionOptions {
 }
 
 /**
- * Keeps a floating panel against an anchor: `start()` places it, then again on
- * every scroll (any scroller, captured), resize and size change of the anchor or
- * the panel, until `stop()`. The elements of the popover group call `start()` as
+ * Keeps a floating panel against an anchor and on the screen: `start()` places
+ * it, then again on every scroll (any scroller, captured), resize and size
+ * change of the anchor or the panel, until `stop()`. The elements of the popover group call `start()` as
  * they open and `stop()` as they close, so nothing listens while a panel is
  * closed. It is rect maths on `position: fixed` insets; CSS anchor positioning
  * is in `TODO.md`.
@@ -153,30 +258,57 @@ export class PositionController implements ReactiveController {
         this.#frame = 0;
     }
 
-    /** Places the panel once. */
+    /**
+     * Places the panel once. It writes the insets, `--_max-height` (the
+     * height its side has room for), `--_origin` (where it grows from) and
+     * `data-side` (the side it ended on), for the panel's styles to use. Sizes
+     * are measured in the panel's own CSS pixels, so CSS `zoom` on an ancestor
+     * moves nothing.
+     */
     update(): void {
         if (isServer) return;
         const anchor = this.#options.anchor();
         const panel = this.#options.panel();
         if (!anchor || !panel) return;
+        const zoom = panel.currentCSSZoom || 1;
         const box = anchor.getBoundingClientRect();
+        const scaled = {
+            left: box.left / zoom,
+            top: box.top / zoom,
+            right: box.right / zoom,
+            bottom: box.bottom / zoom,
+            width: box.width / zoom,
+            height: box.height / zoom,
+        };
+        if (this.#options.matchWidth) {
+            panel.style.setProperty('--_anchor-width', `${scaled.width}px`);
+        }
+        // Measured at rest, at the viewport's corner with no height cap, so a
+        // panel near an edge isn't measured squeezed.
+        panel.style.setProperty('top', '0px');
+        panel.style.setProperty('left', '0px');
+        panel.style.setProperty('right', 'auto');
+        panel.style.setProperty('bottom', 'auto');
+        panel.style.removeProperty('--_max-height');
         const offset = this.#options.offset ?? 0;
-        const style = placement({
-            anchor: box,
+        const place = placement({
+            anchor: scaled,
+            panel: restingSize(panel),
             viewport: {
-                width: document.documentElement.clientWidth,
-                height: document.documentElement.clientHeight,
+                width: document.documentElement.clientWidth / zoom,
+                height: document.documentElement.clientHeight / zoom,
             },
             side: this.#options.side?.() ?? 'bottom',
             align: this.#options.align?.() ?? 'start',
             offset: typeof offset === 'function' ? offset() : offset,
+            dir: getComputedStyle(anchor).direction === 'rtl' ? 'rtl' : 'ltr',
         });
-        for (const [name, value] of Object.entries(style)) {
-            panel.style.setProperty(name, value);
+        for (const name of ['top', 'right', 'bottom', 'left'] as const) {
+            panel.style.setProperty(name, place[name]);
         }
-        if (this.#options.matchWidth) {
-            panel.style.setProperty('--_anchor-width', `${box.width}px`);
-        }
+        panel.style.setProperty('--_max-height', place.maxHeight);
+        panel.style.setProperty('--_origin', place.origin);
+        panel.dataset.side = place.side;
     }
 
     // Scroll, resize and size changes arrive in bursts: place once a frame.

@@ -16,35 +16,53 @@ const ANCHOR = {
     width: 120,
     height: 32,
 };
+const PANEL = { width: 200, height: 100 };
 const VIEWPORT = { width: 1000, height: 800 };
-const at = (side: PlacementSide, align: PlacementAlign, offset = 6) =>
-    placement({ anchor: ANCHOR, viewport: VIEWPORT, side, align, offset });
+const box = (left: number, top: number, width = 120, height = 32) => ({
+    left,
+    top,
+    right: left + width,
+    bottom: top + height,
+    width,
+    height,
+});
+const at = (
+    side: PlacementSide,
+    align: PlacementAlign,
+    more: Partial<Parameters<typeof placement>[0]> = {},
+) =>
+    placement({
+        anchor: ANCHOR,
+        panel: PANEL,
+        viewport: VIEWPORT,
+        side,
+        align,
+        offset: 6,
+        ...more,
+    });
 
 describe('placement', () => {
-    it('puts a panel below the anchor, from its left edge, with the gap', () => {
+    it('puts a panel below the anchor, from its start edge, with the gap and the room below', () => {
         expect(at('bottom', 'start')).toEqual({
             top: '238px',
             right: 'auto',
             bottom: 'auto',
             left: '100px',
-            translate: 'none',
+            side: 'bottom',
+            maxHeight: '554px',
+            origin: '60px top',
         });
     });
 
-    it('ends a bottom panel at the anchor’s right edge, measured from the far edge', () => {
-        expect(at('bottom', 'end')).toMatchObject({
-            top: '238px',
-            left: 'auto',
-            right: '780px',
-        });
+    it('ends a bottom panel at the anchor’s end edge, and centres one on it', () => {
+        expect(at('bottom', 'end').left).toBe('20px');
+        expect(at('bottom', 'center').left).toBe('60px');
     });
 
-    it('centres a bottom panel on the anchor, with a translate rather than a transform', () => {
-        expect(at('bottom', 'center')).toMatchObject({
-            top: '238px',
-            left: '160px',
-            translate: '-50% 0',
-        });
+    it('follows the text direction: start is the right edge in right-to-left text', () => {
+        expect(at('bottom', 'start', { dir: 'rtl' }).left).toBe('20px');
+        expect(at('bottom', 'end', { dir: 'rtl' }).left).toBe('100px');
+        expect(at('bottom', 'center', { dir: 'rtl' }).left).toBe('60px');
     });
 
     it('puts a panel above the anchor by its bottom inset, so it grows upward', () => {
@@ -52,40 +70,83 @@ describe('placement', () => {
             top: 'auto',
             bottom: '606px',
             left: '100px',
+            side: 'top',
+            maxHeight: '186px',
+            origin: '60px bottom',
         });
     });
 
-    it('puts a panel to the right of the anchor, from its top edge', () => {
+    it('puts a panel to the right of the anchor from its top edge, and to the left by its right inset', () => {
         expect(at('right', 'start')).toMatchObject({
             left: '226px',
             right: 'auto',
             top: '200px',
             bottom: 'auto',
+            side: 'right',
+            maxHeight: '784px',
+            origin: 'left 16px',
         });
-    });
-
-    it('puts a panel to the left of the anchor by its right inset', () => {
-        expect(at('left', 'start')).toMatchObject({
-            right: '906px',
+        expect(at('left', 'start', { anchor: box(500, 200) })).toMatchObject({
+            right: '506px',
             left: 'auto',
             top: '200px',
+            origin: 'right 16px',
         });
     });
 
     it('ends and centres a side panel along the anchor’s height', () => {
-        expect(at('right', 'end')).toMatchObject({
-            bottom: '568px',
+        expect(at('right', 'end').top).toBe('132px');
+        expect(at('left', 'center', { anchor: box(500, 200) }).top).toBe(
+            '166px',
+        );
+    });
+
+    it('flips to the opposite side when it does not fit and that side has more room', () => {
+        expect(at('bottom', 'start', { anchor: box(100, 700) })).toMatchObject({
+            side: 'top',
             top: 'auto',
+            bottom: '106px',
+            maxHeight: '686px',
         });
-        expect(at('left', 'center')).toMatchObject({
-            top: '216px',
-            translate: '0 -50%',
+        expect(at('top', 'start', { anchor: box(100, 20) })).toMatchObject({
+            side: 'bottom',
+            top: '58px',
         });
+        expect(at('right', 'start', { anchor: box(880, 200) })).toMatchObject({
+            side: 'left',
+            right: '126px',
+        });
+        expect(at('left', 'start', { anchor: box(20, 200) }).side).toBe(
+            'right',
+        );
+    });
+
+    it('stays on its side when the other has less room, and takes the room it has', () => {
+        expect(
+            at('bottom', 'start', { panel: { width: 200, height: 600 } }),
+        ).toMatchObject({ side: 'bottom', maxHeight: '554px' });
+    });
+
+    it('slides along its side to stay inside the margins, growing from the anchor', () => {
+        expect(
+            at('bottom', 'start', { anchor: box(900, 200, 90) }),
+        ).toMatchObject({ left: '792px', origin: '153px top' });
+        expect(at('bottom', 'end', { anchor: box(20, 200, 90) }).left).toBe(
+            '8px',
+        );
+        expect(
+            at('bottom', 'start', { panel: { width: 1200, height: 100 } }).left,
+        ).toBe('8px');
+        expect(at('right', 'end', { anchor: box(100, 20) }).top).toBe('8px');
+        expect(
+            at('bottom', 'start', { margin: 0, anchor: box(900, 200, 90) })
+                .left,
+        ).toBe('800px');
     });
 
     it('takes no gap when the offset is zero', () => {
-        expect(at('bottom', 'start', 0).top).toBe('232px');
-        expect(at('top', 'start', 0).bottom).toBe('600px');
+        expect(at('bottom', 'start', { offset: 0 }).top).toBe('232px');
+        expect(at('top', 'start', { offset: 0 }).bottom).toBe('600px');
     });
 });
 

@@ -285,13 +285,22 @@ stem (`AreaChart`), the tag is `hmi-<kebab>`, the class is `Hmi<Pascal>`,
 - **Positioning** uses `PositionController` from
   `src/elements/shared/positioning.ts`: rect math with `position: fixed` insets,
   `ResizeObserver` plus scroll and resize listeners, running only while the panel
-  is open. CSS anchor positioning, where `CSS.supports('anchor-name: --a')`, is not
-  used yet: see `TODO.md`.
+  is open. It keeps the panel on the screen: it flips to the opposite side when
+  that side has more room, slides along its side to stay 8px from the edges, and
+  writes the height its side has room for as `--_max-height`, which a panel that
+  can grow tall caps itself with and scrolls inside. `align`'s `start` and `end`
+  follow the trigger's text direction above or below it. It also writes
+  `--_origin`, the point nearest the anchor to grow from, and `data-side`. CSS
+  anchor positioning, where `CSS.supports('anchor-name: --a')`, is not used yet:
+  see `TODO.md`.
 - The trigger slot sits inside a `display: contents` wrapper. There is no
   `cloneElement` equivalent and none is needed. The element gives the first
-  element slotted `aria-expanded`, and `aria-haspopup` unless it has its own, since
-  a trigger cannot point at a panel inside a shadow root. These are the only
-  changes the popover makes to the consumer's nodes. The tooltip makes one: an
+  element slotted `aria-expanded`, since a trigger cannot point at a panel inside
+  a shadow root: the disclosure pattern, the panel's content read right after the
+  trigger. A trigger that opens a menu or a dialog adds its own `aria-haspopup`,
+  as the select and the pickers do. `aria-expanded` is the only change the
+  popover makes to the consumer's nodes, and it takes it off a trigger it lets
+  go. The tooltip makes one: an
   `aria-description` from `label`, unless the trigger has its own.
 - **A `popover="auto"` element owns its `open`.** The browser closes it on an
   outside click, on Escape and when another popover opens, and that cannot be

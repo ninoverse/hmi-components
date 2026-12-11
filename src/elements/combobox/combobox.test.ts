@@ -1,8 +1,8 @@
 import { html, render } from 'lit';
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { userEvent } from 'vitest/browser';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { page, userEvent } from 'vitest/browser';
 import './combobox.js';
 import type {
     ComboboxChangeDetail,
@@ -95,6 +95,12 @@ const listen = <T>(el: HmiCombobox, type: string) => {
 };
 
 // The real pointer stays where a test left it: park it in a corner.
+// A viewport with room on every side of the trigger: the panel moves to stay
+// on the screen, which the placement tests don't want.
+beforeEach(async () => {
+    await page.viewport(1000, 800);
+});
+
 afterEach(async () => {
     document.body.replaceChildren();
     const park = document.createElement('div');
