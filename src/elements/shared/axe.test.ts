@@ -995,6 +995,26 @@ const cases: ReadonlyArray<{
             ><hmi-button>Share</hmi-button></hmi-drawer
         >`,
     },
+    {
+        name: 'hmi-confirm-dialog open, danger, with a title, a message and a field to type the name in',
+        template: html`<hmi-confirm-dialog
+            open
+            variant="danger"
+            heading="Delete the project?"
+            description="Type the project's name to confirm."
+            confirm-label="Delete project"
+            ><hmi-input label="Project name"></hmi-input
+        ></hmi-confirm-dialog>`,
+    },
+    {
+        name: 'hmi-confirm-dialog open and loading, named by label, with no title',
+        template: html`<hmi-confirm-dialog
+            open
+            loading
+            label="Delete files"
+            description="Delete the 3 selected files?"
+        ></hmi-confirm-dialog>`,
+    },
 ];
 
 afterEach(() => {

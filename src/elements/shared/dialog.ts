@@ -4,6 +4,8 @@ import {
     LitElement,
     nothing,
     type PropertyValues,
+    type ReactiveController,
+    type ReactiveControllerHost,
     type TemplateResult,
 } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
@@ -32,7 +34,7 @@ export interface DialogActionDetail {
     value: string;
 }
 
-/** The words that name a dialog: the ids of its title and description, or its own label. */
+/** What assistive technology reads of a dialog: what names and describes it, its role and whether it is busy. */
 export interface DialogNaming {
     /** The `id` of the element that holds the title. */
     labelledBy?: string | undefined;
@@ -40,6 +42,92 @@ export interface DialogNaming {
     describedBy?: string | undefined;
     /** The accessible name, for a dialog without a title. */
     label?: string | undefined;
+    /** `alertdialog` for a dialog that asks for an answer; otherwise the `<dialog>`'s own role. */
+    role?: 'alertdialog' | undefined;
+    /** Whether the dialog is busy, such as while the action it confirms runs. */
+    busy?: boolean | undefined;
+}
+
+/**
+ * Whether a slot holds content of the consumer's: an element, or text that is
+ * not blank. A slot another element forwards into this one counts through what
+ * it holds.
+ */
+export function hasSlottedContent(slot: HTMLSlotElement): boolean {
+    return slot
+        .assignedNodes({ flatten: true })
+        .some(
+            (node) =>
+                node.nodeType === Node.ELEMENT_NODE ||
+                (node.nodeType === Node.TEXT_NODE &&
+                    (node.textContent ?? '').trim() !== ''),
+        );
+}
+
+type ControllerHost = ReactiveControllerHost & LitElement;
+
+/**
+ * Whether a dialog's `.body` holds more than it shows, and so scrolls. A body
+ * that scrolls is made a tab stop by its element, so a keyboard can scroll it
+ * when it holds nothing that takes focus. The body resizes with the panel and
+ * its slot with the content, which goes on growing once the body stops at the
+ * panel's limit: either can make the body start or stop scrolling.
+ */
+export class ScrollingBodyController implements ReactiveController {
+    readonly #host: ControllerHost;
+    #observer: ResizeObserver | undefined;
+    #scrolls = false;
+
+    constructor(host: ControllerHost) {
+        this.#host = host;
+        host.addController(this);
+    }
+
+    /** Whether the body scrolls. */
+    get scrolls(): boolean {
+        return this.#scrolls;
+    }
+
+    hostConnected(): void {
+        if (isServer) return;
+        this.#observer = new ResizeObserver(() => this.#measure());
+        if (this.#host.hasUpdated) this.#observe();
+    }
+
+    hostDisconnected(): void {
+        this.#observer?.disconnect();
+        this.#observer = undefined;
+        this.#observed = false;
+    }
+
+    hostUpdated(): void {
+        if (!this.#observed) this.#observe();
+    }
+
+    #observed = false;
+
+    /* The body, and each box inside it: the default slot, and whatever else
+       the element puts there, such as the confirm dialog's message. */
+    #observe(): void {
+        const observer = this.#observer;
+        const body = this.#host.renderRoot.querySelector('.body');
+        if (!observer || !body) return;
+        observer.observe(body);
+        for (const child of body.children) observer.observe(child);
+        this.#observed = true;
+    }
+
+    #measure(): void {
+        const body = this.#host.renderRoot.querySelector('.body');
+        if (!body) return;
+        const { overflowY } = getComputedStyle(body);
+        const scrolls =
+            (overflowY === 'auto' || overflowY === 'scroll') &&
+            body.scrollHeight > body.clientHeight;
+        if (scrolls === this.#scrolls) return;
+        this.#scrolls = scrolls;
+        this.#host.requestUpdate();
+    }
 }
 
 /**
@@ -117,18 +205,35 @@ export class HmiDialogBase extends LitElement {
             ) as HTMLElement | null;
             dialog.showModal();
             this.#unlockScroll ??= lockScroll();
-            this.#autofocus();
+            this.focusOnOpen();
         } else if (!this.open) {
             if (dialog.open) dialog.close();
             this.#release();
         }
     }
 
-    // The browser's dialog focusing steps find a native `autofocus` in the flat
-    // tree, but not on a custom element such as `hmi-input`, which delegates it.
-    #autofocus(): void {
-        const target = this.querySelector<HTMLElement>('[autofocus]');
-        if (target && !target.contains(document.activeElement)) target.focus();
+    /**
+     * Moves focus into the dialog once it is shown, after the browser's own
+     * dialog focusing steps. Those find a native `autofocus` in the flat tree,
+     * but not on a custom element such as `hmi-input`, which delegates it, so
+     * this focuses the first slotted element with `autofocus`, once it has
+     * rendered. Returns whether there was one.
+     */
+    protected focusOnOpen(): boolean {
+        const target = this.querySelector<
+            HTMLElement & { updateComplete?: Promise<unknown> }
+        >('[autofocus]');
+        if (!target) return false;
+        const focus = () => {
+            if (!target.contains(document.activeElement)) target.focus();
+        };
+        focus();
+        // A custom element that has not rendered yet, in a dialog open from
+        // the page's first render, has nothing to delegate focus to.
+        void target.updateComplete?.then(() => {
+            if (this.open) focus();
+        });
+        return true;
     }
 
     // Lets the page scroll again and gives focus back to what had it.
@@ -210,6 +315,8 @@ export class HmiDialogBase extends LitElement {
             aria-labelledby=${naming.labelledBy ?? nothing}
             aria-describedby=${naming.describedBy ?? nothing}
             aria-label=${naming.label || nothing}
+            role=${naming.role ?? nothing}
+            aria-busy=${naming.busy ? 'true' : nothing}
             @cancel=${this.#onCancel}
             @close=${this.#onClose}
             @mousedown=${this.#onPointerDown}
@@ -254,9 +361,7 @@ export class HmiDialog extends HmiDialogBase {
     @property({ type: Boolean, reflect: true, attribute: 'hide-close' })
     accessor hideClose = false;
 
-    // Whether a slot holds content of the consumer's: an element, or text that
-    // is not blank. A slot another element forwards into this one counts through
-    // what it holds.
+    // Whether a slot holds content of the consumer's.
     @state() private accessor titleSlotted = false;
     @state() private accessor descriptionSlotted = false;
     @state() private accessor actionsSlotted = false;
@@ -277,64 +382,10 @@ export class HmiDialog extends HmiDialogBase {
         },
     );
 
-    /** Whether the body holds more than it shows, and so scrolls. */
-    @state() private accessor bodyScrolls = false;
-
-    #observer: ResizeObserver | undefined;
-
-    override connectedCallback(): void {
-        super.connectedCallback();
-        if (isServer) return;
-        this.#observer = new ResizeObserver(() => this.#measure());
-        if (this.hasUpdated) this.#observe();
-    }
-
-    override disconnectedCallback(): void {
-        super.disconnectedCallback();
-        this.#observer?.disconnect();
-        this.#observer = undefined;
-    }
-
-    protected override firstUpdated(): void {
-        super.firstUpdated();
-        this.#observe();
-    }
-
-    /* The body resizes with the panel and its slot with the content, which
-       goes on growing once the body stops at the panel's limit: either can
-       make the body start or stop scrolling. */
-    #observe(): void {
-        const observer = this.#observer;
-        const body = this.renderRoot.querySelector('.body');
-        if (!observer || !body) return;
-        observer.observe(body);
-        const content = body.querySelector('slot');
-        if (content) observer.observe(content);
-    }
-
-    /* A body that scrolls is a tab stop, so a keyboard can scroll it when it
-       holds nothing that takes focus. */
-    #measure(): void {
-        const body = this.renderRoot.querySelector('.body');
-        if (!body) return;
-        const { overflowY } = getComputedStyle(body);
-        this.bodyScrolls =
-            (overflowY === 'auto' || overflowY === 'scroll') &&
-            body.scrollHeight > body.clientHeight;
-    }
+    readonly #body = new ScrollingBodyController(this);
 
     #onSlotChange(event: Event, set: (hasContent: boolean) => void): void {
-        const slot = event.currentTarget as HTMLSlotElement;
-        set(
-            slot
-                .assignedNodes({ flatten: true })
-                .some(
-                    (node) =>
-                        node.nodeType === Node.ELEMENT_NODE ||
-                        (node.nodeType === Node.TEXT_NODE &&
-                            (node.textContent ?? '').trim() !== ''),
-                ),
-        );
+        set(hasSlottedContent(event.currentTarget as HTMLSlotElement));
     }
 
     override render() {
@@ -408,7 +459,7 @@ export class HmiDialog extends HmiDialogBase {
                 <div
                     part="body"
                     class=${`body${hasHeader ? '' : ' first'}${hasActions ? '' : ' last'}${this.bodySlotted ? '' : ' empty'}`}
-                    tabindex=${this.bodyScrolls ? '0' : nothing}
+                    tabindex=${this.#body.scrolls ? '0' : nothing}
                 >
                     <slot
                         @slotchange=${(e: Event) =>

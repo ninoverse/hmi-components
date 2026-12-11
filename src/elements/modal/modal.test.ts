@@ -504,6 +504,18 @@ describe('hmi-modal', () => {
         expect(document.activeElement?.id).toBe('name');
     });
 
+    it('gives focus to a slotted custom element with autofocus when open from the first render', async () => {
+        const el = await fixture(
+            html`<hmi-modal open heading="Edit"
+                ><button>First</button
+                ><hmi-input id="name" label="Name" autofocus></hmi-input
+            ></hmi-modal>`,
+        );
+        await expect
+            .poll(() => activeElementDeep(document)?.getRootNode())
+            .toBe(el.querySelector('#name')?.shadowRoot);
+    });
+
     it('closes from its close button, named by close-label, after hmi-close', async () => {
         const el = await fixture(
             html`<hmi-modal open heading="Edit" close-label="Close editor"></hmi-modal>`,

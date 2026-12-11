@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
 import '../button/button.js';
+import '../input/input.js';
 import './confirm-dialog.js';
 import type {
     ConfirmDialogVariant,
@@ -16,12 +17,11 @@ type Args = Pick<
     | 'variant'
     | 'loading'
     | 'confirmDisabled'
-    | 'confirmOnButton'
 >;
 
-// A story opens the dialog from a button; Cancel, Escape and the backdrop close
-// it after `hmi-cancel`, and `hmi-confirm` closes it here. Closed by default, so the autodocs page, which
-// mounts every story at once, does not stack scrims.
+// A story opens the dialog from a button; Cancel and Escape close it after
+// `hmi-cancel`, and `hmi-confirm` closes it here. Closed by default, so the
+// autodocs page, which mounts every story at once, does not stack scrims.
 const open = (event: Event) => {
     const dialog = (event.currentTarget as HTMLElement)
         .nextElementSibling as HmiConfirmDialog;
@@ -29,6 +29,15 @@ const open = (event: Event) => {
 };
 const close = (event: Event) => {
     (event.currentTarget as HmiConfirmDialog).open = false;
+};
+// The work a confirm starts: loading for a moment, then closed.
+const work = (event: Event) => {
+    const dialog = event.currentTarget as HmiConfirmDialog;
+    dialog.loading = true;
+    setTimeout(() => {
+        dialog.loading = false;
+        dialog.open = false;
+    }, 1500);
 };
 
 const meta = {
@@ -43,7 +52,6 @@ const meta = {
         variant: 'danger' as ConfirmDialogVariant,
         loading: false,
         confirmDisabled: false,
-        confirmOnButton: false,
     },
     argTypes: {
         heading: { control: 'text' },
@@ -53,7 +61,6 @@ const meta = {
         variant: { control: 'inline-radio', options: ['default', 'danger'] },
         loading: { control: 'boolean' },
         confirmDisabled: { control: 'boolean' },
-        confirmOnButton: { control: 'boolean' },
     },
     render: (args) =>
         html`<hmi-button variant=${args.variant === 'danger' ? 'danger' : 'primary'} @click=${open}>Open dialog</hmi-button>
@@ -65,15 +72,13 @@ const meta = {
                 variant=${args.variant}
                 ?loading=${args.loading}
                 ?confirm-disabled=${args.confirmDisabled}
-                ?confirm-on-button=${args.confirmOnButton}
-                @hmi-cancel=${close}
                 @hmi-confirm=${close}
             ></hmi-confirm-dialog>`,
     parameters: {
         docs: {
             description: {
                 component:
-                    'React: `import { ConfirmDialog } from \'@ninoverse/hmi-components/react/confirm-dialog\'` — `<ConfirmDialog open={open} heading="Delete?" variant="danger" onCancel={close} onConfirm={remove} />`. Cancel, Escape and the backdrop close it after the cancelable `hmi-cancel`; `hmi-confirm` only reports, so set `open` to `false` from `onConfirm` once the work is done.',
+                    'React: `import { ConfirmDialog } from \'@ninoverse/hmi-components/react/confirm-dialog\'` — `<ConfirmDialog open={open} heading="Delete?" variant="danger" onCancel={close} onConfirm={remove} />`. Focus starts on Cancel for `danger` and on Confirm otherwise. Cancel and Escape close it after the cancelable `hmi-cancel`; a press on the backdrop does nothing. `hmi-confirm` only reports: set `loading` while the work runs, then `open` to `false`.',
             },
         },
     },
@@ -93,16 +98,71 @@ export const Default: Story = {
     },
 };
 
-/** While the work runs, `loading` disables both buttons; confirm keeps the dialog open until the consumer closes it. */
+/** Confirm starts the work: `loading` disables both buttons, shows a spinner and keeps the dialog open until the work closes it. */
 export const Loading: Story = {
-    args: { loading: true },
+    render: (args) =>
+        html`<hmi-button variant="danger" @click=${open}>Open dialog</hmi-button>
+            <hmi-confirm-dialog
+                variant="danger"
+                heading=${args.heading}
+                description=${args.description}
+                confirm-label=${args.confirmLabel}
+                loading-label="Deleting"
+                @hmi-confirm=${work}
+            ></hmi-confirm-dialog>`,
+};
+
+/** The default slot goes under the message: here, a field to type the name in, which keeps Confirm disabled until it matches. Enter in it confirms. */
+export const TypeToConfirm: Story = {
+    render: () => {
+        const match = (event: Event) => {
+            const input = event.target as HTMLInputElement;
+            const dialog = input.closest(
+                'hmi-confirm-dialog',
+            ) as HmiConfirmDialog;
+            dialog.confirmDisabled = input.value !== 'acme-site';
+        };
+        return html`<hmi-button variant="danger" @click=${open}>Delete the project</hmi-button>
+            <hmi-confirm-dialog
+                variant="danger"
+                heading="Delete acme-site?"
+                description="This removes the project, its 1,284 files and its automations. Type its name to confirm."
+                confirm-label="Delete project"
+                confirm-disabled
+                @hmi-confirm=${close}
+            >
+                <hmi-input label="Project name" placeholder="acme-site" @hmi-input=${match}></hmi-input>
+            </hmi-confirm-dialog>`;
+    },
+};
+
+/** A long message scrolls between the title and the buttons, which stay in view. */
+export const LongMessage: Story = {
+    args: {
+        description:
+            'This permanently removes the project, its 1,284 files, its 37 automations and its 14 pending invitations, and every member loses access at once. '.repeat(
+                12,
+            ),
+    },
+};
+
+/** With no script: a native button opens it through the invoker command `--open`. */
+export const Command: Story = {
+    render: () =>
+        html`<button commandfor="confirm-command" command="--open">Sign out everywhere</button>
+            <hmi-confirm-dialog
+                id="confirm-command"
+                heading="Sign out of every device?"
+                confirm-label="Sign out"
+                @hmi-confirm=${close}
+            ></hmi-confirm-dialog>`,
 };
 
 /** The `title`, `confirm-label` and `cancel-label` slots take rich content. */
 export const WithSlots: Story = {
     render: () =>
         html`<hmi-button @click=${open}>Open dialog</hmi-button>
-            <hmi-confirm-dialog @hmi-cancel=${close} @hmi-confirm=${close}>
+            <hmi-confirm-dialog @hmi-confirm=${close}>
                 <span slot="title">Discard <em>unsaved</em> changes?</span>
                 <span slot="description">Your edits will be lost.</span>
                 <span slot="confirm-label">Discard</span>
