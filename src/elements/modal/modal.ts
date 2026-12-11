@@ -26,7 +26,9 @@ export type ModalActionDetail = DialogActionDetail;
  * with `showModal()`, so the page behind it is inert and focus is trapped
  * inside; the page also stops scrolling while it is open. The header and the
  * footer keep their place, and only the body scrolls: while it does, it is a
- * tab stop, so a keyboard can scroll it.
+ * tab stop, so a keyboard can scroll it. The footer keeps its buttons on one
+ * row. Wider than a phone (600px), the panel grows to fit their labels on one
+ * line, up to the large size; on a phone, labels wrap inside the buttons.
  *
  * The modal owns its closing, as a native `<dialog>` does. Escape, a press on
  * the backdrop, the close button and the invoker command `--close` fire the

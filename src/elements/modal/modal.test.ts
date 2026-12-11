@@ -1,8 +1,8 @@
-import { html, render } from 'lit';
+import { html, nothing, render } from 'lit';
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
-import { afterEach, describe, expect, it } from 'vitest';
-import { userEvent } from 'vitest/browser';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { page, userEvent } from 'vitest/browser';
 import '../button/button.js';
 import '../input/input.js';
 import { activeElementDeep } from '../shared/dom.js';
@@ -588,25 +588,89 @@ describe('hmi-modal', () => {
         );
     });
 
-    it('keeps the footer on one row, wrapping labels inside the buttons', async () => {
-        const el = await fixture(
-            html`<hmi-modal open style="width: 320px; --hmi-base: 8px">
-                <hmi-button slot="actions" variant="danger">Delete account</hmi-button>
-                <hmi-button slot="actions" variant="ghost">Cancel</hmi-button>
-                <hmi-button slot="actions">Save changes</hmi-button>
-            </hmi-modal>`,
-        );
-        dialog(el).style.maxWidth = '300px';
-        await new Promise((resolve) => requestAnimationFrame(resolve));
-        const footer = part(el, 'footer') as HTMLElement;
-        const boxes = Array.from(el.querySelectorAll('hmi-button')).map((b) =>
-            b.getBoundingClientRect(),
-        );
-        expect(new Set(boxes.map((b) => Math.round(b.top))).size).toBe(1);
-        expect(new Set(boxes.map((b) => Math.round(b.height))).size).toBe(1);
-        const row = footer.getBoundingClientRect();
-        expect(boxes.at(-1)?.right).toBeLessThanOrEqual(row.right);
-        expect(footer.scrollWidth).toBeLessThanOrEqual(footer.clientWidth);
+    describe('the footer row', () => {
+        const LABELS = [
+            'Delete the account',
+            'Cancel',
+            'Export it as a PDF file',
+            'Save all the changes',
+        ];
+        const footer = (count: number, body: unknown = nothing) =>
+            fixture(
+                html`<hmi-modal open heading="Edit" style=${SPACES}>
+                    ${body}
+                    ${LABELS.slice(0, count).map(
+                        (label) =>
+                            html`<hmi-button slot="actions">${label}</hmi-button>`,
+                    )}
+                </hmi-modal>`,
+            );
+        const buttons = (el: HmiModal) =>
+            Array.from(el.querySelectorAll('hmi-button')).map((b) =>
+                b.getBoundingClientRect(),
+            );
+        // How many lines a button's label takes.
+        const lines = (button: Element) => {
+            const range = document.createRange();
+            range.selectNodeContents(button);
+            return new Set(
+                Array.from(range.getClientRects()).map((r) =>
+                    Math.round(r.top),
+                ),
+            ).size;
+        };
+        const frame = () =>
+            new Promise((resolve) => requestAnimationFrame(resolve));
+        let width = 0;
+        let height = 0;
+
+        beforeEach(() => {
+            width = window.innerWidth;
+            height = window.innerHeight;
+        });
+
+        afterEach(async () => {
+            await page.viewport(width, height);
+        });
+
+        it('keeps one row on a phone, wrapping labels inside the buttons', async () => {
+            await page.viewport(390, 800);
+            const el = await footer(3);
+            await frame();
+            const boxes = buttons(el);
+            expect(new Set(boxes.map((b) => Math.round(b.top))).size).toBe(1);
+            expect(new Set(boxes.map((b) => Math.round(b.height))).size).toBe(
+                1,
+            );
+            const labels = Array.from(el.querySelectorAll('hmi-button'), lines);
+            expect(Math.max(...labels)).toBeGreaterThan(1);
+            const panel = dialog(el).getBoundingClientRect();
+            expect(boxes.at(-1)?.right).toBeLessThanOrEqual(panel.right);
+        });
+
+        it('keeps every label on one line wider than a phone, growing the panel to fit', async () => {
+            await page.viewport(1024, 800);
+            const el = await footer(4);
+            await frame();
+            const boxes = buttons(el);
+            expect(new Set(boxes.map((b) => Math.round(b.top))).size).toBe(1);
+            for (const b of el.querySelectorAll('hmi-button')) {
+                expect(lines(b)).toBe(1);
+            }
+            const panel = dialog(el).getBoundingClientRect().width;
+            expect(panel).toBeGreaterThan(440);
+            expect(panel).toBeLessThanOrEqual(600);
+        });
+
+        it('is not widened by the body, only by the footer', async () => {
+            await page.viewport(1024, 800);
+            const el = await footer(
+                2,
+                html`<p>https://example.com/a/very/long/address/that/has/nowhere/to/break/at/all</p>`,
+            );
+            await frame();
+            expect(dialog(el).getBoundingClientRect().width).toBe(440);
+        });
     });
 });
 

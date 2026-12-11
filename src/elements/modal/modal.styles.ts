@@ -134,6 +134,7 @@ export const styles = css`
 
     .footer {
         display: flex;
+        flex-wrap: wrap;
         gap: var(--space-4);
         justify-content: flex-end;
         flex: none;
@@ -141,10 +142,38 @@ export const styles = css`
     }
 
     /* The buttons stay on one row: where they don't fit, they shrink, down to
-       their longest word, and their labels wrap inside them. */
+       their longest word, and their labels wrap inside them. Each grows back
+       to its label's width, no further. Only buttons that don't fit even
+       then go to a second row. */
     .footer ::slotted(*),
     .footer hmi-button {
-        flex: 0 1 auto;
+        flex: 1 1 min-content;
+        max-width: max-content;
+    }
+
+    /* Wider than a phone, labels stay on one line: the panel grows past its
+       size to fit the footer's row, up to the large size and the viewport.
+       Only past that do labels wrap. The header and the body are left out of
+       the panel's measure, so their content never widens it. */
+    @media (min-width: 600px) {
+        .panel {
+            min-width: min-content;
+        }
+
+        .header,
+        .body {
+            contain: inline-size;
+        }
+
+        .footer {
+            box-sizing: border-box;
+            align-self: flex-end;
+            width: max-content;
+            max-width: min(
+                calc(var(--_base) * 75),
+                calc(100vw - var(--space-11) * 2 - var(--_base) * 0.25)
+            );
+        }
     }
 
     @media (prefers-reduced-motion: reduce) {
