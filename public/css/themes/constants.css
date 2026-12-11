@@ -87,10 +87,9 @@
     --panel-border: var(--outline-variant);
     --panel-filter: none;
 
-    /* The drawer's surface: v5 painted it with the lowest surface, not the
-       strong panel one. The materials override it with their strong surface, so
-       glass and liquid still reach the drawer. */
-    --drawer-bg: var(--surface-container-lowest);
+    /* The drawer's surface: the dialogs' strong panel surface, as the modal's,
+       so it follows the materials. A hook a theme can set apart. */
+    --drawer-bg: var(--panel-bg-strong);
 
     /* The combobox listbox's surface: v5 painted it with the lowest surface too.
        The materials override it with their strong surface. */

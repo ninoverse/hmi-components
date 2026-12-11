@@ -8,7 +8,7 @@ import { css } from 'lit';
    auto margin instead of flex alignment, and the blur comes from a token (R4). The
    surface is --palette-bg, which is the lowest surface under the solid material
    (what v5 painted) and the material's strong surface under glass and liquid, as
-   --drawer-bg is. */
+   --listbox-bg is. */
 export const styles = css`
     :host {
         display: contents;
