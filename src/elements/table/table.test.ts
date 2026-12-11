@@ -2,7 +2,7 @@ import { html, render } from 'lit';
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { userEvent } from 'vitest/browser';
+import { cdp, userEvent } from 'vitest/browser';
 import type { HmiBadge } from '../badge/badge.js';
 import type { HmiButton } from '../button/button.js';
 import type { HmiLink } from '../link/link.js';
@@ -21,6 +21,15 @@ const ROWS: TableRow[] = [
     { id: 'alan', name: 'Alan Turing', commits: 87, status: 'pending' },
     { id: 'grace', name: 'Grace Hopper', commits: 231, status: 'active' },
     { id: 'linus', name: 'Linus Torvalds', commits: 64, status: 'idle' },
+];
+
+/** Rows too wide for a narrow table: no word in them can wrap. */
+const WIDE: TableRow[] = [
+    {
+        name: 'Hydraulicpressuredrop',
+        commits: 'Conveyorjamcleared',
+        status: 'Calibrationdue',
+    },
 ];
 
 const COLUMNS: TableColumn[] = [
@@ -71,6 +80,36 @@ const sortButton = (el: HmiTable, label: string) =>
 
 const slot = (el: HmiTable, name: string) =>
     el.shadowRoot?.querySelector<HTMLSlotElement>(`slot[name="${name}"]`);
+
+type AxNode = {
+    role?: { value: string };
+    name?: { value: string };
+    description?: { value: string };
+    ignored?: boolean;
+};
+
+/** The roles, names and descriptions Chromium's accessibility tree exposes, in order. */
+async function axNodes(roles: string[]): Promise<string[]> {
+    const { frameTree } = (await cdp().send('Page.getFrameTree')) as {
+        frameTree: { childFrames: { frame: { id: string } }[] };
+    };
+    const [frame] = frameTree.childFrames;
+    const { nodes } = (await cdp().send(
+        'Accessibility.getFullAXTree',
+        frame ? { frameId: frame.frame.id } : {},
+    )) as { nodes: AxNode[] };
+    return nodes
+        .filter((n) => !n.ignored && roles.includes(n.role?.value ?? ''))
+        .map((n) =>
+            [
+                n.role?.value,
+                `"${n.name?.value ?? ''}"`,
+                n.description?.value ? `(${n.description.value})` : '',
+            ]
+                .filter(Boolean)
+                .join(' '),
+        );
+}
 
 afterEach(() => {
     document.body.replaceChildren();
@@ -136,7 +175,285 @@ describe('hmi-table', () => {
             expect(style.textAlign).toBe('right');
             expect(target.style.width).toBe('120px');
         }
-        expect(getComputedStyle(cell(el, 1, 0)).textAlign).toBe('left');
+        expect(getComputedStyle(cell(el, 1, 0)).textAlign).toBe('start');
+    });
+
+    it('sets a column at the start by default, and at its align', async () => {
+        const el = await plain([
+            { key: 'name', label: 'Name' },
+            { key: 'commits', label: 'Commits', align: 'end' },
+            { key: 'status', label: 'Status', align: 'center' },
+        ]);
+        expect(getComputedStyle(header(el, 'Name')).textAlign).toBe('start');
+        expect(getComputedStyle(cell(el, 0, 0)).textAlign).toBe('start');
+        expect(getComputedStyle(header(el, 'Commits')).textAlign).toBe('end');
+        expect(getComputedStyle(cell(el, 0, 1)).textAlign).toBe('end');
+        expect(getComputedStyle(cell(el, 0, 1)).fontVariantNumeric).toBe(
+            'tabular-nums',
+        );
+        expect(getComputedStyle(cell(el, 0, 2)).textAlign).toBe('center');
+    });
+
+    it('keeps a column as wide as its longest word in a panel that wraps anywhere', async () => {
+        const host = document.createElement('div');
+        host.style.cssText = 'width: 200px; overflow-wrap: anywhere';
+        document.body.append(host);
+        render(
+            html`<hmi-table
+                .columns=${[
+                    { key: 'a', label: 'Station' },
+                    { key: 'b', label: 'Message' },
+                    { key: 'c', label: 'Severity' },
+                ]}
+                .rows=${[
+                    { a: 'Press', b: 'Hydraulic pressure drop', c: 'critical' },
+                ]}
+            ></hmi-table>`,
+            host,
+        );
+        const el = host.firstElementChild as HmiTable;
+        await el.updateComplete;
+        const base = el.shadowRoot?.querySelector(
+            '[part~="base"]',
+        ) as HTMLElement;
+        expect(getComputedStyle(base).overflowWrap).toBe('break-word');
+        // The frame scrolls rather than wrap a word letter by letter.
+        expect(base.scrollWidth).toBeGreaterThan(base.clientWidth);
+        const word = cell(el, 0, 1);
+        expect(word.getBoundingClientRect().width).toBeGreaterThan(60);
+    });
+
+    it('lets the text of a header be selected', async () => {
+        const el = await plain();
+        expect(getComputedStyle(header(el, 'Status')).userSelect).not.toBe(
+            'none',
+        );
+    });
+
+    it('reflects variant', async () => {
+        const el = await plain();
+        expect(el.variant).toBe('framed');
+        el.variant = 'plain';
+        await el.updateComplete;
+        expect(el.getAttribute('variant')).toBe('plain');
+        el.setAttribute('variant', 'framed');
+        await el.updateComplete;
+        expect(el.variant).toBe('framed');
+    });
+
+    it('drops the frame and takes the panel colours when plain', async () => {
+        const el = await fixture(
+            html`<hmi-table
+                variant="plain"
+                style="--on-panel: rgb(10, 20, 30); --surface-container-high: rgb(200, 0, 0)"
+                .columns=${COLUMNS}
+                .rows=${ROWS}
+            ></hmi-table>`,
+        );
+        const base = el.shadowRoot?.querySelector(
+            '[part~="base"]',
+        ) as HTMLElement;
+        const style = getComputedStyle(base);
+        expect(style.backgroundColor).toBe('rgba(0, 0, 0, 0)');
+        expect(style.borderTopWidth).toBe('0px');
+        expect(getComputedStyle(cell(el, 0, 1)).color).toBe('rgb(10, 20, 30)');
+        expect(getComputedStyle(cell(el, 0, 0)).paddingInlineStart).toBe('0px');
+    });
+
+    it('shows the empty slot, falling back to empty-label, when there are no rows', async () => {
+        const el = await plain(COLUMNS, []);
+        const empty = parts(el, 'empty')[0] as HTMLTableCellElement;
+        expect(empty.colSpan).toBe(3);
+        expect(empty.textContent?.trim()).toBe('No data');
+        expect(parts(el, 'row')).toHaveLength(0);
+        el.emptyLabel = 'No people yet';
+        await el.updateComplete;
+        expect(empty.textContent?.trim()).toBe('No people yet');
+        const custom = document.createElement('span');
+        custom.slot = 'empty';
+        custom.textContent = 'Invite someone';
+        el.append(custom);
+        expect(slot(el, 'empty')?.assignedElements()).toEqual([custom]);
+        el.rows = ROWS;
+        await el.updateComplete;
+        expect(parts(el, 'empty')).toHaveLength(0);
+    });
+
+    describe('names', () => {
+        it('names the table with label, and with the host aria-label', async () => {
+            const el = await fixture(
+                html`<hmi-table label="People" .columns=${COLUMNS} .rows=${ROWS}></hmi-table>`,
+            );
+            const table = el.shadowRoot?.querySelector('table') as HTMLElement;
+            expect(table.getAttribute('aria-label')).toBe('People');
+            el.label = undefined;
+            el.setAttribute('aria-label', 'Team');
+            await el.updateComplete;
+            expect(table.getAttribute('aria-label')).toBe('Team');
+        });
+
+        it('names the table with the host aria-labelledby', async () => {
+            const host = document.createElement('div');
+            document.body.append(host);
+            render(
+                html`<h2 id="people">Team members</h2>
+                    <hmi-table aria-labelledby="people" .columns=${COLUMNS} .rows=${ROWS}></hmi-table>`,
+                host,
+            );
+            const el = host.querySelector('hmi-table') as HmiTable;
+            await el.updateComplete;
+            const table = el.shadowRoot?.querySelector(
+                'table',
+            ) as HTMLElement & {
+                ariaLabelledByElements: Element[] | null;
+            };
+            expect(table.ariaLabelledByElements).toEqual([
+                host.querySelector('h2'),
+            ]);
+        });
+
+        it('projects caption slot, shown only when filled', async () => {
+            const el = await plain();
+            const caption = parts(el, 'caption')[0] as HTMLElement;
+            expect(caption.hidden).toBe(true);
+            const text = document.createElement('span');
+            text.slot = 'caption';
+            text.textContent = 'Contributors';
+            el.append(text);
+            await new Promise((resolve) => requestAnimationFrame(resolve));
+            await el.updateComplete;
+            expect(slot(el, 'caption')?.assignedElements()).toEqual([text]);
+            expect(caption.hidden).toBe(false);
+            expect(caption.getBoundingClientRect().height).toBeGreaterThan(0);
+        });
+    });
+
+    describe('row headers', () => {
+        it('makes the first column the row header', async () => {
+            const el = await plain();
+            const first = cell(el, 0, 0);
+            expect(first.tagName).toBe('TH');
+            expect(first.getAttribute('scope')).toBe('row');
+            expect(first.matches('[part~="row-header"]')).toBe(true);
+            expect(cell(el, 0, 1).tagName).toBe('TD');
+            expect(getComputedStyle(first).fontWeight).toBe(
+                getComputedStyle(cell(el, 0, 1)).fontWeight,
+            );
+        });
+
+        it('moves the row header to a column with rowHeader, or drops it', async () => {
+            const el = await plain([
+                { key: 'commits', label: 'Commits' },
+                { key: 'name', label: 'Name', rowHeader: true },
+            ]);
+            expect(cell(el, 0, 0).tagName).toBe('TD');
+            expect(cell(el, 0, 1).tagName).toBe('TH');
+            el.columns = [
+                { key: 'name', label: 'Name', rowHeader: false },
+                { key: 'commits', label: 'Commits' },
+            ];
+            await el.updateComplete;
+            expect(parts(el, 'row-header')).toHaveLength(0);
+        });
+
+        it('leaves a row whose naming value is missing without a row header', async () => {
+            const el = await plain(COLUMNS, [
+                { name: '', commits: 1 },
+                { name: 'Ada', commits: 2 },
+            ]);
+            expect(cell(el, 0, 0).tagName).toBe('TD');
+            expect(cell(el, 1, 0).tagName).toBe('TH');
+        });
+
+        it('describes each action button by its row header', async () => {
+            const el = await plain(
+                [
+                    { key: 'name', label: 'Name' },
+                    {
+                        key: 'id',
+                        label: 'Actions',
+                        kind: 'actions',
+                        actions: [{ label: 'Edit', value: 'edit' }],
+                    },
+                ],
+                ROWS,
+            );
+            const button = cell(el, 1, 1).querySelector(
+                'hmi-button',
+            ) as HmiButton;
+            await button.updateComplete;
+            const inner = button.shadowRoot?.querySelector(
+                'button',
+            ) as HTMLElement & {
+                ariaDescribedByElements: Element[] | null;
+            };
+            expect(inner.ariaDescribedByElements).toEqual([cell(el, 1, 0)]);
+            expect(cell(el, 1, 0).textContent?.trim()).toBe('Alan Turing');
+        });
+
+        it('reads row headers and named actions in the accessibility tree', async () => {
+            await fixture(
+                html`<hmi-table
+                    label="People"
+                    no-sort
+                    .columns=${[
+                        { key: 'name', label: 'Name' },
+                        {
+                            key: 'id',
+                            label: 'Actions',
+                            kind: 'actions',
+                            actions: [{ label: 'Edit', value: 'edit' }],
+                        },
+                    ]}
+                    .rows=${ROWS.slice(0, 2)}
+                ></hmi-table>`,
+            );
+            const nodes = await axNodes(['table', 'rowheader', 'button']);
+            expect(nodes.sort()).toEqual(
+                [
+                    'table "People"',
+                    'rowheader "Ada Lovelace"',
+                    'button "Edit" (Ada Lovelace)',
+                    'rowheader "Alan Turing"',
+                    'button "Edit" (Alan Turing)',
+                ].sort(),
+            );
+        });
+    });
+
+    describe('scrolling', () => {
+        it('makes a frame that scrolls a named tab stop, and not one that fits', async () => {
+            const host = document.createElement('div');
+            host.style.width = '160px';
+            document.body.append(host);
+            render(
+                html`<hmi-table
+                    label="People"
+                    no-sort
+                    .columns=${COLUMNS}
+                    .rows=${WIDE}
+                ></hmi-table>`,
+                host,
+            );
+            const el = host.firstElementChild as HmiTable;
+            await el.updateComplete;
+            // The frame is measured once laid out, after the next frame.
+            await new Promise((resolve) => requestAnimationFrame(resolve));
+            await new Promise((resolve) => requestAnimationFrame(resolve));
+            await el.updateComplete;
+            const base = el.shadowRoot?.querySelector(
+                '[part~="base"]',
+            ) as HTMLElement;
+            expect(base.getAttribute('tabindex')).toBe('0');
+            expect(base.getAttribute('role')).toBe('region');
+            expect(base.getAttribute('aria-label')).toBe('People');
+            host.style.width = '900px';
+            await new Promise((resolve) => requestAnimationFrame(resolve));
+            await new Promise((resolve) => requestAnimationFrame(resolve));
+            await el.updateComplete;
+            expect(base.hasAttribute('tabindex')).toBe(false);
+            expect(base.hasAttribute('role')).toBe(false);
+        });
     });
 
     describe('cells', () => {
@@ -423,6 +740,35 @@ describe('hmi-table', () => {
             expect(listener).toHaveBeenCalledTimes(2);
         });
 
+        it('puts back the order of rows on a third click, and reports a null key', async () => {
+            const el = await plain();
+            const listener = vi.fn();
+            el.addEventListener('hmi-sort', listener);
+            for (let i = 0; i < 3; i++) sortButton(el, 'Commits')?.click();
+            await el.updateComplete;
+            expect(el.sortKey).toBeNull();
+            expect(el.sortDir).toBe('asc');
+            expect(columnText(el, 1)).toEqual(['142', '87', '231', '64']);
+            expect(header(el, 'Commits').hasAttribute('aria-sort')).toBe(false);
+            const event = listener.mock
+                .calls[2]?.[0] as CustomEvent<TableSortDetail>;
+            expect(event.detail).toEqual({ key: null, dir: 'asc' });
+            sortButton(el, 'Commits')?.click();
+            await el.updateComplete;
+            expect(el.sortKey).toBe('commits');
+        });
+
+        it('keeps the descending sort when a listener cancels the third click', async () => {
+            const el = await plain();
+            sortButton(el, 'Commits')?.click();
+            sortButton(el, 'Commits')?.click();
+            el.addEventListener('hmi-sort', (e) => e.preventDefault());
+            sortButton(el, 'Commits')?.click();
+            await el.updateComplete;
+            expect(el.sortKey).toBe('commits');
+            expect(el.sortDir).toBe('desc');
+        });
+
         it('dispatches hmi-sort with detail', async () => {
             const el = await plain();
             const listener = vi.fn();
@@ -460,7 +806,7 @@ describe('hmi-table', () => {
             expect(columnText(el, 0)[0]).toBe('Ada Lovelace');
         });
 
-        it('sorts numbers as numbers, text with locale order, and missing values first', async () => {
+        it('sorts numbers as numbers, text with locale order, and missing values last', async () => {
             const el = await plain(
                 [
                     { key: 'n', label: 'N' },
@@ -477,7 +823,124 @@ describe('hmi-table', () => {
             expect(columnText(el, 0)).toEqual(['9', '10', '100']);
             sortButton(el, 'S')?.click();
             await el.updateComplete;
-            expect(columnText(el, 1)).toEqual(['', 'a', 'b']);
+            expect(columnText(el, 1)).toEqual(['a', 'b', '']);
+            sortButton(el, 'S')?.click();
+            await el.updateComplete;
+            expect(columnText(el, 1)).toEqual(['b', 'a', '']);
+        });
+
+        it('reads digits in text as numbers, and sorts dates by time', async () => {
+            const el = await plain(
+                [
+                    { key: 'item', label: 'Item' },
+                    { key: 'code', label: 'Code' },
+                    { key: 'when', label: 'When' },
+                ],
+                [
+                    { item: 'Item 10', code: '10', when: new Date(2026, 2, 1) },
+                    { item: 'Item 2', code: '9', when: new Date(2026, 11, 24) },
+                    {
+                        item: 'Item 1',
+                        code: '100',
+                        when: new Date(2026, 0, 15),
+                    },
+                ],
+            );
+            sortButton(el, 'Item')?.click();
+            await el.updateComplete;
+            expect(columnText(el, 0)).toEqual(['Item 1', 'Item 2', 'Item 10']);
+            sortButton(el, 'Code')?.click();
+            await el.updateComplete;
+            expect(columnText(el, 1)).toEqual(['9', '10', '100']);
+            sortButton(el, 'When')?.click();
+            await el.updateComplete;
+            expect(columnText(el, 0)).toEqual(['Item 1', 'Item 10', 'Item 2']);
+        });
+
+        it('shows a date in the page language, in a cell and a template', async () => {
+            const date = new Date(2026, 0, 15);
+            const host = document.createElement('div');
+            host.lang = 'it';
+            document.body.append(host);
+            render(
+                html`<hmi-table
+                    .columns=${[
+                        { key: 'when', label: 'When' },
+                        { key: 'when', label: 'Due', format: 'due {value}' },
+                    ]}
+                    .rows=${[{ when: date }]}
+                ></hmi-table>`,
+                host,
+            );
+            const el = host.firstElementChild as HmiTable;
+            await el.updateComplete;
+            const shown = date.toLocaleDateString('it');
+            expect(columnText(el, 0)).toEqual([shown]);
+            expect(columnText(el, 1)).toEqual([`due ${shown}`]);
+        });
+
+        it('shows an arrow up when ascending, down when descending, and a two-way arrow when sortable', async () => {
+            const el = await plain();
+            const path = (label: string) =>
+                header(el, label)
+                    .querySelector('[part~="sort-icon"] path')
+                    ?.getAttribute('d');
+            const twoWay = path('Name');
+            sortButton(el, 'Name')?.click();
+            await el.updateComplete;
+            const up = path('Name');
+            expect(up).not.toBe(twoWay);
+            expect(path('Commits')).toBe(twoWay);
+            const icon = header(el, 'Name').querySelector(
+                '[part~="sort-icon"]',
+            ) as HTMLElement;
+            expect(getComputedStyle(icon).transform).toBe('none');
+            sortButton(el, 'Name')?.click();
+            await el.updateComplete;
+            await new Promise((resolve) => setTimeout(resolve, 400));
+            expect(getComputedStyle(icon).transform).not.toBe('none');
+        });
+
+        it('takes a click anywhere in the header cell', async () => {
+            const el = await plain();
+            const th = header(el, 'Commits');
+            const box = th.getBoundingClientRect();
+            const hit = el.shadowRoot?.elementFromPoint(
+                box.left + 2,
+                box.bottom - 2,
+            );
+            expect(hit).toBe(sortButton(el, 'Commits'));
+        });
+
+        it('stops its transitions under reduced motion', async () => {
+            const el = await plain();
+            // The test page loads no theme, so the timing the transitions read is set here.
+            el.style.setProperty('--duration-short-3', '150ms');
+            el.style.setProperty('--easing-standard', 'ease');
+            el.style.setProperty('--easing-spring', 'ease');
+            const session = cdp();
+            await session.send('Emulation.setEmulatedMedia', {
+                features: [{ name: 'prefers-reduced-motion', value: 'reduce' }],
+            });
+            try {
+                const durations = (n: Element) =>
+                    getComputedStyle(n)
+                        .transitionDuration.split(',')
+                        .map((d) => d.trim());
+                for (const node of [
+                    sortButton(el, 'Name') as Element,
+                    header(el, 'Name').querySelector(
+                        '[part~="sort-icon"]',
+                    ) as Element,
+                    parts(el, 'row')[0] as Element,
+                ]) {
+                    expect(durations(node).every((d) => d === '0s')).toBe(true);
+                }
+            } finally {
+                await session.send('Emulation.setEmulatedMedia', {
+                    features: [],
+                });
+            }
         });
 
         it('shows the sorted rows without reordering rows', async () => {

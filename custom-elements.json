@@ -31127,9 +31127,16 @@
               "type": {
                 "text": "ButtonSize"
               }
+            },
+            {
+              "name": "describedBy",
+              "optional": true,
+              "type": {
+                "text": "string"
+              }
             }
           ],
-          "description": "The buttons of a dialog's `actions` array, in order. The dialog group (modal,\ndrawer) renders them in the footer, as the fallback of its `actions` slot, and\na table's `actions` cells reuse them. `onAction` receives the activated\naction's `value`: the element turns it into `hmi-action`. `size` sets every\nbutton's size; the default is the button's own."
+          "description": "The buttons of a dialog's `actions` array, in order. The dialog group (modal,\ndrawer) renders them in the footer, as the fallback of its `actions` slot, and\na table's `actions` cells reuse them. `onAction` receives the activated\naction's `value`: the element turns it into `hmi-action`. `size` sets every\nbutton's size; the default is the button's own. `describedBy` is the id of\na node in the same shadow root that describes every button, such as a\ntable row's header."
         }
       ],
       "exports": [
@@ -37271,7 +37278,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Data table with click-to-sort headers. `columns` and `rows` are properties.\nA cell shows `row[column.key]` as text, and can show it as a `format`ted\ntemplate, a `badge`, a `link` or a row of `actions` buttons with the column's\n`kind`. For anything else there are two ways, in this order of precedence:\na slotted element named `cell-<rowKey>-<columnKey>`, and the column's `render`\nfunction, which returns a string, a Lit template or a DOM node. A header's\nlabel can likewise be replaced by an element slotted as `header-<columnKey>`.\n\n`row-key` names the row property that identifies a row (or, as a property, a\nfunction of the row), and is the `<rowKey>` of the slot names, so give it a\nunique field when you slot cells: the slot then stays with its row when the\ntable is sorted. Without it a row is named by its position in `rows`.\n\nSorting is the table's own: a click sorts by the column, ascending first and\nthen flipping, and fires the cancelable `hmi-sort`; cancel it, or set\n`sort-key` and `sort-dir` back from the listener, to keep the old sort.\n`sort-key` and `sort-dir` set it from outside. `rows` is never reordered, only shown sorted. `no-sort` turns\nsorting off for every column.",
+          "description": "Data table with click-to-sort headers. `columns` and `rows` are properties.\nA cell shows `row[column.key]` as text, and can show it as a `format`ted\ntemplate, a `badge`, a `link` or a row of `actions` buttons with the column's\n`kind`. For anything else there are two ways, in this order of precedence:\na slotted element named `cell-<rowKey>-<columnKey>`, and the column's `render`\nfunction, which returns a string, a Lit template or a DOM node. A header's\nlabel can likewise be replaced by an element slotted as `header-<columnKey>`.\n\n`row-key` names the row property that identifies a row (or, as a property, a\nfunction of the row), and is the `<rowKey>` of the slot names, so give it a\nunique field when you slot cells: the slot then stays with its row when the\ntable is sorted. Without it a row is named by its position in `rows`.\n\nSorting is the table's own: a click on a header sorts by its column\nascending, a second descending, and a third puts back the order of `rows`.\nEach fires the cancelable `hmi-sort`; cancel it, or set `sort-key` and\n`sort-dir` back from the listener, to keep the old sort. `sort-key` and\n`sort-dir` set it from outside. `rows` is never reordered, only shown sorted.\nNumbers and dates sort by value, text in the page's language with its digits\nread as numbers, and empty values go last either way. `no-sort` turns\nsorting off for every column.\n\nThe first column names its rows: its cells are row headers, which a screen\nreader reads as it moves to another row, and which describe the row's\n`actions` buttons (\"Edit, Ada Lovelace\"). `rowHeader` on another column\nmoves that role, and `rowHeader: false` on the first drops it. A column's\n`align` puts its header and cells at the `start`, `center` or `end`.\n\nName the table with `label`, a `caption` slot, or `aria-label` or\n`aria-labelledby` on the host. A table with no rows shows the `empty` slot,\nwhose fallback is `empty-label`. A table wider than its frame scrolls, and\nthe frame takes focus so the keyboard can scroll it. `variant=\"plain\"` drops\nthe frame and the surface, for a table inside a card, and takes the card's\ncolours.",
           "name": "HmiTable",
           "cssParts": [
             {
@@ -37281,6 +37288,10 @@
             {
               "description": "The `<table>`.",
               "name": "table"
+            },
+            {
+              "description": "The caption.",
+              "name": "caption"
             },
             {
               "description": "A column header cell.",
@@ -37299,8 +37310,16 @@
               "name": "row"
             },
             {
-              "description": "A body cell.",
+              "description": "A body cell, row headers included.",
               "name": "cell"
+            },
+            {
+              "description": "A body cell that names its row.",
+              "name": "row-header"
+            },
+            {
+              "description": "The cell that holds the `empty` slot.",
+              "name": "empty"
             },
             {
               "description": "A button of an `actions` cell.",
@@ -37309,15 +37328,61 @@
           ],
           "slots": [
             {
+              "description": "A visible caption above the table, which names it.",
+              "name": "caption"
+            },
+            {
               "description": "Rich header content for that column, replacing its `label`.",
               "name": "header-<columnKey>"
             },
             {
               "description": "The cell of that row and column, replacing what its column renders.",
               "name": "cell-<rowKey>-<columnKey>"
+            },
+            {
+              "description": "What a table with no rows shows, replacing `empty-label`.",
+              "name": "empty"
             }
           ],
           "members": [
+            {
+              "kind": "field",
+              "name": "#aria",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new HostAriaController(this, () => this.renderRoot?.querySelector('table'), )"
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The table's name. The host's `aria-label` or `aria-labelledby`, or a `caption`, name it too.",
+              "default": "undefined",
+              "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "emptyLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'No data'",
+              "description": "What a table with no rows shows, the fallback of the `empty` slot.",
+              "attribute": "empty-label"
+            },
+            {
+              "kind": "field",
+              "name": "variant",
+              "type": {
+                "text": "TableVariant"
+              },
+              "default": "'framed'",
+              "description": "`framed`, on its own surface, or `plain`, with no frame or surface, in the colours of the panel it sits in.",
+              "attribute": "variant",
+              "reflects": true
+            },
             {
               "kind": "field",
               "name": "columns",
@@ -37376,6 +37441,92 @@
               "attribute": "sort-dir"
             },
             {
+              "kind": "field",
+              "name": "scrolls",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false",
+              "description": "Whether the table is wider than its frame, which then scrolls."
+            },
+            {
+              "kind": "field",
+              "name": "captionSlotted",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "#observer",
+              "privacy": "private",
+              "type": {
+                "text": "ResizeObserver | undefined"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#observe",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#measure",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#lang",
+              "privacy": "private",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The page's language, for sorting text and showing dates.",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "#display",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "value",
+                  "type": {
+                    "text": "unknown"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#rowHeaderIndex",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "number"
+                }
+              },
+              "description": "The column whose cells name their rows, or -1."
+            },
+            {
               "kind": "method",
               "name": "#rowName",
               "privacy": "private",
@@ -37422,6 +37573,31 @@
                   }
                 }
               ]
+            },
+            {
+              "kind": "method",
+              "name": "#tokens",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "Record<string, unknown>"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "row",
+                  "type": {
+                    "text": "TableRow"
+                  }
+                },
+                {
+                  "name": "value",
+                  "type": {
+                    "text": "unknown"
+                  }
+                }
+              ],
+              "description": "The row's values for a `{token}` template, dates shown as the cells show them."
             },
             {
               "kind": "method",
@@ -37487,6 +37663,12 @@
                   "type": {
                     "text": "TableRow"
                   }
+                },
+                {
+                  "name": "header",
+                  "type": {
+                    "text": "string | undefined"
+                  }
                 }
               ]
             },
@@ -37502,6 +37684,55 @@
                   }
                 }
               ]
+            },
+            {
+              "kind": "method",
+              "name": "#onCaptionChange",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "Event"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#row",
+              "privacy": "private",
+              "parameters": [
+                {
+                  "name": "row",
+                  "type": {
+                    "text": "TableRow"
+                  }
+                },
+                {
+                  "name": "index",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "position",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "headerIndex",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ]
             }
           ],
           "events": [
@@ -37509,7 +37740,7 @@
               "type": {
                 "text": "CustomEvent<TableSortDetail>"
               },
-              "description": "The user sorted a column, and `sortKey` and `sortDir` already hold it. Cancelable: `preventDefault()` puts the old sort back. `detail` is `{ key, dir }`. Not fired when `sort-key` or `sort-dir` is set from code.",
+              "description": "The user sorted a column, or put back the order of `rows`, and `sortKey` and `sortDir` already hold it. Cancelable: `preventDefault()` puts the old sort back. `detail` is `{ key, dir }`, `key` `null` for the order of `rows`. Not fired when `sort-key` or `sort-dir` is set from code.",
               "name": "hmi-sort"
             },
             {
@@ -37521,6 +37752,33 @@
             }
           ],
           "attributes": [
+            {
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The table's name. The host's `aria-label` or `aria-labelledby`, or a `caption`, name it too.",
+              "default": "undefined",
+              "fieldName": "label"
+            },
+            {
+              "name": "empty-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'No data'",
+              "description": "What a table with no rows shows, the fallback of the `empty` slot.",
+              "fieldName": "emptyLabel"
+            },
+            {
+              "name": "variant",
+              "type": {
+                "text": "TableVariant"
+              },
+              "default": "'framed'",
+              "description": "`framed`, on its own surface, or `plain`, with no frame or surface, in the colours of the panel it sits in.",
+              "fieldName": "variant"
+            },
             {
               "name": "row-key",
               "type": {

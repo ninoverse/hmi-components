@@ -1,8 +1,9 @@
 import { css } from 'lit';
 
-/* Table — wrapped in a surface card with asymmetric leaf corners. Sortable
-   headers hold a <button>, so the keyboard works natively; the active sort
-   column gets the primary-coloured arrow (rotated 180deg for descending).
+/* Table — wrapped in a surface card with asymmetric leaf corners, or plain
+   inside a panel. Sortable headers hold a <button>, so the keyboard works
+   natively, and the whole header cell is its target; the sorted column's
+   arrow is primary, pointing up for ascending and down for descending.
    Ported from src/components/styled/table.styled.css. */
 export const styles = css`
     :host {
@@ -10,7 +11,14 @@ export const styles = css`
     }
 
     .base {
+        --_rule: var(--outline-variant);
+        --_hover: var(--surface-container);
+        --_arrow: var(--primary);
         overflow-x: auto;
+        /* A column is never narrower than its longest word, whatever a panel
+           around the table sets, such as a card's overflow-wrap: anywhere:
+           the frame scrolls instead. */
+        overflow-wrap: break-word;
         background: var(--surface-container-high);
         border: calc(var(--_base) * 0.125) solid var(--outline-variant);
         border-start-start-radius: var(--corner-tl);
@@ -27,21 +35,43 @@ export const styles = css`
         color: var(--on-background);
     }
 
+    .caption {
+        caption-side: top;
+        text-align: start;
+        padding: var(--space-6) var(--space-8) 0;
+        font-size: calc(var(--_base) * 1.75);
+        font-weight: 700;
+    }
+
     .header,
-    .cell {
-        text-align: left;
+    .cell,
+    .empty {
+        text-align: start;
         padding: var(--space-6) var(--space-8);
-        border-bottom: calc(var(--_base) * 0.125) solid var(--outline-variant);
+        border-bottom: calc(var(--_base) * 0.125) solid var(--_rule);
+    }
+
+    .row-header {
+        font-weight: inherit;
+    }
+
+    [data-align='center'] {
+        text-align: center;
+    }
+
+    [data-align='end'] {
+        text-align: end;
+        font-variant-numeric: tabular-nums;
     }
 
     .header {
+        position: relative;
         font-size: calc(var(--_base) * 1.5);
         font-weight: 700;
         letter-spacing: 0.04em;
         text-transform: uppercase;
         color: var(--on-surface-variant);
         background: var(--surface-container);
-        user-select: none;
     }
 
     .label {
@@ -58,6 +88,7 @@ export const styles = css`
         border: 0;
         color: inherit;
         font: inherit;
+        text-align: inherit;
         text-transform: inherit;
         letter-spacing: inherit;
         cursor: default;
@@ -67,8 +98,20 @@ export const styles = css`
             box-shadow var(--duration-short-3) var(--easing-standard);
     }
 
+    /* The whole header cell is the button's target. */
+    .sort::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        transition: background var(--duration-short-3) var(--easing-standard);
+    }
+
     .sort:hover {
         color: var(--on-background);
+    }
+
+    .sort:hover::after {
+        background: color-mix(in srgb, currentColor 6%, transparent);
     }
 
     .sort:focus-visible {
@@ -79,9 +122,7 @@ export const styles = css`
     .sort-icon {
         display: inline-flex;
         color: inherit;
-        opacity: 0.4;
         transition:
-            opacity var(--duration-short-3) var(--easing-standard),
             color var(--duration-short-3) var(--easing-standard),
             transform var(--duration-short-3) var(--easing-spring);
     }
@@ -93,8 +134,7 @@ export const styles = css`
 
     .header[data-sort='asc'] .sort-icon,
     .header[data-sort='desc'] .sort-icon {
-        opacity: 1;
-        color: var(--primary);
+        color: var(--_arrow);
     }
 
     .header[data-sort='desc'] .sort-icon {
@@ -106,16 +146,72 @@ export const styles = css`
     }
 
     .row:hover {
-        background: var(--surface-container);
+        background: var(--_hover);
     }
 
-    .row:last-child .cell {
+    .row:last-child .cell,
+    .empty {
         border-bottom: 0;
+    }
+
+    .empty {
+        color: var(--on-surface-variant);
     }
 
     .actions {
         display: inline-flex;
         align-items: center;
         gap: var(--space-2);
+    }
+
+    /* Plain: no frame or surface, rules in the panel's text colour, and the
+       first and last columns flush with the panel's content. */
+    :host([variant='plain']) .base {
+        --_rule: color-mix(
+            in srgb,
+            var(--on-panel, var(--on-background)) 20%,
+            transparent
+        );
+        --_hover: color-mix(
+            in srgb,
+            var(--on-panel, var(--on-background)) 6%,
+            transparent
+        );
+        --_arrow: var(--on-panel-link, var(--primary));
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+    }
+
+    :host([variant='plain']) .table {
+        color: var(--on-panel, var(--on-background));
+    }
+
+    :host([variant='plain']) .header,
+    :host([variant='plain']) .empty {
+        color: var(--on-panel-variant, var(--on-surface-variant));
+        background: transparent;
+    }
+
+    :host([variant='plain']) .sort:hover {
+        color: var(--on-panel, var(--on-background));
+    }
+
+    :host([variant='plain']) .caption,
+    :host([variant='plain']) :is(.header, .cell):first-child {
+        padding-inline-start: 0;
+    }
+
+    :host([variant='plain']) :is(.header, .cell):last-child {
+        padding-inline-end: 0;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .sort,
+        .sort::after,
+        .sort-icon,
+        .row {
+            transition: none;
+        }
     }
 `;

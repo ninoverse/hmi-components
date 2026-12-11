@@ -893,6 +893,66 @@ const cases: ReadonlyArray<{
             >`,
     },
     {
+        name: 'hmi-table named, sorted, with row headers, cell kinds and actions; one with a caption that scrolls with nothing to focus; one empty',
+        template: html`<div style="width: 160px"
+            ><hmi-table
+                label="People"
+                row-key="id"
+                sort-key="commits"
+                .columns=${[
+                    {
+                        key: 'name',
+                        label: 'Name',
+                        kind: 'link',
+                        href: '/people/{id}',
+                    },
+                    { key: 'commits', label: 'Commits', align: 'end' },
+                    {
+                        key: 'status',
+                        label: 'Status',
+                        sortable: false,
+                        kind: 'badge',
+                        badgeVariant: { active: 'success' },
+                    },
+                    {
+                        key: 'id',
+                        label: 'Actions',
+                        sortable: false,
+                        kind: 'actions',
+                        actions: [{ label: 'Edit', value: 'edit' }],
+                    },
+                ]}
+                .rows=${[
+                    {
+                        id: 'ada',
+                        name: 'Ada Lovelace',
+                        commits: 142,
+                        status: 'active',
+                    },
+                    {
+                        id: 'alan',
+                        name: 'Alan Turing',
+                        commits: 87,
+                        status: 'idle',
+                    },
+                ]}
+            ></hmi-table
+            ><hmi-table
+                no-sort
+                .columns=${[
+                    { key: 'a', label: 'Station' },
+                    { key: 'b', label: 'Message' },
+                ]}
+                .rows=${[{ a: 'Press', b: 'Hydraulicpressuredropatstationfourlinetwo' }]}
+                ><span slot="caption">Alarms</span></hmi-table
+            ><hmi-table
+                variant="plain"
+                aria-label="Nobody"
+                .columns=${[{ key: 'name', label: 'Name' }]}
+            ></hmi-table
+        ></div>`,
+    },
+    {
         name: 'hmi-modal open, with a title, a description, a form, a close button and actions',
         template: html`<hmi-modal
             open

@@ -8,6 +8,7 @@ import {
 
 export type {
     TableActionDetail,
+    TableAlign,
     TableBadgeVariant,
     TableCellContent,
     TableCellKind,
@@ -16,6 +17,7 @@ export type {
     TableRowKeyFn,
     TableSortDetail,
     TableSortDir,
+    TableVariant,
 } from './table.js';
 
 /**
@@ -25,12 +27,15 @@ export type {
  * position. `noSort` is v5's `sortable={false}`. A column's `render` returns a
  * string, a Lit template or a DOM node, never JSX: for a React element in a
  * cell, pass it as a child with `slot="cell-<rowKey>-<columnKey>"`, and for the
- * header `slot="header-<columnKey>"`. `onSort` and `onAction` receive the event,
- * so read `event.detail`; `event.preventDefault()` in `onSort` keeps the old
+ * header `slot="header-<columnKey>"`, for the caption `slot="caption"` and for
+ * a table with no rows `slot="empty"`. `onSort` and `onAction` receive the
+ * event, so read `event.detail`, whose `key` is `null` once a third click puts
+ * back the order of `rows`; `event.preventDefault()` in `onSort` keeps the old
  * sort.
  *
  * @example
  * <Table
+ *   label="People"
  *   columns={[{ key: 'name', label: 'Name' }]}
  *   rows={rows}
  *   rowKey="id"

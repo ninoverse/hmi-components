@@ -53,7 +53,7 @@ const columns: TableColumn[] = [
         style: { width: 'calc(var(--hmi-base) * 10)' },
     },
     { key: 'station', label: 'Station' },
-    { key: 'message', label: 'Message', sortable: false },
+    { key: 'message', label: 'Message', sortable: false, rowHeader: true },
     {
         key: 'level',
         label: 'Severity',
@@ -274,6 +274,8 @@ const view = () => {
                 <hmi-badge variant=${active > 0 ? 'danger' : 'default'}>${active} active</hmi-badge>
             </div>
             <hmi-table
+                variant="plain"
+                label="Alarms"
                 row-key="id"
                 sort-key="level"
                 .columns=${columns}
