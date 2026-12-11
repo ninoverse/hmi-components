@@ -134,18 +134,17 @@ export const styles = css`
 
     .footer {
         display: flex;
-        flex-wrap: wrap;
         gap: var(--space-4);
         justify-content: flex-end;
         flex: none;
         padding: 0 var(--space-11) var(--space-11);
     }
 
-    /* Each button keeps its label on one line; the row wraps instead. */
+    /* The buttons stay on one row: where they don't fit, they shrink, down to
+       their longest word, and their labels wrap inside them. */
     .footer ::slotted(*),
     .footer hmi-button {
-        flex: none;
-        max-width: 100%;
+        flex: 0 1 auto;
     }
 
     @media (prefers-reduced-motion: reduce) {

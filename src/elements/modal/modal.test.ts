@@ -588,7 +588,7 @@ describe('hmi-modal', () => {
         );
     });
 
-    it("wraps the footer instead of squeezing its buttons' labels", async () => {
+    it('keeps the footer on one row, wrapping labels inside the buttons', async () => {
         const el = await fixture(
             html`<hmi-modal open style="width: 320px; --hmi-base: 8px">
                 <hmi-button slot="actions" variant="danger">Delete account</hmi-button>
@@ -598,13 +598,15 @@ describe('hmi-modal', () => {
         );
         dialog(el).style.maxWidth = '300px';
         await new Promise((resolve) => requestAnimationFrame(resolve));
-        expect(
-            getComputedStyle(part(el, 'footer') as HTMLElement).flexWrap,
-        ).toBe('wrap');
-        const heights = Array.from(el.querySelectorAll('hmi-button')).map((b) =>
-            Math.round(b.getBoundingClientRect().height),
+        const footer = part(el, 'footer') as HTMLElement;
+        const boxes = Array.from(el.querySelectorAll('hmi-button')).map((b) =>
+            b.getBoundingClientRect(),
         );
-        expect(new Set(heights).size).toBe(1);
+        expect(new Set(boxes.map((b) => Math.round(b.top))).size).toBe(1);
+        expect(new Set(boxes.map((b) => Math.round(b.height))).size).toBe(1);
+        const row = footer.getBoundingClientRect();
+        expect(boxes.at(-1)?.right).toBeLessThanOrEqual(row.right);
+        expect(footer.scrollWidth).toBeLessThanOrEqual(footer.clientWidth);
     });
 });
 
