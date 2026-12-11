@@ -8073,13 +8073,14 @@
             },
             {
               "kind": "method",
-              "name": "#autofocus",
-              "privacy": "private",
+              "name": "focusOnOpen",
+              "privacy": "protected",
               "return": {
                 "type": {
-                  "text": "void"
+                  "text": "boolean"
                 }
               },
+              "description": "Moves focus into the dialog once it is shown, after the browser's own\ndialog focusing steps. Those find a native `autofocus` in the flat tree,\nbut not on a custom element such as `hmi-input`, which delegates it, so\nthis focuses the first slotted element with `autofocus`, once it has\nrendered. Returns whether there was one.",
               "inheritedFrom": {
                 "name": "HmiDialogBase",
                 "module": "src/elements/shared/dialog.ts"
@@ -8349,11 +8350,11 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Confirmation dialog: a modal with a cancel and a confirm button, for a\ndestructive or irreversible action. It is an `<hmi-modal>` inside its own\nroot, so it has the modal's panel, scrim, focus trap and scroll lock, and\nforwards its `panel`, `header`, `title`, `description`, `body` and `footer`\nparts.\n\nThe cancel button, Escape and a press on the backdrop fire the cancelable\n`hmi-cancel`, then close the dialog; `preventDefault()` keeps it open. The\nconfirm button and Enter fire `hmi-confirm` and leave the dialog open: set\n`open` to `false` from the listener, or keep it open while the work runs,\nwith `loading`. It has no close button: Cancel is its way out.\n\nEnter confirms from anywhere except a focused button, link or select, which\nkeep their own action: a Tab to Cancel, then Enter, cancels. `confirm-on-button`\nmakes Enter confirm from there too, as in v5. Where focus starts on open is the\nbrowser's: Chromium puts it on the dialog, so Enter confirms at once.\n\n`heading` and `description` are plain-text defaults of the `title` and\n`description` slots; `confirm-label` and `cancel-label` are those of the\n`confirm-label` and `cancel-label` slots. There is no `title` property:\n`title` is the native tooltip attribute on every element.",
+          "description": "Confirmation dialog: a question, a cancel and a confirm button, for a\ndestructive or irreversible action. It is an alert dialog: a native\n`<dialog>` opened with `showModal()`, so the page behind it is inert, focus is\ntrapped inside and the page stops scrolling, with the `alertdialog` role.\n\nIt waits for an answer. Cancel, Escape and the invoker command `--close` fire\nthe cancelable `hmi-cancel` with the `reason`, then close it;\n`preventDefault()` keeps it open. A press on the backdrop does nothing.\nConfirm fires `hmi-confirm` and leaves it open: set `open` to `false` from the\nlistener, or set `loading` while the work runs, then close it. While\n`loading`, nothing closes it, Confirm shows a spinner, and focus stays in the\ndialog. Setting `open` from code fires nothing. With no script, a\n`<button commandfor=\"id\" command=\"--open\">` opens it.\n\nOn open, focus goes to Cancel when `variant` is `danger`, and to Confirm\notherwise, unless a slotted element has `autofocus`. Enter and Space press the\nfocused button, and Enter in a one-line field in the body confirms, as a\nform's does. A key held down from before the dialog opened never answers it.\n\nThe title stays at the top and the buttons at the bottom; the message and the\nbody between them scroll when they don't fit. While they do, the body is a tab\nstop, so a keyboard can scroll it.\n\n`heading` and `description` are plain-text defaults of the `title` and\n`description` slots; `confirm-label` and `cancel-label` are those of the\n`confirm-label` and `cancel-label` slots. There is no `title` property:\n`title` is the native tooltip attribute on every element. The dialog is named\nby its title; with no title, by `label`, or the host's `aria-label`, and\ndescribed by its message.",
           "name": "HmiConfirmDialog",
           "cssParts": [
             {
-              "description": "The `<dialog>`, from the modal.",
+              "description": "The `<dialog>`.",
               "name": "base"
             },
             {
@@ -8361,7 +8362,7 @@
               "name": "panel"
             },
             {
-              "description": "The row around the title and the description.",
+              "description": "The row around the title.",
               "name": "header"
             },
             {
@@ -8369,12 +8370,12 @@
               "name": "title"
             },
             {
-              "description": "The paragraph around the description.",
-              "name": "description"
+              "description": "The scrolling area around the message and the default slot.",
+              "name": "body"
             },
             {
-              "description": "The area between the header and the footer, empty unless styled.",
-              "name": "body"
+              "description": "The paragraph around the message.",
+              "name": "description"
             },
             {
               "description": "The row around the two buttons.",
@@ -8391,11 +8392,15 @@
           ],
           "slots": [
             {
-              "description": "The heading. Defaults to `heading`.",
+              "description": "More content under the message, such as a list of what goes or a field to type a name in. It scrolls with the message.",
+              "name": ""
+            },
+            {
+              "description": "The question, in an `<h2>`. Defaults to `heading`.",
               "name": "title"
             },
             {
-              "description": "Supporting text under the title. Defaults to `description`.",
+              "description": "The message under the title. Defaults to `description`.",
               "name": "description"
             },
             {
@@ -8410,23 +8415,12 @@
           "members": [
             {
               "kind": "field",
-              "name": "open",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Whether the dialog is open. Set it from the `hmi-cancel` and `hmi-confirm` listeners.",
-              "attribute": "open",
-              "reflects": true
-            },
-            {
-              "kind": "field",
               "name": "heading",
               "type": {
                 "text": "string"
               },
               "default": "''",
-              "description": "The title, as plain text: the default of the `title` slot.",
+              "description": "The question, as plain text: the default of the `title` slot.",
               "attribute": "heading"
             },
             {
@@ -8436,7 +8430,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Supporting text under the title: the default of the `description` slot.",
+              "description": "The message under the title, as plain text: the default of the `description` slot.",
               "attribute": "description"
             },
             {
@@ -8466,7 +8460,7 @@
                 "text": "ConfirmDialogVariant"
               },
               "default": "'default'",
-              "description": "`danger` styles the confirm button as destructive.",
+              "description": "`danger` styles the confirm button as destructive, and starts focus on Cancel.",
               "attribute": "variant",
               "reflects": true
             },
@@ -8477,9 +8471,19 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Disables both buttons, and Enter, while an action is in flight.",
+              "description": "While the confirmed action runs: both buttons are disabled, nothing closes the dialog, and Confirm shows a spinner.",
               "attribute": "loading",
               "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "loadingLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Loading'",
+              "description": "What the spinner says while `loading`.",
+              "attribute": "loading-label"
             },
             {
               "kind": "field",
@@ -8488,27 +8492,154 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Disables the confirm button, and Enter, for example while validation fails.",
+              "description": "Disables the confirm button, for example until a field is filled in.",
               "attribute": "confirm-disabled",
               "reflects": true
             },
             {
               "kind": "field",
-              "name": "confirmOnButton",
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "The accessible name of the dialog when it has no title. The host's `aria-label` names it too.",
+              "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "dialogElement",
+              "type": {
+                "text": "HTMLDialogElement"
+              },
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "titleSlotted",
               "type": {
                 "text": "boolean"
               },
-              "default": "false",
-              "description": "Enter confirms even when focus is on a button, link or select, as in v5. By default those keep their own action.",
-              "attribute": "confirm-on-button"
+              "privacy": "private",
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "descriptionSlotted",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "bodySlotted",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "#aria",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new HostAriaController( this, () => this.renderRoot?.querySelector('dialog'), () => { const root = this.renderRoot as ShadowRoot | undefined; const title = root?.getElementById('title'); const description = root?.getElementById('description'); return { 'aria-labelledby': title && !title.hidden ? [title] : [], 'aria-describedby': description && !description.hidden ? [description] : [], }; }, )"
+            },
+            {
+              "kind": "field",
+              "name": "#body",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new ScrollingBodyController(this)"
+            },
+            {
+              "kind": "field",
+              "name": "#focusBeforeLoading",
+              "privacy": "private",
+              "type": {
+                "text": "| (HTMLElement & { updateComplete: Promise<boolean> })\n        | null"
+              },
+              "default": "null"
             },
             {
               "kind": "method",
-              "name": "#cancel",
+              "name": "requestClose",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "reason",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "description": "Fires the cancelable `hmi-close` with `reason`, then closes the dialog\nunless a listener cancelled it. A listener that sets `open` itself keeps\nwhat it set. Returns whether the dialog closed.",
+              "inheritedFrom": {
+                "name": "HmiDialogBase",
+                "module": "src/elements/shared/dialog.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "focusOnOpen",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "Moves focus into the dialog once it is shown, after the browser's own\ndialog focusing steps. Those find a native `autofocus` in the flat tree,\nbut not on a custom element such as `hmi-input`, which delegates it, so\nthis focuses the first slotted element with `autofocus`, once it has\nrendered. Returns whether there was one.",
+              "inheritedFrom": {
+                "name": "HmiDialogBase",
+                "module": "src/elements/shared/dialog.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#button",
+              "privacy": "private",
+              "parameters": [
+                {
+                  "name": "name",
+                  "type": {
+                    "text": "'cancel' | 'confirm'"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#hasFocus",
               "privacy": "private",
               "return": {
                 "type": {
                   "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "element",
+                  "type": {
+                    "text": "Element"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#onLoadingChange",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
                 }
               }
             },
@@ -8521,24 +8652,6 @@
                   "text": "void"
                 }
               }
-            },
-            {
-              "kind": "method",
-              "name": "#onModalClose",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "event",
-                  "type": {
-                    "text": "Event"
-                  }
-                }
-              ]
             },
             {
               "kind": "method",
@@ -8557,6 +8670,233 @@
                   }
                 }
               ]
+            },
+            {
+              "kind": "method",
+              "name": "#onSlotChange",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "Event"
+                  }
+                },
+                {
+                  "name": "set",
+                  "type": {
+                    "text": "(hasContent: boolean) => void"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "field",
+              "name": "open",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Whether the dialog is open. Set it from the `hmi-close` listener to close it.",
+              "attribute": "open",
+              "reflects": true,
+              "inheritedFrom": {
+                "name": "HmiDialogBase",
+                "module": "src/elements/shared/dialog.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "dialog",
+              "type": {
+                "text": "HTMLDialogElement"
+              },
+              "privacy": "private",
+              "inheritedFrom": {
+                "name": "HmiDialogBase",
+                "module": "src/elements/shared/dialog.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#restoreFocusTo",
+              "privacy": "private",
+              "type": {
+                "text": "HTMLElement | null"
+              },
+              "default": "null",
+              "inheritedFrom": {
+                "name": "HmiDialogBase",
+                "module": "src/elements/shared/dialog.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#unlockScroll",
+              "privacy": "private",
+              "type": {
+                "text": "(() => void) | undefined"
+              },
+              "inheritedFrom": {
+                "name": "HmiDialogBase",
+                "module": "src/elements/shared/dialog.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#asked",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "inheritedFrom": {
+                "name": "HmiDialogBase",
+                "module": "src/elements/shared/dialog.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#sync",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "inheritedFrom": {
+                "name": "HmiDialogBase",
+                "module": "src/elements/shared/dialog.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#release",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "inheritedFrom": {
+                "name": "HmiDialogBase",
+                "module": "src/elements/shared/dialog.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#onCancel",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "Event"
+                  }
+                }
+              ],
+              "inheritedFrom": {
+                "name": "HmiDialogBase",
+                "module": "src/elements/shared/dialog.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#onClose",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "inheritedFrom": {
+                "name": "HmiDialogBase",
+                "module": "src/elements/shared/dialog.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#onCommand",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "Event & { command: string }"
+                  }
+                }
+              ],
+              "inheritedFrom": {
+                "name": "HmiDialogBase",
+                "module": "src/elements/shared/dialog.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#onPointerDown",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "MouseEvent"
+                  }
+                }
+              ],
+              "inheritedFrom": {
+                "name": "HmiDialogBase",
+                "module": "src/elements/shared/dialog.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "renderDialog",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "TemplateResult"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "content",
+                  "type": {
+                    "text": "TemplateResult"
+                  }
+                },
+                {
+                  "name": "naming",
+                  "default": "{}",
+                  "type": {
+                    "text": "DialogNaming"
+                  }
+                }
+              ],
+              "description": "The `<dialog>` around `content`, wired to Escape, the backdrop and `open`.",
+              "inheritedFrom": {
+                "name": "HmiDialogBase",
+                "module": "src/elements/shared/dialog.ts"
+              }
             }
           ],
           "events": [
@@ -8564,34 +8904,25 @@
               "type": {
                 "text": "CustomEvent<ConfirmDialogCancelDetail>"
               },
-              "description": "The cancel button, Escape or a press on the backdrop, before the dialog closes. Cancelable: `preventDefault()` keeps it open.",
+              "description": "Cancel, Escape or the `--close` command, before the dialog closes. Cancelable: `preventDefault()` keeps it open.",
               "name": "hmi-cancel"
             },
             {
               "type": {
                 "text": "CustomEvent<ConfirmDialogConfirmDetail>"
               },
-              "description": "The confirm button, or Enter.",
+              "description": "Confirm was pressed, or Enter in a one-line field. The dialog stays open.",
               "name": "hmi-confirm"
             }
           ],
           "attributes": [
-            {
-              "name": "open",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "description": "Whether the dialog is open. Set it from the `hmi-cancel` and `hmi-confirm` listeners.",
-              "fieldName": "open"
-            },
             {
               "name": "heading",
               "type": {
                 "text": "string"
               },
               "default": "''",
-              "description": "The title, as plain text: the default of the `title` slot.",
+              "description": "The question, as plain text: the default of the `title` slot.",
               "fieldName": "heading"
             },
             {
@@ -8600,7 +8931,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "Supporting text under the title: the default of the `description` slot.",
+              "description": "The message under the title, as plain text: the default of the `description` slot.",
               "fieldName": "description"
             },
             {
@@ -8627,7 +8958,7 @@
                 "text": "ConfirmDialogVariant"
               },
               "default": "'default'",
-              "description": "`danger` styles the confirm button as destructive.",
+              "description": "`danger` styles the confirm button as destructive, and starts focus on Cancel.",
               "fieldName": "variant"
             },
             {
@@ -8636,8 +8967,17 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Disables both buttons, and Enter, while an action is in flight.",
+              "description": "While the confirmed action runs: both buttons are disabled, nothing closes the dialog, and Confirm shows a spinner.",
               "fieldName": "loading"
+            },
+            {
+              "name": "loading-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Loading'",
+              "description": "What the spinner says while `loading`.",
+              "fieldName": "loadingLabel"
             },
             {
               "name": "confirm-disabled",
@@ -8645,22 +8985,35 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Disables the confirm button, and Enter, for example while validation fails.",
+              "description": "Disables the confirm button, for example until a field is filled in.",
               "fieldName": "confirmDisabled"
             },
             {
-              "name": "confirm-on-button",
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "The accessible name of the dialog when it has no title. The host's `aria-label` names it too.",
+              "fieldName": "label"
+            },
+            {
+              "name": "open",
               "type": {
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Enter confirms even when focus is on a button, link or select, as in v5. By default those keep their own action.",
-              "fieldName": "confirmOnButton"
+              "description": "Whether the dialog is open. Set it from the `hmi-close` listener to close it.",
+              "fieldName": "open",
+              "inheritedFrom": {
+                "name": "HmiDialogBase",
+                "module": "src/elements/shared/dialog.ts"
+              }
             }
           ],
           "superclass": {
-            "name": "LitElement",
-            "package": "lit"
+            "name": "HmiDialogBase",
+            "module": "/src/elements/shared/dialog.js"
           },
           "tagName": "hmi-confirm-dialog",
           "customElement": true
@@ -10918,53 +11271,10 @@
             },
             {
               "kind": "field",
-              "name": "bodyScrolls",
-              "type": {
-                "text": "boolean"
-              },
+              "name": "#body",
               "privacy": "private",
-              "default": "false",
-              "description": "Whether the body holds more than it shows, and so scrolls.",
-              "inheritedFrom": {
-                "name": "HmiDialog",
-                "module": "src/elements/shared/dialog.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "#observer",
-              "privacy": "private",
-              "type": {
-                "text": "ResizeObserver | undefined"
-              },
-              "inheritedFrom": {
-                "name": "HmiDialog",
-                "module": "src/elements/shared/dialog.ts"
-              }
-            },
-            {
-              "kind": "method",
-              "name": "#observe",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "inheritedFrom": {
-                "name": "HmiDialog",
-                "module": "src/elements/shared/dialog.ts"
-              }
-            },
-            {
-              "kind": "method",
-              "name": "#measure",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
+              "readonly": true,
+              "default": "new ScrollingBodyController(this)",
               "inheritedFrom": {
                 "name": "HmiDialog",
                 "module": "src/elements/shared/dialog.ts"
@@ -11079,13 +11389,14 @@
             },
             {
               "kind": "method",
-              "name": "#autofocus",
-              "privacy": "private",
+              "name": "focusOnOpen",
+              "privacy": "protected",
               "return": {
                 "type": {
-                  "text": "void"
+                  "text": "boolean"
                 }
               },
+              "description": "Moves focus into the dialog once it is shown, after the browser's own\ndialog focusing steps. Those find a native `autofocus` in the flat tree,\nbut not on a custom element such as `hmi-input`, which delegates it, so\nthis focuses the first slotted element with `autofocus`, once it has\nrendered. Returns whether there was one.",
               "inheritedFrom": {
                 "name": "HmiDialogBase",
                 "module": "src/elements/shared/dialog.ts"
@@ -18464,53 +18775,10 @@
             },
             {
               "kind": "field",
-              "name": "bodyScrolls",
-              "type": {
-                "text": "boolean"
-              },
+              "name": "#body",
               "privacy": "private",
-              "default": "false",
-              "description": "Whether the body holds more than it shows, and so scrolls.",
-              "inheritedFrom": {
-                "name": "HmiDialog",
-                "module": "src/elements/shared/dialog.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "#observer",
-              "privacy": "private",
-              "type": {
-                "text": "ResizeObserver | undefined"
-              },
-              "inheritedFrom": {
-                "name": "HmiDialog",
-                "module": "src/elements/shared/dialog.ts"
-              }
-            },
-            {
-              "kind": "method",
-              "name": "#observe",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "inheritedFrom": {
-                "name": "HmiDialog",
-                "module": "src/elements/shared/dialog.ts"
-              }
-            },
-            {
-              "kind": "method",
-              "name": "#measure",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
+              "readonly": true,
+              "default": "new ScrollingBodyController(this)",
               "inheritedFrom": {
                 "name": "HmiDialog",
                 "module": "src/elements/shared/dialog.ts"
@@ -18625,13 +18893,14 @@
             },
             {
               "kind": "method",
-              "name": "#autofocus",
-              "privacy": "private",
+              "name": "focusOnOpen",
+              "privacy": "protected",
               "return": {
                 "type": {
-                  "text": "void"
+                  "text": "boolean"
                 }
               },
+              "description": "Moves focus into the dialog once it is shown, after the browser's own\ndialog focusing steps. Those find a native `autofocus` in the flat tree,\nbut not on a custom element such as `hmi-input`, which delegates it, so\nthis focuses the first slotted element with `autofocus`, once it has\nrendered. Returns whether there was one.",
               "inheritedFrom": {
                 "name": "HmiDialogBase",
                 "module": "src/elements/shared/dialog.ts"
@@ -31155,6 +31424,123 @@
       "path": "src/elements/shared/dialog.ts",
       "declarations": [
         {
+          "kind": "function",
+          "name": "hasSlottedContent",
+          "return": {
+            "type": {
+              "text": "boolean"
+            }
+          },
+          "parameters": [
+            {
+              "name": "slot",
+              "type": {
+                "text": "HTMLSlotElement"
+              }
+            }
+          ],
+          "description": "Whether a slot holds content of the consumer's: an element, or text that is\nnot blank. A slot another element forwards into this one counts through what\nit holds."
+        },
+        {
+          "kind": "class",
+          "description": "Whether a dialog's `.body` holds more than it shows, and so scrolls. A body\nthat scrolls is made a tab stop by its element, so a keyboard can scroll it\nwhen it holds nothing that takes focus. The body resizes with the panel and\nits slot with the content, which goes on growing once the body stops at the\npanel's limit: either can make the body start or stop scrolling.",
+          "name": "ScrollingBodyController",
+          "members": [
+            {
+              "kind": "field",
+              "name": "#host",
+              "privacy": "private",
+              "type": {
+                "text": "ControllerHost"
+              },
+              "readonly": true,
+              "default": "host"
+            },
+            {
+              "kind": "field",
+              "name": "#observer",
+              "privacy": "private",
+              "type": {
+                "text": "ResizeObserver | undefined"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#scrolls",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "scrolls",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether the body scrolls.",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "hostConnected",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "hostDisconnected",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "hostUpdated",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#observed",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false"
+            },
+            {
+              "kind": "method",
+              "name": "#observe",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#measure",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            }
+          ]
+        },
+        {
           "kind": "class",
           "description": "What every modal dialog shares: a native `<dialog>` opened with `showModal()`,\nkept in step with `open`. The page behind is inert and stops scrolling while it\nis open, and focus goes back to what had it when it closes.\n\nThe dialog owns its closing. Escape, a press on the backdrop and the invoker\ncommand `--close` fire the cancelable `hmi-close` with the `reason` first, and\nthe dialog closes unless a listener calls `preventDefault()`, as a native\n`<dialog>`'s `cancel` does. `open` set from code opens and closes it and fires\nnothing. A `<button commandfor=\"id\" command=\"--open\">` opens it, and\n`--close` and `--toggle` close or toggle it, with no script.\n\nOn open, focus goes to the first slotted element with `autofocus`, or else\nwhere the browser puts it: the first focusable element in the dialog.\n\nA subclass is the element: it brings its `@customElement` tag, its styles and\nits content, which it renders through `renderDialog()`, and it can close itself\nthe same way with `requestClose()`.",
           "name": "HmiDialogBase",
@@ -31216,13 +31602,14 @@
             },
             {
               "kind": "method",
-              "name": "#autofocus",
-              "privacy": "private",
+              "name": "focusOnOpen",
+              "privacy": "protected",
               "return": {
                 "type": {
-                  "text": "void"
+                  "text": "boolean"
                 }
-              }
+              },
+              "description": "Moves focus into the dialog once it is shown, after the browser's own\ndialog focusing steps. Those find a native `autofocus` in the flat tree,\nbut not on a custom element such as `hmi-input`, which delegates it, so\nthis focuses the first slotted element with `autofocus`, once it has\nrendered. Returns whether there was one."
             },
             {
               "kind": "method",
@@ -31471,41 +31858,10 @@
             },
             {
               "kind": "field",
-              "name": "bodyScrolls",
-              "type": {
-                "text": "boolean"
-              },
+              "name": "#body",
               "privacy": "private",
-              "default": "false",
-              "description": "Whether the body holds more than it shows, and so scrolls."
-            },
-            {
-              "kind": "field",
-              "name": "#observer",
-              "privacy": "private",
-              "type": {
-                "text": "ResizeObserver | undefined"
-              }
-            },
-            {
-              "kind": "method",
-              "name": "#observe",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              }
-            },
-            {
-              "kind": "method",
-              "name": "#measure",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              }
+              "readonly": true,
+              "default": "new ScrollingBodyController(this)"
             },
             {
               "kind": "method",
@@ -31612,13 +31968,14 @@
             },
             {
               "kind": "method",
-              "name": "#autofocus",
-              "privacy": "private",
+              "name": "focusOnOpen",
+              "privacy": "protected",
               "return": {
                 "type": {
-                  "text": "void"
+                  "text": "boolean"
                 }
               },
+              "description": "Moves focus into the dialog once it is shown, after the browser's own\ndialog focusing steps. Those find a native `autofocus` in the flat tree,\nbut not on a custom element such as `hmi-input`, which delegates it, so\nthis focuses the first slotted element with `autofocus`, once it has\nrendered. Returns whether there was one.",
               "inheritedFrom": {
                 "name": "HmiDialogBase",
                 "module": "src/elements/shared/dialog.ts"
@@ -31845,6 +32202,22 @@
           "declaration": {
             "name": "DialogAction",
             "module": "./dialog-actions.js"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "hasSlottedContent",
+          "declaration": {
+            "name": "hasSlottedContent",
+            "module": "src/elements/shared/dialog.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "ScrollingBodyController",
+          "declaration": {
+            "name": "ScrollingBodyController",
+            "module": "src/elements/shared/dialog.ts"
           }
         },
         {

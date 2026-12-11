@@ -89,7 +89,9 @@ stem (`AreaChart`), the tag is `hmi-<kebab>`, the class is `Hmi<Pascal>`,
   command `--close`, and close only if no listener called `preventDefault()`,
   as a native `<dialog>`'s `cancel` does: closing a top-layer dialog and
   opening it again would lose the focus and flash. `hmi-confirm-dialog` does
-  the same with `hmi-cancel`. A v5 guard such as
+  the same with `hmi-cancel { reason }`, for Cancel, Escape and `--close`; as
+  an alert dialog it waits for an answer, so a press on its backdrop does
+  nothing, and nothing closes it while `loading`. A v5 guard such as
   `onClose={() => dirty ? ask() : setOpen(false)}` calls `preventDefault()`
   when it asks. `hmi-action` and `hmi-confirm` only report: the page closes the
   dialog. `shared/state-events.test.ts` checks each dialog's close event in its

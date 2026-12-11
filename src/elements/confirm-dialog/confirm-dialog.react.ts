@@ -15,15 +15,13 @@ export type {
 /**
  * React wrapper for `<hmi-confirm-dialog>`.
  *
- * The cancel button, Escape and the backdrop close it after `onCancel`: set
- * `open` to `false` from it, so the prop follows, or call
- * `event.preventDefault()` to keep it open. `onConfirm` leaves it open: set
- * `open` to `false` from it once the work is done. `title` is now `heading` (plain text) or a child
- * with `slot="title"`, `description` is `description` or a child with
- * `slot="description"`, and `confirmLabel` and `cancelLabel` are plain text, or
- * children with `slot="confirm-label"` and `slot="cancel-label"`. `loading` and
- * `confirmDisabled` work as before; `confirmOnButton` makes Enter confirm even
- * from a focused button.
+ * Cancel, Escape and the `--close` command close it after `onCancel`, whose
+ * `event.detail.reason` says which; set `open` to `false` from it, so the prop
+ * follows, or call `event.preventDefault()` to keep it open. A press on the
+ * backdrop does nothing. `onConfirm` leaves it open: set `loading` while the
+ * work runs, then `open` to `false`. The title is `heading` or a child with
+ * `slot="title"`, the message `description` or a child with
+ * `slot="description"`, and other children go under the message.
  *
  * @example
  * <ConfirmDialog open={open} heading="Delete?" variant="danger" onCancel={close} onConfirm={remove} />
