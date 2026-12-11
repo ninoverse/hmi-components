@@ -7716,7 +7716,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Command palette: a search field over a list of commands, in a modal dialog. It\nis a native `<dialog>` opened with `showModal()`, so the page behind it is inert\nand focus is trapped inside; the page also stops scrolling while it is open, and\nfocus goes back to what had it when it closes.\n\nThe palette is controlled, as modal and drawer are: it never closes itself. A\npress on Escape, a press outside it and choosing a command fire the cancelable\n`hmi-close` with the `reason` (`escape`, `backdrop` or `select`); set `open` to\n`false` from the listener to close it. Choosing a command fires `hmi-action`\nwith its `value`, and then `hmi-close`.\n\n`commands` is a property: `{ value, label, description?, shortcut?, group?,\nkeywords? }`. Their text is plain; for richer content slot an element named\n`label-<value>`, `description-<value>`, `shortcut-<value>` or, for a leading\nicon, `icon-<value>`. A command with a `group` is listed under its heading, which\nrepeats when the group changes between consecutive commands, and the group is a\n`group` of the list named by it.\n\nOpening clears the search text and highlights the first command, and focus goes\nto the field. The field is a combobox: typing filters the commands, ArrowDown\nand ArrowUp move the highlight (it stops at the first and the last), Home and\nEnd jump to them, Enter chooses the highlighted one (not while an input method\nis composing), and the pointer highlights what it is over and chooses on a\npress. The highlighted command is the active descendant and `aria-selected`, and\nis scrolled into view.\n\n`query` is the text in the field: it fires `hmi-input` per keystroke, and setting\nit from code sets the text without firing. `filter` is `includes` (the default:\nthe label, the description or a keyword contains the text, ignoring case), `none`\n(the page filters, and sets `commands` in response to `hmi-input`) or, as a\nproperty, a function of the command and the trimmed text. The palette is named by\n`label`.",
+          "description": "Command palette: a search field over a list of commands, in a modal dialog. It\nis a native `<dialog>` opened with `showModal()`, so the page behind it is inert\nand focus is trapped inside; the page also stops scrolling while it is open, and\nfocus goes back to what had it when it closes.\n\nThe palette owns its closing, as modal and drawer do. Escape, a press outside\nit, choosing a command and the invoker command `--close` fire the cancelable\n`hmi-close` with the `reason` (`escape`, `backdrop`, `select` or `command`),\nthen close it; `preventDefault()` keeps it open. Choosing a command fires\n`hmi-action` with its `value`, and then `hmi-close`. A\n`<button commandfor=\"id\" command=\"--open\">` opens it with no script.\n\n`commands` is a property: `{ value, label, description?, shortcut?, group?,\nkeywords? }`. Their text is plain; for richer content slot an element named\n`label-<value>`, `description-<value>`, `shortcut-<value>` or, for a leading\nicon, `icon-<value>`. A command with a `group` is listed under its heading, which\nrepeats when the group changes between consecutive commands, and the group is a\n`group` of the list named by it.\n\nOpening clears the search text and highlights the first command, and focus goes\nto the field. The field is a combobox: typing filters the commands, ArrowDown\nand ArrowUp move the highlight (it stops at the first and the last), Home and\nEnd jump to them, Enter chooses the highlighted one (not while an input method\nis composing), and the pointer highlights what it is over and chooses on a\npress. The highlighted command is the active descendant and `aria-selected`, and\nis scrolled into view.\n\n`query` is the text in the field: it fires `hmi-input` per keystroke, and setting\nit from code sets the text without firing. `filter` is `includes` (the default:\nthe label, the description or a keyword contains the text, ignoring case), `none`\n(the page filters, and sets `commands` in response to `hmi-input`) or, as a\nproperty, a function of the command and the trimmed text. The palette is named by\n`label`.",
           "name": "HmiCommandPalette",
           "cssParts": [
             {
@@ -8045,8 +8045,35 @@
               }
             },
             {
+              "kind": "field",
+              "name": "#asked",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "inheritedFrom": {
+                "name": "HmiDialogBase",
+                "module": "src/elements/shared/dialog.ts"
+              }
+            },
+            {
               "kind": "method",
               "name": "#sync",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "inheritedFrom": {
+                "name": "HmiDialogBase",
+                "module": "src/elements/shared/dialog.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#autofocus",
               "privacy": "private",
               "return": {
                 "type": {
@@ -8078,7 +8105,7 @@
               "privacy": "protected",
               "return": {
                 "type": {
-                  "text": "void"
+                  "text": "boolean"
                 }
               },
               "parameters": [
@@ -8089,7 +8116,7 @@
                   }
                 }
               ],
-              "description": "Fires the cancelable `hmi-close` with `reason`. The dialog stays open until `open` is set to `false`.",
+              "description": "Fires the cancelable `hmi-close` with `reason`, then closes the dialog\nunless a listener cancelled it. A listener that sets `open` itself keeps\nwhat it set. Returns whether the dialog closed.",
               "inheritedFrom": {
                 "name": "HmiDialogBase",
                 "module": "src/elements/shared/dialog.ts"
@@ -8126,6 +8153,28 @@
                   "text": "void"
                 }
               },
+              "inheritedFrom": {
+                "name": "HmiDialogBase",
+                "module": "src/elements/shared/dialog.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#onCommand",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "Event & { command: string }"
+                  }
+                }
+              ],
               "inheritedFrom": {
                 "name": "HmiDialogBase",
                 "module": "src/elements/shared/dialog.ts"
@@ -8189,7 +8238,7 @@
               "type": {
                 "text": "CustomEvent<CommandPaletteCloseDetail>"
               },
-              "description": "Escape, a press outside the palette, or a chosen command. Cancelable, but the palette does not close itself either way: set `open` to `false`.",
+              "description": "Escape, a press outside the palette, a chosen command or the `--close` command, before the palette closes. Cancelable: `preventDefault()` keeps it open.",
               "name": "hmi-close"
             },
             {
@@ -8300,7 +8349,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Confirmation dialog: a modal with a cancel and a confirm button, for a\ndestructive or irreversible action. It is an `<hmi-modal>` inside its own\nroot, so it has the modal's panel, scrim, focus trap and scroll lock, and\nforwards its `panel`, `title`, `description` and `actions` parts.\n\nThe dialog is controlled, as the v5 component was: it never closes itself.\nThe cancel button, Escape and a press on the backdrop fire `hmi-cancel`, and\nthe confirm button and Enter fire `hmi-confirm`; set `open` to `false` from\neither listener to close it, or keep it open while the work runs, with\n`loading`.\n\nEnter confirms from anywhere except a focused button, link or select, which\nkeep their own action: a Tab to Cancel, then Enter, cancels. `confirm-on-button`\nmakes Enter confirm from there too, as in v5. Where focus starts on open is the\nbrowser's: Chromium puts it on the dialog, so Enter confirms at once.\n\n`heading` and `description` are plain-text defaults of the `title` and\n`description` slots; `confirm-label` and `cancel-label` are those of the\n`confirm-label` and `cancel-label` slots. There is no `title` property:\n`title` is the native tooltip attribute on every element.",
+          "description": "Confirmation dialog: a modal with a cancel and a confirm button, for a\ndestructive or irreversible action. It is an `<hmi-modal>` inside its own\nroot, so it has the modal's panel, scrim, focus trap and scroll lock, and\nforwards its `panel`, `header`, `title`, `description`, `body` and `footer`\nparts.\n\nThe cancel button, Escape and a press on the backdrop fire the cancelable\n`hmi-cancel`, then close the dialog; `preventDefault()` keeps it open. The\nconfirm button and Enter fire `hmi-confirm` and leave the dialog open: set\n`open` to `false` from the listener, or keep it open while the work runs,\nwith `loading`. It has no close button: Cancel is its way out.\n\nEnter confirms from anywhere except a focused button, link or select, which\nkeep their own action: a Tab to Cancel, then Enter, cancels. `confirm-on-button`\nmakes Enter confirm from there too, as in v5. Where focus starts on open is the\nbrowser's: Chromium puts it on the dialog, so Enter confirms at once.\n\n`heading` and `description` are plain-text defaults of the `title` and\n`description` slots; `confirm-label` and `cancel-label` are those of the\n`confirm-label` and `cancel-label` slots. There is no `title` property:\n`title` is the native tooltip attribute on every element.",
           "name": "HmiConfirmDialog",
           "cssParts": [
             {
@@ -8312,6 +8361,10 @@
               "name": "panel"
             },
             {
+              "description": "The row around the title and the description.",
+              "name": "header"
+            },
+            {
               "description": "The `<h2>` around the title.",
               "name": "title"
             },
@@ -8320,8 +8373,12 @@
               "name": "description"
             },
             {
-              "description": "The footer around the two buttons.",
-              "name": "actions"
+              "description": "The area between the header and the footer, empty unless styled.",
+              "name": "body"
+            },
+            {
+              "description": "The row around the two buttons.",
+              "name": "footer"
             },
             {
               "description": "The cancel button.",
@@ -8451,7 +8508,7 @@
               "privacy": "private",
               "return": {
                 "type": {
-                  "text": "void"
+                  "text": "boolean"
                 }
               }
             },
@@ -8507,7 +8564,7 @@
               "type": {
                 "text": "CustomEvent<ConfirmDialogCancelDetail>"
               },
-              "description": "The cancel button, Escape or a press on the backdrop. Cancelable, but the dialog does not close itself either way: set `open` to `false`.",
+              "description": "The cancel button, Escape or a press on the backdrop, before the dialog closes. Cancelable: `preventDefault()` keeps it open.",
               "name": "hmi-cancel"
             },
             {
@@ -10633,7 +10690,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Drawer: a panel that slides in from an edge of the screen, over a scrim, with\na title, a description, a body and footer actions. It is a native `<dialog>`\nopened with `showModal()`, so the page behind it is inert and focus is trapped\ninside; the page also stops scrolling while it is open.\n\nThe drawer is controlled, as the v5 component was: it never closes itself.\nEscape and a press on the scrim fire the cancelable `hmi-close` with the\n`reason`; set `open` to `false` from the listener to close it. Footer actions\ngiven as an `actions` array, or as slotted content, fire `hmi-action` with the\naction's `value` and do not close it either.\n\n`side` is the edge it comes from. `size` is its width for `left` and `right`\nand its height for `top` and `bottom`: a number of px, or any CSS length. The\ndefault is 40 base units wide, or 36 high, and never more than 90% of the\nscreen. `heading` and `description` are plain-text defaults of the `title` and\n`description` slots. There is no `title` property: `title` is the native\ntooltip attribute on every element. The drawer is named by its title; with no\ntitle, set `label`.",
+          "description": "Drawer: a panel that slides in from an edge of the screen, over a scrim, with\na title, a description, a body and footer actions. It is a native `<dialog>`\nopened with `showModal()`, so the page behind it is inert and focus is trapped\ninside; the page also stops scrolling while it is open.\n\nThe drawer owns its closing, as a native `<dialog>` does. Escape, a press on\nthe scrim, the close button and the invoker command `--close` fire the\ncancelable `hmi-close` with the `reason`, then close it; `preventDefault()`\nkeeps it open. `close-label` names the close button and `hide-close` drops\nit. A `<button commandfor=\"id\" command=\"--open\">` opens it with no script.\nFooter actions given as an `actions` array fire `hmi-action` with the\naction's `value` and do not close it: set `open` to `false` from the listener.\n\n`side` is the edge it comes from. `size` is its width for `left` and `right`\nand its height for `top` and `bottom`: a number of px, or any CSS length. The\ndefault is 40 base units wide, or 36 high, and never more than 90% of the\nscreen. `heading` and `description` are plain-text defaults of the `title` and\n`description` slots. There is no `title` property: `title` is the native\ntooltip attribute on every element. The drawer is named by its title; with no\ntitle, by `label`, or the host's `aria-label`, or its `aria-labelledby`\nnaming an element inside it: the page outside is inert, and is not read.",
           "name": "HmiDrawer",
           "cssParts": [
             {
@@ -10645,6 +10702,10 @@
               "name": "panel"
             },
             {
+              "description": "The row around the title, the description and the close button.",
+              "name": "header"
+            },
+            {
               "description": "The `<h2>` around the title.",
               "name": "title"
             },
@@ -10653,12 +10714,16 @@
               "name": "description"
             },
             {
+              "description": "The close button.",
+              "name": "close"
+            },
+            {
               "description": "The area around the default slot.",
               "name": "body"
             },
             {
-              "description": "The footer around the actions.",
-              "name": "actions"
+              "description": "The row around the actions.",
+              "name": "footer"
             },
             {
               "description": "A button rendered from the `actions` array.",
@@ -10703,21 +10768,6 @@
               },
               "description": "The panel's width for `left` and `right`, its height for `top` and `bottom`: a number of px, or any CSS length. Defaults to 40 base units wide, 36 high; never more than 90% of the screen.",
               "attribute": "size"
-            },
-            {
-              "kind": "method",
-              "name": "renderBody",
-              "privacy": "protected",
-              "return": {
-                "type": {
-                  "text": "TemplateResult"
-                }
-              },
-              "description": "What sits between the description and the footer. The default is the body slot.",
-              "inheritedFrom": {
-                "name": "HmiDialog",
-                "module": "src/elements/shared/dialog.ts"
-              }
             },
             {
               "kind": "field",
@@ -10767,8 +10817,37 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "The accessible name of the dialog when it has no title.",
+              "description": "The accessible name of the dialog when it has no title. The host's `aria-label` or `aria-labelledby` name it too.",
               "attribute": "label",
+              "inheritedFrom": {
+                "name": "HmiDialog",
+                "module": "src/elements/shared/dialog.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "closeLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Close'",
+              "description": "The accessible name of the close button.",
+              "attribute": "close-label",
+              "inheritedFrom": {
+                "name": "HmiDialog",
+                "module": "src/elements/shared/dialog.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "hideClose",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Drops the close button, for a dialog whose footer has its own way out.",
+              "attribute": "hide-close",
+              "reflects": true,
               "inheritedFrom": {
                 "name": "HmiDialog",
                 "module": "src/elements/shared/dialog.ts"
@@ -10808,6 +10887,84 @@
               },
               "privacy": "private",
               "default": "false",
+              "inheritedFrom": {
+                "name": "HmiDialog",
+                "module": "src/elements/shared/dialog.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "bodySlotted",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false",
+              "inheritedFrom": {
+                "name": "HmiDialog",
+                "module": "src/elements/shared/dialog.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#aria",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new HostAriaController( this, () => this.renderRoot?.querySelector('dialog'), () => { const root = this.renderRoot as ShadowRoot | undefined; const title = root?.getElementById('title'); const description = root?.getElementById('description'); return { 'aria-labelledby': title && !title.hidden ? [title] : [], 'aria-describedby': description && !description.hidden ? [description] : [], }; }, )",
+              "inheritedFrom": {
+                "name": "HmiDialog",
+                "module": "src/elements/shared/dialog.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "bodyScrolls",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false",
+              "description": "Whether the body holds more than it shows, and so scrolls.",
+              "inheritedFrom": {
+                "name": "HmiDialog",
+                "module": "src/elements/shared/dialog.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#observer",
+              "privacy": "private",
+              "type": {
+                "text": "ResizeObserver | undefined"
+              },
+              "inheritedFrom": {
+                "name": "HmiDialog",
+                "module": "src/elements/shared/dialog.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#observe",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "inheritedFrom": {
+                "name": "HmiDialog",
+                "module": "src/elements/shared/dialog.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#measure",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
               "inheritedFrom": {
                 "name": "HmiDialog",
                 "module": "src/elements/shared/dialog.ts"
@@ -10894,8 +11051,35 @@
               }
             },
             {
+              "kind": "field",
+              "name": "#asked",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "inheritedFrom": {
+                "name": "HmiDialogBase",
+                "module": "src/elements/shared/dialog.ts"
+              }
+            },
+            {
               "kind": "method",
               "name": "#sync",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "inheritedFrom": {
+                "name": "HmiDialogBase",
+                "module": "src/elements/shared/dialog.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#autofocus",
               "privacy": "private",
               "return": {
                 "type": {
@@ -10927,7 +11111,7 @@
               "privacy": "protected",
               "return": {
                 "type": {
-                  "text": "void"
+                  "text": "boolean"
                 }
               },
               "parameters": [
@@ -10938,7 +11122,7 @@
                   }
                 }
               ],
-              "description": "Fires the cancelable `hmi-close` with `reason`. The dialog stays open until `open` is set to `false`.",
+              "description": "Fires the cancelable `hmi-close` with `reason`, then closes the dialog\nunless a listener cancelled it. A listener that sets `open` itself keeps\nwhat it set. Returns whether the dialog closed.",
               "inheritedFrom": {
                 "name": "HmiDialogBase",
                 "module": "src/elements/shared/dialog.ts"
@@ -10975,6 +11159,28 @@
                   "text": "void"
                 }
               },
+              "inheritedFrom": {
+                "name": "HmiDialogBase",
+                "module": "src/elements/shared/dialog.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#onCommand",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "Event & { command: string }"
+                  }
+                }
+              ],
               "inheritedFrom": {
                 "name": "HmiDialogBase",
                 "module": "src/elements/shared/dialog.ts"
@@ -11038,7 +11244,7 @@
               "type": {
                 "text": "CustomEvent<DrawerCloseDetail>"
               },
-              "description": "Escape or a press on the scrim. Cancelable, but the drawer does not close itself either way: set `open` to `false`.",
+              "description": "Escape, a press on the scrim, the close button or the `--close` command, before the drawer closes. Cancelable: `preventDefault()` keeps it open.",
               "name": "hmi-close"
             },
             {
@@ -11099,8 +11305,34 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "The accessible name of the dialog when it has no title.",
+              "description": "The accessible name of the dialog when it has no title. The host's `aria-label` or `aria-labelledby` name it too.",
               "fieldName": "label",
+              "inheritedFrom": {
+                "name": "HmiDialog",
+                "module": "src/elements/shared/dialog.ts"
+              }
+            },
+            {
+              "name": "close-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Close'",
+              "description": "The accessible name of the close button.",
+              "fieldName": "closeLabel",
+              "inheritedFrom": {
+                "name": "HmiDialog",
+                "module": "src/elements/shared/dialog.ts"
+              }
+            },
+            {
+              "name": "hide-close",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Drops the close button, for a dialog whose footer has its own way out.",
+              "fieldName": "hideClose",
               "inheritedFrom": {
                 "name": "HmiDialog",
                 "module": "src/elements/shared/dialog.ts"
@@ -18013,7 +18245,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Modal dialog: a panel over a scrim, with a title, a description, a body and\nfooter actions. It is a native `<dialog>` opened with `showModal()`, so the\npage behind it is inert and focus is trapped inside; the page also stops\nscrolling while it is open.\n\nThe dialog is controlled, as the v5 component was: it never closes itself.\nEscape and a press on the backdrop fire the cancelable `hmi-close` with the\n`reason`; set `open` to `false` from the listener to close it. Footer actions\ngiven as an `actions` array, or as slotted content, fire `hmi-action` with the\naction's `value` and do not close it either.\n\n`heading` and `description` are plain-text defaults of the `title` and\n`description` slots. There is no `title` property: `title` is the native\ntooltip attribute on every element. The dialog is named by its title; with no\ntitle, set `label`.",
+          "description": "Modal dialog: a panel over a scrim, with a header (title, description and a\nclose button), a body and footer actions. It is a native `<dialog>` opened\nwith `showModal()`, so the page behind it is inert and focus is trapped\ninside; the page also stops scrolling while it is open. The header and the\nfooter keep their place, and only the body scrolls: while it does, it is a\ntab stop, so a keyboard can scroll it. The footer keeps its buttons on one\nrow. Wider than a phone (600px), the panel grows to fit their labels on one\nline, up to the large size; on a phone, labels wrap inside the buttons.\n\nThe modal owns its closing, as a native `<dialog>` does. Escape, a press on\nthe backdrop, the close button and the invoker command `--close` fire the\ncancelable `hmi-close` with the `reason`, then close it; `preventDefault()`\nkeeps it open, for a form with unsaved changes. Setting `open` from code\nopens and closes it and fires nothing. Footer actions given as an `actions`\narray fire `hmi-action` with the action's `value` and do not close it: set\n`open` to `false` from the listener.\n\nWith no script, a `<button commandfor=\"id\" command=\"--open\">` opens it, and\n`--close` and `--toggle` close or toggle it. A form in the body submits from a\nfooter button slotted as `<hmi-button slot=\"actions\" type=\"submit\" form=\"…\">`.\n\nOn open, focus goes to the first slotted element with `autofocus`, or else to\nthe first focusable element: the close button, unless `hide-close` drops it.\n\n`heading` and `description` are plain-text defaults of the `title` and\n`description` slots. There is no `title` property: `title` is the native\ntooltip attribute on every element. The dialog is named by its title; with no\ntitle, by `label`, or the host's `aria-label`, or its `aria-labelledby`\nnaming an element inside it: the page outside is inert, and is not read.",
           "name": "HmiModal",
           "cssParts": [
             {
@@ -18025,6 +18257,10 @@
               "name": "panel"
             },
             {
+              "description": "The row around the title, the description and the close button.",
+              "name": "header"
+            },
+            {
               "description": "The `<h2>` around the title.",
               "name": "title"
             },
@@ -18033,8 +18269,16 @@
               "name": "description"
             },
             {
-              "description": "The footer around the actions.",
-              "name": "actions"
+              "description": "The close button.",
+              "name": "close"
+            },
+            {
+              "description": "The scrolling area around the default slot.",
+              "name": "body"
+            },
+            {
+              "description": "The row around the actions.",
+              "name": "footer"
             },
             {
               "description": "A button rendered from the `actions` array.",
@@ -18043,7 +18287,7 @@
           ],
           "slots": [
             {
-              "description": "The body.",
+              "description": "The body, which scrolls when it is too tall.",
               "name": ""
             },
             {
@@ -18119,8 +18363,37 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "The accessible name of the dialog when it has no title.",
+              "description": "The accessible name of the dialog when it has no title. The host's `aria-label` or `aria-labelledby` name it too.",
               "attribute": "label",
+              "inheritedFrom": {
+                "name": "HmiDialog",
+                "module": "src/elements/shared/dialog.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "closeLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Close'",
+              "description": "The accessible name of the close button.",
+              "attribute": "close-label",
+              "inheritedFrom": {
+                "name": "HmiDialog",
+                "module": "src/elements/shared/dialog.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "hideClose",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Drops the close button, for a dialog whose footer has its own way out.",
+              "attribute": "hide-close",
+              "reflects": true,
               "inheritedFrom": {
                 "name": "HmiDialog",
                 "module": "src/elements/shared/dialog.ts"
@@ -18166,6 +18439,84 @@
               }
             },
             {
+              "kind": "field",
+              "name": "bodySlotted",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false",
+              "inheritedFrom": {
+                "name": "HmiDialog",
+                "module": "src/elements/shared/dialog.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#aria",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new HostAriaController( this, () => this.renderRoot?.querySelector('dialog'), () => { const root = this.renderRoot as ShadowRoot | undefined; const title = root?.getElementById('title'); const description = root?.getElementById('description'); return { 'aria-labelledby': title && !title.hidden ? [title] : [], 'aria-describedby': description && !description.hidden ? [description] : [], }; }, )",
+              "inheritedFrom": {
+                "name": "HmiDialog",
+                "module": "src/elements/shared/dialog.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "bodyScrolls",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false",
+              "description": "Whether the body holds more than it shows, and so scrolls.",
+              "inheritedFrom": {
+                "name": "HmiDialog",
+                "module": "src/elements/shared/dialog.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#observer",
+              "privacy": "private",
+              "type": {
+                "text": "ResizeObserver | undefined"
+              },
+              "inheritedFrom": {
+                "name": "HmiDialog",
+                "module": "src/elements/shared/dialog.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#observe",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "inheritedFrom": {
+                "name": "HmiDialog",
+                "module": "src/elements/shared/dialog.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#measure",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "inheritedFrom": {
+                "name": "HmiDialog",
+                "module": "src/elements/shared/dialog.ts"
+              }
+            },
+            {
               "kind": "method",
               "name": "#onSlotChange",
               "privacy": "private",
@@ -18188,21 +18539,6 @@
                   }
                 }
               ],
-              "inheritedFrom": {
-                "name": "HmiDialog",
-                "module": "src/elements/shared/dialog.ts"
-              }
-            },
-            {
-              "kind": "method",
-              "name": "renderBody",
-              "privacy": "protected",
-              "return": {
-                "type": {
-                  "text": "TemplateResult"
-                }
-              },
-              "description": "What sits between the description and the footer. The default is the body slot.",
               "inheritedFrom": {
                 "name": "HmiDialog",
                 "module": "src/elements/shared/dialog.ts"
@@ -18261,8 +18597,35 @@
               }
             },
             {
+              "kind": "field",
+              "name": "#asked",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "inheritedFrom": {
+                "name": "HmiDialogBase",
+                "module": "src/elements/shared/dialog.ts"
+              }
+            },
+            {
               "kind": "method",
               "name": "#sync",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "inheritedFrom": {
+                "name": "HmiDialogBase",
+                "module": "src/elements/shared/dialog.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#autofocus",
               "privacy": "private",
               "return": {
                 "type": {
@@ -18294,7 +18657,7 @@
               "privacy": "protected",
               "return": {
                 "type": {
-                  "text": "void"
+                  "text": "boolean"
                 }
               },
               "parameters": [
@@ -18305,7 +18668,7 @@
                   }
                 }
               ],
-              "description": "Fires the cancelable `hmi-close` with `reason`. The dialog stays open until `open` is set to `false`.",
+              "description": "Fires the cancelable `hmi-close` with `reason`, then closes the dialog\nunless a listener cancelled it. A listener that sets `open` itself keeps\nwhat it set. Returns whether the dialog closed.",
               "inheritedFrom": {
                 "name": "HmiDialogBase",
                 "module": "src/elements/shared/dialog.ts"
@@ -18342,6 +18705,28 @@
                   "text": "void"
                 }
               },
+              "inheritedFrom": {
+                "name": "HmiDialogBase",
+                "module": "src/elements/shared/dialog.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#onCommand",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "Event & { command: string }"
+                  }
+                }
+              ],
               "inheritedFrom": {
                 "name": "HmiDialogBase",
                 "module": "src/elements/shared/dialog.ts"
@@ -18405,7 +18790,7 @@
               "type": {
                 "text": "CustomEvent<ModalCloseDetail>"
               },
-              "description": "Escape or a press on the backdrop. Cancelable, but the dialog does not close itself either way: set `open` to `false`.",
+              "description": "Escape, a press on the backdrop, the close button or the `--close` command, before the modal closes. Cancelable: `preventDefault()` keeps it open.",
               "name": "hmi-close"
             },
             {
@@ -18458,8 +18843,34 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "The accessible name of the dialog when it has no title.",
+              "description": "The accessible name of the dialog when it has no title. The host's `aria-label` or `aria-labelledby` name it too.",
               "fieldName": "label",
+              "inheritedFrom": {
+                "name": "HmiDialog",
+                "module": "src/elements/shared/dialog.ts"
+              }
+            },
+            {
+              "name": "close-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Close'",
+              "description": "The accessible name of the close button.",
+              "fieldName": "closeLabel",
+              "inheritedFrom": {
+                "name": "HmiDialog",
+                "module": "src/elements/shared/dialog.ts"
+              }
+            },
+            {
+              "name": "hide-close",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Drops the close button, for a dialog whose footer has its own way out.",
+              "fieldName": "hideClose",
               "inheritedFrom": {
                 "name": "HmiDialog",
                 "module": "src/elements/shared/dialog.ts"
@@ -30738,7 +31149,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "What every modal dialog shares: a native `<dialog>` opened with `showModal()`,\nkept in step with `open`. The page behind is inert and stops scrolling while it\nis open, and focus goes back to what had it when it closes.\n\nThe dialog is controlled, as the v5 components were: it never closes itself.\nEscape and a press on the backdrop fire the cancelable `hmi-close` with the\n`reason`; set `open` to `false` from the listener to close it.\n\nA subclass is the element: it brings its `@customElement` tag, its styles and\nits content, which it renders through `renderDialog()`, and it can ask for a\nclose of its own with `requestClose()`.",
+          "description": "What every modal dialog shares: a native `<dialog>` opened with `showModal()`,\nkept in step with `open`. The page behind is inert and stops scrolling while it\nis open, and focus goes back to what had it when it closes.\n\nThe dialog owns its closing. Escape, a press on the backdrop and the invoker\ncommand `--close` fire the cancelable `hmi-close` with the `reason` first, and\nthe dialog closes unless a listener calls `preventDefault()`, as a native\n`<dialog>`'s `cancel` does. `open` set from code opens and closes it and fires\nnothing. A `<button commandfor=\"id\" command=\"--open\">` opens it, and\n`--close` and `--toggle` close or toggle it, with no script.\n\nOn open, focus goes to the first slotted element with `autofocus`, or else\nwhere the browser puts it: the first focusable element in the dialog.\n\nA subclass is the element: it brings its `@customElement` tag, its styles and\nits content, which it renders through `renderDialog()`, and it can close itself\nthe same way with `requestClose()`.",
           "name": "HmiDialogBase",
           "members": [
             {
@@ -30778,8 +31189,27 @@
               }
             },
             {
+              "kind": "field",
+              "name": "#asked",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false"
+            },
+            {
               "kind": "method",
               "name": "#sync",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#autofocus",
               "privacy": "private",
               "return": {
                 "type": {
@@ -30803,7 +31233,7 @@
               "privacy": "protected",
               "return": {
                 "type": {
-                  "text": "void"
+                  "text": "boolean"
                 }
               },
               "parameters": [
@@ -30814,7 +31244,7 @@
                   }
                 }
               ],
-              "description": "Fires the cancelable `hmi-close` with `reason`. The dialog stays open until `open` is set to `false`."
+              "description": "Fires the cancelable `hmi-close` with `reason`, then closes the dialog\nunless a listener cancelled it. A listener that sets `open` itself keeps\nwhat it set. Returns whether the dialog closed."
             },
             {
               "kind": "method",
@@ -30843,6 +31273,24 @@
                   "text": "void"
                 }
               }
+            },
+            {
+              "kind": "method",
+              "name": "#onCommand",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "Event & { command: string }"
+                  }
+                }
+              ]
             },
             {
               "kind": "method",
@@ -30908,7 +31356,7 @@
         },
         {
           "kind": "class",
-          "description": "What the dialog group (modal, drawer) shares on top of the base: a title, a\ndescription, a body and footer actions. Footer actions given as an `actions`\narray fire `hmi-action` with the action's `value`, and do not close the dialog\neither.\n\nA subclass is the element: it brings its `@customElement` tag, its styles, its\nown properties and, when its body is wrapped, `renderBody()`.",
+          "description": "What the dialog group (modal, drawer) shares on top of the base: a header with\nthe title, the description and a close button, a body that scrolls, and a\nfooter of actions. Footer actions given as an `actions` array fire\n`hmi-action` with the action's `value`, and do not close the dialog.\n\nThe close button fires `hmi-close` with `reason: 'button'`, as Escape and the\nbackdrop do with theirs. `close-label` names it, and `hide-close` drops it.\nThe dialog is named by its title, or else by `label`, or the host's\n`aria-label` or `aria-labelledby`.\n\nA subclass is the element: it brings its `@customElement` tag, its styles and\nits own properties.",
           "name": "HmiDialog",
           "members": [
             {
@@ -30947,8 +31395,29 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "The accessible name of the dialog when it has no title.",
+              "description": "The accessible name of the dialog when it has no title. The host's `aria-label` or `aria-labelledby` name it too.",
               "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "closeLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Close'",
+              "description": "The accessible name of the close button.",
+              "attribute": "close-label"
+            },
+            {
+              "kind": "field",
+              "name": "hideClose",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Drops the close button, for a dialog whose footer has its own way out.",
+              "attribute": "hide-close",
+              "reflects": true
             },
             {
               "kind": "field",
@@ -30978,6 +31447,60 @@
               "default": "false"
             },
             {
+              "kind": "field",
+              "name": "bodySlotted",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "#aria",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new HostAriaController( this, () => this.renderRoot?.querySelector('dialog'), () => { const root = this.renderRoot as ShadowRoot | undefined; const title = root?.getElementById('title'); const description = root?.getElementById('description'); return { 'aria-labelledby': title && !title.hidden ? [title] : [], 'aria-describedby': description && !description.hidden ? [description] : [], }; }, )"
+            },
+            {
+              "kind": "field",
+              "name": "bodyScrolls",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false",
+              "description": "Whether the body holds more than it shows, and so scrolls."
+            },
+            {
+              "kind": "field",
+              "name": "#observer",
+              "privacy": "private",
+              "type": {
+                "text": "ResizeObserver | undefined"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#observe",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#measure",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
               "kind": "method",
               "name": "#onSlotChange",
               "privacy": "private",
@@ -31000,17 +31523,6 @@
                   }
                 }
               ]
-            },
-            {
-              "kind": "method",
-              "name": "renderBody",
-              "privacy": "protected",
-              "return": {
-                "type": {
-                  "text": "TemplateResult"
-                }
-              },
-              "description": "What sits between the description and the footer. The default is the body slot."
             },
             {
               "kind": "field",
@@ -31065,8 +31577,35 @@
               }
             },
             {
+              "kind": "field",
+              "name": "#asked",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "inheritedFrom": {
+                "name": "HmiDialogBase",
+                "module": "src/elements/shared/dialog.ts"
+              }
+            },
+            {
               "kind": "method",
               "name": "#sync",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "inheritedFrom": {
+                "name": "HmiDialogBase",
+                "module": "src/elements/shared/dialog.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#autofocus",
               "privacy": "private",
               "return": {
                 "type": {
@@ -31098,7 +31637,7 @@
               "privacy": "protected",
               "return": {
                 "type": {
-                  "text": "void"
+                  "text": "boolean"
                 }
               },
               "parameters": [
@@ -31109,7 +31648,7 @@
                   }
                 }
               ],
-              "description": "Fires the cancelable `hmi-close` with `reason`. The dialog stays open until `open` is set to `false`.",
+              "description": "Fires the cancelable `hmi-close` with `reason`, then closes the dialog\nunless a listener cancelled it. A listener that sets `open` itself keeps\nwhat it set. Returns whether the dialog closed.",
               "inheritedFrom": {
                 "name": "HmiDialogBase",
                 "module": "src/elements/shared/dialog.ts"
@@ -31146,6 +31685,28 @@
                   "text": "void"
                 }
               },
+              "inheritedFrom": {
+                "name": "HmiDialogBase",
+                "module": "src/elements/shared/dialog.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#onCommand",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "Event & { command: string }"
+                  }
+                }
+              ],
               "inheritedFrom": {
                 "name": "HmiDialogBase",
                 "module": "src/elements/shared/dialog.ts"
@@ -31229,8 +31790,26 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "The accessible name of the dialog when it has no title.",
+              "description": "The accessible name of the dialog when it has no title. The host's `aria-label` or `aria-labelledby` name it too.",
               "fieldName": "label"
+            },
+            {
+              "name": "close-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Close'",
+              "description": "The accessible name of the close button.",
+              "fieldName": "closeLabel"
+            },
+            {
+              "name": "hide-close",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Drops the close button, for a dialog whose footer has its own way out.",
+              "fieldName": "hideClose"
             },
             {
               "name": "open",

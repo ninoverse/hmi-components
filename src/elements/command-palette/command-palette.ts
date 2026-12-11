@@ -33,7 +33,7 @@ export type CommandPaletteFilterFn = (
 /** How the typed text filters the commands. */
 export type CommandPaletteFilter = 'includes' | 'none' | CommandPaletteFilterFn;
 
-/** Why the palette asks to be closed: the user pressed Escape, pressed outside it, or chose a command. */
+/** Why the palette is closing: the user pressed Escape, pressed outside it, chose a command, or pressed a button with `command="--close"`. */
 export type CommandPaletteCloseReason = DialogCloseReason | 'select';
 
 /** Detail of `hmi-close`. */
@@ -74,11 +74,12 @@ interface Run {
  * and focus is trapped inside; the page also stops scrolling while it is open, and
  * focus goes back to what had it when it closes.
  *
- * The palette is controlled, as modal and drawer are: it never closes itself. A
- * press on Escape, a press outside it and choosing a command fire the cancelable
- * `hmi-close` with the `reason` (`escape`, `backdrop` or `select`); set `open` to
- * `false` from the listener to close it. Choosing a command fires `hmi-action`
- * with its `value`, and then `hmi-close`.
+ * The palette owns its closing, as modal and drawer do. Escape, a press outside
+ * it, choosing a command and the invoker command `--close` fire the cancelable
+ * `hmi-close` with the `reason` (`escape`, `backdrop`, `select` or `command`),
+ * then close it; `preventDefault()` keeps it open. Choosing a command fires
+ * `hmi-action` with its `value`, and then `hmi-close`. A
+ * `<button commandfor="id" command="--open">` opens it with no script.
  *
  * `commands` is a property: `{ value, label, description?, shortcut?, group?,
  * keywords? }`. Their text is plain; for richer content slot an element named
@@ -108,7 +109,7 @@ interface Run {
  * @slot description-<value> - Rich second line for the command with that value.
  * @slot icon-<value> - Leading icon for the command with that value.
  * @slot shortcut-<value> - Trailing hint for the command with that value.
- * @fires {CustomEvent<CommandPaletteCloseDetail>} hmi-close - Escape, a press outside the palette, or a chosen command. Cancelable, but the palette does not close itself either way: set `open` to `false`.
+ * @fires {CustomEvent<CommandPaletteCloseDetail>} hmi-close - Escape, a press outside the palette, a chosen command or the `--close` command, before the palette closes. Cancelable: `preventDefault()` keeps it open.
  * @fires {CustomEvent<CommandPaletteActionDetail>} hmi-action - A command was chosen: the pointer pressed it, or Enter chose the highlighted one.
  * @fires {CustomEvent<CommandPaletteInputDetail>} hmi-input - The user changed the text in the search field.
  * @csspart base - The `<dialog>`.
@@ -130,7 +131,6 @@ interface Run {
  * const palette = document.querySelector('hmi-command-palette');
  * palette.commands = [{ value: 'new-doc', label: 'New document', group: 'Create' }];
  * palette.addEventListener('hmi-action', (e) => run(e.detail.value));
- * palette.addEventListener('hmi-close', () => (palette.open = false));
  */
 @customElement('hmi-command-palette')
 export class HmiCommandPalette extends HmiDialogBase {
@@ -209,7 +209,7 @@ export class HmiCommandPalette extends HmiDialogBase {
             : 0;
     }
 
-    // The command is told to the consumer, and then the palette asks to close.
+    // The command is told to the consumer, and then the palette closes.
     #commit(command: CommandPaletteCommand): void {
         emit<CommandPaletteActionDetail>(this, 'hmi-action', {
             value: command.value,

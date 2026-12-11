@@ -1,9 +1,10 @@
-import { html, render } from 'lit';
+import { html, nothing, render } from 'lit';
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
-import { afterEach, describe, expect, it } from 'vitest';
-import { userEvent } from 'vitest/browser';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { page, userEvent } from 'vitest/browser';
 import '../button/button.js';
+import '../input/input.js';
 import { activeElementDeep } from '../shared/dom.js';
 import './modal.js';
 import type {
@@ -43,6 +44,10 @@ const ACTIONS: DialogAction[] = [
     { label: 'Save', value: 'save', variant: 'primary' },
     { label: 'Delete', value: 'delete', variant: 'danger' },
 ];
+
+// The spacing tokens the theme's structure defines, for a test that measures.
+const SPACES =
+    '--space-3: 6px; --space-4: 8px; --space-10: 20px; --space-11: 24px';
 
 afterEach(() => {
     document.body.replaceChildren();
@@ -115,8 +120,10 @@ describe('hmi-modal', () => {
         const el = await fixture(
             html`<hmi-modal open heading="Edit" description="Changes apply at once."></hmi-modal>`,
         );
-        expect(dialog(el).getAttribute('aria-labelledby')).toBe('title');
-        expect(dialog(el).getAttribute('aria-describedby')).toBe('description');
+        expect(dialog(el).ariaLabelledByElements).toEqual([part(el, 'title')]);
+        expect(dialog(el).ariaDescribedByElements).toEqual([
+            part(el, 'description'),
+        ]);
         expect(dialog(el).hasAttribute('aria-label')).toBe(false);
         expect(
             el.shadowRoot?.getElementById('title')?.textContent?.trim(),
@@ -137,7 +144,7 @@ describe('hmi-modal', () => {
                 ) as HTMLSlotElement
             ).assignedNodes(),
         ).toHaveLength(1);
-        expect(dialog(el).getAttribute('aria-labelledby')).toBe('title');
+        expect(dialog(el).ariaLabelledByElements).toEqual([part(el, 'title')]);
         // The string is only the default: the slotted title replaces it.
         expect(part(el, 'title')?.textContent).not.toContain('Plain');
         expect(part(el, 'description')?.hidden).toBe(false);
@@ -147,9 +154,9 @@ describe('hmi-modal', () => {
         const el = await fixture(html`<hmi-modal open>body</hmi-modal>`);
         expect(part(el, 'title')?.hidden).toBe(true);
         expect(part(el, 'description')?.hidden).toBe(true);
-        expect(part(el, 'actions')?.hidden).toBe(true);
-        expect(dialog(el).hasAttribute('aria-labelledby')).toBe(false);
-        expect(dialog(el).hasAttribute('aria-describedby')).toBe(false);
+        expect(part(el, 'footer')?.hidden).toBe(true);
+        expect(dialog(el).ariaLabelledByElements).toBeNull();
+        expect(dialog(el).ariaDescribedByElements).toBeNull();
     });
 
     it('names a dialog with no title from label', async () => {
@@ -157,7 +164,7 @@ describe('hmi-modal', () => {
             html`<hmi-modal open label="Image preview"></hmi-modal>`,
         );
         expect(dialog(el).getAttribute('aria-label')).toBe('Image preview');
-        expect(dialog(el).hasAttribute('aria-labelledby')).toBe(false);
+        expect(dialog(el).ariaLabelledByElements).toBeNull();
     });
 
     it('prefers the title over label for the name', async () => {
@@ -165,7 +172,27 @@ describe('hmi-modal', () => {
             html`<hmi-modal open heading="Edit" label="Ignored"></hmi-modal>`,
         );
         expect(dialog(el).hasAttribute('aria-label')).toBe(false);
-        expect(dialog(el).getAttribute('aria-labelledby')).toBe('title');
+        expect(dialog(el).ariaLabelledByElements).toEqual([part(el, 'title')]);
+    });
+
+    it("names a dialog with no title from the host's aria-label or aria-labelledby", async () => {
+        const host = document.createElement('div');
+        document.body.append(host);
+        render(
+            html`<hmi-modal id="a" open aria-label="Host label"></hmi-modal>
+                <hmi-modal id="b" aria-labelledby="inside"
+                    ><h3 id="inside">Inside heading</h3></hmi-modal
+                >`,
+            host,
+        );
+        const a = host.querySelector('#a') as HmiModal;
+        const b = host.querySelector('#b') as HmiModal;
+        await a.updateComplete;
+        await b.updateComplete;
+        expect(dialog(a).getAttribute('aria-label')).toBe('Host label');
+        expect(dialog(b).ariaLabelledByElements).toEqual([
+            host.querySelector('#inside'),
+        ]);
     });
 
     it('renders the actions array as buttons, secondary unless said otherwise', async () => {
@@ -185,14 +212,14 @@ describe('hmi-modal', () => {
             'primary',
             'danger',
         ]);
-        expect(part(el, 'actions')?.hidden).toBe(false);
+        expect(part(el, 'footer')?.hidden).toBe(false);
     });
 
     it('takes actions as a property only: the attribute is ignored', async () => {
         const el = await fixture(
             html`<hmi-modal open actions='[{"label":"A","value":"a"}]'></hmi-modal>`,
         );
-        expect(part(el, 'actions')?.hidden).toBe(true);
+        expect(part(el, 'footer')?.hidden).toBe(true);
     });
 
     it('fires hmi-action with the value of the activated action, and stays open', async () => {
@@ -219,33 +246,52 @@ describe('hmi-modal', () => {
             'slot[name="actions"]',
         ) as HTMLSlotElement;
         expect(slot.assignedElements()).toHaveLength(1);
-        expect(part(el, 'actions')?.hidden).toBe(false);
+        expect(part(el, 'footer')?.hidden).toBe(false);
     });
 
-    it('asks to close on Escape with hmi-close, and stays open until open is set to false', async () => {
+    it('closes on Escape after a cancelable hmi-close', async () => {
         const el = await fixture(
             html`<hmi-modal open heading="Edit"></hmi-modal>`,
         );
         const events = listen<ModalCloseDetail>(el, 'hmi-close');
+        let during: boolean | undefined;
+        el.addEventListener('hmi-close', () => {
+            during = el.open;
+        });
         await userEvent.keyboard('{Escape}');
+        await el.updateComplete;
         expect(events.map((e) => e.detail)).toEqual([{ reason: 'escape' }]);
         expect(events[0]?.cancelable).toBe(true);
         expect(events[0]?.bubbles).toBe(true);
         expect(events[0]?.composed).toBe(true);
-        expect(el.open).toBe(true);
-        expect(dialog(el).open).toBe(true);
+        // The listener is asked first, while the dialog is still open.
+        expect(during).toBe(true);
+        expect(el.open).toBe(false);
+        expect(dialog(el).open).toBe(false);
     });
 
-    it('keeps the dialog open through repeated Escape presses, where the browser would close it', async () => {
+    it('stays open when hmi-close is cancelled', async () => {
+        const el = await fixture(
+            html`<hmi-modal open heading="Edit"></hmi-modal>`,
+        );
+        el.addEventListener('hmi-close', (e) => e.preventDefault());
+        await userEvent.keyboard('{Escape}');
+        await el.updateComplete;
+        expect(el.open).toBe(true);
+        expect(dialog(el).matches(':modal')).toBe(true);
+    });
+
+    it('stays open through repeated cancelled Escape presses, where the browser would close it', async () => {
         const el = await fixture(
             html`<hmi-modal open heading="Edit"></hmi-modal>`,
         );
         const events = listen<ModalCloseDetail>(el, 'hmi-close');
+        el.addEventListener('hmi-close', (e) => e.preventDefault());
         await userEvent.keyboard('{Escape}');
         await userEvent.keyboard('{Escape}');
         await userEvent.keyboard('{Escape}');
         await new Promise((resolve) => setTimeout(resolve, 20));
-        expect(events.length).toBeGreaterThanOrEqual(3);
+        expect(events).toHaveLength(3);
         expect(dialog(el).matches(':modal')).toBe(true);
         expect(el.open).toBe(true);
     });
@@ -278,7 +324,7 @@ describe('hmi-modal', () => {
             }),
         );
         expect(events.map((e) => e.detail)).toEqual([{ reason: 'backdrop' }]);
-        expect(el.open).toBe(true);
+        expect(el.open).toBe(false);
     });
 
     it('does not ask to close on a press inside the panel, its padding included', async () => {
@@ -324,7 +370,7 @@ describe('hmi-modal', () => {
         document.body.append(host);
         render(
             html`<button id="trigger">Open</button>
-                <hmi-modal heading="Edit"><button id="inside">Inside</button></hmi-modal>`,
+                <hmi-modal heading="Edit" hide-close><button id="inside">Inside</button></hmi-modal>`,
             host,
         );
         const el = host.querySelector('hmi-modal') as HmiModal;
@@ -353,19 +399,301 @@ describe('hmi-modal', () => {
         expect(document.documentElement.style.overflow).toBe('hidden');
     });
 
-    it('gives its panel the spring-in animation only while open', async () => {
-        // The animation shorthand needs the motion tokens the theme defines.
+    it('fades and scales in and out, staying in the top layer while it leaves', async () => {
+        // The transition shorthand needs the motion tokens the theme defines.
         const el = await fixture(
             html`<hmi-modal
-                style="--duration-medium-2: 200ms; --easing-spring: ease"
+                open
+                heading="Edit"
+                style="--duration-medium-2: 200ms; --duration-short-3: 150ms; --easing-standard: ease; --easing-spring: ease"
             ></hmi-modal>`,
         );
-        expect(getComputedStyle(dialog(el)).animationName).toBe('none');
+        const style = getComputedStyle(dialog(el));
+        expect(style.transitionProperty).toContain('opacity');
+        expect(style.transitionProperty).toContain('transform');
+        expect(style.transitionProperty).toContain('overlay');
+        expect(style.transitionProperty).toContain('display');
+        expect(style.transitionBehavior).toContain('allow-discrete');
+    });
+
+    it('puts focus on the close button first, so a long body opens at its top', async () => {
+        const long = Array.from(
+            { length: 40 },
+            (_, i) => html`<p>Paragraph ${i}</p>`,
+        );
+        const el = await fixture(
+            html`<hmi-modal heading="Terms" .actions=${ACTIONS} style=${SPACES}
+                >${long}</hmi-modal
+            >`,
+        );
         el.open = true;
         await el.updateComplete;
-        expect(getComputedStyle(dialog(el)).animationName).toContain(
-            'modal-in',
+        expect(activeElementDeep(document)).toBe(part(el, 'close'));
+        const body = part(el, 'body') as HTMLElement;
+        expect(body.scrollHeight).toBeGreaterThan(body.clientHeight);
+        expect(body.scrollTop).toBe(0);
+    });
+
+    it('scrolls only the body: the header and the footer stay in view', async () => {
+        const long = Array.from(
+            { length: 40 },
+            (_, i) => html`<p>Paragraph ${i}</p>`,
         );
+        const el = await fixture(
+            html`<hmi-modal open heading="Terms" .actions=${ACTIONS} style=${SPACES}
+                >${long}</hmi-modal
+            >`,
+        );
+        const box = dialog(el).getBoundingClientRect();
+        const body = part(el, 'body') as HTMLElement;
+        body.scrollTop = body.scrollHeight;
+        for (const name of ['header', 'footer']) {
+            const r = (part(el, name) as HTMLElement).getBoundingClientRect();
+            expect(r.top).toBeGreaterThanOrEqual(box.top);
+            expect(r.bottom).toBeLessThanOrEqual(box.bottom);
+        }
+        expect(dialog(el).scrollTop).toBe(0);
+        expect(getComputedStyle(body).overflowY).toBe('auto');
+    });
+
+    it('is a tab stop in the body only while the body scrolls', async () => {
+        const el = await fixture(
+            html`<hmi-modal open heading="Terms" style=${SPACES}
+                ><p>Short</p></hmi-modal
+            >`,
+        );
+        const body = part(el, 'body') as HTMLElement;
+        await expect.poll(() => body.scrollHeight).toBeGreaterThan(0);
+        expect(body.hasAttribute('tabindex')).toBe(false);
+        for (let i = 0; i < 40; i++) {
+            const p = document.createElement('p');
+            p.textContent = `Paragraph ${i}`;
+            el.append(p);
+        }
+        await expect.poll(() => body.getAttribute('tabindex')).toBe('0');
+        for (const p of [...el.querySelectorAll('p')].slice(1)) p.remove();
+        await expect.poll(() => body.hasAttribute('tabindex')).toBe(false);
+    });
+
+    it('gives focus to a slotted element with autofocus, a custom element included', async () => {
+        const el = await fixture(
+            html`<hmi-modal heading="Edit"
+                ><button>First</button
+                ><hmi-input id="name" label="Name" autofocus></hmi-input
+            ></hmi-modal>`,
+        );
+        el.open = true;
+        await el.updateComplete;
+        expect(document.activeElement?.id).toBe('name');
+    });
+
+    it('closes from its close button, named by close-label, after hmi-close', async () => {
+        const el = await fixture(
+            html`<hmi-modal open heading="Edit" close-label="Close editor"></hmi-modal>`,
+        );
+        const events = listen<ModalCloseDetail>(el, 'hmi-close');
+        const close = part(el, 'close') as HTMLButtonElement;
+        expect(close.tagName).toBe('BUTTON');
+        expect(close.getAttribute('aria-label')).toBe('Close editor');
+        expect(close.closest('[part~="header"]')).not.toBeNull();
+        close.click();
+        await el.updateComplete;
+        expect(events.map((e) => e.detail)).toEqual([{ reason: 'button' }]);
+        expect(el.open).toBe(false);
+    });
+
+    it('drops the close button with hide-close, and the header with nothing in it', async () => {
+        const el = await fixture(
+            html`<hmi-modal open hide-close label="Preview">Body</hmi-modal>`,
+        );
+        expect(part(el, 'close')).toBeNull();
+        expect(part(el, 'header')?.hidden).toBe(true);
+    });
+
+    it('answers the invoker commands --open, --close and --toggle', async () => {
+        const host = document.createElement('div');
+        document.body.append(host);
+        render(
+            html`<button id="o" commandfor="m" command="--open">Open</button>
+                <button id="c" commandfor="m" command="--close">Close</button>
+                <button id="t" commandfor="m" command="--toggle">Toggle</button>
+                <hmi-modal id="m" heading="Edit"></hmi-modal>`,
+            host,
+        );
+        const el = host.querySelector('hmi-modal') as HmiModal;
+        await el.updateComplete;
+        const events = listen<ModalCloseDetail>(el, 'hmi-close');
+        const press = async (id: string) => {
+            (host.querySelector(`#${id}`) as HTMLButtonElement).click();
+            await el.updateComplete;
+        };
+        await press('o');
+        expect(el.open).toBe(true);
+        expect(dialog(el).matches(':modal')).toBe(true);
+        // The other buttons are under the modal, so the commands are sent
+        // as a press on them would send them.
+        el.dispatchEvent(
+            Object.assign(new Event('command'), { command: '--close' }),
+        );
+        await el.updateComplete;
+        expect(el.open).toBe(false);
+        expect(events.map((e) => e.detail)).toEqual([{ reason: 'command' }]);
+        el.dispatchEvent(
+            Object.assign(new Event('command'), { command: '--toggle' }),
+        );
+        await el.updateComplete;
+        expect(el.open).toBe(true);
+        el.addEventListener('hmi-close', (e) => e.preventDefault(), {
+            once: true,
+        });
+        el.dispatchEvent(
+            Object.assign(new Event('command'), { command: '--toggle' }),
+        );
+        await el.updateComplete;
+        expect(el.open).toBe(true);
+    });
+
+    it('leaves the same gap under the title with or without a description', async () => {
+        const gap = async (template: ReturnType<typeof html>) => {
+            const el = await fixture(template);
+            const header = part(el, 'header') as HTMLElement;
+            const first = el.querySelector('p') as HTMLElement;
+            const g =
+                first.getBoundingClientRect().top -
+                header.getBoundingClientRect().bottom;
+            el.open = false;
+            await el.updateComplete;
+            return g;
+        };
+        const withDescription = await gap(
+            html`<hmi-modal open heading="Rename" description="Shown everywhere." style=${SPACES}
+                ><p style="margin: 0">Body</p></hmi-modal
+            >`,
+        );
+        const without = await gap(
+            html`<hmi-modal open heading="Rename" style=${SPACES}
+                ><p style="margin: 0">Body</p></hmi-modal
+            >`,
+        );
+        expect(without).toBeGreaterThan(10);
+        expect(without).toBe(withDescription);
+    });
+
+    it("paints the backdrop from the theme's scrim", async () => {
+        const el = await fixture(
+            html`<hmi-modal open style="--scrim: rgb(9, 8, 7)"></hmi-modal>`,
+        );
+        expect(getComputedStyle(dialog(el), '::backdrop').backgroundColor).toBe(
+            'rgb(9, 8, 7)',
+        );
+    });
+
+    describe('the footer row', () => {
+        const LABELS = [
+            'Delete the account',
+            'Cancel',
+            'Export it as a PDF file',
+            'Save all the changes',
+        ];
+        const footer = (count: number, body: unknown = nothing) =>
+            fixture(
+                html`<hmi-modal open heading="Edit" style=${SPACES}>
+                    ${body}
+                    ${LABELS.slice(0, count).map(
+                        (label) =>
+                            html`<hmi-button slot="actions">${label}</hmi-button>`,
+                    )}
+                </hmi-modal>`,
+            );
+        const buttons = (el: HmiModal) =>
+            Array.from(el.querySelectorAll('hmi-button')).map((b) =>
+                b.getBoundingClientRect(),
+            );
+        // How many lines a button's label takes.
+        const lines = (button: Element) => {
+            const range = document.createRange();
+            range.selectNodeContents(button);
+            return new Set(
+                Array.from(range.getClientRects()).map((r) =>
+                    Math.round(r.top),
+                ),
+            ).size;
+        };
+        const frame = () =>
+            new Promise((resolve) => requestAnimationFrame(resolve));
+        let width = 0;
+        let height = 0;
+
+        beforeEach(() => {
+            width = window.innerWidth;
+            height = window.innerHeight;
+        });
+
+        afterEach(async () => {
+            await page.viewport(width, height);
+        });
+
+        it('keeps one row on a phone, wrapping labels inside the buttons', async () => {
+            await page.viewport(390, 800);
+            const el = await footer(3);
+            await frame();
+            const boxes = buttons(el);
+            expect(new Set(boxes.map((b) => Math.round(b.top))).size).toBe(1);
+            expect(new Set(boxes.map((b) => Math.round(b.height))).size).toBe(
+                1,
+            );
+            const labels = Array.from(el.querySelectorAll('hmi-button'), lines);
+            expect(Math.max(...labels)).toBeGreaterThan(1);
+            const panel = dialog(el).getBoundingClientRect();
+            expect(boxes.at(-1)?.right).toBeLessThanOrEqual(panel.right);
+        });
+
+        it('keeps every label on one line wider than a phone, growing the panel to fit', async () => {
+            await page.viewport(1024, 800);
+            const el = await footer(4);
+            await frame();
+            const boxes = buttons(el);
+            expect(new Set(boxes.map((b) => Math.round(b.top))).size).toBe(1);
+            for (const b of el.querySelectorAll('hmi-button')) {
+                expect(lines(b)).toBe(1);
+            }
+            const panel = dialog(el).getBoundingClientRect().width;
+            expect(panel).toBeGreaterThan(440);
+            expect(panel).toBeLessThanOrEqual(600);
+        });
+
+        it('breaks the row only on a phone, once wrapped labels are not enough', async () => {
+            const many = () =>
+                fixture(
+                    html`<hmi-modal open heading="Edit" style=${SPACES}>
+                        ${[...LABELS, ...LABELS, ...LABELS, ...LABELS].map(
+                            (label) =>
+                                html`<hmi-button slot="actions">${label}</hmi-button>`,
+                        )}
+                    </hmi-modal>`,
+                );
+            const rows = (el: HmiModal) =>
+                new Set(buttons(el).map((b) => Math.round(b.top))).size;
+            await page.viewport(390, 800);
+            const phone = await many();
+            await frame();
+            expect(rows(phone)).toBeGreaterThan(1);
+            phone.parentElement?.remove();
+            await page.viewport(1024, 800);
+            const wide = await many();
+            await frame();
+            expect(rows(wide)).toBe(1);
+        });
+
+        it('is not widened by the body, only by the footer', async () => {
+            await page.viewport(1024, 800);
+            const el = await footer(
+                2,
+                html`<p>https://example.com/a/very/long/address/that/has/nowhere/to/break/at/all</p>`,
+            );
+            await frame();
+            expect(dialog(el).getBoundingClientRect().width).toBe(440);
+        });
     });
 });
 

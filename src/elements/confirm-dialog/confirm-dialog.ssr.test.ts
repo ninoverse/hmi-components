@@ -19,7 +19,7 @@ it('renders declarative shadow DOM with the modal and its two buttons on the ser
     expect(out).toContain('<template shadowroot');
     expect(out).toContain('<hmi-modal');
     expect(out).toContain(
-        'exportparts="base, panel, title, description, actions"',
+        'exportparts="base, panel, header, title, description, body, footer"',
     );
     expect(out).toContain('part="cancel"');
     expect(out).toContain('part="confirm"');

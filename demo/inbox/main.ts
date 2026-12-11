@@ -794,6 +794,7 @@ function page(): TemplateResult {
         >
             <form class="inbox-compose" @submit=${(event: Event) => event.preventDefault()}>
                 <hmi-select
+                    autofocus
                     name="to"
                     label="To"
                     placeholder="Choose someone"

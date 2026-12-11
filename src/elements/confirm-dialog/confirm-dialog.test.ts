@@ -76,7 +76,11 @@ describe('hmi-confirm-dialog', () => {
         expect(
             root.querySelector('[part="description"]')?.textContent?.trim(),
         ).toBe('This cannot be undone.');
-        expect(dialog(el).getAttribute('aria-labelledby')).toBe('title');
+        expect(dialog(el).ariaLabelledByElements).toEqual([
+            root.querySelector('[part="title"]'),
+        ]);
+        // Cancel is its way out: the modal's close button is dropped.
+        expect(root.querySelector('[part="close"]')).toBeNull();
     });
 
     it('takes a slotted title and description in place of the strings', async () => {
@@ -168,27 +172,46 @@ describe('hmi-confirm-dialog', () => {
         expect(el.open).toBe(true);
     });
 
-    it('fires a cancelable hmi-cancel from the cancel button, and does not close itself', async () => {
+    it('closes from the cancel button after a cancelable hmi-cancel', async () => {
         const el = await fixture(
             html`<hmi-confirm-dialog open heading="Delete?"></hmi-confirm-dialog>`,
         );
         const cancels = listen(el, 'hmi-cancel');
         button(el, 'cancel').click();
+        await el.updateComplete;
+        await modal(el).updateComplete;
         expect(cancels).toHaveLength(1);
         expect(cancels[0]?.cancelable).toBe(true);
-        expect(el.open).toBe(true);
+        expect(el.open).toBe(false);
+        expect(dialog(el).open).toBe(false);
     });
 
-    it('turns Escape into hmi-cancel, and keeps the modal’s hmi-close inside', async () => {
+    it('stays open when hmi-cancel is cancelled', async () => {
+        const el = await fixture(
+            html`<hmi-confirm-dialog open heading="Delete?"></hmi-confirm-dialog>`,
+        );
+        el.addEventListener('hmi-cancel', (e) => e.preventDefault());
+        button(el, 'cancel').click();
+        await userEvent.keyboard('{Escape}');
+        await el.updateComplete;
+        await modal(el).updateComplete;
+        expect(el.open).toBe(true);
+        expect(dialog(el).matches(':modal')).toBe(true);
+    });
+
+    it('turns Escape into hmi-cancel, keeps the modal’s hmi-close inside, and closes', async () => {
         const el = await fixture(
             html`<hmi-confirm-dialog open heading="Delete?"></hmi-confirm-dialog>`,
         );
         const cancels = listen(el, 'hmi-cancel');
         const closes = listen(el, 'hmi-close');
         await userEvent.keyboard('{Escape}');
+        await el.updateComplete;
+        await modal(el).updateComplete;
         expect(cancels).toHaveLength(1);
         expect(closes).toHaveLength(0);
-        expect(dialog(el).matches(':modal')).toBe(true);
+        expect(el.open).toBe(false);
+        expect(dialog(el).open).toBe(false);
     });
 
     it('turns a press on the backdrop into hmi-cancel', async () => {
@@ -356,7 +379,7 @@ describe('hmi-confirm-dialog', () => {
             html`<hmi-confirm-dialog open heading="Delete?"></hmi-confirm-dialog>`,
         );
         expect(modal(el).getAttribute('exportparts')).toBe(
-            'base, panel, title, description, actions',
+            'base, panel, header, title, description, body, footer',
         );
         expect(button(el, 'cancel')).not.toBeNull();
         expect(button(el, 'confirm')).not.toBeNull();

@@ -892,6 +892,26 @@ const cases: ReadonlyArray<{
                 ><hmi-tree-item label="One"></hmi-tree-item></hmi-tree
             >`,
     },
+    {
+        name: 'hmi-modal open, with a title, a description, a form, a close button and actions',
+        template: html`<hmi-modal
+            open
+            heading="Edit profile"
+            description="Changes apply as soon as you save."
+            .actions=${[
+                { label: 'Cancel', value: 'cancel' },
+                { label: 'Save', value: 'save', variant: 'primary' },
+            ]}
+            ><form id="profile">
+                <hmi-input label="Name" name="name" value="Ada"></hmi-input></form
+        ></hmi-modal>`,
+    },
+    {
+        name: 'hmi-modal open, named by the host aria-label, with no title or close button',
+        template: html`<hmi-modal open aria-label="Image preview" hide-close
+            ><p>A preview.</p></hmi-modal
+        >`,
+    },
 ];
 
 afterEach(() => {

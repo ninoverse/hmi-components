@@ -1347,14 +1347,21 @@ export function Example() {
             <div style="display: flex; gap: 2rem; padding-bottom: 2rem">
                 <hmi-button id="modal-open-medium">Open medium modal</hmi-button>
                 <hmi-button id="modal-open-large" variant="secondary">Open large modal</hmi-button>
+                <button commandfor="modal-medium" command="--open">Open with no script</button>
             </div>
             <hmi-modal id="modal-medium" heading="Confirm publish" description="This will make the post visible to anyone with the link.">
                 <p style="margin: 0; color: var(--on-surface-variant)">You can change visibility back to private at any time from the post's settings menu.</p>
                 <hmi-button slot="actions" variant="ghost" id="modal-medium-cancel">Cancel</hmi-button>
                 <hmi-button slot="actions" variant="primary" id="modal-medium-publish">Publish</hmi-button>
             </hmi-modal>
-            <hmi-modal id="modal-large" size="large" heading="Terms of service">
-                <p style="margin: 0">Large modals have room for longer content, such as terms, a form or a preview.</p>
+            <hmi-modal id="modal-large" size="large" heading="Terms of service" description="A long body scrolls between the header and the footer.">
+                <p>Large modals have room for longer content, such as terms, a form or a preview.</p>
+                <p>1. You may use the service for any lawful purpose, within the limits of your plan.</p>
+                <p>2. You keep the rights to what you upload; we keep a copy only to run the service.</p>
+                <p>3. We may change these terms, and tell you thirty days before a change takes effect.</p>
+                <p>4. Either of us may end the agreement at any time; your data stays exportable for ninety days.</p>
+                <p>5. The service is provided as is, without any warranty beyond what the law requires.</p>
+                <p>6. These terms are governed by the law of the country where you live.</p>
                 <hmi-button slot="actions" id="modal-large-close">Close</hmi-button>
             </hmi-modal>
         </section>
@@ -2120,10 +2127,8 @@ export function Example() {
             ];
             const modalMedium = document.getElementById('modal-medium');
             const modalLarge = document.getElementById('modal-large');
-            for (const modal of [modalMedium, modalLarge]) {
-                // The modal is controlled: it closes when `open` is set to false.
-                modal.addEventListener('hmi-close', () => { modal.open = false; });
-            }
+            // Escape, the backdrop and the close button close a modal themselves;
+            // its own buttons close it here.
             document.getElementById('modal-open-medium').addEventListener('click', () => { modalMedium.open = true; });
             document.getElementById('modal-open-large').addEventListener('click', () => { modalLarge.open = true; });
             for (const id of ['modal-medium-cancel', 'modal-medium-publish']) {

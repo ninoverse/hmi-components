@@ -589,16 +589,17 @@ describe('hmi-command-palette', () => {
     });
 
     describe('choosing a command', () => {
-        it('on Enter: hmi-action with the value, then hmi-close with select, and it stays open', async () => {
+        it('on Enter: hmi-action with the value, then hmi-close with select, and it closes', async () => {
             const el = await palette('open');
             const events = log(el);
             await userEvent.keyboard('{ArrowDown}{Enter}');
+            await el.updateComplete;
             expect(events).toEqual([
                 'hmi-action {"value":"new-folder"}',
                 'hmi-close {"reason":"select"}',
             ]);
-            expect(el.open).toBe(true);
-            expect(dialog(el).open).toBe(true);
+            expect(el.open).toBe(false);
+            expect(dialog(el).open).toBe(false);
         });
 
         it('chooses the highlighted command of a filtered list', async () => {
@@ -611,6 +612,7 @@ describe('hmi-command-palette', () => {
 
         it('on a press, without moving focus off the field', async () => {
             const el = await palette('open');
+            el.addEventListener('hmi-close', (e) => e.preventDefault());
             const events = log(el);
             await userEvent.click(options(el)[2] as HTMLElement);
             expect(events).toEqual([
@@ -683,15 +685,22 @@ describe('hmi-command-palette', () => {
         });
     });
 
-    describe('asking to close', () => {
-        it('on Escape, and stays open until open is set to false', async () => {
+    describe('closing', () => {
+        it('on Escape, and closes unless hmi-close is cancelled', async () => {
             const el = await palette('open');
             const events = listen<CommandPaletteCloseDetail>(el, 'hmi-close');
+            el.addEventListener('hmi-close', (e) => e.preventDefault(), {
+                once: true,
+            });
             await userEvent.keyboard('{Escape}');
+            await el.updateComplete;
             expect(events.map((e) => e.detail)).toEqual([{ reason: 'escape' }]);
             expect(events[0]?.cancelable).toBe(true);
             expect(el.open).toBe(true);
-            expect(dialog(el).open).toBe(true);
+            await userEvent.keyboard('{Escape}');
+            await el.updateComplete;
+            expect(el.open).toBe(false);
+            expect(dialog(el).open).toBe(false);
         });
 
         it('on a press outside the panel, through the scrim', async () => {

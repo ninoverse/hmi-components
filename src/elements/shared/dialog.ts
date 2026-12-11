@@ -7,6 +7,7 @@ import {
     type TemplateResult,
 } from 'lit';
 import { property, query, state } from 'lit/decorators.js';
+import { HostAriaController } from './aria.js';
 import { type DialogAction, renderDialogActions } from './dialog-actions.js';
 import { activeElementDeep, readSlots } from './dom.js';
 import { emit } from './events.js';
@@ -15,13 +16,16 @@ import { lockScroll } from './scroll-lock.js';
 
 export type { DialogAction } from './dialog-actions.js';
 
-/** Why a dialog asks to be closed. */
-export type DialogCloseReason = 'escape' | 'backdrop';
+/** Why a dialog is closing: Escape, a press outside it, its close button, or an invoker command. */
+export type DialogCloseReason = 'escape' | 'backdrop' | 'button' | 'command';
 
 export interface DialogCloseDetail {
-    /** What the user did: pressed Escape, or pressed outside the dialog. */
+    /** What the user did: pressed Escape, pressed outside the dialog, pressed its close button, or pressed a button with `command="--close"` or `"--toggle"`. */
     reason: DialogCloseReason;
 }
+
+/** The invoker commands a dialog answers, from a `<button commandfor command>`. */
+type DialogCommand = '--open' | '--close' | '--toggle';
 
 export interface DialogActionDetail {
     /** The `value` of the `DialogAction` that was activated. */
@@ -43,13 +47,19 @@ export interface DialogNaming {
  * kept in step with `open`. The page behind is inert and stops scrolling while it
  * is open, and focus goes back to what had it when it closes.
  *
- * The dialog is controlled, as the v5 components were: it never closes itself.
- * Escape and a press on the backdrop fire the cancelable `hmi-close` with the
- * `reason`; set `open` to `false` from the listener to close it.
+ * The dialog owns its closing. Escape, a press on the backdrop and the invoker
+ * command `--close` fire the cancelable `hmi-close` with the `reason` first, and
+ * the dialog closes unless a listener calls `preventDefault()`, as a native
+ * `<dialog>`'s `cancel` does. `open` set from code opens and closes it and fires
+ * nothing. A `<button commandfor="id" command="--open">` opens it, and
+ * `--close` and `--toggle` close or toggle it, with no script.
+ *
+ * On open, focus goes to the first slotted element with `autofocus`, or else
+ * where the browser puts it: the first focusable element in the dialog.
  *
  * A subclass is the element: it brings its `@customElement` tag, its styles and
- * its content, which it renders through `renderDialog()`, and it can ask for a
- * close of its own with `requestClose()`.
+ * its content, which it renders through `renderDialog()`, and it can close itself
+ * the same way with `requestClose()`.
  */
 export class HmiDialogBase extends LitElement {
     /** Whether the dialog is open. Set it from the `hmi-close` listener to close it. @default false */
@@ -59,6 +69,18 @@ export class HmiDialogBase extends LitElement {
 
     #restoreFocusTo: HTMLElement | null = null;
     #unlockScroll: (() => void) | undefined;
+    // Whether a `cancel` the browser would not let us cancel has asked already
+    // about the `close` that follows it.
+    #asked = false;
+
+    constructor() {
+        super();
+        if (!isServer) {
+            this.addEventListener('command', (event) =>
+                this.#onCommand(event as Event & { command: string }),
+            );
+        }
+    }
 
     /* A hydrated root fires no slotchange for the slots the server filled. */
     protected override firstUpdated(): void {
@@ -95,10 +117,18 @@ export class HmiDialogBase extends LitElement {
             ) as HTMLElement | null;
             dialog.showModal();
             this.#unlockScroll ??= lockScroll();
+            this.#autofocus();
         } else if (!this.open) {
             if (dialog.open) dialog.close();
             this.#release();
         }
+    }
+
+    // The browser's dialog focusing steps find a native `autofocus` in the flat
+    // tree, but not on a custom element such as `hmi-input`, which delegates it.
+    #autofocus(): void {
+        const target = this.querySelector<HTMLElement>('[autofocus]');
+        if (target && !target.contains(document.activeElement)) target.focus();
     }
 
     // Lets the page scroll again and gives focus back to what had it.
@@ -110,29 +140,50 @@ export class HmiDialogBase extends LitElement {
         if (target?.isConnected) target.focus?.();
     }
 
-    /** Fires the cancelable `hmi-close` with `reason`. The dialog stays open until `open` is set to `false`. */
-    protected requestClose(reason: string): void {
-        emit<{ reason: string }>(
+    /**
+     * Fires the cancelable `hmi-close` with `reason`, then closes the dialog
+     * unless a listener cancelled it. A listener that sets `open` itself keeps
+     * what it set. Returns whether the dialog closed.
+     */
+    protected requestClose(reason: string): boolean {
+        const proceed = emit<{ reason: string }>(
             this,
             'hmi-close',
             { reason },
             { cancelable: true },
         );
+        if (proceed) this.open = false;
+        return !this.open;
     }
 
-    // Escape. The dialog stays open until `open` is set to false.
+    // Escape. The native close is held back, so the dialog closes only through
+    // `open`, after `hmi-close`.
     #onCancel(event: Event): void {
         event.preventDefault();
+        if (!event.cancelable) this.#asked = true;
         this.requestClose('escape');
     }
 
-    // The browser closed the dialog by itself (a second Escape with no other
-    // interaction in between cannot be cancelled): the dialog is controlled, so
-    // open it again while `open` still says it should be.
+    // The browser closed the dialog by itself: a second Escape with no other
+    // interaction in between cannot be cancelled. If `hmi-close` was cancelled,
+    // or not asked yet and is cancelled now, the dialog opens again.
     #onClose(): void {
+        const asked = this.#asked;
+        this.#asked = false;
         if (!this.open || this.dialog.open) return;
-        this.dialog.showModal();
-        this.requestClose('escape');
+        if (!asked && this.requestClose('escape')) return;
+        if (this.open) this.dialog.showModal();
+    }
+
+    #onCommand(event: Event & { command: string }): void {
+        const command = event.command as DialogCommand;
+        if (command === '--open') this.open = true;
+        else if (command === '--close' && this.open)
+            this.requestClose('command');
+        else if (command === '--toggle') {
+            if (this.open) this.requestClose('command');
+            else this.open = true;
+        }
     }
 
     // A press outside the dialog's box lands on the `<dialog>` itself, through
@@ -169,13 +220,18 @@ export class HmiDialogBase extends LitElement {
 }
 
 /**
- * What the dialog group (modal, drawer) shares on top of the base: a title, a
- * description, a body and footer actions. Footer actions given as an `actions`
- * array fire `hmi-action` with the action's `value`, and do not close the dialog
- * either.
+ * What the dialog group (modal, drawer) shares on top of the base: a header with
+ * the title, the description and a close button, a body that scrolls, and a
+ * footer of actions. Footer actions given as an `actions` array fire
+ * `hmi-action` with the action's `value`, and do not close the dialog.
  *
- * A subclass is the element: it brings its `@customElement` tag, its styles, its
- * own properties and, when its body is wrapped, `renderBody()`.
+ * The close button fires `hmi-close` with `reason: 'button'`, as Escape and the
+ * backdrop do with theirs. `close-label` names it, and `hide-close` drops it.
+ * The dialog is named by its title, or else by `label`, or the host's
+ * `aria-label` or `aria-labelledby`.
+ *
+ * A subclass is the element: it brings its `@customElement` tag, its styles and
+ * its own properties.
  */
 export class HmiDialog extends HmiDialogBase {
     /** The title, as plain text: the default of the `title` slot. */
@@ -188,8 +244,15 @@ export class HmiDialog extends HmiDialogBase {
     @property({ type: Array, attribute: false })
     accessor actions: DialogAction[] = [];
 
-    /** The accessible name of the dialog when it has no title. */
+    /** The accessible name of the dialog when it has no title. The host's `aria-label` or `aria-labelledby` name it too. */
     @property() accessor label = '';
+
+    /** The accessible name of the close button. @default 'Close' */
+    @property({ attribute: 'close-label' }) accessor closeLabel = 'Close';
+
+    /** Drops the close button, for a dialog whose footer has its own way out. */
+    @property({ type: Boolean, reflect: true, attribute: 'hide-close' })
+    accessor hideClose = false;
 
     // Whether a slot holds content of the consumer's: an element, or text that
     // is not blank. A slot another element forwards into this one counts through
@@ -197,6 +260,68 @@ export class HmiDialog extends HmiDialogBase {
     @state() private accessor titleSlotted = false;
     @state() private accessor descriptionSlotted = false;
     @state() private accessor actionsSlotted = false;
+    @state() private accessor bodySlotted = false;
+
+    readonly #aria = new HostAriaController(
+        this,
+        () => this.renderRoot?.querySelector('dialog'),
+        () => {
+            const root = this.renderRoot as ShadowRoot | undefined;
+            const title = root?.getElementById('title');
+            const description = root?.getElementById('description');
+            return {
+                'aria-labelledby': title && !title.hidden ? [title] : [],
+                'aria-describedby':
+                    description && !description.hidden ? [description] : [],
+            };
+        },
+    );
+
+    /** Whether the body holds more than it shows, and so scrolls. */
+    @state() private accessor bodyScrolls = false;
+
+    #observer: ResizeObserver | undefined;
+
+    override connectedCallback(): void {
+        super.connectedCallback();
+        if (isServer) return;
+        this.#observer = new ResizeObserver(() => this.#measure());
+        if (this.hasUpdated) this.#observe();
+    }
+
+    override disconnectedCallback(): void {
+        super.disconnectedCallback();
+        this.#observer?.disconnect();
+        this.#observer = undefined;
+    }
+
+    protected override firstUpdated(): void {
+        super.firstUpdated();
+        this.#observe();
+    }
+
+    /* The body resizes with the panel and its slot with the content, which
+       goes on growing once the body stops at the panel's limit: either can
+       make the body start or stop scrolling. */
+    #observe(): void {
+        const observer = this.#observer;
+        const body = this.renderRoot.querySelector('.body');
+        if (!observer || !body) return;
+        observer.observe(body);
+        const content = body.querySelector('slot');
+        if (content) observer.observe(content);
+    }
+
+    /* A body that scrolls is a tab stop, so a keyboard can scroll it when it
+       holds nothing that takes focus. */
+    #measure(): void {
+        const body = this.renderRoot.querySelector('.body');
+        if (!body) return;
+        const { overflowY } = getComputedStyle(body);
+        this.bodyScrolls =
+            (overflowY === 'auto' || overflowY === 'scroll') &&
+            body.scrollHeight > body.clientHeight;
+    }
 
     #onSlotChange(event: Event, set: (hasContent: boolean) => void): void {
         const slot = event.currentTarget as HTMLSlotElement;
@@ -212,44 +337,87 @@ export class HmiDialog extends HmiDialogBase {
         );
     }
 
-    /** What sits between the description and the footer. The default is the body slot. */
-    protected renderBody(): TemplateResult {
-        return html`<slot></slot>`;
-    }
-
     override render() {
         const hasTitle = this.titleSlotted || this.heading !== '';
         const hasDescription =
             this.descriptionSlotted || this.description !== '';
         const hasActions = this.actionsSlotted || this.actions.length > 0;
+        const hasHeader = hasTitle || hasDescription || !this.hideClose;
+        const hostLabel = this.#aria.aria('aria-label');
         return this.renderDialog(
-            html`<h2 part="title" class="title" id="title" ?hidden=${!hasTitle}>
-                    <slot
-                        name="title"
-                        @slotchange=${(e: Event) =>
-                            this.#onSlotChange(e, (v) => {
-                                this.titleSlotted = v;
-                            })}
-                        ></slot
-                    >${this.titleSlotted ? nothing : this.heading}
-                </h2>
-                <p
-                    part="description"
-                    class="description"
-                    id="description"
-                    ?hidden=${!hasDescription}
+            html`<div part="header" class="header" ?hidden=${!hasHeader}>
+                    <div class="heading">
+                        <h2
+                            part="title"
+                            class="title"
+                            id="title"
+                            ?hidden=${!hasTitle}
+                        >
+                            <slot
+                                name="title"
+                                @slotchange=${(e: Event) =>
+                                    this.#onSlotChange(e, (v) => {
+                                        this.titleSlotted = v;
+                                    })}
+                                ></slot
+                            >${this.titleSlotted ? nothing : this.heading}
+                        </h2>
+                        <p
+                            part="description"
+                            class="description"
+                            id="description"
+                            ?hidden=${!hasDescription}
+                        >
+                            <slot
+                                name="description"
+                                @slotchange=${(e: Event) =>
+                                    this.#onSlotChange(e, (v) => {
+                                        this.descriptionSlotted = v;
+                                    })}
+                                ></slot
+                            >${
+                                this.descriptionSlotted
+                                    ? nothing
+                                    : this.description
+                            }
+                        </p>
+                    </div>
+                    ${
+                        this.hideClose
+                            ? nothing
+                            : html`<button
+                                  part="close"
+                                  class="close"
+                                  type="button"
+                                  aria-label=${this.closeLabel}
+                                  @click=${() => this.requestClose('button')}
+                              >
+                                  <svg
+                                      viewBox="0 0 16 16"
+                                      fill="none"
+                                      stroke="currentColor"
+                                      stroke-width="2"
+                                      stroke-linecap="round"
+                                      aria-hidden="true"
+                                  >
+                                      <path d="M4 4l8 8M12 4l-8 8" />
+                                  </svg>
+                              </button>`
+                    }
+                </div>
+                <div
+                    part="body"
+                    class=${`body${hasHeader ? '' : ' first'}${hasActions ? '' : ' last'}${this.bodySlotted ? '' : ' empty'}`}
+                    tabindex=${this.bodyScrolls ? '0' : nothing}
                 >
                     <slot
-                        name="description"
                         @slotchange=${(e: Event) =>
                             this.#onSlotChange(e, (v) => {
-                                this.descriptionSlotted = v;
+                                this.bodySlotted = v;
                             })}
-                        ></slot
-                    >${this.descriptionSlotted ? nothing : this.description}
-                </p>
-                ${this.renderBody()}
-                <div part="actions" class="actions" ?hidden=${!hasActions}>
+                    ></slot>
+                </div>
+                <div part="footer" class="footer" ?hidden=${!hasActions}>
                     <slot
                         name="actions"
                         @slotchange=${(e: Event) =>
@@ -266,7 +434,10 @@ export class HmiDialog extends HmiDialogBase {
             {
                 labelledBy: hasTitle ? 'title' : undefined,
                 describedBy: hasDescription ? 'description' : undefined,
-                label: hasTitle ? undefined : this.label,
+                label: hasTitle
+                    ? undefined
+                    : this.label ||
+                      (hostLabel === nothing ? undefined : hostLabel),
             },
         );
     }

@@ -15,8 +15,8 @@ const ACTIONS: DialogAction[] = [
     { label: 'Apply', value: 'apply', variant: 'primary' },
 ];
 
-// The drawer is controlled: a story opens it from a button and closes it from
-// `hmi-close` and `hmi-action`. Closed by default, so the autodocs page, which
+// A story opens the drawer from a button; it closes itself on Escape, the scrim
+// and its close button, and from `hmi-action` here. Closed by default, so the autodocs page, which
 // mounts every story at once, does not stack scrims.
 const open = (event: Event) => {
     const drawer = (event.currentTarget as HTMLElement)
@@ -70,7 +70,7 @@ const meta = {
         docs: {
             description: {
                 component:
-                    'React: `import { Drawer } from \'@ninoverse/hmi-components/react/drawer\'` — `<Drawer open={open} side="right" heading="Filters" onClose={() => setOpen(false)}>…</Drawer>`. The drawer is controlled: it never closes itself, so set `open` to `false` from `hmi-close`.',
+                    'React: `import { Drawer } from \'@ninoverse/hmi-components/react/drawer\'` — `<Drawer open={open} side="right" heading="Filters" onClose={() => setOpen(false)}>…</Drawer>`. Escape, the scrim and the close button close it after the cancelable `hmi-close`: set `open` to `false` from `onClose` so the prop follows, or call `preventDefault()` to keep it open.',
             },
         },
     },

@@ -320,10 +320,10 @@ Wrapper prop = `on` + PascalCase of the event minus `hmi-`.
 | search-input | none in v5 (new) | `hmi-search` (Enter, changed or not, and clearing) | `{ value: string }` |
 | accordion | `onOpenChange(number[])` | `hmi-open-change` from each `hmi-accordion-item` (cancelable when the user toggled it: `preventDefault()` keeps it as it was; a section closed because another opened fires it too, not cancelable) | `{ open: boolean }` |
 | popover, hover-card, tooltip, context-menu | `onOpenChange(boolean)` | `hmi-open-change` | `{ open: boolean }` |
-| modal, drawer, command-palette | `onClose()` (command-palette: `onOpenChange(false)`) | `hmi-close` (cancelable; the dialog is controlled and stays open until `open` is set to false) | `{ reason: 'escape' \| 'backdrop' }` (command-palette also `'select'`, after a command is chosen) |
+| modal, drawer, command-palette | `onClose()` (command-palette: `onOpenChange(false)`) | `hmi-close`, fired while the dialog is still open; it then closes unless cancelled (`preventDefault()` keeps it open) | `{ reason: 'escape' \| 'backdrop' \| 'button' \| 'command' }` (command-palette also `'select'`, after a command is chosen) |
 | chip | `onClose()` / `onSelect()` | `hmi-dismiss` (cancelable, as banner's and toast's: the element hides itself unless cancelled; `hmi-close` is a dialog asking to close) / `hmi-select` (cancelable) | `{}` / `{ selected: boolean }` |
 | modal, drawer, command-palette, table (`actions` cells) | `onAction(string)` (command-palette: also each command's `onSelect()`) | `hmi-action` | `{ value: string, row?: Row }` |
-| confirm-dialog | `onCancel()` / `onConfirm()` | `hmi-cancel` (cancelable) / `hmi-confirm` | `{}` |
+| confirm-dialog | `onCancel()` / `onConfirm()` | `hmi-cancel` (fired while open; it then closes unless cancelled) / `hmi-confirm` (reports only) | `{}` |
 | banner | `onDismiss()` | `hmi-dismiss` (cancelable) | `{}` |
 | toast | none in v5 (new) | `hmi-dismiss` (cancelable; the close button only, not the timer or `toast.dismiss()`) | `{ id: number }` |
 | tree | `onSelect(T)` / `onExpandedChange(T[])` | `hmi-select` / `hmi-expanded-change` (both cancelable), `hmi-nav` from a node with `href` | `{ value: T }` / `{ value: T, expanded: boolean }` / `{ value, href }` |
@@ -350,9 +350,9 @@ export function emit<T>(host: HTMLElement, type: `hmi-${string}`, detail: T, ini
     if (emit<ModalCloseDetail>(this, 'hmi-close', { reason }, { cancelable: true })) this.open = false;
 }
 
-// in a controlled element (the dialogs, R2): it only asks
-#requestClose(reason: ModalCloseDetail['reason']): void {
-    emit<ModalCloseDetail>(this, 'hmi-close', { reason }, { cancelable: true });
+// in a controlled element (navbar and sidebar's route, R2): it only asks
+#navigate(value: string, href: string | undefined): void {
+    emit<NavDetail>(this, 'hmi-nav', { value, href }, { cancelable: true });
 }
 ```
 
@@ -697,11 +697,14 @@ radio group does. A keyboard open moves focus to the chosen swatch (as the selec
 on the trigger. The native colour chooser is a window outside the page: only its `input` and `change` events reach
 the picker, which is how the tests drive it.
 
-The modal's machinery is the `HmiDialogBase` class in `src/elements/shared/dialog.ts` (the `<dialog>`, `open`, the scroll lock, focus restore, Escape and the backdrop press), and `HmiDialog` adds a title, a description and footer actions to it; the dialog group (modal, drawer) extends `HmiDialog`, and the command palette, which has none of those, extends the base and renders its own content through `renderDialog()`. A dialog built this way is controlled (R2 in `.claude/lit-migration.md`):
-`requestClose()` only emits, so `open` stays `true` until
-the consumer sets it, and `#onClose` shows the `<dialog>` again when the browser
-closed it by itself (a second Escape with no other interaction in between cannot
-be cancelled). The page's scroll lock is `lockScroll()` from
+The modal's machinery is the `HmiDialogBase` class in `src/elements/shared/dialog.ts` (the `<dialog>`, `open`, the scroll lock, focus restore, Escape and the backdrop press), and `HmiDialog` adds a title, a description and footer actions to it; the dialog group (modal, drawer) extends `HmiDialog`, and the command palette, which has none of those, extends the base and renders its own content through `renderDialog()`. A dialog built this way asks first (R2 in `.claude/lit-migration.md`):
+`requestClose()` emits the cancelable `hmi-close` while the dialog is open and
+sets `open` to `false` unless a listener cancelled it, and `#onClose` shows the
+`<dialog>` again when the browser closed it by itself and `hmi-close` was
+cancelled (a second Escape with no other interaction in between cannot be
+cancelled natively). The base also answers the invoker commands `--open`,
+`--close` and `--toggle`, and gives focus to a slotted `[autofocus]`, which the
+browser's dialog focusing steps miss on a custom element. The page's scroll lock is `lockScroll()` from
 `src/elements/shared/scroll-lock.ts`, taken while the dialog is open, because
 `showModal()` makes the page inert but does not stop it scrolling; the footer's
 `DialogAction[]` is `renderDialogActions()` from
@@ -709,13 +712,14 @@ be cancelled). The page's scroll lock is `lockScroll()` from
 `<dialog>` itself, so it is told from a press on the panel's padding by comparing
 the pointer with the dialog's rectangle. An element that renders a `<hmi-modal>`
 (confirm-dialog) forwards `exportparts` and its own slots into the modal's, and
-stops the modal's `hmi-close` so only its own event leaves it.
+stops the modal's `hmi-close` so only its own event leaves it, cancelling it when
+its own `hmi-cancel` is cancelled.
 
 `hmi-command-palette` is a native `<dialog>` like the other dialogs, replacing v5's portal, its document-level Escape and
 scrim listeners, its body-overflow handling and its 310 ms exit-animation timer (it closes at once, and keeps the enter
-animation). It is controlled: choosing a command fires `hmi-action { value }` and then the cancelable `hmi-close` with
-`reason: 'select'`, as Escape and a press outside fire it with `'escape'` and `'backdrop'`, so one listener that sets `open`
-to `false` closes it whichever way it was asked, as the single `onOpenChange` did. The field is a plain `<input
+animation). Choosing a command fires `hmi-action { value }` and then the cancelable `hmi-close` with `reason: 'select'`,
+as Escape and a press outside fire it with `'escape'` and `'backdrop'`, and the palette closes unless one is cancelled, so
+one listener sees every way it closes, as the single `onOpenChange` did. The field is a plain `<input
 role="combobox">` in the palette's root, so `aria-activedescendant` resolves to an option; the highlight is
 `aria-selected`, is clamped inside the listed commands, goes back to the first when the text changes, and is scrolled
 into view (v5's never was). `query` is cleared whenever the palette opens, except for one that is open from the start, so

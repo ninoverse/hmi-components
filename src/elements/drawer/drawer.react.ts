@@ -16,12 +16,13 @@ export type {
 /**
  * React wrapper for `<hmi-drawer>`.
  *
- * It is controlled, as the v5 component was: `onClose` receives the event, so
- * set `open` to `false` from it. `title` is now `heading` (plain text) or a child
- * with `slot="title"`, `description` is `description` or a child with
- * `slot="description"`, and `actions` is an array of `DialogAction`s or children
- * with `slot="actions"`. `className` and `style` reach the host: style the panel
- * with `::part(panel)`.
+ * It closes itself on Escape, the scrim and its close button, after `onClose`:
+ * set `open` to `false` from it, so the prop follows, or call
+ * `event.preventDefault()` to keep it open, where v5 waited for the prop.
+ * `title` is now `heading` (plain text) or a child with `slot="title"`,
+ * `description` is `description` or a child with `slot="description"`, and
+ * `actions` is an array of `DialogAction`s or children with `slot="actions"`.
+ * `className` and `style` reach the host: style the panel with `::part(panel)`.
  *
  * @example
  * <Drawer open={open} side="right" heading="Filters" onClose={() => setOpen(false)}>…</Drawer>

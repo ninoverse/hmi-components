@@ -82,20 +82,25 @@ stem (`AreaChart`), the tag is `hmi-<kebab>`, the class is `Hmi<Pascal>`,
   `shared/state-events.test.ts` checks each of these events, a row each: a new
   one adds its row.
 - A dismissal the element carries out itself, hiding unless cancelled, is
-  `hmi-dismiss` (banner, toast, chip). `hmi-close` is a dialog asking the page
-  to close it.
+  `hmi-dismiss` (banner, toast, chip). `hmi-close` is a dialog closing.
+- **A dialog asks first.** `hmi-modal`, `hmi-drawer` and `hmi-command-palette`
+  own their `open` too, but fire `hmi-close { reason }` while still open, for
+  Escape, the backdrop, the close button, a chosen command or the invoker
+  command `--close`, and close only if no listener called `preventDefault()`,
+  as a native `<dialog>`'s `cancel` does: closing a top-layer dialog and
+  opening it again would lose the focus and flash. `hmi-confirm-dialog` does
+  the same with `hmi-cancel`. A v5 guard such as
+  `onClose={() => dirty ? ask() : setOpen(false)}` calls `preventDefault()`
+  when it asks. `hmi-action` and `hmi-confirm` only report: the page closes the
+  dialog. `shared/state-events.test.ts` checks each dialog's close event in its
+  own block.
 - Form controls own their value and follow the native pair: `hmi-input` and
   `hmi-change`, which are not cancelable, as native `input` and `change` are not.
-- Two kinds of state are controlled: the element never sets the property, and
+- One kind of state is controlled: the element never sets the property, and
   the user's action only asks, through a cancelable event, for the page to set
   it. **The route:** `hmi-navbar` and `hmi-sidebar` highlight `current` and never
   change it, since a link with an `href` leaves the page and a router that
-  cancels `hmi-nav` navigates itself. **A dialog the page opens:** `hmi-modal`,
-  `hmi-drawer`, `hmi-confirm-dialog` and `hmi-command-palette` stay open until the
-  page sets `open` to `false`, as v5's did: Escape, the backdrop and a chosen
-  command fire `hmi-close` (`hmi-cancel` for the confirm dialog) and nothing else,
-  so a v5 guard such as `onClose={() => dirty ? ask() : setOpen(false)}` still
-  works.
+  cancels `hmi-nav` navigates itself.
 - An event fires for what the user did, never for a property set from code, and
   `hmi-change` never fires for the value the element already has.
 
@@ -289,7 +294,7 @@ stem (`AreaChart`), the tag is `hmi-<kebab>`, the class is `Hmi<Pascal>`,
   outside click, on Escape and when another popover opens, and that cannot be
   cancelled, so `<prefix>-open-change` reports a change that has happened. It
   fires for what the user did, never for `open` set from code. A dialog can stop
-  its own closing, so the dialogs are controlled instead (R2).
+  its own closing, so it asks first with a cancelable `hmi-close` (R2).
 - **Without the Popover API** the same panel is a fixed-position element the
   element shows and hides, closing it on an outside press or Escape itself;
   `@supports not selector(:popover-open)` carries its CSS.
