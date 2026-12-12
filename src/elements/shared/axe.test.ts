@@ -1015,6 +1015,26 @@ const cases: ReadonlyArray<{
             description="Delete the 3 selected files?"
         ></hmi-confirm-dialog>`,
     },
+    {
+        name: 'hmi-popover open, with a filter form, its trigger a button',
+        template: html`<hmi-popover open
+            ><hmi-button slot="trigger">Filters</hmi-button
+            ><hmi-input label="Name contains" autofocus></hmi-input
+            ><hmi-checkbox>Only active</hmi-checkbox
+            ><hmi-button size="small">Apply</hmi-button></hmi-popover
+        >`,
+    },
+    {
+        name: 'hmi-popover open, with a menu, its icon trigger saying so',
+        template: html`<hmi-popover open
+            ><button slot="trigger" aria-label="Actions" aria-haspopup="menu">
+                ⋮</button
+            ><hmi-menu label="Actions"
+                ><hmi-menu-item>Rename</hmi-menu-item
+                ><hmi-menu-item danger>Delete</hmi-menu-item></hmi-menu
+            ></hmi-popover
+        >`,
+    },
 ];
 
 afterEach(() => {

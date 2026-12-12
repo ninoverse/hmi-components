@@ -24048,7 +24048,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Popover: a floating panel anchored under a trigger. The panel is a\n`popover=\"auto\"` element in the top layer, so it is never clipped by an\noverflowing ancestor, and the browser closes it on an outside click or Escape\nand when another popover opens.\n\nThe element owns `open`: it follows the browser. A press on the trigger, an\noutside click and Escape change it and fire `hmi-open-change` with the new\nstate; setting `open` yourself opens or closes it and fires nothing. The\ntrigger is the `trigger` slot, and it gets `aria-expanded`, and `aria-haspopup`\nunless it has its own. The panel opens under the trigger, from its left edge\n(`align=\"start\"`) or ending at its right edge (`end`), as wide as the trigger\nat least, and follows it as the page scrolls or resizes.\n\nWhere the browser has no Popover API, the same panel is a fixed-position\nelement that the element shows and hides, and the element closes it on an\noutside press or Escape itself.",
+          "description": "Popover: a floating panel anchored to a trigger. The panel is a\n`popover=\"auto\"` element in the top layer, so it is never clipped by an\noverflowing ancestor, and the browser closes it on an outside click or Escape\nand when another popover opens.\n\nThe element owns `open`: it follows the browser. A press on the trigger, an\noutside click, Escape and focus moving out of the trigger and the panel\nchange it and fire `hmi-open-change` with the new state; setting `open`\nyourself opens or closes it and fires nothing. The trigger is the `trigger`\nslot, and it gets `aria-expanded`: the disclosure pattern, where the panel's\ncontent is read right after the trigger. A trigger that opens a menu or a\ndialog says so with its own `aria-haspopup`.\n\nThe panel opens under the trigger, from its start edge (`align=\"start\"`) or\nending at its end edge (`end`), in the trigger's text direction, as wide as\nthe trigger at least. It stays on the screen: it opens above when there is\nmore room there, slides along the edge it would cross, and scrolls inside\nwhen it is taller than the room it has. It follows the trigger as the page\nscrolls or resizes.\n\nOn open, focus stays on the trigger, or goes to the first element in the\npanel with `autofocus`. When the panel closes with focus inside it, focus goes\nback to the trigger.\n\nWhere the browser has no Popover API, the same panel is a fixed-position\nelement that the element shows and hides, and the element closes it on an\noutside press or Escape itself.",
           "name": "HmiPopover",
           "cssParts": [
             {
@@ -24093,7 +24093,7 @@
                 "text": "PopoverAlign"
               },
               "default": "'start'",
-              "description": "Which edge of the trigger the panel lines up with: its left edge, or its right edge.",
+              "description": "Which edge of the trigger the panel lines up with, in its text direction: its start edge, or its end edge.",
               "attribute": "align",
               "reflects": true
             },
@@ -24139,11 +24139,28 @@
             },
             {
               "kind": "field",
-              "name": "#fallback",
+              "name": "#listeners",
               "privacy": "private",
               "type": {
                 "text": "AbortController | undefined"
               }
+            },
+            {
+              "kind": "field",
+              "name": "#ariaTrigger",
+              "privacy": "private",
+              "type": {
+                "text": "Element | undefined"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#focusWasInside",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false"
             },
             {
               "kind": "method",
@@ -24177,6 +24194,16 @@
             },
             {
               "kind": "method",
+              "name": "#focusInside",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              }
+            },
+            {
+              "kind": "method",
               "name": "#sync",
               "privacy": "private",
               "return": {
@@ -24187,13 +24214,41 @@
             },
             {
               "kind": "method",
-              "name": "#listenForDismissal",
+              "name": "#focusOnOpen",
               "privacy": "private",
               "return": {
                 "type": {
                   "text": "void"
                 }
               }
+            },
+            {
+              "kind": "method",
+              "name": "#restoreFocus",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#listen",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "native",
+                  "type": {
+                    "text": "boolean"
+                  }
+                }
+              ]
             },
             {
               "kind": "method",
@@ -24209,6 +24264,24 @@
                   "name": "open",
                   "type": {
                     "text": "boolean"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#onBeforeToggle",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "ToggleEvent"
                   }
                 }
               ]
@@ -24277,7 +24350,7 @@
               "type": {
                 "text": "CustomEvent<PopoverOpenChangeDetail>"
               },
-              "description": "The user opened or closed the popover: a press on the trigger, an outside click or Escape. Not cancelable, and not fired when `open` is set from code.",
+              "description": "The user opened or closed the popover: a press on the trigger, an outside click, Escape, or focus leaving it. Not cancelable, and not fired when `open` is set from code.",
               "name": "hmi-open-change"
             }
           ],
@@ -24297,7 +24370,7 @@
                 "text": "PopoverAlign"
               },
               "default": "'start'",
-              "description": "Which edge of the trigger the panel lines up with: its left edge, or its right edge.",
+              "description": "Which edge of the trigger the panel lines up with, in its text direction: its start edge, or its end edge.",
               "fieldName": "align"
             },
             {
@@ -29593,7 +29666,7 @@
                 "text": "SelectAlign"
               },
               "default": "'start'",
-              "description": "Which edge of the trigger the list lines up with: its left edge, or its right edge.",
+              "description": "Which edge of the trigger the list lines up with, in its text direction: its start edge, or its end edge.",
               "attribute": "align",
               "reflects": true
             },
@@ -30342,7 +30415,7 @@
                 "text": "SelectAlign"
               },
               "default": "'start'",
-              "description": "Which edge of the trigger the list lines up with: its left edge, or its right edge.",
+              "description": "Which edge of the trigger the list lines up with, in its text direction: its start edge, or its end edge.",
               "fieldName": "align"
             },
             {

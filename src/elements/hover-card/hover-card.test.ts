@@ -1,8 +1,8 @@
 import { html, render } from 'lit';
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
-import { afterEach, describe, expect, it } from 'vitest';
-import { userEvent } from 'vitest/browser';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { page, userEvent } from 'vitest/browser';
 import './hover-card.js';
 import type { HmiHoverCard, HoverCardOpenChangeDetail } from './hover-card.js';
 import { HoverCard } from './hover-card.react.js';
@@ -46,6 +46,12 @@ const BASIC = html`<hmi-hover-card open-delay="0" close-delay="0">
 
 // The real pointer stays where a test left it: park it in a corner, away from
 // where the next test puts its trigger, or it would enter the new trigger by itself.
+// A viewport with room on every side of the trigger: the panel moves to stay
+// on the screen, which the placement tests don't want.
+beforeEach(async () => {
+    await page.viewport(1000, 800);
+});
+
 afterEach(async () => {
     document.body.replaceChildren();
     window.scrollTo(0, 0);

@@ -1,13 +1,14 @@
 import { css } from 'lit';
 
-/* Popover — a floating panel under a trigger, in the top layer. The panel is
+/* Popover — a floating panel against a trigger, in the top layer. The panel is
    positioned by PositionController (shared/positioning.ts) with fixed insets, so
-   it takes no inset of its own here, and its minimum width is the trigger's
-   (--_anchor-width) unless `width` says otherwise (--_min-width). Ported from
-   src/components/styled/popover.styled.css: the surface, the border and the blur
-   are re-based onto the --panel-* tokens so the glass and liquid materials reach
-   it (R4); under the solid material they resolve to the values the React popover
-   used. */
+   it takes no inset of its own here. The controller also writes the height its
+   side has room for (--_max-height), where it grows from (--_origin) and the side
+   it ended on (data-side). Its minimum width is the trigger's (--_anchor-width)
+   unless `width` says otherwise (--_min-width). The surface, the border and the
+   blur come from the --panel-* tokens, so the glass and liquid materials reach
+   it (R4). It scales in from the trigger and out again, `overlay` and `display`
+   keeping it in the top layer while it leaves. */
 export const styles = css`
     :host {
         display: contents;
@@ -27,8 +28,10 @@ export const styles = css`
         margin: 0;
         min-width: var(--_min-width, var(--_anchor-width, 0px));
         max-width: calc(100vw - var(--_base) * 2);
+        max-height: var(--_max-height, none);
         padding: var(--space-4);
-        overflow: visible;
+        overflow: auto;
+        overscroll-behavior: contain;
         background: var(--panel-bg);
         color: var(--on-background);
         border: calc(var(--_base) * 0.125) solid var(--panel-border);
@@ -40,11 +43,29 @@ export const styles = css`
         -webkit-backdrop-filter: var(--panel-filter);
         backdrop-filter: var(--panel-filter);
         text-align: start;
-        transform-origin: top;
+        transform-origin: var(--_origin, top);
+        opacity: 0;
+        transform: scale(0.94);
+        transition:
+            opacity var(--duration-short-2) var(--easing-standard-accelerate),
+            transform var(--duration-short-2)
+                var(--easing-standard-accelerate),
+            overlay var(--duration-short-2) allow-discrete,
+            display var(--duration-short-2) allow-discrete;
     }
 
     .panel:popover-open {
-        animation: popover-in var(--duration-short-4) var(--easing-spring) both;
+        opacity: 1;
+        transform: none;
+        transition-duration: var(--duration-short-4);
+        transition-timing-function: var(--easing-spring);
+    }
+
+    @starting-style {
+        .panel:popover-open {
+            opacity: 0;
+            transform: scale(0.94);
+        }
     }
 
     /* Without the Popover API the panel is a plain fixed element: the element
@@ -53,30 +74,19 @@ export const styles = css`
         .panel {
             display: none;
             z-index: 1000;
+            opacity: 1;
+            transform: none;
         }
 
         :host([open]) .panel {
             display: block;
-            animation: popover-in var(--duration-short-4) var(--easing-spring)
-                both;
-        }
-    }
-
-    @keyframes popover-in {
-        from {
-            opacity: 0;
-            transform: scale(0.94) translateY(calc(var(--_base) * -0.75));
-        }
-        to {
-            opacity: 1;
-            transform: scale(1) translateY(0);
         }
     }
 
     @media (prefers-reduced-motion: reduce) {
-        .panel:popover-open,
-        :host([open]) .panel {
-            animation-duration: 0ms;
+        .panel,
+        .panel:popover-open {
+            transition-duration: 0ms;
         }
     }
 `;

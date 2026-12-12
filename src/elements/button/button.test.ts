@@ -247,7 +247,9 @@ describe('hmi-button', () => {
         document.body.append(host);
         render(
             html`<hmi-popover
-                ><hmi-button slot="trigger">Open</hmi-button>
+                ><hmi-button slot="trigger" aria-haspopup="dialog"
+                    >Open</hmi-button
+                >
                 <p>Panel</p></hmi-popover
             >`,
             host,
@@ -260,7 +262,7 @@ describe('hmi-button', () => {
         await popover.updateComplete;
         await settle(el);
         expect(inner(el).getAttribute('aria-expanded')).toBe('false');
-        expect(inner(el).getAttribute('aria-haspopup')).toBe('true');
+        expect(inner(el).getAttribute('aria-haspopup')).toBe('dialog');
         popover.open = true;
         await popover.updateComplete;
         await settle(el);
