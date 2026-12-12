@@ -52,6 +52,9 @@
     --panel-in-ink-bg-strong: var(--surface-container-low);
     --panel-in-ink-border: var(--outline-variant);
     --panel-in-ink-filter: none;
+    --listbox-in-ink-bg: var(--surface-container-lowest);
+    --drawer-in-ink-bg: var(--surface-container-low);
+    --palette-in-ink-bg: var(--surface-container-lowest);
 }
 
 @media (prefers-color-scheme: dark) {

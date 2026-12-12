@@ -1,4 +1,5 @@
 import { css } from 'lit';
+import { resetPanelColours } from '../shared/panel.styles.js';
 
 /* Hover card — a card against its trigger, in the top layer. The card is placed
    by PositionController (shared/positioning.ts) with fixed insets, so it takes
@@ -9,6 +10,8 @@ import { css } from 'lit';
    interactive, so it keeps the pointer. */
 export const styles = css`
     .panel {
+        /* Its own colours, not those of an ink or accent card around it. */
+        ${resetPanelColours}
         width: var(--_width, auto);
         min-width: 0;
         max-width: min(

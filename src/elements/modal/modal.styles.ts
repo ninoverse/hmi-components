@@ -1,4 +1,5 @@
 import { css } from 'lit';
+import { resetPanelColours } from '../shared/panel.styles.js';
 
 /* Modal — a centred panel over a scrim, in the top layer. The page behind is
    inert (`showModal()`) and the element stops it scrolling. Ported from
@@ -16,6 +17,8 @@ export const styles = css`
     }
 
     .panel {
+        /* Its own colours, not those of an ink or accent card around it. */
+        ${resetPanelColours}
         box-sizing: border-box;
         width: calc(100% - var(--space-11) * 2);
         max-width: calc(var(--_base) * 55);

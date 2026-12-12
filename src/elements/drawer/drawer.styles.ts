@@ -1,4 +1,5 @@
 import { css } from 'lit';
+import { resetPanelColours } from '../shared/panel.styles.js';
 
 /* Drawer — a panel pinned to an edge, in the top layer, over a scrim. The page
    behind is inert (`showModal()`) and the element stops it scrolling. Ported
@@ -21,6 +22,8 @@ export const styles = css`
     }
 
     .panel {
+        /* Its own colours, not those of an ink or accent card around it. */
+        ${resetPanelColours}
         --_edge: calc(var(--_base) * 0.125) solid var(--panel-border);
         --_pad: var(--space-10);
         box-sizing: border-box;

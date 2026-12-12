@@ -518,6 +518,12 @@ do **not** cross the boundary, which changes how themes may be written:
     and `--panel-in-ink-filter`, what a panel inside the card, such as a stat,
     paints from: the panel tokens by default, the solid surface under `glass`
     and `liquid`, since a see-through panel can't lift text off the ink;
+  - `--listbox-in-ink-bg`, `--drawer-in-ink-bg` and `--palette-in-ink-bg`,
+    the same for the combobox list, the drawer and the command palette opened
+    from the card, which paint from hooks of their own: `--listbox-bg`,
+    `--drawer-bg` and `--palette-bg` by default, the solid surfaces under
+    `glass` and `liquid`, so every panel opened from an ink card is solid
+    there;
   - `--panel-ink-outline`, the edges of the controls in the card: the card's
     mix of its text by default, 80% of it under `liquid`, whose sheen and
     page pull the edges toward the card.
@@ -541,7 +547,14 @@ do **not** cross the boundary, which changes how themes may be written:
   `--on-surface`, `--on-surface-variant` and `--primary`. `hmi-card`
   sets them for what it holds: the inverse text roles on `ink`, and
   `--on-primary-container` on `accent`, so text from those elements stays
-  readable on the card's surface. A default card sets them back.
+  readable on the card's surface. A default card sets them back, and so does
+  every element that paints its own surface over them: a box with a
+  background, and each floating panel (popover, hover card, context menu, the
+  combobox list, toast, modal, drawer, confirm dialog, command palette; the
+  select, date picker and colour picker through their popover). They reset
+  every `--on-panel*` token with `resetPanelColours` from
+  `src/elements/shared/panel.styles.ts`, so what they hold reads the surface
+  roles, as on the page, wherever they are declared.
 - **Bars on an ink card.** `hmi-progress`, `hmi-meter` and `hmi-slider` read
   `--on-panel-track` for the empty track, `--on-panel-fill` for progress's and
   slider's fill, and `--on-panel-success`, `--on-panel-warning` and

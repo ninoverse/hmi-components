@@ -2,6 +2,9 @@ import { html, render } from 'lit';
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, describe, expect, it } from 'vitest';
+import '../combobox/combobox.js';
+import '../command-palette/command-palette.js';
+import '../drawer/drawer.js';
 import '../heading/heading.js';
 import '../link/link.js';
 import '../meter/meter.js';
@@ -343,6 +346,36 @@ describe('hmi-card', () => {
         ) as Element;
         expect(getComputedStyle(panel).backgroundColor).toBe('rgb(0, 200, 0)');
         expect(getComputedStyle(panel).borderTopColor).toBe('rgb(0, 0, 200)');
+    });
+
+    /* The combobox list, drawer and command palette paint from hooks of
+       their own, which an ink card maps the same way. */
+    it('gives a list, drawer and palette inside an ink card their --*-in-ink-bg surface', async () => {
+        const el = await fixture(html`
+            <div
+                style="--listbox-in-ink-bg: rgb(0, 200, 0); --drawer-in-ink-bg: rgb(0, 0, 200); --palette-in-ink-bg: rgb(200, 0, 200); --listbox-bg: rgb(200, 0, 0); --drawer-bg: rgb(200, 0, 0); --palette-bg: rgb(200, 0, 0)"
+            >
+                <hmi-card variant="ink">
+                    <hmi-combobox></hmi-combobox>
+                    <hmi-drawer></hmi-drawer>
+                    <hmi-command-palette></hmi-command-palette>
+                </hmi-card>
+            </div>
+        `);
+        const background = async (tag: string) => {
+            const host = el.querySelector(tag) as HTMLElement & {
+                updateComplete: Promise<unknown>;
+            };
+            await host.updateComplete;
+            return getComputedStyle(
+                host.shadowRoot?.querySelector('.panel') as Element,
+            ).backgroundColor;
+        };
+        expect(await background('hmi-combobox')).toBe('rgb(0, 200, 0)');
+        expect(await background('hmi-drawer')).toBe('rgb(0, 0, 200)');
+        expect(await background('hmi-command-palette')).toBe(
+            'rgb(200, 0, 200)',
+        );
     });
 
     it('outlines an active card and edges a flat one', async () => {
