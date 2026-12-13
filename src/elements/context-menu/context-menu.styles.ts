@@ -1,4 +1,5 @@
 import { css } from 'lit';
+import { resetPanelColours } from '../shared/panel.styles.js';
 
 /* Context menu — a card at the pointer, in the top layer. The card is placed by
    the element with fixed left and top (it clamps them to the screen), so it takes
@@ -18,6 +19,8 @@ export const styles = css`
     }
 
     .panel {
+        /* Its own colours, not those of an ink or accent card around it. */
+        ${resetPanelColours}
         position: fixed;
         inset: auto;
         box-sizing: border-box;

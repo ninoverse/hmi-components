@@ -1,4 +1,5 @@
 import { css } from 'lit';
+import { resetPanelColours } from '../shared/panel.styles.js';
 
 /* CommandPalette — a search field over a scrolling list of commands, in a modal
    dialog near the top of the screen. The page behind is inert (`showModal()`) and
@@ -15,6 +16,8 @@ export const styles = css`
     }
 
     .panel {
+        /* Its own colours, not those of an ink or accent card around it. */
+        ${resetPanelColours}
         box-sizing: border-box;
         width: min(calc(var(--_base) * 72), 92vw);
         max-width: none;

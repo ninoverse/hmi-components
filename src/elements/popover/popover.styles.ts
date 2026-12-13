@@ -1,4 +1,5 @@
 import { css } from 'lit';
+import { resetPanelColours } from '../shared/panel.styles.js';
 
 /* Popover — a floating panel against a trigger, in the top layer. The panel is
    positioned by PositionController (shared/positioning.ts) with fixed insets, so
@@ -23,6 +24,8 @@ export const styles = css`
     }
 
     .panel {
+        /* Its own colours, not those of an ink or accent card around it. */
+        ${resetPanelColours}
         position: fixed;
         box-sizing: border-box;
         margin: 0;

@@ -88,6 +88,9 @@
     --panel-in-ink-bg-strong: var(--surface-container-low);
     --panel-in-ink-border: var(--outline-variant);
     --panel-in-ink-filter: none;
+    --listbox-in-ink-bg: var(--surface-container-lowest);
+    --drawer-in-ink-bg: var(--surface-container-low);
+    --palette-in-ink-bg: var(--surface-container-lowest);
     /* Under the sheen and over the page, the plain inverse primary falls
        under 4.5:1 on the ink, in light and dark: the ink card's links mix it
        toward the card's text. */

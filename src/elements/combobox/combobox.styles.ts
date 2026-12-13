@@ -1,4 +1,5 @@
 import { css } from 'lit';
+import { resetPanelColours } from '../shared/panel.styles.js';
 
 /* Combobox — the bordered field matches Input's shape and chrome, so a row of
    mixed fields lines up; the list is a manual popover in the top layer, placed
@@ -113,6 +114,8 @@ export const styles = css`
     }
 
     .panel {
+        /* Its own colours, not those of an ink or accent card around it. */
+        ${resetPanelColours}
         position: fixed;
         inset: auto;
         margin: 0;

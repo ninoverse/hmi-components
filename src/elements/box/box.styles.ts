@@ -1,4 +1,5 @@
 import { css } from 'lit';
+import { resetPanelColours } from '../shared/panel.styles.js';
 
 /* Box — the foundational layout container. By default an unstyled block (the
    host, with the shared border-box sizing); background, padding, radius and
@@ -17,15 +18,7 @@ export const styles = css`
     :host([background='surface-container']),
     :host([background='surface-container-low']),
     :host([background='surface-container-high']) {
-        --on-panel: initial;
-        --on-panel-variant: initial;
-        --on-panel-link: initial;
-        --on-panel-track: initial;
-        --on-panel-fill: initial;
-        --on-panel-on-fill: initial;
-        --on-panel-success: initial;
-        --on-panel-warning: initial;
-        --on-panel-error: initial;
+        ${resetPanelColours}
     }
 
     :host([background='surface']) {

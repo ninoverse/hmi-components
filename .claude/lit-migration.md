@@ -198,7 +198,12 @@ stem (`AreaChart`), the tag is `hmi-<kebab>`, the class is `Hmi<Pascal>`,
   skeleton reads the track for its surface. The ink and accent cards set
   `--on-panel-outline`, which a control reads before `--outline` for the edge
   that sets it apart from the card: a switch's off track, a checkbox's or
-  radio's box, a field's edge, value-scale-selector's empty icons. Panels
+  radio's box, a field's edge, value-scale-selector's empty icons. An element
+  that paints its own surface over a card's (a box with a background, each
+  floating panel) puts `resetPanelColours` from
+  `src/elements/shared/panel.styles.ts` in the rule of that surface, so what
+  it holds reads the surface roles; a new floating panel does too, with a row
+  in `src/elements/shared/panel-colours.test.ts`. Panels
   embed the shared
   liquid filter template (`renderLiquidFilter()` from
   `src/elements/shared/panel.ts`) so the liquid material's

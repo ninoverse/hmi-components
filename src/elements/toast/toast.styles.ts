@@ -1,4 +1,5 @@
 import { css } from 'lit';
+import { resetPanelColours } from '../shared/panel.styles.js';
 
 /* Toast — a slide-in stack pinned to the bottom right of the screen, in the top
    layer (`popover="manual"`). The stack ignores the pointer so it does not cover
@@ -44,6 +45,8 @@ export const styles = css`
     }
 
     .toast {
+        /* Its own colours, not those of an ink or accent card around it. */
+        ${resetPanelColours}
         position: relative;
         display: flex;
         align-items: flex-start;
