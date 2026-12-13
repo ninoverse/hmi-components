@@ -2,6 +2,8 @@ import { html, render } from 'lit';
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import '../heading/heading.js';
+import '../text/text.js';
 import './kbd.js';
 import type { HmiKbd } from './kbd.js';
 import { Kbd } from './kbd.react.js';
@@ -146,6 +148,54 @@ describe('hmi-kbd', () => {
         expect(await sizes('16px')).toEqual(['12px', '10px']);
         expect(await sizes('12px')).toEqual(['12px', '10px']);
         expect(await sizes('40px')).toEqual(['30px', '25px']);
+    });
+
+    it('centres its cap on the capitals around it', async () => {
+        /* How far the cap's middle sits below the middle of the capitals of
+           the text it is in: the text's baseline from an empty inline-block
+           beside the cap, its cap height from a canvas in the text's font. */
+        const offset = (el: HmiKbd) => {
+            const mark = document.createElement('span');
+            mark.style.cssText =
+                'display: inline-block; width: 0; height: 0; vertical-align: baseline';
+            el.before(mark);
+            const baseline = mark.getBoundingClientRect().top;
+            const { fontWeight, fontSize, fontFamily } = getComputedStyle(mark);
+            mark.remove();
+            const canvas = document.createElement('canvas').getContext('2d');
+            if (!canvas) throw new Error('no 2d canvas');
+            canvas.font = `${fontWeight} ${fontSize} ${fontFamily}`;
+            const cap = canvas.measureText('H').actualBoundingBoxAscent;
+            const box = base(el).getBoundingClientRect();
+            return (box.top + box.bottom) / 2 - (baseline - cap / 2);
+        };
+        const tokens =
+            '--_base: 8px; --space-1: 2px; --space-2: 4px; --space-3: 6px; --font-display: monospace';
+        const contexts: [tag: string, style: string][] = [
+            ['p', '16px/1.5 serif'],
+            ['p', '11px/1.2 sans-serif'],
+            ['h1', 'bold 40px/1.1 sans-serif'],
+            ['hmi-text', '--font-default: serif'],
+            ['hmi-heading', '--font-display: serif; --hmi-base: 10px'],
+        ];
+        for (const [tag, font] of contexts) {
+            const host = document.createElement('div');
+            host.style.cssText = tokens;
+            document.body.append(host);
+            const style = tag.startsWith('hmi-') ? font : `font: ${font}`;
+            host.innerHTML = `<${tag} style="${style}">Press
+                <hmi-kbd>Ctrl</hmi-kbd> + <hmi-kbd size="small">K</hmi-kbd>
+                and <hmi-kbd>⌘</hmi-kbd> Hold</${tag}>`;
+            await (host.firstElementChild as HmiKbd).updateComplete;
+            for (const el of host.querySelectorAll('hmi-kbd')) {
+                await el.updateComplete;
+                expect(
+                    Math.abs(offset(el)),
+                    `${el.textContent} in ${tag}, ${font}`,
+                ).toBeLessThanOrEqual(1);
+            }
+            document.body.replaceChildren();
+        }
     });
 
     it('warns about an unknown size and draws it as medium', async () => {

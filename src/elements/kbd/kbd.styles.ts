@@ -6,8 +6,13 @@ import { css } from 'lit';
    src/components/styled/kbd.styled.css, with the edge in --outline, the font
    from --kbd-font, and a label that follows the text around it. */
 export const styles = css`
+    /* The cap is centred on the capitals of the text around it, whatever its
+       font, size and line height: the base's first flex item, an empty
+       ::before at its middle, gives the host its baseline, which sits half a
+       cap height up, in the host's font, the text's. */
     :host {
         display: inline-flex;
+        vertical-align: 0.5cap;
     }
 
     .base {
@@ -16,7 +21,7 @@ export const styles = css`
         align-items: center;
         justify-content: center;
         min-width: calc(var(--_base) * 2.5);
-        padding: var(--space-1) var(--space-3);
+        padding: var(--space-2) var(--space-3);
         /* hmi-key-symbols, from base.css, draws only the arrows and key
            symbols, which none of the theme fonts has. */
         font-family: hmi-key-symbols, var(--kbd-font, var(--font-display));
@@ -32,17 +37,26 @@ export const styles = css`
         white-space: nowrap;
     }
 
+    .base::before {
+        content: '';
+        align-self: center;
+    }
+
     .base[hidden] {
         display: none;
     }
 
-    .keys {
-        display: contents;
+    /* The label is trimmed to its capitals, so the padding is even around
+       them; without text-box it keeps the font's em box. */
+    .keys,
+    .text {
+        display: block;
+        text-box: trim-both cap alphabetic;
     }
 
     :host([size='small']) .base {
         min-width: calc(var(--_base) * 2);
-        padding: calc(var(--_base) * 0.125) var(--space-2);
+        padding: var(--space-1) var(--space-2);
         font-size: max(calc(var(--_base) * 1.25), 0.625em);
     }
 `;
