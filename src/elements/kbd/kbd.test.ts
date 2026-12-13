@@ -146,8 +146,66 @@ describe('hmi-kbd', () => {
             return out;
         };
         expect(await sizes('16px')).toEqual(['12px', '10px']);
-        expect(await sizes('12px')).toEqual(['12px', '10px']);
+        expect(await sizes('14px')).toEqual(['12px', '10px']);
         expect(await sizes('40px')).toEqual(['30px', '25px']);
+    });
+
+    /* Below body text (14px at an 8px base), the label and the padding shrink
+       with the text, so a key never makes a line taller than its line height. */
+    it('shrinks with text smaller than body text', async () => {
+        const sizes = async (font: string) => {
+            const medium = await fixture(
+                html`<div style="font-size: ${font}">
+                    <hmi-kbd>K</hmi-kbd><hmi-kbd size="small">K</hmi-kbd>
+                </div>`,
+            );
+            const small = medium.nextElementSibling as HmiKbd;
+            await small.updateComplete;
+            const out = [medium, small].map((k) =>
+                Number.parseFloat(getComputedStyle(base(k)).fontSize).toFixed(
+                    2,
+                ),
+            );
+            document.body.replaceChildren();
+            return out;
+        };
+        expect(await sizes('12px')).toEqual(['10.29', '8.57']);
+        expect(await sizes('11px')).toEqual(['9.43', '7.86']);
+    });
+
+    it('keeps the line it sits in at its line height', async () => {
+        const tokens =
+            '--_base: 8px; --space-1: 2px; --space-2: 4px; --space-3: 6px; --outline: black; --font-display: sans-serif';
+        const contexts = [
+            '11px/1.5 sans-serif',
+            '12px/1.5 sans-serif',
+            '14px/1.5 sans-serif',
+            '16px/1.5 sans-serif',
+            'bold 36px/1.2 sans-serif',
+        ];
+        for (const font of contexts) {
+            for (const size of ['medium', 'small']) {
+                const host = document.createElement('div');
+                host.style.cssText = `${tokens}; font: ${font}`;
+                document.body.append(host);
+                render(
+                    html`Press <hmi-kbd size=${size}>Ctrl</hmi-kbd> +
+                        <hmi-kbd size=${size}>⌘</hmi-kbd> now`,
+                    host,
+                );
+                for (const el of host.querySelectorAll('hmi-kbd')) {
+                    await (el as HmiKbd).updateComplete;
+                }
+                const lineHeight = Number.parseFloat(
+                    getComputedStyle(host).lineHeight,
+                );
+                expect(
+                    host.getBoundingClientRect().height,
+                    `${size} keys in ${font}`,
+                ).toBeCloseTo(lineHeight, 1);
+                document.body.replaceChildren();
+            }
+        }
     });
 
     it('centres its cap on the capitals around it', async () => {

@@ -108,6 +108,40 @@ describe('native lists', () => {
         expect(getComputedStyle(li).color).toBe('rgb(1, 2, 3)');
     });
 
+    /* The page's own text, a list's included, is set at the size of
+       hmi-text's body copy, so a list sits level with the paragraphs. */
+    it("take the size of hmi-text's body copy from the page", async () => {
+        const host = mount(html`<hmi-text>x</hmi-text>${list}`);
+        const text = host.querySelector('hmi-text') as HTMLElement & {
+            updateComplete: Promise<unknown>;
+        };
+        await text.updateComplete;
+        expect(getComputedStyle(document.body).fontSize).toBe('14px');
+        for (const li of host.querySelectorAll('li')) {
+            expect(getComputedStyle(li).fontSize).toBe(
+                getComputedStyle(text).fontSize,
+            );
+            expect(getComputedStyle(li).lineHeight).toBe(
+                getComputedStyle(text).lineHeight,
+            );
+        }
+    });
+
+    /* As hmi-text, a list has no margins of its own: the layout spaces it. */
+    it('have no block margins, unless the page sets them', () => {
+        const host = mount(
+            html`${list}<ul style="margin-block: 3px"><li>x</li></ul>`,
+        );
+        const [outer, nested, own] = [...host.querySelectorAll('ul, ol')];
+        for (const el of [outer, nested]) {
+            expect(getComputedStyle(el as Element).marginBlockStart).toBe(
+                '0px',
+            );
+            expect(getComputedStyle(el as Element).marginBlockEnd).toBe('0px');
+        }
+        expect(getComputedStyle(own as Element).marginBlockStart).toBe('3px');
+    });
+
     it('number their items in tabular figures', () => {
         const li = mount(list).querySelector('ol li') as HTMLElement;
         expect(marker(li).fontVariantNumeric).toBe('tabular-nums');

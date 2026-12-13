@@ -156,7 +156,64 @@ describe('hmi-code', () => {
                 el.getBoundingClientRect().right + 0.5,
             );
         }
-        expect(getComputedStyle(base).boxDecorationBreak).toBe('clone');
+    });
+
+    /* The chip's padding and border close it only where it starts and ends:
+       Chromium doesn't count the end padding of a cloned piece when it breaks
+       the line, so a cloned chip ran past its column. */
+    it('keeps a chip that wraps inside its column, padding and border too', async () => {
+        const host = document.createElement('div');
+        host.style.cssText =
+            '--_base: 10px; --outline-variant: gray; font: 18px/1.5 sans-serif; overflow-wrap: break-word';
+        document.body.append(host);
+        for (let width = 100; width <= 400; width += 1) {
+            render(
+                html`<p style="width: ${width}px; margin: 0">
+                    then set <hmi-code>Ti := T#24s</hmi-code> and press
+                </p>`,
+                host,
+            );
+            const p = host.querySelector('p') as HTMLElement;
+            const code = host.querySelector('hmi-code') as HmiCode;
+            await code.updateComplete;
+            const base = code.shadowRoot?.querySelector(
+                '[part~="base"]',
+            ) as HTMLElement;
+            for (const line of base.getClientRects()) {
+                expect(line.right, `at ${width}px`).toBeLessThanOrEqual(
+                    p.getBoundingClientRect().right + 0.5,
+                );
+            }
+        }
+    });
+
+    /* The chip's line box is its own font's, the mono font, set solid, so
+       inline code never makes a line of text or a heading taller. */
+    it('keeps the line it sits in at its line height', async () => {
+        const contexts = [
+            '14px/1.5 sans-serif',
+            '16px/1.5 serif',
+            'bold 20px/1.2 sans-serif',
+            'bold 36px/1.2 serif',
+        ];
+        for (const font of contexts) {
+            const host = document.createElement('div');
+            host.style.cssText = `--_base: 8px; font: ${font}; white-space: nowrap`;
+            document.body.append(host);
+            render(
+                html`Set <hmi-code>LIC_201.Ti</hmi-code> to
+                    <hmi-code>T#24s</hmi-code> now`,
+                host,
+            );
+            for (const el of host.querySelectorAll('hmi-code')) {
+                await (el as HmiCode).updateComplete;
+            }
+            expect(host.getBoundingClientRect().height, font).toBeCloseTo(
+                Number.parseFloat(getComputedStyle(host).lineHeight),
+                1,
+            );
+            document.body.replaceChildren();
+        }
     });
 
     it('sizes block text from the text around it, as inline', async () => {

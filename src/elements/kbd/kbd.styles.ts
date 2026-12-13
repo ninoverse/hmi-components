@@ -21,11 +21,14 @@ export const styles = css`
         align-items: center;
         justify-content: center;
         min-width: calc(var(--_base) * 2.5);
-        padding: var(--space-2) var(--space-3);
+        /* Below body text, the label and the block padding shrink with the
+           text, 6/7 and 2/7 of its size, so a key never makes a line taller;
+           from body text (--_base * 1.75) up they are the tokens'. */
+        padding: min(var(--space-2), calc(2em / 7)) var(--space-3);
         /* hmi-key-symbols, from base.css, draws only the arrows and key
            symbols, which none of the theme fonts has. */
         font-family: hmi-key-symbols, var(--kbd-font, var(--font-display));
-        font-size: max(calc(var(--_base) * 1.5), 0.75em);
+        font-size: max(min(calc(var(--_base) * 1.5), calc(6em / 7)), 0.75em);
         font-weight: 600;
         line-height: 1;
         color: var(--on-surface);
@@ -56,7 +59,7 @@ export const styles = css`
 
     :host([size='small']) .base {
         min-width: calc(var(--_base) * 2);
-        padding: var(--space-1) var(--space-2);
-        font-size: max(calc(var(--_base) * 1.25), 0.625em);
+        padding: min(var(--space-1), calc(1em / 7)) var(--space-2);
+        font-size: max(min(calc(var(--_base) * 1.25), calc(5em / 7)), 0.625em);
     }
 `;

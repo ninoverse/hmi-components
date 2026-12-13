@@ -3,6 +3,7 @@ import type * as React from 'react';
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, describe, expect, it } from 'vitest';
+import pixelStructure from '../../../public/css/themes/structure/pixel.css?inline';
 import './heading.js';
 import type { HeadingLevel, HmiHeading } from './heading.js';
 import { Heading } from './heading.react.js';
@@ -179,6 +180,38 @@ describe('hmi-heading', () => {
             html`<hmi-heading style="--hmi-base: 10px">Title</hmi-heading>`,
         );
         expect(fontSize(el)).toBe('37.5px');
+    });
+
+    it('sets its lines at --line-height-display, else 1.2', async () => {
+        const plain = await fixture(
+            html`<hmi-heading style="font-size: 20px">Title</hmi-heading>`,
+        );
+        expect(getComputedStyle(plain).lineHeight).toBe('24px');
+        document.body.replaceChildren();
+        const hooked = await fixture(
+            html`<div style="--line-height-display: 1.4">
+                <hmi-heading style="font-size: 20px">Title</hmi-heading>
+            </div>`,
+        );
+        expect(getComputedStyle(hooked).lineHeight).toBe('28px');
+    });
+
+    /* Press Start 2P's capitals fill 0.875em, so at 1.2 a line leaves no
+       room under them for a code chip or a link's underline. */
+    it('opens its lines to 1.4 in the pixel structure', async () => {
+        const sheet = document.createElement('style');
+        sheet.textContent = pixelStructure;
+        document.head.append(sheet);
+        document.documentElement.dataset.structure = 'pixel';
+        try {
+            const el = await fixture(
+                html`<hmi-heading style="font-size: 20px">Title</hmi-heading>`,
+            );
+            expect(getComputedStyle(el).lineHeight).toBe('28px');
+        } finally {
+            sheet.remove();
+            document.documentElement.removeAttribute('data-structure');
+        }
     });
 
     it('maps the tones to the text roles', async () => {

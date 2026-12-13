@@ -30,6 +30,7 @@ export type HeadingTone = 'default' | 'muted' | 'primary' | 'inherit';
  * @tag hmi-heading
  * @slot - The heading text.
  * @csspart base - The inner `<h1>`–`<h6>` element.
+ * @cssprop --line-height-display - The line height. Falls back to 1.2; the pixel structure sets 1.4.
  * @cssprop --on-panel - The text colour inside a panel that sets it, such as an ink card; else `--on-surface`.
  * @cssprop --on-panel-variant - The muted tone inside a panel that sets it; else `--on-surface-variant`.
  * @cssprop --on-panel-link - The primary tone inside a panel that sets it; else `--primary`.

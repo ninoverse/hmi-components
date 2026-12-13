@@ -599,7 +599,11 @@ do **not** cross the boundary, which changes how themes may be written:
   `glass` and `liquid`. `--kbd-font` is the key cap's font: it has no default,
   so the cap falls back to `--font-display`, and `structure/journal.css` and
   `structure/pixel.css` set it to `--font-default`, since Caveat and Press
-  Start 2P are hard to read at a key's size. `--skeleton-bg` and `--skeleton-highlight`
+  Start 2P are hard to read at a key's size. `--line-height-display` is
+  `hmi-heading`'s line height: it has no default, so a heading falls back to
+  1.2, and `structure/pixel.css` sets 1.4, since Press Start 2P's capitals
+  fill 0.875em and leave no room under them for a code chip or a link's
+  underline. `--skeleton-bg` and `--skeleton-highlight`
   are the skeleton's surface and sweeping highlight. They have no default: the
   element falls back to `--surface-container-high` and
   `--surface-container-highest`, as v5 painted, which is 1.0:1 against a
@@ -638,10 +642,12 @@ do **not** cross the boundary, which changes how themes may be written:
   by `pnpm cem`. The React demo and Storybook load it too.
 - **Native lists.** Every `<ul>` and `<ol>` outside a shadow root, such as a
   bulleted or numbered list in running text, takes the structure's indent,
-  `--space-12`, and markers in `--on-panel-link`, else `--primary`: the
-  primary colour on the page, and the card's own link colour in an ink card.
-  Numbers take tabular figures. Font, size and colour inherit from the text
-  around the list. Every rule sits in `:where()`, at the lowest specificity,
+  `--space-12`, no block margins, and markers in `--on-panel-link`, else
+  `--primary`: the primary colour on the page, and the card's own link colour
+  in an ink card. Numbers take tabular figures. Font, size and colour inherit
+  from the text around the list; `base.css` sets `body` at `hmi-text`'s body
+  copy, `--hmi-base * 1.75`, so a list on the page matches the paragraphs
+  beside it, and the layout spaces it as it spaces `hmi-text`. Every rule sits in `:where()`, at the lowest specificity,
   so any rule of the page wins: a nav list's `padding: 0` and
   `list-style: none` still hold, and `li::marker { color: … }` recolours the
   markers.

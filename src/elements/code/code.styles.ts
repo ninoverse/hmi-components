@@ -3,8 +3,10 @@ import { css } from 'lit';
 /* Code — monospace code rendering in two modes. Inline is a tinted <code>
    chip that sits within running text; block wraps a <pre><code> for
    multi-line snippets with horizontal scroll. Code reads left to right,
-   isolated from the text around it, unless the host carries its own `dir`;
-   inline code wraps, each line keeping its padding and border. The mono face comes from
+   isolated from the text around it, unless the host carries its own `dir`.
+   Inline code is set solid, so its taller mono line never makes a line of
+   text taller, and wraps open at the break, since Chromium doesn't count a
+   cloned end padding when it breaks a line. The mono face comes from
    --font-mono (constants.css), which carries the same stack the legacy
    code and menu-shortcut CSS hardcode. Ported from
    src/components/styled/code.styled.css. */
@@ -34,9 +36,8 @@ export const styles = css`
         background: var(--surface-container-high);
         border: 1px solid var(--outline-variant);
         border-radius: var(--corner-extra-small);
+        line-height: 1;
         overflow-wrap: anywhere;
-        -webkit-box-decoration-break: clone;
-        box-decoration-break: clone;
     }
 
     :host([block]) .base {
