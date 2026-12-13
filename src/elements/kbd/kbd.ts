@@ -22,7 +22,8 @@ const SIZES: readonly string[] = ['small', 'medium'];
  *
  * The label is 12px (10px small) at the default `--hmi-base`, and grows with
  * the text around it past that, three quarters of its size (five eighths
- * small), so a key in a heading keeps up with it.
+ * small), so a key in a heading keeps up with it. The cap is centred on the
+ * capitals of the text around it, whatever that text's font and line height.
  *
  * @tag hmi-kbd
  * @slot - Key label (e.g. `⌘`, `Ctrl`).
