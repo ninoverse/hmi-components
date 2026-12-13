@@ -65,6 +65,7 @@ export default defineConfig({
                 control: resolve(dirname, 'demo/control/index.html'),
                 settings: resolve(dirname, 'demo/settings/index.html'),
                 inbox: resolve(dirname, 'demo/inbox/index.html'),
+                typography: resolve(dirname, 'demo/typography/index.html'),
             },
         },
     },
