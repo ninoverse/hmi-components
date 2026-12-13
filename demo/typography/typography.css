@@ -1,0 +1,71 @@
+/* The typography page's layout. Only the gaps between blocks are the page's:
+   everything inside a line is the elements' own. */
+
+.type-section {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--hmi-base) * 2);
+    scroll-margin-top: calc(var(--hmi-base) * 10);
+}
+
+.type-section > hmi-heading:first-child {
+    padding-top: calc(var(--hmi-base) * 2);
+    border-top: 1px solid var(--outline-variant);
+}
+
+.type-stack,
+.type-card-body,
+.type-article,
+.type-column {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--hmi-base) * 1.5);
+}
+
+.type-alone {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(var(--hmi-base) * 2);
+}
+
+/* A key combination: keys on one line, in the text's own font, since a
+   native <kbd> defaults to monospace. */
+.type-keys {
+    font: inherit;
+    white-space: nowrap;
+}
+
+.type-contents ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--hmi-base) calc(var(--hmi-base) * 3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.type-columns {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    gap: calc(var(--hmi-base) * 3);
+}
+
+.type-column {
+    flex: 0 1 calc(var(--hmi-base) * var(--type-column));
+    min-width: 0;
+}
+
+.type-cards {
+    display: grid;
+    grid-template-columns: repeat(
+            auto-fill,
+            minmax(min(100%, calc(var(--hmi-base) * 50)), 1fr)
+        );
+    gap: calc(var(--hmi-base) * 3);
+}
+
+.type-article {
+    max-width: calc(var(--hmi-base) * 90);
+}
