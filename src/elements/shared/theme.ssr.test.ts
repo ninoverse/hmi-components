@@ -38,6 +38,7 @@ it('still keeps the list of colour themes', () => {
         'default',
         'ocean',
         'forest',
+        'black',
         'midnight',
     ]);
 });

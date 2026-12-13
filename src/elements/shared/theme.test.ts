@@ -57,7 +57,7 @@ const saved = () => ({
 
 describe('the lists', () => {
     it('re-exports the built-in axes', () => {
-        expect(colorThemes).toEqual(['default', 'ocean', 'forest']);
+        expect(colorThemes).toEqual(['default', 'ocean', 'forest', 'black']);
         expect(structures).toContain('journal');
         expect(materials).toEqual(['solid', 'glass', 'liquid']);
     });
@@ -200,7 +200,7 @@ describe('registerColorTheme', () => {
     it('lists the built-in themes, then the registered ones, each once', () => {
         registerColorTheme('dusk', 'dusk', '', 'ocean', 'dawn');
         const list = getColorThemes();
-        expect(list.slice(0, 3)).toEqual([...colorThemes]);
+        expect(list.slice(0, colorThemes.length)).toEqual([...colorThemes]);
         expect(list.filter((name) => name === 'dusk')).toHaveLength(1);
         expect(list).toContain('dawn');
         expect(list).not.toContain('');

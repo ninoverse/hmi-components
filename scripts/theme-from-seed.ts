@@ -150,7 +150,17 @@ export function tertiaryHue(seed: number): number {
     return best;
 }
 
-/* Every palette a theme draws from, derived from the seed. */
+/* A seed below this chroma, black, white or a grey, has no hue to carry: at
+   the accent tones it would give primary, secondary and tertiary one grey.
+   It builds a monochrome theme instead, as MONOCHROME sets it out. */
+export const MONOCHROME_CHROMA = 0.02;
+
+export const isMonochrome = (seed: string) =>
+    toPalette(seed).chroma < MONOCHROME_CHROMA;
+
+/* Every palette a theme draws from, derived from the seed. A monochrome
+   seed's tertiary takes a chroma of its own, at the hue tertiaryHue() gives
+   it, slate blue, so info and a chart's series keep a colour. */
 export function palettes(seed: string) {
     const { hue, chroma } = toPalette(seed);
     return {
@@ -158,7 +168,10 @@ export function palettes(seed: string) {
         secondary: { hue, chroma: Math.min(chroma * 0.33, 0.04) },
         tertiary: {
             hue: tertiaryHue(hue),
-            chroma: Math.min(chroma * 0.6, 0.12),
+            chroma:
+                chroma < MONOCHROME_CHROMA
+                    ? 0.12
+                    : Math.min(chroma * 0.6, 0.12),
         },
         neutral: { hue, chroma: Math.min(chroma * 0.1, 0.012) },
         neutralVariant: { hue, chroma: Math.min(chroma * 0.2, 0.025) },
@@ -222,20 +235,37 @@ const ROLES: ReadonlyArray<readonly [string, keyof Roles, Tones]> = [
     ),
 ];
 
+/* The tones a monochrome seed takes where they differ from ROLES: primary,
+   with the link and heading colour, near black in light and white in dark,
+   on a white page in light and a black one in dark. The rest keep their
+   tones, so secondary is a mid grey and the containers step from the page as
+   in any theme. */
+const MONOCHROME: Readonly<Record<string, Tones>> = {
+    'ref-primary-40': t(3, 100),
+    primary: t(3, 100),
+    background: t(100, 0),
+    surface: t(100, 0),
+    'surface-container-lowest': t(100, 0),
+};
+
 const rgba = (hex: string, alpha: number) => {
     const [r, g, b] = parseHex(hex).map((c) => Math.round(c * 255));
     return `rgba(${r}, ${g}, ${b}, ${alpha})`;
 };
 
-/* The light and dark values of every colour token, from one seed. */
+/* The light and dark values of every colour token, from one seed. The light
+   shadow is a dark tone of the neutral, so it carries the theme's tint; the
+   dark one is black, which reads on a dark page. */
 export function generateTheme(seed: string): Theme {
     const p = palettes(seed);
+    const monochrome = isMonochrome(seed);
     const scheme = (mode: 'light' | 'dark'): Scheme => {
         const out: Scheme = {};
         for (const [name, palette, tones] of ROLES) {
-            out[`--${name}`] = tone(p[palette], tones[mode]);
+            const set = (monochrome && MONOCHROME[name]) || tones;
+            out[`--${name}`] = tone(p[palette], set[mode]);
         }
-        out['--shadow'] = '#000000';
+        out['--shadow'] = mode === 'light' ? tone(p.neutral, 15) : '#000000';
         out['--scrim'] =
             mode === 'light'
                 ? rgba(tone(p.neutral, 10), 0.32)

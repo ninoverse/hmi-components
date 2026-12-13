@@ -5,6 +5,7 @@ import { html, nothing, render } from 'lit';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { cdp, page } from 'vitest/browser';
 import baseCss from '../../../public/css/base.css?inline';
+import blackColour from '../../../public/css/themes/color/black.css?inline';
 import defaultColour from '../../../public/css/themes/color/default.css?inline';
 import forestColour from '../../../public/css/themes/color/forest.css?inline';
 import oceanColour from '../../../public/css/themes/color/ocean.css?inline';
@@ -39,7 +40,7 @@ import '../text/text.js';
 import '../textarea/textarea.js';
 import { renderLiquidFilter } from './panel.js';
 
-/* Text contrast in every look: 3 colours x 5 structures x 3 materials, light
+/* Text contrast in every look: 4 colours x 5 structures x 3 materials, light
    and dark. The colours are generated from their seeds, as any theme
    `pnpm generate:theme` writes is, so this holds generated themes to every
    look. contrast.ssr.test.ts reads hex values from the colour files, so it
@@ -61,7 +62,7 @@ import { renderLiquidFilter } from './panel.js';
    viewport, in a second screenshot with the fixture hidden. Large text (24px, or 18.66px at 700) needs 3:1,
    the rest 4.5:1: WCAG AA. */
 
-const colours = ['default', 'ocean', 'forest'] as const;
+const colours = ['default', 'ocean', 'forest', 'black'] as const;
 const structures = ['default', 'rounded', 'sharp', 'pixel', 'journal'] as const;
 const materials = ['solid', 'glass', 'liquid'] as const;
 const schemes = ['light', 'dark'] as const;
@@ -427,6 +428,7 @@ beforeAll(async () => {
         defaultColour,
         oceanColour,
         forestColour,
+        blackColour,
         defaultStructure,
         roundedStructure,
         sharpStructure,

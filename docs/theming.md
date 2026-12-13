@@ -12,16 +12,16 @@ an ancestor element (usually `<html>`):
 
 | Axis | Attribute | What it controls | Values |
 |------|-----------|------------------|--------|
-| **Color** | `html[data-theme]` | Palette / color roles. Light & dark resolve automatically via `prefers-color-scheme`. | `default`, `ocean`, `forest` |
+| **Color** | `html[data-theme]` | Palette / color roles. Light & dark resolve automatically via `prefers-color-scheme`. | `default`, `ocean`, `forest`, `black` |
 | **Structure** | `html[data-structure]` | Shape (corner radii), density (spacing), motion (easing/duration) and typography. | `default`, `rounded`, `sharp`, `pixel`, `journal` |
 | **Material** | `html[data-material]` | Surface treatment of panels: flat, frosted glass, or liquid refraction. | `solid`, `glass`, `liquid` |
 
-The axes combine freely (3 × 5 × 3 = 45 looks). The canonical value lists are exported
+The axes combine freely (4 × 5 × 3 = 60 looks). The canonical value lists are exported
 from the package so you don't have to hardcode them:
 
 ```ts
 import { colorThemes, materials, structures } from '@ninoverse/hmi-components';
-// colorThemes → ['default', 'ocean', 'forest']
+// colorThemes → ['default', 'ocean', 'forest', 'black']
 // structures  → ['default', 'rounded', 'sharp', 'pixel', 'journal']
 // materials   → ['solid', 'glass', 'liquid']
 ```
@@ -351,7 +351,7 @@ fn ThemePicker() -> Element {
             onchange: move |e| {
                 document::eval(&format!("HmiElements.theme.setTheme({{ theme: '{}' }})", e.value()));
             },
-            for t in ["default", "ocean", "forest"] { option { "{t}" } }
+            for t in ["default", "ocean", "forest", "black"] { option { "{t}" } }
         }
     }
 }
@@ -769,9 +769,9 @@ pnpm generate:theme '#3a6ea5' --name brand --out brand.css
 It writes `[data-theme='brand']`, light and dark, with every token a built-in colour
 theme defines, and nothing else. Without `--out` it prints the stylesheet.
 
-The three built-in colour themes are made the same way, and kept only as seeds:
+The four built-in colour themes are made the same way, and kept only as seeds:
 `colorThemeSeeds` in `src/configs/themes.ts` gives `default` coral `#e87a5d`, `ocean`
-teal `#2f7e8f` and `forest` green `#2d8a50`. Each Vite and Vitest config generates
+teal `#2f7e8f`, `forest` green `#2d8a50` and `black` `#000000`. Each Vite and Vitest config generates
 `public/css/themes/color/<name>.css` from them when it starts, and `pnpm build` ships
 the files in `dist/themes/color/`, so the package still holds ready-made CSS. No
 colour theme is kept as CSS in the repository: to change one, change its seed.
@@ -789,6 +789,14 @@ colour theme is kept as CSS in the repository: to change one, change its seed.
   roles follows from their tones alone. The colour of each tone is found in OKLCH,
   with its chroma reduced until it fits sRGB. So `--primary` is the seed's hue and
   colourfulness at the lightness its contrast needs, not the seed itself.
+- **A seed with no hue builds a monochrome theme.** Black, white or any grey, below an
+  OKLCH chroma of 0.02, would give primary, secondary and tertiary the same grey. Such
+  a seed puts `--primary` and the link and heading tone at 3 in light and 100 in dark,
+  near black and white, on a page at 100 and 0, white and black; secondary stays a mid
+  grey, and tertiary takes a slate blue, so info and a chart's series keep a colour.
+  `black` is this theme.
+- **Shadows follow the theme.** `--shadow` is a dark tone of the neutral in light, so
+  the elevations carry the theme's tint, and black in dark.
 - **It checks WCAG AA before writing.** Every text role, the link, placeholder and
   accent tones included, must reach 4.5:1 on every surface, and each `--on-*` role on
   its own fill, in both schemes. A pair below that fails the command, and nothing is

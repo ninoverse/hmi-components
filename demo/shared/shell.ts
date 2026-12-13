@@ -8,6 +8,7 @@ import '../../public/css/themes/constants.css';
 import '../../public/css/themes/color/default.css';
 import '../../public/css/themes/color/ocean.css';
 import '../../public/css/themes/color/forest.css';
+import '../../public/css/themes/color/black.css';
 import '../../public/css/themes/structure/default.css';
 import '../../public/css/themes/structure/rounded.css';
 import '../../public/css/themes/structure/sharp.css';
