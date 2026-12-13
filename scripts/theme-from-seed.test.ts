@@ -6,6 +6,8 @@ import {
     checkContrast,
     contrast,
     generateTheme,
+    isMonochrome,
+    MONOCHROME_CHROMA,
     parseHex,
     tertiaryHue,
     themeCss,
@@ -56,6 +58,80 @@ describe('generateTheme', () => {
                 expect(Math.min(diff, 360 - diff)).toBeLessThan(6);
             }
         }
+    });
+});
+
+describe('a monochrome seed', () => {
+    const black = generateTheme('#000000');
+
+    it('is any seed below the chroma threshold, and no seed above it', () => {
+        for (const seed of ['#000000', '#ffffff', '#808080', '#3d3d3d']) {
+            expect(isMonochrome(seed)).toBe(true);
+        }
+        const faint = tone({ hue: 40, chroma: MONOCHROME_CHROMA * 1.5 }, 50);
+        expect(isMonochrome(faint)).toBe(false);
+        for (const seed of Object.values(colorThemeSeeds).slice(0, 3)) {
+            expect(isMonochrome(seed)).toBe(false);
+        }
+    });
+
+    it('builds one theme from black, white or a grey', () => {
+        expect(generateTheme('#ffffff')).toEqual(black);
+        expect(generateTheme('#808080')).toEqual(black);
+    });
+
+    it('puts near-black accents on white in light, and white on black in dark', () => {
+        expect(black.light['--primary']).toBe('#0b0b0b');
+        expect(black.light['--ref-primary-40']).toBe('#0b0b0b');
+        expect(black.light['--background']).toBe('#ffffff');
+        expect(black.light['--surface']).toBe('#ffffff');
+        expect(black.dark['--primary']).toBe('#ffffff');
+        expect(black.dark['--ref-primary-40']).toBe('#ffffff');
+        expect(black.dark['--background']).toBe('#000000');
+        expect(black.dark['--surface']).toBe('#000000');
+    });
+
+    it('keeps primary, secondary and tertiary apart, with a slate blue tertiary', () => {
+        for (const scheme of [black.light, black.dark]) {
+            const [primary, secondary, tertiary] = [
+                '--primary',
+                '--secondary',
+                '--tertiary',
+            ].map((role) => scheme[role] as string) as [string, string, string];
+            expect(contrast(primary, secondary)).toBeGreaterThan(1.5);
+            expect(toPalette(secondary).chroma).toBeLessThan(0.001);
+            const blue = toPalette(tertiary);
+            expect(blue.chroma).toBeGreaterThan(0.08);
+            expect(Math.abs(blue.hue - 266)).toBeLessThan(6);
+        }
+    });
+
+    it('keeps the status colours of every other theme', () => {
+        const coral = generateTheme(colorThemeSeeds.default);
+        for (const role of ['error', 'success', 'warning']) {
+            for (const token of [`--${role}`, `--${role}-container`]) {
+                expect(black.light[token]).toBe(coral.light[token]);
+                expect(black.dark[token]).toBe(coral.dark[token]);
+            }
+        }
+    });
+});
+
+describe('the shadow', () => {
+    it('is a dark tone of the neutral in light, so it carries the tint, and black in dark', () => {
+        const coral = generateTheme(colorThemeSeeds.default);
+        const shadow = toPalette(coral.light['--shadow'] as string);
+        const seed = toPalette(colorThemeSeeds.default).hue;
+        expect(shadow.chroma).toBeGreaterThan(0.005);
+        expect(Math.abs(shadow.hue - seed)).toBeLessThan(10);
+        expect(
+            contrast(coral.light['--shadow'] as string, '#000000'),
+        ).toBeLessThan(1.5);
+        expect(
+            toPalette(generateTheme('#000000').light['--shadow'] as string)
+                .chroma,
+        ).toBeLessThan(0.001);
+        expect(coral.dark['--shadow']).toBe('#000000');
     });
 });
 

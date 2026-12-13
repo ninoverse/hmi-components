@@ -6,7 +6,7 @@ import { describe, expect, it } from 'vitest';
    dark, meet WCAG AA for body text: 4.5:1. Elements set small text in
    `--on-surface` and `--on-surface-variant` on any surface, so a pair below
    it fails wherever an element puts it. */
-const themes = ['default', 'ocean', 'forest'];
+const themes = ['default', 'ocean', 'forest', 'black'];
 const texts = ['--on-surface', '--on-surface-variant'];
 
 function tokens(block = ''): Map<string, string> {

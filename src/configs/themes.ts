@@ -6,18 +6,21 @@
    themes', which are generated from the seeds below. */
 
 /** Available color themes, driving `html[data-theme]`. */
-export const colorThemes = ['default', 'ocean', 'forest'] as const;
+export const colorThemes = ['default', 'ocean', 'forest', 'black'] as const;
 
 /**
  * The seed colour of each built-in colour theme. Every role, light and dark,
  * derives from it, as `pnpm generate:theme` derives a custom theme: the build
  * generates `themes/color/<name>.css` from these, and no colour theme is kept
- * as CSS. `default` is warm coral, `ocean` teal and `forest` green.
+ * as CSS. `default` is warm coral, `ocean` teal and `forest` green; `black`,
+ * a seed with no hue, builds the monochrome theme: near-black accents on
+ * white in light, white on black in dark.
  */
 export const colorThemeSeeds: Readonly<Record<ColorTheme, string>> = {
     default: '#e87a5d',
     ocean: '#2f7e8f',
     forest: '#2d8a50',
+    black: '#000000',
 };
 /** Available structure themes, driving `html[data-structure]` (shape/density/motion/type). */
 export const structures = [

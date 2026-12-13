@@ -81,5 +81,12 @@
             var(--inverse-primary) 35%,
             var(--inverse-on-surface)
         );
+        /* And a field's edge leans further toward the card's text: on a
+           black page, the darkest, the card's own mix sits at 3:1. */
+        --panel-ink-outline: color-mix(
+            in oklab,
+            var(--inverse-on-surface) 75%,
+            var(--inverse-surface)
+        );
     }
 }

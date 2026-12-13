@@ -31,23 +31,24 @@
     --state-disabled-opacity: 0.38;
     --state-disabled-container-opacity: 0.12;
 
-    /* Elevation — shadow per level */
+    /* Elevation — shadow per level, in the colour theme's --shadow, a dark
+       tone of its neutral */
     --elevation-0: none;
     --elevation-1:
-        0 calc(var(--hmi-base, 8px) * 0.125) calc(var(--hmi-base, 8px) * 0.25) 0 rgba(43, 38, 32, 0.1),
-        0 calc(var(--hmi-base, 8px) * 0.125) calc(var(--hmi-base, 8px) * 0.375) calc(var(--hmi-base, 8px) * 0.125) rgba(43, 38, 32, 0.06);
+        0 calc(var(--hmi-base, 8px) * 0.125) calc(var(--hmi-base, 8px) * 0.25) 0 color-mix(in srgb, var(--shadow, #2b2620) 10%, transparent),
+        0 calc(var(--hmi-base, 8px) * 0.125) calc(var(--hmi-base, 8px) * 0.375) calc(var(--hmi-base, 8px) * 0.125) color-mix(in srgb, var(--shadow, #2b2620) 6%, transparent);
     --elevation-2:
-        0 calc(var(--hmi-base, 8px) * 0.125) calc(var(--hmi-base, 8px) * 0.25) 0 rgba(43, 38, 32, 0.1),
-        0 calc(var(--hmi-base, 8px) * 0.25) calc(var(--hmi-base, 8px) * 0.75) calc(var(--hmi-base, 8px) * 0.25) rgba(43, 38, 32, 0.08);
+        0 calc(var(--hmi-base, 8px) * 0.125) calc(var(--hmi-base, 8px) * 0.25) 0 color-mix(in srgb, var(--shadow, #2b2620) 10%, transparent),
+        0 calc(var(--hmi-base, 8px) * 0.25) calc(var(--hmi-base, 8px) * 0.75) calc(var(--hmi-base, 8px) * 0.25) color-mix(in srgb, var(--shadow, #2b2620) 8%, transparent);
     --elevation-3:
-        0 calc(var(--hmi-base, 8px) * 0.125) calc(var(--hmi-base, 8px) * 0.375) 0 rgba(43, 38, 32, 0.12),
-        0 calc(var(--hmi-base, 8px) * 0.5) calc(var(--hmi-base, 8px) * 1) calc(var(--hmi-base, 8px) * 0.375) rgba(43, 38, 32, 0.1);
+        0 calc(var(--hmi-base, 8px) * 0.125) calc(var(--hmi-base, 8px) * 0.375) 0 color-mix(in srgb, var(--shadow, #2b2620) 12%, transparent),
+        0 calc(var(--hmi-base, 8px) * 0.5) calc(var(--hmi-base, 8px) * 1) calc(var(--hmi-base, 8px) * 0.375) color-mix(in srgb, var(--shadow, #2b2620) 10%, transparent);
     --elevation-4:
-        0 calc(var(--hmi-base, 8px) * 0.25) calc(var(--hmi-base, 8px) * 0.375) 0 rgba(43, 38, 32, 0.12),
-        0 calc(var(--hmi-base, 8px) * 0.75) calc(var(--hmi-base, 8px) * 1.25) calc(var(--hmi-base, 8px) * 0.5) rgba(43, 38, 32, 0.1);
+        0 calc(var(--hmi-base, 8px) * 0.25) calc(var(--hmi-base, 8px) * 0.375) 0 color-mix(in srgb, var(--shadow, #2b2620) 12%, transparent),
+        0 calc(var(--hmi-base, 8px) * 0.75) calc(var(--hmi-base, 8px) * 1.25) calc(var(--hmi-base, 8px) * 0.5) color-mix(in srgb, var(--shadow, #2b2620) 10%, transparent);
     --elevation-5:
-        0 calc(var(--hmi-base, 8px) * 0.5) calc(var(--hmi-base, 8px) * 0.5) 0 rgba(43, 38, 32, 0.12),
-        0 calc(var(--hmi-base, 8px) * 1) calc(var(--hmi-base, 8px) * 1.5) calc(var(--hmi-base, 8px) * 0.75) rgba(43, 38, 32, 0.12);
+        0 calc(var(--hmi-base, 8px) * 0.5) calc(var(--hmi-base, 8px) * 0.5) 0 color-mix(in srgb, var(--shadow, #2b2620) 12%, transparent),
+        0 calc(var(--hmi-base, 8px) * 1) calc(var(--hmi-base, 8px) * 1.5) calc(var(--hmi-base, 8px) * 0.75) color-mix(in srgb, var(--shadow, #2b2620) 12%, transparent);
 
     /* A flat card has no shadow, so its edge alone parts it from the page: a
        step deeper than --outline-variant. glass and liquid keep their stroke. */
@@ -124,7 +125,7 @@
     color-scheme: light dark;
 }
 
-/* Dark elevation — the light shadows, a warm brown at 6 to 12%, vanish on a
+/* Dark elevation — the light shadows, the --shadow role at 6 to 12%, vanish on a
    near-black page, so the dark scheme casts the --shadow role at a strength
    that still reads. Structures and materials that set their own elevation,
    such as journal, glass and liquid, load later and win. */
