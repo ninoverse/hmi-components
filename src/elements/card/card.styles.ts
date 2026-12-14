@@ -1,4 +1,5 @@
 import { css } from 'lit';
+import { inkPanelColours } from '../shared/panel.styles.js';
 
 /* Card — elevated surface with asymmetric leaf corners. The default variant
    carries elevation-1 to lift it off the page. Four variants: default (warm
@@ -28,7 +29,8 @@ import { css } from 'lit';
    through --panel-accent-outline, and
    --on-panel-success,
    --on-panel-warning and --on-panel-error for meter's levels and slider's
-   error, each blended toward the card's text. Progress, meter and slider
+   error, each blended toward the card's text: inkPanelColours, in
+   shared/panel.styles.ts, which the tooltip shares. Progress, meter and slider
    read them before their own colours, and skeleton its surface from the track. Every other card leaves them unset.
 
    --on-panel-link and --on-panel-error are also hmi-text's primary and error
@@ -80,38 +82,7 @@ export const styles = css`
     }
 
     :host([variant='ink']) .panel {
-        --on-panel: var(--inverse-on-surface);
-        --on-panel-variant: color-mix(
-            in oklab,
-            var(--inverse-on-surface) 90%,
-            var(--inverse-surface)
-        );
-        --on-panel-link: var(--panel-ink-link, var(--inverse-primary));
-        --on-panel-track: color-mix(
-            in srgb,
-            var(--inverse-on-surface) 20%,
-            var(--inverse-surface)
-        );
-        --on-panel-fill: var(--inverse-primary);
-        --on-panel-on-fill: var(--inverse-surface);
-        --on-panel-outline: var(
-            --panel-ink-outline,
-            color-mix(in oklab, var(--inverse-on-surface) 60%, var(--inverse-surface))
-        );
-        --on-panel-success: color-mix(
-            in oklab,
-            var(--success) 35%,
-            var(--inverse-on-surface)
-        );
-        --on-panel-warning: color-mix(
-            in oklab,
-            var(--warning) 35%,
-            var(--inverse-on-surface)
-        );
-        --on-panel-error: var(
-            --panel-ink-error,
-            color-mix(in oklab, var(--error) 35%, var(--inverse-on-surface))
-        );
+        ${inkPanelColours}
         background: var(--panel-ink-bg);
         color: var(--inverse-on-surface);
         border-color: transparent;

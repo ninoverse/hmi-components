@@ -1035,6 +1035,29 @@ const cases: ReadonlyArray<{
             ></hmi-popover
         >`,
     },
+    {
+        name: 'hmi-tooltip open, describing a button',
+        template: html`<hmi-tooltip open label="Copies the link"
+            ><hmi-button slot="trigger" variant="secondary">Copy</hmi-button></hmi-tooltip
+        >`,
+    },
+    {
+        name: 'hmi-tooltip open, naming an icon-only button',
+        template: html`<hmi-tooltip open label="Settings"
+            ><button slot="trigger">
+                <svg aria-hidden="true" width="16" height="16"></svg></button
+        ></hmi-tooltip>`,
+    },
+    {
+        name: 'hmi-tooltip open, with rich content in its label slot',
+        template: html`<hmi-tooltip open
+            ><button slot="trigger">Save</button
+            ><span slot="label"
+                ><hmi-text size="small" tone="muted">Shortcut</hmi-text>
+                <hmi-kbd>Ctrl</hmi-kbd> <hmi-kbd>S</hmi-kbd></span
+            ></hmi-tooltip
+        >`,
+    },
 ];
 
 afterEach(() => {

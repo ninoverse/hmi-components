@@ -305,8 +305,14 @@ stem (`AreaChart`), the tag is `hmi-<kebab>`, the class is `Hmi<Pascal>`,
   trigger. A trigger that opens a menu or a dialog adds its own `aria-haspopup`,
   as the select and the pickers do. `aria-expanded` is the only change the
   popover makes to the consumer's nodes, and it takes it off a trigger it lets
-  go. The tooltip makes one: an
-  `aria-description` from `label`, unless the trigger has its own.
+  go. The tooltip makes one: its text, from `label` or the `label` slot, as
+  the trigger's `aria-label` when the trigger has no name of its own, as its
+  `aria-description` otherwise, and nothing when the text is its name
+  already, leaving an attribute the trigger has of its own alone.
+- **The hover panels** stay open while the pointer is on the trigger or the
+  panel, or keyboard focus is in either; focus a press gave holds nothing.
+  Escape closes the last one opened, on the window before anything else hears
+  it, and goes no further, so a dialog or popover around it stays open.
 - **A `popover="auto"` element owns its `open`.** The browser closes it on an
   outside click, on Escape and when another popover opens, and that cannot be
   cancelled, so `<prefix>-open-change` reports a change that has happened. It

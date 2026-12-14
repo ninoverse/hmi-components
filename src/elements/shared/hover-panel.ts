@@ -20,6 +20,9 @@ export interface HoverPanelOpenChangeDetail {
     open: boolean;
 }
 
+// The hover panels open now, the last opened last: Escape closes only the last.
+const openPanels: HmiHoverPanel[] = [];
+
 /**
  * What the hover panels (tooltip, hover-card) share: a floating panel that opens
  * when the pointer enters or focus reaches its trigger, after a delay, and closes
@@ -31,6 +34,11 @@ export interface HoverPanelOpenChangeDetail {
  * The element owns `open`. The pointer, focus, Escape and the browser (another
  * hint opening, an outside press) change it and fire `hmi-open-change` with the
  * new state; setting `open` yourself opens or closes it at once and fires nothing.
+ * It stays open while the pointer is on the trigger or the panel, or keyboard
+ * focus is in either; focus from a press holds nothing, so a panel doesn't
+ * stay behind after a click once the pointer has gone. Escape closes the last
+ * panel opened and goes no further, so it doesn't also close a dialog or a
+ * popover the panel sits in.
  *
  * A subclass is the element: it brings its `@customElement` tag, its styles, its
  * own properties, the delays and the placement through the protected methods, and
@@ -54,8 +62,12 @@ export class HmiHoverPanel extends LitElement {
 
     // The pending open or close.
     #timer: ReturnType<typeof setTimeout> | undefined;
-    // The document listener that closes the panel on Escape, while it is open.
+    // The window listener that closes the panel on Escape, while it is open.
     #escape: AbortController | undefined;
+    // What holds it open: the pointer on the trigger or the panel, and
+    // keyboard focus in either.
+    #pointer = false;
+    #focus = false;
 
     /** The element the panel is placed against: the first element in the `trigger` slot. */
     protected get anchor(): Element | null {
@@ -105,6 +117,11 @@ export class HmiHoverPanel extends LitElement {
     /** Called with the trigger as it is now, when the trigger or the element's properties change. */
     protected syncTrigger(_trigger: Element | null): void {}
 
+    /** Whether the panel has anything to show: the pointer and focus open nothing when it hasn't. */
+    protected hasContent(): boolean {
+        return true;
+    }
+
     override connectedCallback(): void {
         super.connectedCallback();
         // A panel taken out of the document leaves the top layer: show it again
@@ -117,6 +134,9 @@ export class HmiHoverPanel extends LitElement {
         this.#cancel();
         this.#escape?.abort();
         this.#escape = undefined;
+        this.#unstack();
+        this.#pointer = false;
+        this.#focus = false;
     }
 
     protected override updated(changed: PropertyValues<this>): void {
@@ -139,22 +159,36 @@ export class HmiHoverPanel extends LitElement {
             if (native && panel.matches(':popover-open')) panel.hidePopover();
             this.#escape?.abort();
             this.#escape = undefined;
+            this.#unstack();
             this.#position.stop();
         }
     }
 
+    // On the window, before anything else hears it: a dialog or popover the
+    // panel sits in would close on the same key, and a handled Escape's
+    // default is what the browser closes them with.
     #listenForEscape(): void {
         this.#escape?.abort();
         this.#escape = new AbortController();
-        document.addEventListener(
+        this.#unstack();
+        openPanels.push(this);
+        window.addEventListener(
             'keydown',
             (event) => {
-                if (event.key !== 'Escape') return;
+                if (event.key !== 'Escape' || event.defaultPrevented) return;
+                if (openPanels.at(-1) !== this) return;
+                event.preventDefault();
+                event.stopPropagation();
                 this.#cancel();
                 this.#setOpen(false);
             },
-            { signal: this.#escape.signal },
+            { capture: true, signal: this.#escape.signal },
         );
+    }
+
+    #unstack(): void {
+        const at = openPanels.indexOf(this);
+        if (at >= 0) openPanels.splice(at, 1);
     }
 
     #cancel(): void {
@@ -168,6 +202,7 @@ export class HmiHoverPanel extends LitElement {
     #schedule(open: boolean): void {
         this.#cancel();
         if (this.open === open) return;
+        if (open && !this.hasContent()) return;
         const delay = open ? this.openDelayMs() : this.closeDelayMs();
         if (delay > 0) {
             this.#timer = setTimeout(() => {
@@ -196,11 +231,24 @@ export class HmiHoverPanel extends LitElement {
     }
 
     #onEnter(): void {
+        this.#pointer = true;
         this.#schedule(true);
     }
 
     #onLeave(): void {
-        this.#schedule(false);
+        this.#pointer = false;
+        if (!this.#focus) this.#schedule(false);
+    }
+
+    // Focus from the keyboard opens the panel and holds it; focus a press
+    // gave leaves that to the pointer.
+    #onFocusIn(event: FocusEvent): void {
+        const target = event.composedPath()[0];
+        if (!(target instanceof Element) || !target.matches(':focus-visible')) {
+            return;
+        }
+        this.#focus = true;
+        this.#schedule(true);
     }
 
     // Focus moving between the trigger and the panel's content stays inside.
@@ -212,7 +260,8 @@ export class HmiHoverPanel extends LitElement {
         ) {
             return;
         }
-        this.#schedule(false);
+        this.#focus = false;
+        if (!this.#pointer) this.#schedule(false);
     }
 
     #onTriggerChange(): void {
@@ -227,7 +276,7 @@ export class HmiHoverPanel extends LitElement {
                 class="trigger"
                 @mouseenter=${this.#onEnter}
                 @mouseleave=${this.#onLeave}
-                @focusin=${this.#onEnter}
+                @focusin=${this.#onFocusIn}
                 @focusout=${this.#onFocusOut}
                 ><slot
                     name="trigger"
@@ -242,7 +291,7 @@ export class HmiHoverPanel extends LitElement {
                 @toggle=${this.#onToggle}
                 @mouseenter=${this.#onEnter}
                 @mouseleave=${this.#onLeave}
-                @focusin=${this.#onEnter}
+                @focusin=${this.#onFocusIn}
                 @focusout=${this.#onFocusOut}
             >
                 ${this.renderPanelContent()}

@@ -14500,6 +14500,32 @@
             },
             {
               "kind": "field",
+              "name": "#pointer",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "inheritedFrom": {
+                "name": "HmiHoverPanel",
+                "module": "src/elements/shared/hover-panel.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#focus",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "inheritedFrom": {
+                "name": "HmiHoverPanel",
+                "module": "src/elements/shared/hover-panel.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "anchor",
               "type": {
                 "text": "Element | null"
@@ -14567,6 +14593,21 @@
             },
             {
               "kind": "method",
+              "name": "hasContent",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "Whether the panel has anything to show: the pointer and focus open nothing when it hasn't.",
+              "inheritedFrom": {
+                "name": "HmiHoverPanel",
+                "module": "src/elements/shared/hover-panel.ts"
+              }
+            },
+            {
+              "kind": "method",
               "name": "#sync",
               "privacy": "private",
               "return": {
@@ -14582,6 +14623,20 @@
             {
               "kind": "method",
               "name": "#listenForEscape",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "inheritedFrom": {
+                "name": "HmiHoverPanel",
+                "module": "src/elements/shared/hover-panel.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#unstack",
               "privacy": "private",
               "return": {
                 "type": {
@@ -14696,6 +14751,28 @@
                   "text": "void"
                 }
               },
+              "inheritedFrom": {
+                "name": "HmiHoverPanel",
+                "module": "src/elements/shared/hover-panel.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#onFocusIn",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "FocusEvent"
+                  }
+                }
+              ],
               "inheritedFrom": {
                 "name": "HmiHoverPanel",
                 "module": "src/elements/shared/hover-panel.ts"
@@ -33162,7 +33239,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "What the hover panels (tooltip, hover-card) share: a floating panel that opens\nwhen the pointer enters or focus reaches its trigger, after a delay, and closes\nwhen they leave. The panel is a `popover=\"hint\"` element in the top layer, and\n`PositionController` keeps it against the trigger while it is open. Where the\nbrowser has no `hint` the value reads as `manual`, and where it has no Popover\nAPI the panel is a fixed-position element the element shows and hides.\n\nThe element owns `open`. The pointer, focus, Escape and the browser (another\nhint opening, an outside press) change it and fire `hmi-open-change` with the\nnew state; setting `open` yourself opens or closes it at once and fires nothing.\n\nA subclass is the element: it brings its `@customElement` tag, its styles, its\nown properties, the delays and the placement through the protected methods, and\nwhat the panel holds in `renderPanelContent()`.",
+          "description": "What the hover panels (tooltip, hover-card) share: a floating panel that opens\nwhen the pointer enters or focus reaches its trigger, after a delay, and closes\nwhen they leave. The panel is a `popover=\"hint\"` element in the top layer, and\n`PositionController` keeps it against the trigger while it is open. Where the\nbrowser has no `hint` the value reads as `manual`, and where it has no Popover\nAPI the panel is a fixed-position element the element shows and hides.\n\nThe element owns `open`. The pointer, focus, Escape and the browser (another\nhint opening, an outside press) change it and fire `hmi-open-change` with the\nnew state; setting `open` yourself opens or closes it at once and fires nothing.\nIt stays open while the pointer is on the trigger or the panel, or keyboard\nfocus is in either; focus from a press holds nothing, so a panel doesn't\nstay behind after a click once the pointer has gone. Escape closes the last\npanel opened and goes no further, so it doesn't also close a dialog or a\npopover the panel sits in.\n\nA subclass is the element: it brings its `@customElement` tag, its styles, its\nown properties, the delays and the placement through the protected methods, and\nwhat the panel holds in `renderPanelContent()`.",
           "name": "HmiHoverPanel",
           "members": [
             {
@@ -33214,6 +33291,24 @@
               "type": {
                 "text": "AbortController | undefined"
               }
+            },
+            {
+              "kind": "field",
+              "name": "#pointer",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "#focus",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false"
             },
             {
               "kind": "field",
@@ -33334,6 +33429,17 @@
             },
             {
               "kind": "method",
+              "name": "hasContent",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "Whether the panel has anything to show: the pointer and focus open nothing when it hasn't."
+            },
+            {
+              "kind": "method",
               "name": "#sync",
               "privacy": "private",
               "return": {
@@ -33345,6 +33451,16 @@
             {
               "kind": "method",
               "name": "#listenForEscape",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#unstack",
               "privacy": "private",
               "return": {
                 "type": {
@@ -33435,6 +33551,24 @@
                   "text": "void"
                 }
               }
+            },
+            {
+              "kind": "method",
+              "name": "#onFocusIn",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "FocusEvent"
+                  }
+                }
+              ]
             },
             {
               "kind": "method",
@@ -40435,7 +40569,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Tooltip: a small bubble that names or describes its trigger, shown when the\npointer rests on the trigger or focus reaches it, and hidden when they leave\nor on Escape. The bubble is a `popover=\"hint\"` element in the top layer, so no\noverflowing ancestor clips it, and it follows the trigger as the page scrolls\nor resizes. It does not take the pointer, so the pointer cannot move onto it.\n\nThe trigger is the `trigger` slot, and the text is `label`, or the `label` slot\nfor rich content. A trigger cannot point at a bubble inside a shadow root, so\nwhen `label` is set the element gives the trigger an `aria-description` with\nthe same text, unless it has its own; the bubble is `role=\"tooltip\"`. A `label`\nslot gets no description of its own: point the trigger's `aria-describedby` at\nyour slotted node.\n\nThe element owns `open`: it follows the pointer and focus. Setting `open`\nyourself shows or hides the bubble at once and fires nothing.",
+          "description": "Tooltip: a small bubble that names or describes its trigger, shown when the\npointer rests on the trigger or keyboard focus reaches it, and hidden when\nthey leave or on Escape. The bubble is a `popover=\"hint\"` element in the top\nlayer, so no overflowing ancestor clips it, and it follows the trigger as\nthe page scrolls or resizes. It flips to the other side when its own has no\nroom, slides along the screen's edge, and wraps a long label; its arrow\npoints at the trigger's middle wherever it ends up.\n\nThe pointer can move onto the bubble, which stays open while it is there,\nso a magnified screen can be read. Once one tooltip has shown, the next one\nopens at once for 300 ms after it closes. Escape closes the bubble and goes\nno further, so a dialog or popover around it stays open.\n\nThe trigger is the `trigger` slot, and the text is `label`, or the `label`\nslot for rich content. A trigger cannot point at a bubble inside a shadow\nroot, so the element gives the trigger the text, plain, itself: as its\n`aria-label` when the trigger has no name of its own (no text, image `alt`,\n`aria-label`, `aria-labelledby` or `label`), so an icon button needs only\nthe tooltip; as its `aria-description` otherwise; and nothing when the text\nis the trigger's name already. It leaves an `aria-label` or\n`aria-description` the trigger has of its own alone. The bubble is\n`role=\"tooltip\"`.\n\nThe trigger must take focus, as a button or a link does, or keyboard users\nnever see the bubble. A touch screen has no hover, so it never shows a\ntooltip: put nothing there that a user needs and can't find otherwise. The\nbubble holds no controls: the pointer can reach it, the keyboard can't. For\nthose, use `hmi-hover-card`.\n\nThe host and the `trigger` wrapper have no box (`display: contents`), so\nlayout styles such as `grid-column` or `flex` go on the slotted trigger,\nnot on the tooltip.\n\nThe element owns `open`: it follows the pointer and focus. Setting `open`\nyourself shows or hides the bubble at once and fires nothing.",
           "name": "HmiTooltip",
           "cssParts": [
             {
@@ -40453,7 +40587,7 @@
               "name": "trigger"
             },
             {
-              "description": "The bubble's content. Defaults to `label`.",
+              "description": "The bubble's content, text and inline elements without controls. Defaults to `label`.",
               "name": "label"
             }
           ],
@@ -40465,7 +40599,7 @@
                 "text": "TooltipSide"
               },
               "default": "'top'",
-              "description": "The side of the trigger the bubble sits on.",
+              "description": "The side of the trigger the bubble sits on, when it has room there.",
               "attribute": "side",
               "reflects": true
             },
@@ -40476,7 +40610,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "The bubble's text: the default of the `label` slot, and the trigger's `aria-description`.",
+              "description": "The bubble's text: the default of the `label` slot, and the trigger's name or description.",
               "attribute": "label"
             },
             {
@@ -40491,10 +40625,35 @@
             },
             {
               "kind": "field",
-              "name": "#described",
+              "name": "labelSlot",
+              "type": {
+                "text": "HTMLSlotElement | null"
+              },
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "#given",
               "privacy": "private",
               "type": {
-                "text": "{ trigger: Element; text: string } | undefined"
+                "text": "| { trigger: Element; attribute: Reference; text: string }\n        | undefined"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#counted",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "#watch",
+              "privacy": "private",
+              "type": {
+                "text": "MutationObserver | undefined"
               }
             },
             {
@@ -40522,6 +40681,21 @@
                 }
               },
               "description": "How long the pointer or focus must stay on the trigger before the panel opens, in ms.",
+              "inheritedFrom": {
+                "name": "HmiHoverPanel",
+                "module": "src/elements/shared/hover-panel.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "closeDelayMs",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "number"
+                }
+              },
+              "description": "How long after the pointer or focus leaves before the panel closes, in ms.",
               "inheritedFrom": {
                 "name": "HmiHoverPanel",
                 "module": "src/elements/shared/hover-panel.ts"
@@ -40559,6 +40733,77 @@
             },
             {
               "kind": "method",
+              "name": "hasContent",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "Whether the panel has anything to show: the pointer and focus open nothing when it hasn't.",
+              "inheritedFrom": {
+                "name": "HmiHoverPanel",
+                "module": "src/elements/shared/hover-panel.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#count",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "open",
+                  "type": {
+                    "text": "boolean"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#slotted",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "Node[]"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#text",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#nameOf",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string | null"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "trigger",
+                  "type": {
+                    "text": "Element"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
               "name": "syncTrigger",
               "privacy": "protected",
               "return": {
@@ -40578,6 +40823,26 @@
               "inheritedFrom": {
                 "name": "HmiHoverPanel",
                 "module": "src/elements/shared/hover-panel.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#observe",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#onLabelChange",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
               }
             },
             {
@@ -40671,6 +40936,32 @@
             },
             {
               "kind": "field",
+              "name": "#pointer",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "inheritedFrom": {
+                "name": "HmiHoverPanel",
+                "module": "src/elements/shared/hover-panel.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#focus",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "inheritedFrom": {
+                "name": "HmiHoverPanel",
+                "module": "src/elements/shared/hover-panel.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "anchor",
               "type": {
                 "text": "Element | null"
@@ -40678,21 +40969,6 @@
               "privacy": "protected",
               "description": "The element the panel is placed against: the first element in the `trigger` slot.",
               "readonly": true,
-              "inheritedFrom": {
-                "name": "HmiHoverPanel",
-                "module": "src/elements/shared/hover-panel.ts"
-              }
-            },
-            {
-              "kind": "method",
-              "name": "closeDelayMs",
-              "privacy": "protected",
-              "return": {
-                "type": {
-                  "text": "number"
-                }
-              },
-              "description": "How long after the pointer or focus leaves before the panel closes, in ms.",
               "inheritedFrom": {
                 "name": "HmiHoverPanel",
                 "module": "src/elements/shared/hover-panel.ts"
@@ -40745,6 +41021,20 @@
             {
               "kind": "method",
               "name": "#listenForEscape",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "inheritedFrom": {
+                "name": "HmiHoverPanel",
+                "module": "src/elements/shared/hover-panel.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#unstack",
               "privacy": "private",
               "return": {
                 "type": {
@@ -40866,6 +41156,28 @@
             },
             {
               "kind": "method",
+              "name": "#onFocusIn",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "FocusEvent"
+                  }
+                }
+              ],
+              "inheritedFrom": {
+                "name": "HmiHoverPanel",
+                "module": "src/elements/shared/hover-panel.ts"
+              }
+            },
+            {
+              "kind": "method",
               "name": "#onFocusOut",
               "privacy": "private",
               "return": {
@@ -40917,7 +41229,7 @@
                 "text": "TooltipSide"
               },
               "default": "'top'",
-              "description": "The side of the trigger the bubble sits on.",
+              "description": "The side of the trigger the bubble sits on, when it has room there.",
               "fieldName": "side"
             },
             {
@@ -40926,7 +41238,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "The bubble's text: the default of the `label` slot, and the trigger's `aria-description`.",
+              "description": "The bubble's text: the default of the `label` slot, and the trigger's name or description.",
               "fieldName": "label"
             },
             {
