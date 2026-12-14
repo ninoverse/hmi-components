@@ -598,8 +598,8 @@ do **not** cross the boundary, which changes how themes may be written:
   `--outline-variant` under the solid material, and the material's stroke under
   `glass` and `liquid`. `--kbd-font` is the key cap's font: it has no default,
   so the cap falls back to `--font-display`, and `structure/journal.css` and
-  `structure/pixel.css` set it to `--font-default`, since Caveat and Press
-  Start 2P are hard to read at a key's size. `--skeleton-bg` and `--skeleton-highlight`
+  `structure/pixel.css` set it to `--font-default`, since Caveat and VT323
+  are hard to read at a key's size. `--skeleton-bg` and `--skeleton-highlight`
   are the skeleton's surface and sweeping highlight. They have no default: the
   element falls back to `--surface-container-high` and
   `--surface-container-highest`, as v5 painted, which is 1.0:1 against a
@@ -638,10 +638,12 @@ do **not** cross the boundary, which changes how themes may be written:
   by `pnpm cem`. The React demo and Storybook load it too.
 - **Native lists.** Every `<ul>` and `<ol>` outside a shadow root, such as a
   bulleted or numbered list in running text, takes the structure's indent,
-  `--space-12`, and markers in `--on-panel-link`, else `--primary`: the
-  primary colour on the page, and the card's own link colour in an ink card.
-  Numbers take tabular figures. Font, size and colour inherit from the text
-  around the list. Every rule sits in `:where()`, at the lowest specificity,
+  `--space-12`, no block margins, and markers in `--on-panel-link`, else
+  `--primary`: the primary colour on the page, and the card's own link colour
+  in an ink card. Numbers take tabular figures. Font, size and colour inherit
+  from the text around the list; `base.css` sets `body` at `hmi-text`'s body
+  copy, `--hmi-base * 1.75`, so a list on the page matches the paragraphs
+  beside it, and the layout spaces it as it spaces `hmi-text`. Every rule sits in `:where()`, at the lowest specificity,
   so any rule of the page wins: a nav list's `padding: 0` and
   `list-style: none` still hold, and `li::marker { color: … }` recolours the
   markers.
@@ -706,7 +708,7 @@ structure overrides them.
 Font-family stacks are exposed as tokens and selected per structure theme into the
 active UI/display fonts:
 
-- `--font-quicksand`, `--font-oxanium`, `--font-rubik-glitch`, `--font-press-start-2p`, `--font-pixelify-sans`, `--font-caveat`
+- `--font-quicksand`, `--font-oxanium`, `--font-rubik-glitch`, `--font-press-start-2p`, `--font-pixelify-sans`, `--font-caveat`, `--font-vt323`
 - `--font-default` (active UI font), `--font-display` (active display font)
 - `--font-mono` (monospace role, consumed by `hmi-code`). Unlike the families
   above it is a system stack, so it needs no Google Font; a structure theme can

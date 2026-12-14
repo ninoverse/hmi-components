@@ -20,9 +20,11 @@ const SIZES: readonly string[] = ['small', 'medium'];
  * as HTML marks up a key combination, and keep it on one line:
  * `<kbd style="white-space: nowrap"><hmi-kbd>Ctrl</hmi-kbd> + <hmi-kbd>K</hmi-kbd></kbd>`.
  *
- * The label is 12px (10px small) at the default `--hmi-base`, and grows with
- * the text around it past that, three quarters of its size (five eighths
- * small), so a key in a heading keeps up with it. The cap is centred on the
+ * The label is 12px (10px small) at the default `--hmi-base` in body text,
+ * and grows with the text around it past that, three quarters of its size
+ * (five eighths small), so a key in a heading keeps up with it. In text
+ * smaller than body text the label and padding shrink with it, so a key never
+ * makes a line taller than its line height. The cap is centred on the
  * capitals of the text around it, whatever that text's font and line height.
  *
  * @tag hmi-kbd

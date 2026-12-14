@@ -31,8 +31,8 @@ fragments, not here.
 - Sizes derive from `--hmi-base`, 8px by default, as `calc(var(--_base) * N)`,
   with `--_base` from `baseStyles`. Never `rem`.
 - Fonts are tokens: `--font-quicksand`, `--font-oxanium`, `--font-rubik-glitch`,
-  `--font-press-start-2p`, `--font-pixelify-sans` and `--font-caveat`. Elements
-  use `--font-default` and `--font-display`.
+  `--font-press-start-2p`, `--font-pixelify-sans`, `--font-caveat` and
+  `--font-vt323`. Elements use `--font-default` and `--font-display`.
 - Consumers style an element through the tokens, its documented parts, and the
   host's `class` and `style`.
 

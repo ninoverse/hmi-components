@@ -162,7 +162,7 @@ v5 PascalCase export (`AreaChart`).
 - **`dist/base.css`** (`public/css/base.css`) — the only stylesheet a host page
   must load besides themes:
   - `:root { --hmi-base: 8px; }` (`color-scheme` stays in `constants.css`)
-  - `body` defaults (background, colour, `font-family: var(--font-default)`, `font-size: calc(var(--hmi-base) * 2)`, line height) and `::selection`
+  - `body` defaults (background, colour, `font-family: var(--font-default)`, `font-size: calc(var(--hmi-base) * 1.75)`, line height) and `::selection`
   - the `[data-material='glass'] body` / `[data-material='liquid'] body` gradients
   - pre-upgrade rules `hmi-badge:not(:defined), … { visibility: hidden }` generated from `custom-elements.json` by `scripts/gen-base-css.mjs` (`pnpm cem`)
 - **Fonts** stay `<link>` tags in the document (`@font-face` cannot load from

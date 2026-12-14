@@ -8,7 +8,8 @@ import { styles } from './code.styles.js';
  *
  * Code reads left to right, isolated from the text around it, so a
  * right-to-left page doesn't reorder its punctuation; a `dir` on the element
- * gives it another direction. Inline code wraps to its line, and a block
+ * gives it another direction. Inline code wraps to its line, its chip open
+ * where it breaks, and never makes the line it sits in taller; a block
  * scrolls sideways when a line is wider than its box. A block that scrolls is
  * a tab stop, so the arrow keys can scroll it; one that fits is not.
  *

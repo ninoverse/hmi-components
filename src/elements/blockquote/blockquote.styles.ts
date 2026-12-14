@@ -25,7 +25,7 @@ export const styles = css`
 
     .body {
         margin: 0;
-        font-size: calc(var(--_base) * 1.875);
+        font-size: calc(var(--_base) * 1.75);
         font-style: italic;
         line-height: 1.5;
     }

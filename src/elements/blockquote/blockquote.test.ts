@@ -2,6 +2,7 @@ import { html, render } from 'lit';
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, describe, expect, it } from 'vitest';
+import '../text/text.js';
 import './blockquote.js';
 import type { HmiBlockquote } from './blockquote.js';
 import { Blockquote } from './blockquote.react.js';
@@ -134,6 +135,22 @@ describe('hmi-blockquote', () => {
         expect(cs.borderBottomRightRadius).toBe('0px');
         expect(cs.borderTopLeftRadius).toBe('8px');
         expect(cs.borderBottomLeftRadius).toBe('8px');
+    });
+
+    it("sets the quote at the size of hmi-text's body copy", async () => {
+        const el = await fixture(
+            html`<hmi-blockquote style="--_base: 10px">Quote</hmi-blockquote>
+                <hmi-text style="--_base: 10px">Text</hmi-text>`,
+        );
+        const text = el.nextElementSibling as HTMLElement & {
+            updateComplete: Promise<unknown>;
+        };
+        await text.updateComplete;
+        const body = el.shadowRoot?.querySelector('.body') as HTMLElement;
+        expect(getComputedStyle(body).fontSize).toBe(
+            getComputedStyle(text).fontSize,
+        );
+        expect(getComputedStyle(body).fontSize).toBe('17.5px');
     });
 
     it('wraps a word longer than the line', async () => {

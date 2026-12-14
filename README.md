@@ -89,7 +89,7 @@ Every component is also published as a native custom element, so the library wor
     <head>
         <!-- Google Fonts the components use -->
         <link
-            href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300..700&family=Oxanium:wght@200..800&family=Rubik+Glitch&family=Press+Start+2P&family=Pixelify+Sans:wght@400..700&family=Caveat:wght@400..700&display=swap"
+            href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300..700&family=Oxanium:wght@200..800&family=Rubik+Glitch&family=Press+Start+2P&family=Pixelify+Sans:wght@400..700&family=VT323&family=Caveat:wght@400..700&display=swap"
             rel="stylesheet"
         />
         <!-- Theme tokens: constants first, then one color + one structure theme -->
@@ -209,6 +209,7 @@ Color tokens follow Material Design 3 naming (`--primary`, `--surface-variant`, 
 - `--font-press-start-2p`
 - `--font-pixelify-sans`
 - `--font-caveat`
+- `--font-vt323`
 
 ## Development
 

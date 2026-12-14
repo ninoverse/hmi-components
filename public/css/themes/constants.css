@@ -17,10 +17,11 @@
     --font-press-start-2p: 'Press Start 2P', ui-monospace, 'SF Mono', Menlo, monospace;
     --font-pixelify-sans: 'Pixelify Sans', ui-sans-serif, system-ui, sans-serif;
     --font-caveat: 'Caveat', ui-rounded, cursive;
+    --font-vt323: 'VT323', ui-monospace, 'SF Mono', Menlo, monospace;
 
     /* Monospace role. A system stack, not a Google Font, so nothing to load.
        A structure theme may override it — `pixel` already runs a mono display
-       face (--font-press-start-2p). */
+       face (--font-vt323). */
     --font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, monospace;
 
     /* State-layer opacities (MD3 standard) */
