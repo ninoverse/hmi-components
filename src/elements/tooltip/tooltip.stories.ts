@@ -2,7 +2,6 @@ import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
 import '../button/button.js';
 import '../kbd/kbd.js';
-import '../text/text.js';
 import './tooltip.js';
 import type { HmiTooltip, TooltipSide } from './tooltip.js';
 
@@ -79,17 +78,13 @@ export const NoDelay: Story = {
     args: { label: 'Snappy (0ms delay)', delay: 0 },
 };
 
-/** The `label` slot holds rich content: text and inline elements, which read in the ink card's colours. The trigger is described by its text. */
+/** The `label` slot holds rich content: text and inline elements, which read in the ink card's colours. Key caps sit on the line they belong to: a cap reaches past the capitals above and below, so on a line of its own at the end it crowds the bubble's edge. The trigger is described by its text. */
 export const RichLabel: Story = {
     render: () =>
         html`<div style="padding: 64px 32px; display: flex; justify-content: center">
             <hmi-tooltip>
                 <hmi-button slot="trigger" variant="secondary">Save</hmi-button>
-                <span slot="label"
-                    >Saves the file
-                    <hmi-text size="small" tone="muted">Shortcut</hmi-text>
-                    <hmi-kbd>Ctrl</hmi-kbd> <hmi-kbd>S</hmi-kbd></span
-                >
+                <span slot="label">Save the file <hmi-kbd>Ctrl</hmi-kbd> <hmi-kbd>S</hmi-kbd></span>
             </hmi-tooltip>
         </div>`,
 };
