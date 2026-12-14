@@ -116,6 +116,65 @@ describe('hmi-link', () => {
         expect(anchor(el).hasAttribute('aria-current')).toBe(false);
     });
 
+    it('passes the host’s ARIA on to the anchor, label and current winning', async () => {
+        const el = await fixture(
+            html`<hmi-link
+                href="/"
+                aria-label="Host name"
+                aria-description="Opens the guide"
+                aria-expanded="false"
+                aria-haspopup="dialog"
+                aria-current="step"
+                >Guide</hmi-link
+            >`,
+        );
+        expect(anchor(el).getAttribute('aria-label')).toBe('Host name');
+        expect(anchor(el).getAttribute('aria-description')).toBe(
+            'Opens the guide',
+        );
+        expect(anchor(el).getAttribute('aria-expanded')).toBe('false');
+        expect(anchor(el).getAttribute('aria-haspopup')).toBe('dialog');
+        expect(anchor(el).getAttribute('aria-current')).toBe('step');
+        el.label = 'Label';
+        el.current = 'page';
+        el.setAttribute('aria-description', 'Changed');
+        await el.updateComplete;
+        await el.updateComplete;
+        expect(anchor(el).getAttribute('aria-label')).toBe('Label');
+        expect(anchor(el).getAttribute('aria-current')).toBe('page');
+        expect(anchor(el).getAttribute('aria-description')).toBe('Changed');
+    });
+
+    it('gives the anchor the elements the host’s references name, by ID or as elements', async () => {
+        const host = document.createElement('div');
+        document.body.append(host);
+        render(
+            html`<p id="hint">Hint</p>
+                <div id="card">Card</div>
+                <hmi-link href="/" aria-describedby="hint">Guide</hmi-link>`,
+            host,
+        );
+        const el = host.querySelector('hmi-link') as HmiLink;
+        await el.updateComplete;
+        type Refs = HTMLElement & {
+            ariaDescribedByElements: Element[] | null;
+            ariaDetailsElements: Element[] | null;
+        };
+        const a = anchor(el) as Refs;
+        expect(a.ariaDescribedByElements).toEqual([
+            host.querySelector('#hint'),
+        ]);
+        const card = host.querySelector('#card') as HTMLElement;
+        (el as unknown as Refs).ariaDetailsElements = [card];
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        await el.updateComplete;
+        expect(a.ariaDetailsElements).toEqual([card]);
+        (el as unknown as Refs).ariaDetailsElements = null;
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        await el.updateComplete;
+        expect(a.ariaDetailsElements).toBeNull();
+    });
+
     it('forwards the anchor attributes as given', async () => {
         const el = await fixture(
             html`<hmi-link

@@ -1,6 +1,7 @@
 import { html, LitElement } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
+import { HostAriaController } from '../shared/aria.js';
 import { baseStyles } from '../shared/base.styles.js';
 import { styles } from './link.styles.js';
 
@@ -35,8 +36,12 @@ export type LinkCurrent =
  * The anchor is an inner `<a part="base">`. The element forwards `href`,
  * `target`, `rel`, `download`, `hreflang`, `referrerpolicy`, `ping` and `type`
  * to it as given, `current` as `aria-current`, and `label` as `aria-label`.
- * `aria-*` on the host does not reach the anchor, so an icon-only link takes
- * its accessible name from `label`. Without `href` the anchor is a
+ * The host's `aria-label`, `aria-description`, `aria-expanded`,
+ * `aria-haspopup` and `aria-current` reach the anchor too, `label` and
+ * `current` winning, and its `aria-labelledby`, `aria-describedby`,
+ * `aria-controls` and `aria-details` reach it as element references, so a
+ * tooltip or a hover card around the link reaches assistive technology.
+ * Without `href` the anchor is a
  * placeholder: not focusable, not a link to assistive technology, and drawn
  * without an underline or a pointer. Focus is delegated: `el.focus()` focuses
  * the anchor.
@@ -111,7 +116,13 @@ export class HmiLink extends LitElement {
     /** Accessible name, forwarded to `aria-label` on the inner anchor. @default undefined */
     @property() accessor label: string | undefined;
 
+    readonly #aria = new HostAriaController(this, () =>
+        this.renderRoot?.querySelector('a'),
+    );
+
     override render() {
+        const aria = (name: Parameters<HostAriaController['aria']>[0]) =>
+            this.#aria.aria(name);
         return html`<a
             part="base"
             class="base"
@@ -123,8 +134,11 @@ export class HmiLink extends LitElement {
             referrerpolicy=${ifDefined(this.referrerPolicy)}
             ping=${ifDefined(this.ping)}
             type=${ifDefined(this.type)}
-            aria-current=${ifDefined(this.current)}
-            aria-label=${ifDefined(this.label)}
+            aria-current=${this.current ?? aria('aria-current')}
+            aria-label=${this.label ?? aria('aria-label')}
+            aria-description=${aria('aria-description')}
+            aria-expanded=${aria('aria-expanded')}
+            aria-haspopup=${aria('aria-haspopup')}
             ><slot></slot
         ></a>`;
     }

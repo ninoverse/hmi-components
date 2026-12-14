@@ -37,10 +37,12 @@ const submitsOnEnter = new Set([
  *
  * ARIA set on the host reaches the inner button: `aria-label`,
  * `aria-description`, `aria-expanded`, `aria-haspopup`, `aria-pressed` and
- * `aria-current` as they are, and `aria-labelledby`, `aria-describedby` and
- * `aria-controls` as references to the elements they name in the host's own
- * document or shadow root. So `aria-pressed` makes a toggle button, and a
- * popover or tooltip marks a button trigger as it would a native one. `label`
+ * `aria-current` as they are, and `aria-labelledby`, `aria-describedby`,
+ * `aria-controls` and `aria-details` as references to the elements they name
+ * in the host's own document or shadow root, or to the elements set on the
+ * host's `ariaDescribedByElements` and the like. So `aria-pressed` makes a
+ * toggle button, and a popover, tooltip or hover card marks a button trigger
+ * as it would a native one. `label`
  * names the button too, before `aria-label`.
  *
  * `type="submit"` and `type="reset"` act on the host form through

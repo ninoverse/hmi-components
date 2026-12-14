@@ -17,11 +17,14 @@ export const hostAriaAttributes = [
 
 /* The host's ID references. An ID can't point from a shadow root into the
    page, so each resolves in the host's own root and reaches the control as
-   an element reference, which may. */
+   an element reference, which may. References set on the host as elements,
+   such as the `aria-details` a hover card gives its trigger, reach it the
+   same way: setting them leaves the attribute empty. */
 const references = {
     'aria-labelledby': 'ariaLabelledByElements',
     'aria-describedby': 'ariaDescribedByElements',
     'aria-controls': 'ariaControlsElements',
+    'aria-details': 'ariaDetailsElements',
 } as const;
 
 type ReferenceProperty = (typeof references)[keyof typeof references];
@@ -46,7 +49,8 @@ type Host = HTMLElement & {
  * `aria-controls` name, after the element's own, from `own`, such as its
  * hint. Those are read when the host updates, and again once the page has
  * been parsed: an element added later under a named ID is found at the next
- * update.
+ * update. Elements set on the host's own `ariaDescribedByElements` and the
+ * like, which leave the attribute empty, reach the control too.
  */
 export class HostAriaController implements ReactiveController {
     readonly #host: Host;
@@ -111,6 +115,11 @@ export class HostAriaController implements ReactiveController {
             ReferenceProperty,
         ][]) {
             const ids = this.#host.getAttribute(name)?.trim();
+            const set = (
+                this.#host as Partial<
+                    Record<ReferenceProperty, readonly Element[] | null>
+                >
+            )[property];
             const elements = [
                 ...(own[name] ?? []),
                 ...(ids
@@ -118,7 +127,7 @@ export class HostAriaController implements ReactiveController {
                           .split(/\s+/)
                           .map((id) => root.getElementById(id))
                           .filter((el): el is HTMLElement => el !== null)
-                    : []),
+                    : (set ?? [])),
             ];
             control[property] = elements.length ? elements : null;
         }
