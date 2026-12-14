@@ -13894,10 +13894,6 @@
           "name": "HmiHeading",
           "cssProperties": [
             {
-              "description": "The line height. Falls back to 1.2; the pixel structure sets 1.4.",
-              "name": "--line-height-display"
-            },
-            {
               "description": "The text colour inside a panel that sets it, such as an ink card; else `--on-surface`.",
               "name": "--on-panel"
             },

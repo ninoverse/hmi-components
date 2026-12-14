@@ -598,12 +598,8 @@ do **not** cross the boundary, which changes how themes may be written:
   `--outline-variant` under the solid material, and the material's stroke under
   `glass` and `liquid`. `--kbd-font` is the key cap's font: it has no default,
   so the cap falls back to `--font-display`, and `structure/journal.css` and
-  `structure/pixel.css` set it to `--font-default`, since Caveat and Press
-  Start 2P are hard to read at a key's size. `--line-height-display` is
-  `hmi-heading`'s line height: it has no default, so a heading falls back to
-  1.2, and `structure/pixel.css` sets 1.4, since Press Start 2P's capitals
-  fill the whole em and leave no room under them for a code chip or a link's
-  underline. `--skeleton-bg` and `--skeleton-highlight`
+  `structure/pixel.css` set it to `--font-default`, since Caveat and VT323
+  are hard to read at a key's size. `--skeleton-bg` and `--skeleton-highlight`
   are the skeleton's surface and sweeping highlight. They have no default: the
   element falls back to `--surface-container-high` and
   `--surface-container-highest`, as v5 painted, which is 1.0:1 against a
@@ -712,7 +708,7 @@ structure overrides them.
 Font-family stacks are exposed as tokens and selected per structure theme into the
 active UI/display fonts:
 
-- `--font-quicksand`, `--font-oxanium`, `--font-rubik-glitch`, `--font-press-start-2p`, `--font-pixelify-sans`, `--font-caveat`
+- `--font-quicksand`, `--font-oxanium`, `--font-rubik-glitch`, `--font-press-start-2p`, `--font-pixelify-sans`, `--font-caveat`, `--font-vt323`
 - `--font-default` (active UI font), `--font-display` (active display font)
 - `--font-mono` (monospace role, consumed by `hmi-code`). Unlike the families
   above it is a system stack, so it needs no Google Font; a structure theme can

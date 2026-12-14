@@ -1,5 +1,5 @@
 /* Pixel structure — retro / arcade. Square corners, tight density, fast snappy
-   motion, Pixelify Sans UI with Press Start 2P display type. Self-contained:
+   motion, Pixelify Sans UI with VT323 display type. Self-contained:
    defines the full structural token set. */
 
 [data-structure='pixel'] {
@@ -64,14 +64,9 @@
 
     /* Typography — retro pixel fonts */
     --font-default: var(--font-pixelify-sans);
-    --font-display: var(--font-press-start-2p);
+    --font-display: var(--font-vt323);
 
-    /* Key caps in the body font: Press Start 2P is too wide for a key, and
-       has only two of the four arrows. */
+    /* Key caps in the body font: VT323's capitals are 0.56em, too small to
+       read at a key's size. */
     --kbd-font: var(--font-default);
-
-    /* Headings' line height: Press Start 2P's capitals fill the whole em, so
-       the default 1.2 leaves no room under them for a code chip or a link's
-       underline. */
-    --line-height-display: 1.4;
 }

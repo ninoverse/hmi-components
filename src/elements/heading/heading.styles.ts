@@ -4,8 +4,7 @@ import { css } from 'lit';
    inner h1–h6) is decoupled from the visual size: each level picks a default
    size, `size` overrides it, and a size it doesn't know keeps the level's.
    The host carries the type, as hmi-text does, and the heading inherits it,
-   so the host's `style` and `class` restyle it like any element. The line
-   height is the structure's --line-height-display, else 1.2. Long words
+   so the host's `style` and `class` restyle it like any element. Long words
    break, and a heading that wraps is balanced. */
 export const styles = css`
     :host {
@@ -13,7 +12,7 @@ export const styles = css`
         font-family: var(--font-display);
         font-size: calc(var(--_base) * 3.75);
         font-weight: 600;
-        line-height: var(--line-height-display, 1.2);
+        line-height: 1.2;
         color: var(--on-panel, var(--on-surface));
         overflow-wrap: break-word;
         text-wrap: balance;
