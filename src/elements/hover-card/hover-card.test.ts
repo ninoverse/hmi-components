@@ -699,6 +699,29 @@ describe('hmi-hover-card', () => {
             expect(card.hasAttribute('id')).toBe(false);
         });
 
+        it('skips an id the page already uses, as a second copy of the library might', async () => {
+            const card = html`<hmi-hover-card
+                ><button slot="trigger">Hover</button
+                ><div class="card">Ada</div></hmi-hover-card
+            >`;
+            const first = await fixture(card);
+            const n = Number(
+                (first.querySelector('.card') as HTMLElement).id
+                    .split('-')
+                    .pop(),
+            );
+            const taken = [n + 1, n + 2].map((i) => {
+                const other = document.createElement('div');
+                other.id = `hmi-hover-card-content-${i}`;
+                document.body.append(other);
+                return other;
+            });
+            const second = await fixture(card);
+            const id = (second.querySelector('.card') as HTMLElement).id;
+            for (const other of taken) other.remove();
+            expect(id).toBe(`hmi-hover-card-content-${n + 3}`);
+        });
+
         it('reaches the anchor inside an hmi-link trigger', async () => {
             const el = await fixture(
                 html`<hmi-hover-card

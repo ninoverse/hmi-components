@@ -46,9 +46,10 @@ let nextId = 0;
  * open. The trigger gets `aria-details` pointing at the card's content, by
  * element reference, so screen readers can tell there is a card and go to
  * it; `hmi-link` and `hmi-button` pass it on to their inner control. A
- * content element with no id gets one, `hmi-hover-card-content-<n>`, since
- * Chromium drops a reference to a plain container that has none; the element
- * takes it off again when it lets the content go. Put the content in an
+ * content element with no id gets one, `hmi-hover-card-content-<n>`, never
+ * one the page already uses, since Chromium drops a reference to a plain
+ * container that has none; the element takes it off again when it lets the
+ * content go. Put the content in an
  * element: bare text can't be pointed at. A trigger with an `aria-details`
  * of its own keeps it, and the content gets no id.
  *
@@ -170,6 +171,7 @@ export class HmiHoverCard extends HmiHoverPanel {
     // it, so a card wrapped in a plain `<div>` would point at nothing; an id
     // keeps it in, and changes nothing a user sees or hears.
     #name(content: readonly Element[]): void {
+        const root = this.getRootNode() as Document | ShadowRoot;
         for (const [element, id] of this.#ids) {
             if (content.includes(element)) continue;
             if (element.id === id) element.removeAttribute('id');
@@ -177,8 +179,11 @@ export class HmiHoverCard extends HmiHoverPanel {
         }
         for (const element of content) {
             if (element.id || this.#ids.has(element)) continue;
-            nextId += 1;
-            const id = `hmi-hover-card-content-${nextId}`;
+            let id: string;
+            do {
+                nextId += 1;
+                id = `hmi-hover-card-content-${nextId}`;
+            } while (root.getElementById(id));
             element.id = id;
             this.#ids.set(element, id);
         }
