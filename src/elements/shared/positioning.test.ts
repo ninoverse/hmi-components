@@ -51,6 +51,7 @@ describe('placement', () => {
             side: 'bottom',
             maxHeight: '554px',
             origin: '60px top',
+            middle: '60px',
         });
     });
 
@@ -85,6 +86,7 @@ describe('placement', () => {
             side: 'right',
             maxHeight: '784px',
             origin: 'left 16px',
+            middle: '16px',
         });
         expect(at('left', 'start', { anchor: box(500, 200) })).toMatchObject({
             right: '506px',
@@ -130,7 +132,11 @@ describe('placement', () => {
     it('slides along its side to stay inside the margins, growing from the anchor', () => {
         expect(
             at('bottom', 'start', { anchor: box(900, 200, 90) }),
-        ).toMatchObject({ left: '792px', origin: '153px top' });
+        ).toMatchObject({
+            left: '792px',
+            origin: '153px top',
+            middle: '153px',
+        });
         expect(at('bottom', 'end', { anchor: box(20, 200, 90) }).left).toBe(
             '8px',
         );
@@ -188,7 +194,7 @@ afterEach(() => {
 });
 
 describe('PositionController', () => {
-    it('places the panel against the anchor on start, and writes the anchor’s width', async () => {
+    it('places the panel against the anchor on start, and writes the anchor’s width and middle', async () => {
         const el = await fixture();
         el.position.start();
         const a = anchor(el).getBoundingClientRect();
@@ -198,6 +204,11 @@ describe('PositionController', () => {
         expect(panel(el).style.getPropertyValue('--_anchor-width')).toBe(
             '90px',
         );
+        expect(
+            Number.parseFloat(
+                panel(el).style.getPropertyValue('--_anchor-middle'),
+            ),
+        ).toBeCloseTo(Math.min((a.left + a.right) / 2 - p.left, p.width), 1);
         el.position.stop();
     });
 

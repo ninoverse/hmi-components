@@ -42,6 +42,8 @@ export interface Placement {
     maxHeight: string;
     /** Where it grows from: the point of its edge nearest the anchor's middle. */
     origin: string;
+    /** The anchor's middle along that edge, from the panel's left or top: where an arrow points from. */
+    middle: string;
 }
 
 const px = (value: number) => `${Math.round(value * 100) / 100}px`;
@@ -94,6 +96,7 @@ export function placement({
         side: placed,
         maxHeight: px(Math.max(0, viewport.height - margin * 2)),
         origin: '',
+        middle: '',
     };
     // Along the side: where the panel's start (its left or top) goes, kept
     // inside the margins, and the anchor's middle measured from there.
@@ -136,6 +139,7 @@ export function placement({
         else out.bottom = px(viewport.height - anchor.top + offset);
         out.maxHeight = px(Math.max(0, room[placed]));
         out.origin = `${px(x.middle)} ${placed === 'bottom' ? 'top' : 'bottom'}`;
+        out.middle = px(x.middle);
     } else {
         const y = along(
             anchor.top,
@@ -148,6 +152,7 @@ export function placement({
         if (placed === 'right') out.left = px(anchor.right + offset);
         else out.right = px(viewport.width - anchor.left + offset);
         out.origin = `${placed === 'right' ? 'left' : 'right'} ${px(y.middle)}`;
+        out.middle = px(y.middle);
     }
     return out;
 }
@@ -260,8 +265,10 @@ export class PositionController implements ReactiveController {
 
     /**
      * Places the panel once. It writes the insets, `--_max-height` (the
-     * height its side has room for), `--_origin` (where it grows from) and
-     * `data-side` (the side it ended on), for the panel's styles to use. Sizes
+     * height its side has room for), `--_origin` (where it grows from),
+     * `--_anchor-middle` (the anchor's middle along the panel's edge, from its
+     * left or top, where an arrow points from) and `data-side` (the side it
+     * ended on), for the panel's styles to use. Sizes
      * are measured in the panel's own CSS pixels, so CSS `zoom` on an ancestor
      * moves nothing.
      */
@@ -308,6 +315,7 @@ export class PositionController implements ReactiveController {
         }
         panel.style.setProperty('--_max-height', place.maxHeight);
         panel.style.setProperty('--_origin', place.origin);
+        panel.style.setProperty('--_anchor-middle', place.middle);
         panel.dataset.side = place.side;
     }
 
