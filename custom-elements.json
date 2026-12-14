@@ -2290,7 +2290,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Interactive button styled with MD3 tokens, a native `<button>` inside its\nshadow root.\n\nARIA set on the host reaches the inner button: `aria-label`,\n`aria-description`, `aria-expanded`, `aria-haspopup`, `aria-pressed` and\n`aria-current` as they are, and `aria-labelledby`, `aria-describedby` and\n`aria-controls` as references to the elements they name in the host's own\ndocument or shadow root. So `aria-pressed` makes a toggle button, and a\npopover or tooltip marks a button trigger as it would a native one. `label`\nnames the button too, before `aria-label`.\n\n`type=\"submit\"` and `type=\"reset\"` act on the host form through\n`ElementInternals` once the click has reached every listener, so a click\nhandler's `preventDefault()` cancels them as on a native button; `el.click()`\nacts as a click does. A submit adds `name=value` to the form data when\n`name` is set; the submit event's `submitter` is `null`, since only a native\nbutton in the form can be one. Enter in a field submits the form through\nits first submit button, as a native default button does, when that is an\n`hmi-button`. A disabled `<fieldset>` around the button disables it.\n\nThe button fills its host, so `style=\"width: 100%\"`, a grid cell or a\nstretching flex parent size it, and a label too long for its container\nwraps. Its colours come from the theme's roles, which can be set on the\nhost (`--primary` and `--on-primary` for a primary button), or from\n`::part(base)`. An `<svg>` slotted directly is sized to two base units;\nanything else slotted as an icon sizes itself.",
+          "description": "Interactive button styled with MD3 tokens, a native `<button>` inside its\nshadow root.\n\nARIA set on the host reaches the inner button: `aria-label`,\n`aria-description`, `aria-expanded`, `aria-haspopup`, `aria-pressed` and\n`aria-current` as they are, and `aria-labelledby`, `aria-describedby`,\n`aria-controls` and `aria-details` as references to the elements they name\nin the host's own document or shadow root, or to the elements set on the\nhost's `ariaDescribedByElements` and the like. So `aria-pressed` makes a\ntoggle button, and a popover, tooltip or hover card marks a button trigger\nas it would a native one. `label`\nnames the button too, before `aria-label`.\n\n`type=\"submit\"` and `type=\"reset\"` act on the host form through\n`ElementInternals` once the click has reached every listener, so a click\nhandler's `preventDefault()` cancels them as on a native button; `el.click()`\nacts as a click does. A submit adds `name=value` to the form data when\n`name` is set; the submit event's `submitter` is `null`, since only a native\nbutton in the form can be one. Enter in a field submits the form through\nits first submit button, as a native default button does, when that is an\n`hmi-button`. A disabled `<fieldset>` around the button disables it.\n\nThe button fills its host, so `style=\"width: 100%\"`, a grid cell or a\nstretching flex parent size it, and a label too long for its container\nwraps. Its colours come from the theme's roles, which can be set on the\nhost (`--primary` and `--on-primary` for a primary button), or from\n`::part(base)`. An `<svg>` slotted directly is sized to two base units;\nanything else slotted as an icon sizes itself.",
           "name": "HmiButton",
           "cssParts": [
             {
@@ -14246,7 +14246,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Hover card: a rich card shown when the pointer rests on its trigger or focus\nreaches it, that stays open while the pointer is over the card or focus is\ninside it. The card is a `popover=\"hint\"` element in the top layer, so no\noverflowing ancestor clips it, and it follows the trigger as the page scrolls\nor resizes. Tab from the trigger moves into the card, so a link inside it can be\nreached from the keyboard.\n\nThe trigger is the `trigger` slot. The card opens after `open-delay` ms and\ncloses `close-delay` ms after the pointer or focus leaves, and Escape closes it\nat once. The element owns `open`: it follows the pointer and focus. Setting\n`open` yourself shows or hides the card at once and fires nothing.",
+          "description": "Hover card: a rich card shown when the pointer rests on its trigger or\nkeyboard focus reaches it, that stays open while the pointer is over the\ncard or focus is inside it. The card is a `popover=\"hint\"` element in the\ntop layer, so no overflowing ancestor clips it, and it follows the trigger\nas the page scrolls or resizes. It flips to the other side when its own has\nno room, slides along the screen's edge, goes below or above when neither\nside of the trigger has room, and scrolls inside when it is taller than the\nroom it has.\n\nThe trigger is the `trigger` slot. The card opens after `open-delay` ms and\ncloses `close-delay` ms after the pointer or focus leaves; leaving the\ntrigger always leaves the pointer 100 ms to cross onto the card. Escape\ncloses it at once and goes no further, so a dialog or popover around it\nstays open. A press on the trigger closes it too. A card that closes with\nfocus inside gives focus back to the trigger. An empty card opens nothing.\n\nTab from the trigger moves into the open card, so a link inside it can be\nreached from the keyboard; focus in the card, from a press too, keeps it\nopen. The trigger gets `aria-details` pointing at the card's content, by\nelement reference, so screen readers can tell there is a card and go to\nit; `hmi-link` and `hmi-button` pass it on to their inner control. Put the\ncontent in an element: bare text can't be pointed at. A trigger with an\n`aria-details` of its own keeps it.\n\nThe card adds to its trigger: it shows only to a pointer that rests or to\nkeyboard focus, so the trigger must take focus, as a link or a button\ndoes, and what the card holds must be reachable another way too, such as\nthe page the trigger links to. A touch screen has no hover: a tap on a\nbutton trigger opens the card, and a tap on a link follows it.\n\nThe host and the `trigger` wrapper have no box (`display: contents`), so\nlayout styles such as `grid-column` or `flex` go on the slotted trigger,\nnot on the hover card.\n\nThe element owns `open`: it follows the pointer and focus. Setting `open`\nyourself shows or hides the card at once and fires nothing.",
           "name": "HmiHoverCard",
           "cssParts": [
             {
@@ -14264,7 +14264,7 @@
           ],
           "slots": [
             {
-              "description": "The card's content.",
+              "description": "The card's content, in an element, so the trigger can point at it.",
               "name": ""
             },
             {
@@ -14321,8 +14321,25 @@
               "type": {
                 "text": "string | number | undefined"
               },
-              "description": "The card's width: a number of px, or any CSS length (a plain number in an attribute is px). Defaults to the width of its content.",
+              "description": "The card's width: a number of px, or any CSS length (a plain number in an attribute is px), up to the screen's width. Without it the card takes its content's width, up to 40 base units.",
+              "default": "undefined",
               "attribute": "width"
+            },
+            {
+              "kind": "field",
+              "name": "contentSlot",
+              "type": {
+                "text": "HTMLSlotElement | null"
+              },
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "#given",
+              "privacy": "private",
+              "type": {
+                "text": "DetailsTarget | undefined"
+              }
             },
             {
               "kind": "method",
@@ -14397,6 +14414,54 @@
               "inheritedFrom": {
                 "name": "HmiHoverPanel",
                 "module": "src/elements/shared/hover-panel.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "hasContent",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "Whether the panel has anything to show: the pointer and focus open nothing when it hasn't.",
+              "inheritedFrom": {
+                "name": "HmiHoverPanel",
+                "module": "src/elements/shared/hover-panel.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "syncTrigger",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "trigger",
+                  "type": {
+                    "text": "Element | null"
+                  }
+                }
+              ],
+              "description": "Called with the trigger as it is now, when the trigger or the element's properties change.",
+              "inheritedFrom": {
+                "name": "HmiHoverPanel",
+                "module": "src/elements/shared/hover-panel.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#onContentChange",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
               }
             },
             {
@@ -14526,6 +14591,32 @@
             },
             {
               "kind": "field",
+              "name": "#focusWasInside",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "inheritedFrom": {
+                "name": "HmiHoverPanel",
+                "module": "src/elements/shared/hover-panel.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#restoring",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "inheritedFrom": {
+                "name": "HmiHoverPanel",
+                "module": "src/elements/shared/hover-panel.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "anchor",
               "type": {
                 "text": "Element | null"
@@ -14570,44 +14661,6 @@
             },
             {
               "kind": "method",
-              "name": "syncTrigger",
-              "privacy": "protected",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "_trigger",
-                  "type": {
-                    "text": "Element | null"
-                  }
-                }
-              ],
-              "description": "Called with the trigger as it is now, when the trigger or the element's properties change.",
-              "inheritedFrom": {
-                "name": "HmiHoverPanel",
-                "module": "src/elements/shared/hover-panel.ts"
-              }
-            },
-            {
-              "kind": "method",
-              "name": "hasContent",
-              "privacy": "protected",
-              "return": {
-                "type": {
-                  "text": "boolean"
-                }
-              },
-              "description": "Whether the panel has anything to show: the pointer and focus open nothing when it hasn't.",
-              "inheritedFrom": {
-                "name": "HmiHoverPanel",
-                "module": "src/elements/shared/hover-panel.ts"
-              }
-            },
-            {
-              "kind": "method",
               "name": "#sync",
               "privacy": "private",
               "return": {
@@ -14623,6 +14676,34 @@
             {
               "kind": "method",
               "name": "#listenForEscape",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "inheritedFrom": {
+                "name": "HmiHoverPanel",
+                "module": "src/elements/shared/hover-panel.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#focusInside",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "inheritedFrom": {
+                "name": "HmiHoverPanel",
+                "module": "src/elements/shared/hover-panel.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#restoreFocus",
               "privacy": "private",
               "return": {
                 "type": {
@@ -14677,6 +14758,10 @@
                   "type": {
                     "text": "boolean"
                   }
+                },
+                {
+                  "name": "least",
+                  "default": "0"
                 }
               ],
               "inheritedFrom": {
@@ -14730,6 +14815,28 @@
             },
             {
               "kind": "method",
+              "name": "#onBeforeToggle",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "ToggleEvent"
+                  }
+                }
+              ],
+              "inheritedFrom": {
+                "name": "HmiHoverPanel",
+                "module": "src/elements/shared/hover-panel.ts"
+              }
+            },
+            {
+              "kind": "method",
               "name": "#onEnter",
               "privacy": "private",
               "return": {
@@ -14744,7 +14851,21 @@
             },
             {
               "kind": "method",
-              "name": "#onLeave",
+              "name": "#onTriggerLeave",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "inheritedFrom": {
+                "name": "HmiHoverPanel",
+                "module": "src/elements/shared/hover-panel.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#onPanelLeave",
               "privacy": "private",
               "return": {
                 "type": {
@@ -14773,6 +14894,20 @@
                   }
                 }
               ],
+              "inheritedFrom": {
+                "name": "HmiHoverPanel",
+                "module": "src/elements/shared/hover-panel.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#onPanelFocusIn",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
               "inheritedFrom": {
                 "name": "HmiHoverPanel",
                 "module": "src/elements/shared/hover-panel.ts"
@@ -14866,7 +15001,8 @@
               "type": {
                 "text": "string | number | undefined"
               },
-              "description": "The card's width: a number of px, or any CSS length (a plain number in an attribute is px). Defaults to the width of its content.",
+              "description": "The card's width: a number of px, or any CSS length (a plain number in an attribute is px), up to the screen's width. Without it the card takes its content's width, up to 40 base units.",
+              "default": "undefined",
               "fieldName": "width"
             },
             {
@@ -17019,7 +17155,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Inline anchor in the link colour, with a solid underline that thickens on\nhover. The underline can be always on, hover-only or off, and the muted\ntone reuses the secondary text role.\n\nThe link colour is under 3:1 against body text in every theme, so in\nrunning text the underline is what marks a link: keep `underline=\"always\"`\nthere. `hover` and `none` are for links whose place already says they are\nlinks, such as a navigation list or a card's footer.\n\nThe host carries the link's colour and its underline's colour, thickness and\noffset, and the anchor inherits them, so the host's `style` and `class` (and\nReact's `style`) restyle the link: `color`, `font`, `text-decoration-color`,\n`text-decoration-thickness`, `text-underline-offset`. Whether the line shows\nis `underline`: `text-decoration: none` on the host can't remove it. A long\nword, such as a URL, breaks rather than overflow (`overflow-wrap`, which a\nconsumer can override on the host).\n\nThe anchor is an inner `<a part=\"base\">`. The element forwards `href`,\n`target`, `rel`, `download`, `hreflang`, `referrerpolicy`, `ping` and `type`\nto it as given, `current` as `aria-current`, and `label` as `aria-label`.\n`aria-*` on the host does not reach the anchor, so an icon-only link takes\nits accessible name from `label`. Without `href` the anchor is a\nplaceholder: not focusable, not a link to assistive technology, and drawn\nwithout an underline or a pointer. Focus is delegated: `el.focus()` focuses\nthe anchor.\n\nA click is native, and `click` is composed, so a plain listener sees it. A\nclient-side router takes it there: skip a modified click, so \"open in a new\ntab\" keeps working, then cancel it and navigate.",
+          "description": "Inline anchor in the link colour, with a solid underline that thickens on\nhover. The underline can be always on, hover-only or off, and the muted\ntone reuses the secondary text role.\n\nThe link colour is under 3:1 against body text in every theme, so in\nrunning text the underline is what marks a link: keep `underline=\"always\"`\nthere. `hover` and `none` are for links whose place already says they are\nlinks, such as a navigation list or a card's footer.\n\nThe host carries the link's colour and its underline's colour, thickness and\noffset, and the anchor inherits them, so the host's `style` and `class` (and\nReact's `style`) restyle the link: `color`, `font`, `text-decoration-color`,\n`text-decoration-thickness`, `text-underline-offset`. Whether the line shows\nis `underline`: `text-decoration: none` on the host can't remove it. A long\nword, such as a URL, breaks rather than overflow (`overflow-wrap`, which a\nconsumer can override on the host).\n\nThe anchor is an inner `<a part=\"base\">`. The element forwards `href`,\n`target`, `rel`, `download`, `hreflang`, `referrerpolicy`, `ping` and `type`\nto it as given, `current` as `aria-current`, and `label` as `aria-label`.\nThe host's `aria-label`, `aria-description`, `aria-expanded`,\n`aria-haspopup` and `aria-current` reach the anchor too, `label` and\n`current` winning, and its `aria-labelledby`, `aria-describedby`,\n`aria-controls` and `aria-details` reach it as element references, so a\ntooltip or a hover card around the link reaches assistive technology.\nWithout `href` the anchor is a\nplaceholder: not focusable, not a link to assistive technology, and drawn\nwithout an underline or a pointer. Focus is delegated: `el.focus()` focuses\nthe anchor.\n\nA click is native, and `click` is composed, so a plain listener sees it. A\nclient-side router takes it there: skip a modified click, so \"open in a new\ntab\" keeps working, then cancel it and navigate.",
           "name": "HmiLink",
           "cssProperties": [
             {
@@ -17174,6 +17310,13 @@
               "description": "Accessible name, forwarded to `aria-label` on the inner anchor.",
               "default": "undefined",
               "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "#aria",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new HostAriaController(this, () => this.renderRoot?.querySelector('a'), )"
             }
           ],
           "attributes": [
@@ -33239,7 +33382,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "What the hover panels (tooltip, hover-card) share: a floating panel that opens\nwhen the pointer enters or focus reaches its trigger, after a delay, and closes\nwhen they leave. The panel is a `popover=\"hint\"` element in the top layer, and\n`PositionController` keeps it against the trigger while it is open. Where the\nbrowser has no `hint` the value reads as `manual`, and where it has no Popover\nAPI the panel is a fixed-position element the element shows and hides.\n\nThe element owns `open`. The pointer, focus, Escape and the browser (another\nhint opening, an outside press) change it and fire `hmi-open-change` with the\nnew state; setting `open` yourself opens or closes it at once and fires nothing.\nIt stays open while the pointer is on the trigger or the panel, or keyboard\nfocus is in either; focus from a press holds nothing, so a panel doesn't\nstay behind after a click once the pointer has gone. Escape closes the last\npanel opened and goes no further, so it doesn't also close a dialog or a\npopover the panel sits in.\n\nA subclass is the element: it brings its `@customElement` tag, its styles, its\nown properties, the delays and the placement through the protected methods, and\nwhat the panel holds in `renderPanelContent()`.",
+          "description": "What the hover panels (tooltip, hover-card) share: a floating panel that opens\nwhen the pointer enters or focus reaches its trigger, after a delay, and closes\nwhen they leave. The panel is a `popover=\"hint\"` element in the top layer, and\n`PositionController` keeps it against the trigger while it is open. Where the\nbrowser has no `hint` the value reads as `manual`, and where it has no Popover\nAPI the panel is a fixed-position element the element shows and hides.\n\nThe element owns `open`. The pointer, focus, Escape and the browser (another\nhint opening, an outside press) change it and fire `hmi-open-change` with the\nnew state; setting `open` yourself opens or closes it at once and fires nothing.\nIt stays open while the pointer is on the trigger or the panel, keyboard\nfocus is on the trigger, or any focus is in the panel; focus a press gave\nthe trigger holds nothing, so a panel doesn't stay behind after a click once\nthe pointer has gone. Leaving the trigger always leaves the pointer\n100 ms to cross onto the panel. Escape closes the last panel opened and goes\nno further, so it doesn't also close a dialog or a popover the panel sits\nin. A panel that closes with focus inside gives it back to the trigger.\n\nA subclass is the element: it brings its `@customElement` tag, its styles, its\nown properties, the delays and the placement through the protected methods, and\nwhat the panel holds in `renderPanelContent()`.",
           "name": "HmiHoverPanel",
           "members": [
             {
@@ -33304,6 +33447,24 @@
             {
               "kind": "field",
               "name": "#focus",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "#focusWasInside",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "#restoring",
               "privacy": "private",
               "type": {
                 "text": "boolean"
@@ -33460,6 +33621,26 @@
             },
             {
               "kind": "method",
+              "name": "#focusInside",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#restoreFocus",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
               "name": "#unstack",
               "privacy": "private",
               "return": {
@@ -33493,6 +33674,10 @@
                   "type": {
                     "text": "boolean"
                   }
+                },
+                {
+                  "name": "least",
+                  "default": "0"
                 }
               ]
             },
@@ -33534,6 +33719,24 @@
             },
             {
               "kind": "method",
+              "name": "#onBeforeToggle",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "ToggleEvent"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
               "name": "#onEnter",
               "privacy": "private",
               "return": {
@@ -33544,7 +33747,17 @@
             },
             {
               "kind": "method",
-              "name": "#onLeave",
+              "name": "#onTriggerLeave",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#onPanelLeave",
               "privacy": "private",
               "return": {
                 "type": {
@@ -33569,6 +33782,16 @@
                   }
                 }
               ]
+            },
+            {
+              "kind": "method",
+              "name": "#onPanelFocusIn",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
             },
             {
               "kind": "method",
@@ -40962,6 +41185,32 @@
             },
             {
               "kind": "field",
+              "name": "#focusWasInside",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "inheritedFrom": {
+                "name": "HmiHoverPanel",
+                "module": "src/elements/shared/hover-panel.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#restoring",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "inheritedFrom": {
+                "name": "HmiHoverPanel",
+                "module": "src/elements/shared/hover-panel.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "anchor",
               "type": {
                 "text": "Element | null"
@@ -41034,6 +41283,34 @@
             },
             {
               "kind": "method",
+              "name": "#focusInside",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "inheritedFrom": {
+                "name": "HmiHoverPanel",
+                "module": "src/elements/shared/hover-panel.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#restoreFocus",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "inheritedFrom": {
+                "name": "HmiHoverPanel",
+                "module": "src/elements/shared/hover-panel.ts"
+              }
+            },
+            {
+              "kind": "method",
               "name": "#unstack",
               "privacy": "private",
               "return": {
@@ -41075,6 +41352,10 @@
                   "type": {
                     "text": "boolean"
                   }
+                },
+                {
+                  "name": "least",
+                  "default": "0"
                 }
               ],
               "inheritedFrom": {
@@ -41128,6 +41409,28 @@
             },
             {
               "kind": "method",
+              "name": "#onBeforeToggle",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "ToggleEvent"
+                  }
+                }
+              ],
+              "inheritedFrom": {
+                "name": "HmiHoverPanel",
+                "module": "src/elements/shared/hover-panel.ts"
+              }
+            },
+            {
+              "kind": "method",
               "name": "#onEnter",
               "privacy": "private",
               "return": {
@@ -41142,7 +41445,21 @@
             },
             {
               "kind": "method",
-              "name": "#onLeave",
+              "name": "#onTriggerLeave",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "inheritedFrom": {
+                "name": "HmiHoverPanel",
+                "module": "src/elements/shared/hover-panel.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#onPanelLeave",
               "privacy": "private",
               "return": {
                 "type": {
@@ -41171,6 +41488,20 @@
                   }
                 }
               ],
+              "inheritedFrom": {
+                "name": "HmiHoverPanel",
+                "module": "src/elements/shared/hover-panel.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#onPanelFocusIn",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
               "inheritedFrom": {
                 "name": "HmiHoverPanel",
                 "module": "src/elements/shared/hover-panel.ts"

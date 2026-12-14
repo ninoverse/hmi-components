@@ -291,7 +291,8 @@ stem (`AreaChart`), the tag is `hmi-<kebab>`, the class is `Hmi<Pascal>`,
   `src/elements/shared/positioning.ts`: rect math with `position: fixed` insets,
   `ResizeObserver` plus scroll and resize listeners, running only while the panel
   is open. It keeps the panel on the screen: it flips to the opposite side when
-  that side has more room, slides along its side to stay 8px from the edges, and
+  that side has more room, goes below (or above) the anchor when a left or right
+  panel fits on neither side, slides along its side to stay 8px from the edges, and
   writes the height its side has room for as `--_max-height`, which a panel that
   can grow tall caps itself with and scrolls inside. `align`'s `start` and `end`
   follow the trigger's text direction above or below it. It also writes
@@ -308,11 +309,20 @@ stem (`AreaChart`), the tag is `hmi-<kebab>`, the class is `Hmi<Pascal>`,
   go. The tooltip makes one: its text, from `label` or the `label` slot, as
   the trigger's `aria-label` when the trigger has no name of its own, as its
   `aria-description` otherwise, and nothing when the text is its name
-  already, leaving an attribute the trigger has of its own alone.
+  already, leaving an attribute the trigger has of its own alone. The hover
+  card makes one: `aria-details`, set as `ariaDetailsElements` to the elements
+  in its default slot, which share the trigger's tree, so nothing is written on
+  them; a trigger with an `aria-details` of its own keeps it. `hmi-button` and
+  `hmi-link` pass a host's ARIA, these element references included, to their
+  inner control through `shared/aria.ts`.
 - **The hover panels** stay open while the pointer is on the trigger or the
-  panel, or keyboard focus is in either; focus a press gave holds nothing.
-  Escape closes the last one opened, on the window before anything else hears
-  it, and goes no further, so a dialog or popover around it stays open.
+  panel, keyboard focus is on the trigger, or any focus is in the panel; focus
+  a press gave the trigger holds nothing. Leaving the trigger always leaves the
+  pointer 100 ms to cross onto the panel, whatever the close delay. Escape
+  closes the last one opened, on the window before anything else hears it, and
+  goes no further, so a dialog or popover around it stays open. A panel that
+  closes with focus inside gives it back to the trigger, which opens nothing
+  for it.
 - **A `popover="auto"` element owns its `open`.** The browser closes it on an
   outside click, on Escape and when another popover opens, and that cannot be
   cancelled, so `<prefix>-open-change` reports a change that has happened. It

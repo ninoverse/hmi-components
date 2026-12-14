@@ -1036,6 +1036,25 @@ const cases: ReadonlyArray<{
         >`,
     },
     {
+        name: 'hmi-hover-card open, a profile behind a link',
+        template: html`<hmi-hover-card open align="start"
+            ><hmi-link slot="trigger" href="#ada">@ada</hmi-link
+            ><div>
+                <hmi-heading level="3" size="small">Ada Lovelace</hmi-heading>
+                <hmi-text size="small" tone="muted">Mathematician.</hmi-text>
+                <hmi-link href="#ada-profile">Profile</hmi-link>
+                <hmi-button size="small">Follow</hmi-button>
+            </div></hmi-hover-card
+        >`,
+    },
+    {
+        name: 'hmi-hover-card open, its trigger a button',
+        template: html`<hmi-hover-card open
+            ><hmi-button slot="trigger" variant="secondary">Press 4</hmi-button
+            ><p>Running, 412 strokes.</p></hmi-hover-card
+        >`,
+    },
+    {
         name: 'hmi-tooltip open, describing a button',
         template: html`<hmi-tooltip open label="Copies the link"
             ><hmi-button slot="trigger" variant="secondary">Copy</hmi-button></hmi-tooltip

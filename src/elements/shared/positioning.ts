@@ -60,8 +60,10 @@ const OPPOSITE: Record<PlacementSide, PlacementSide> = {
  * Where a `position: fixed` panel goes to sit against an anchor, on the screen.
  * A panel in the top layer is positioned against the viewport. It goes on the
  * side asked for, or on the opposite side when it doesn't fit there and that
- * side has more room. Along that side it lines up as `align` says, `start` and
- * `end` following the text direction above or below the anchor, then slides
+ * side has more room. A panel to the left or right that fits on neither side
+ * goes below the anchor, centred on it, or above when it doesn't fit below
+ * and there is more room there. Along that side it lines up as `align` says,
+ * `start` and `end` following the text direction above or below the anchor, then slides
  * as far as it must to stay `margin` from the viewport's edges. It may take the
  * height its side has room for, so a tall panel scrolls inside rather than
  * leaving the screen. A panel above or to the left of its anchor is set by its
@@ -83,11 +85,20 @@ export function placement({
         left: anchor.left - offset - margin,
         right: viewport.width - anchor.right - offset - margin,
     };
-    const vertical = side === 'top' || side === 'bottom';
-    const need = vertical ? panel.height : panel.width;
+    const across = side === 'left' || side === 'right';
+    const need = across ? panel.width : panel.height;
     const flipped = OPPOSITE[side];
-    const placed =
+    let placed =
         need > room[side] && room[flipped] > room[side] ? flipped : side;
+    let lineUp = align;
+    if (across && need > room[placed]) {
+        placed =
+            panel.height <= room.bottom || room.bottom >= room.top
+                ? 'bottom'
+                : 'top';
+        lineUp = 'center';
+    }
+    const vertical = placed === 'top' || placed === 'bottom';
     const out: Placement = {
         top: 'auto',
         right: 'auto',
@@ -122,11 +133,11 @@ export function placement({
     };
     if (vertical) {
         const physical =
-            dir === 'rtl' && align !== 'center'
-                ? align === 'start'
+            dir === 'rtl' && lineUp !== 'center'
+                ? lineUp === 'start'
                     ? 'end'
                     : 'start'
-                : align;
+                : lineUp;
         const x = along(
             anchor.left,
             anchor.right,
@@ -146,7 +157,7 @@ export function placement({
             anchor.bottom,
             panel.height,
             viewport.height,
-            align,
+            lineUp,
         );
         out.top = px(y.start);
         if (placed === 'right') out.left = px(anchor.right + offset);

@@ -1,8 +1,10 @@
 import { html, render } from 'lit';
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
+import '../button/button.js';
+import '../link/link.js';
 import './hover-card.js';
 import type { HmiHoverCard, HoverCardOpenChangeDetail } from './hover-card.js';
 import { HoverCard } from './hover-card.react.js';
@@ -30,6 +32,27 @@ const content = (el: HmiHoverCard) =>
 const isShown = (el: HmiHoverCard) => panel(el).matches(':popover-open');
 const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+const active = () => {
+    let at = document.activeElement;
+    while (at?.shadowRoot?.activeElement) at = at.shadowRoot.activeElement;
+    return at;
+};
+
+/* The pointer and the clock, driven from the test: the wrapper and the card
+   hear mouseenter and mouseleave, which don't bubble, and fake timers run the
+   delays. A real pointer is a round trip to Playwright per move, and under
+   CI's load a hover and an unhover took longer than a 300 ms delay. */
+const clock = () => {
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+};
+const wrapper = (el: HmiHoverCard) =>
+    el.shadowRoot?.querySelector('.trigger') as HTMLElement;
+const pointer = (node: HTMLElement, type: 'mouseenter' | 'mouseleave') =>
+    node.dispatchEvent(new MouseEvent(type));
+const tick = async (ms: number) => {
+    vi.advanceTimersByTime(ms);
+    await Promise.resolve();
+};
 
 const listen = (el: HmiHoverCard) => {
     const events: CustomEvent<HoverCardOpenChangeDetail>[] = [];
@@ -53,6 +76,7 @@ beforeEach(async () => {
 });
 
 afterEach(async () => {
+    vi.useRealTimers();
     document.body.replaceChildren();
     window.scrollTo(0, 0);
     const park = document.createElement('div');
@@ -225,18 +249,23 @@ describe('hmi-hover-card', () => {
     });
 
     describe('hover', () => {
+        const HOVER = (open: number, close: number) => html`<hmi-hover-card
+            open-delay=${open}
+            close-delay=${close}
+        >
+            <button slot="trigger" style="display: block; width: 120px; height: 32px">Hover</button>
+            <p id="content" style="margin: 0; width: 160px; height: 60px">Content</p>
+        </hmi-hover-card>`;
+
         it('opens after the open delay, and tells the consumer', async () => {
-            const el = await fixture(
-                html`<hmi-hover-card open-delay="300" close-delay="0">
-                    <button slot="trigger" style="display: block; width: 120px; height: 32px">Hover</button>
-                    <p id="content">Content</p>
-                </hmi-hover-card>`,
-            );
+            const el = await fixture(HOVER(300, 0));
             const events = listen(el);
-            await userEvent.hover(trigger(el));
-            await wait(20);
+            clock();
+            pointer(wrapper(el), 'mouseenter');
+            await tick(299);
             expect(el.open).toBe(false);
-            await wait(400);
+            await tick(1);
+            await el.updateComplete;
             expect(el.open).toBe(true);
             expect(isShown(el)).toBe(true);
             expect(events.map((e) => e.detail)).toEqual([{ open: true }]);
@@ -246,53 +275,89 @@ describe('hmi-hover-card', () => {
         });
 
         it('closes after the close delay when the pointer leaves, and not before', async () => {
-            const el = await fixture(
-                html`<hmi-hover-card open-delay="0" close-delay="300">
-                    <button slot="trigger" style="display: block; width: 120px; height: 32px">Hover</button>
-                    <p id="content">Content</p>
-                </hmi-hover-card>`,
-            );
-            await userEvent.hover(trigger(el));
+            const el = await fixture(HOVER(0, 300));
+            clock();
+            pointer(wrapper(el), 'mouseenter');
             expect(el.open).toBe(true);
+            await el.updateComplete;
             const events = listen(el);
-            await userEvent.unhover(trigger(el));
-            await wait(20);
+            pointer(wrapper(el), 'mouseleave');
+            await tick(299);
             expect(el.open).toBe(true);
-            await wait(400);
+            await tick(1);
+            await el.updateComplete;
             expect(el.open).toBe(false);
             expect(isShown(el)).toBe(false);
             expect(events.map((e) => e.detail)).toEqual([{ open: false }]);
         });
 
         it('stays open while the pointer is over the card, and closes after it leaves it', async () => {
-            const el = await fixture(
-                html`<hmi-hover-card open-delay="0" close-delay="250">
-                    <button slot="trigger" style="display: block; width: 120px; height: 32px">Hover</button>
-                    <p id="content" style="margin: 0; width: 160px; height: 60px">Content</p>
-                </hmi-hover-card>`,
-            );
-            await userEvent.hover(trigger(el));
-            await userEvent.hover(content(el));
-            await wait(450);
+            const el = await fixture(HOVER(0, 250));
+            clock();
+            pointer(wrapper(el), 'mouseenter');
+            pointer(wrapper(el), 'mouseleave');
+            await tick(50);
+            pointer(panel(el), 'mouseenter');
+            await tick(1000);
             expect(el.open).toBe(true);
-            await userEvent.unhover(content(el));
-            await wait(400);
+            pointer(panel(el), 'mouseleave');
+            await tick(249);
+            expect(el.open).toBe(true);
+            await tick(1);
             expect(el.open).toBe(false);
         });
 
         it('does not open when the pointer leaves before the open delay', async () => {
-            const el = await fixture(
-                html`<hmi-hover-card open-delay="300" close-delay="0">
-                    <button slot="trigger" style="display: block; width: 120px; height: 32px">Hover</button>
-                    <p id="content">Content</p>
-                </hmi-hover-card>`,
-            );
+            const el = await fixture(HOVER(300, 0));
             const events = listen(el);
-            await userEvent.hover(trigger(el));
-            await userEvent.unhover(trigger(el));
-            await wait(450);
+            clock();
+            pointer(wrapper(el), 'mouseenter');
+            await tick(299);
+            pointer(wrapper(el), 'mouseleave');
+            await tick(1000);
             expect(el.open).toBe(false);
             expect(events).toHaveLength(0);
+        });
+
+        it('leaves the pointer 100 ms to cross from the trigger onto the card, even with no close delay', async () => {
+            const el = await fixture(HOVER(0, 0));
+            clock();
+            pointer(wrapper(el), 'mouseenter');
+            pointer(wrapper(el), 'mouseleave');
+            await tick(99);
+            expect(el.open).toBe(true);
+            pointer(panel(el), 'mouseenter');
+            await tick(1000);
+            expect(el.open).toBe(true);
+            pointer(panel(el), 'mouseleave');
+            expect(el.open).toBe(false);
+        });
+
+        it('closes 100 ms after the pointer leaves the trigger for elsewhere, with no close delay', async () => {
+            const el = await fixture(HOVER(0, 0));
+            clock();
+            pointer(wrapper(el), 'mouseenter');
+            pointer(wrapper(el), 'mouseleave');
+            await tick(99);
+            expect(el.open).toBe(true);
+            await tick(1);
+            expect(el.open).toBe(false);
+        });
+
+        it('opens nothing when the card is empty, or holds only white space', async () => {
+            for (const content of [html``, html`  `]) {
+                const el = await fixture(
+                    html`<hmi-hover-card open-delay="0"
+                        ><button slot="trigger">Hover</button>${content}</hmi-hover-card
+                    >`,
+                );
+                const events = listen(el);
+                pointer(wrapper(el), 'mouseenter');
+                await el.updateComplete;
+                expect(el.open).toBe(false);
+                expect(events).toHaveLength(0);
+                document.body.replaceChildren();
+            }
         });
     });
 
@@ -304,12 +369,60 @@ describe('hmi-hover-card', () => {
                     <p id="content">Content</p>
                 </hmi-hover-card>`,
             );
+            clock();
             trigger(el).focus();
             expect(el.open).toBe(true);
             trigger(el).blur();
+            await tick(149);
             expect(el.open).toBe(true);
-            await wait(300);
+            await tick(1);
             expect(el.open).toBe(false);
+        });
+
+        it('gives focus back to the trigger when Escape closes the card with focus inside, and opens nothing for it', async () => {
+            const el = await fixture(BASIC);
+            await userEvent.keyboard('{Tab}');
+            trigger(el).focus();
+            expect(el.open).toBe(true);
+            await el.updateComplete;
+            await userEvent.keyboard('{Tab}');
+            expect(active()?.id).toBe('link');
+            await userEvent.keyboard('{Escape}');
+            await wait(20);
+            expect(el.open).toBe(false);
+            expect(active()).toBe(trigger(el));
+            await wait(50);
+            expect(el.open).toBe(false);
+        });
+
+        it('gives focus back to the trigger from a control with a shadow root of its own, such as hmi-button', async () => {
+            const el = await fixture(
+                html`<hmi-hover-card open-delay="0" close-delay="0">
+                    <button slot="trigger">Hover</button>
+                    <div><hmi-button id="follow">Follow</hmi-button></div>
+                </hmi-hover-card>`,
+            );
+            el.open = true;
+            await el.updateComplete;
+            const follow = el.querySelector('#follow') as HTMLElement;
+            follow.focus();
+            expect(document.activeElement).toBe(follow);
+            await userEvent.keyboard('{Escape}');
+            await wait(20);
+            expect(el.open).toBe(false);
+            expect(active()).toBe(trigger(el));
+        });
+
+        it('gives focus back to the trigger when the card closes from code with focus inside', async () => {
+            const el = await fixture(BASIC);
+            el.open = true;
+            await el.updateComplete;
+            const link = el.querySelector('#link') as HTMLElement;
+            link.focus();
+            el.open = false;
+            await el.updateComplete;
+            await wait(20);
+            expect(active()).toBe(trigger(el));
         });
 
         it('stays open while focus moves from the trigger into the card, and closes when it leaves the card', async () => {
@@ -324,6 +437,25 @@ describe('hmi-hover-card', () => {
             expect(el.open).toBe(true);
             (el.querySelector('#link') as HTMLElement).focus();
             (el.querySelector('#link') as HTMLElement).blur();
+            expect(el.open).toBe(false);
+        });
+
+        it('stays open after a press inside the card once the pointer has left, until focus leaves it', async () => {
+            const el = await fixture(
+                html`<hmi-hover-card open-delay="0" close-delay="0">
+                    <button slot="trigger" style="display: block; width: 120px; height: 32px">Hover</button>
+                    <div id="content"><button id="inside" style="width: 120px; height: 32px">Follow</button></div>
+                </hmi-hover-card>`,
+            );
+            await userEvent.hover(trigger(el));
+            await el.updateComplete;
+            const inside = el.querySelector('#inside') as HTMLElement;
+            await userEvent.click(inside);
+            expect(active()).toBe(inside);
+            pointer(panel(el), 'mouseleave');
+            await wait(250);
+            expect(el.open).toBe(true);
+            inside.blur();
             expect(el.open).toBe(false);
         });
     });
@@ -400,9 +532,10 @@ describe('hmi-hover-card', () => {
                 </hmi-hover-card>`,
             );
             const events = listen(el);
-            await userEvent.hover(trigger(el));
+            clock();
+            pointer(wrapper(el), 'mouseenter');
             el.remove();
-            await wait(350);
+            await tick(1000);
             expect(el.open).toBe(false);
             expect(events).toHaveLength(0);
         });
@@ -433,6 +566,7 @@ describe('hmi-hover-card', () => {
                 expect(isShown(el)).toBe(false);
                 expect(panel(el).style.top).not.toBe('');
                 await userEvent.unhover(trigger(el));
+                await wait(150);
                 expect(el.open).toBe(false);
                 expect(events.map((e) => e.detail.open)).toEqual([true, false]);
             });
@@ -452,18 +586,198 @@ describe('hmi-hover-card', () => {
         });
     });
 
-    it('slides in only while shown', async () => {
+    it('grows from the trigger’s side, and fades out as well as in', async () => {
         const el = await fixture(
-            html`<hmi-hover-card style="--duration-short-4: 200ms; --easing-spring: ease">
-                <button slot="trigger">Hover</button>x
+            html`<hmi-hover-card
+                style="--duration-short-2: 100ms; --duration-short-4: 200ms; --easing-spring: ease; --easing-standard-accelerate: ease"
+            >
+                <button slot="trigger" style="display: block; width: 120px; height: 32px">Hover</button>
+                <p style="margin: 0; width: 160px">Content</p>
             </hmi-hover-card>`,
         );
-        expect(getComputedStyle(panel(el)).animationName).toBe('none');
+        const style = getComputedStyle(panel(el));
+        expect(style.transitionProperty).toContain('opacity');
+        expect(style.transitionProperty).toContain('display');
+        expect(style.opacity).toBe('0');
         el.open = true;
         await el.updateComplete;
-        expect(getComputedStyle(panel(el)).animationName).toContain(
-            'hover-card-in',
-        );
+        await frame();
+        const origin = panel(el).style.getPropertyValue('--_origin');
+        expect(origin).toMatch(/px top$/);
+        const [x] = getComputedStyle(panel(el)).transformOrigin.split(' ');
+        expect(x).toBe(origin.split(' ')[0]);
+        el.open = false;
+        await el.updateComplete;
+        expect(getComputedStyle(panel(el)).display).not.toBe('none');
+    });
+
+    describe('size', () => {
+        it('takes a width wider than its own cap, up to the screen’s', async () => {
+            const el = await fixture(
+                html`<hmi-hover-card open width="480"><button slot="trigger">Hover</button><p>x</p></hmi-hover-card>`,
+            );
+            expect(getComputedStyle(panel(el)).width).toBe('480px');
+            el.width = 5000;
+            await el.updateComplete;
+            expect(panel(el).getBoundingClientRect().width).toBeLessThanOrEqual(
+                document.documentElement.clientWidth,
+            );
+        });
+
+        it('is capped at 40 base units without a width', async () => {
+            const el = await fixture(
+                html`<hmi-hover-card open><button slot="trigger">Hover</button><p>${'word '.repeat(200)}</p></hmi-hover-card>`,
+            );
+            expect(getComputedStyle(panel(el)).width).toBe('320px');
+        });
+
+        it('scrolls inside rather than leave the screen when it is taller than its room', async () => {
+            await page.viewport(1000, 400);
+            const el = await fixture(
+                html`<hmi-hover-card open
+                    ><button slot="trigger">Hover</button
+                    ><div style="height: 900px">Tall</div></hmi-hover-card
+                >`,
+            );
+            await frame();
+            const r = panel(el).getBoundingClientRect();
+            expect(r.top).toBeGreaterThanOrEqual(0);
+            expect(r.bottom).toBeLessThanOrEqual(400);
+            expect(panel(el).scrollHeight).toBeGreaterThan(
+                panel(el).clientHeight,
+            );
+        });
+
+        it('goes below the trigger when neither side has room for it', async () => {
+            await page.viewport(390, 760);
+            const host = document.createElement('div');
+            document.body.append(host);
+            render(
+                html`<div style="padding: 200px 0 0 120px">
+                    <hmi-hover-card open side="right" width="280"
+                        ><button slot="trigger" style="display: block; width: 150px; height: 32px">Hover</button
+                        ><p>Content</p></hmi-hover-card
+                    >
+                </div>`,
+                host,
+            );
+            const el = host.querySelector('hmi-hover-card') as HmiHoverCard;
+            await el.updateComplete;
+            await frame();
+            const t = trigger(el).getBoundingClientRect();
+            const p = panel(el).getBoundingClientRect();
+            expect(p.right).toBeLessThanOrEqual(390);
+            expect(p.top).toBeCloseTo(t.bottom + 6, 1);
+        });
+    });
+
+    describe('aria-details', () => {
+        const details = (node: Element) =>
+            (node as Element & { ariaDetailsElements: Element[] | null })
+                .ariaDetailsElements;
+
+        it('points the trigger at the card’s content, keeping the content’s own id', async () => {
+            const el = await fixture(BASIC);
+            expect(details(trigger(el))).toEqual([content(el)]);
+            expect(content(el).id).toBe('content');
+            expect(content(el).getAttributeNames()).toEqual(['id', 'style']);
+        });
+
+        it('gives content without an id one, and takes it off when it lets the content go', async () => {
+            const el = await fixture(
+                html`<hmi-hover-card
+                    ><button slot="trigger">Hover</button
+                    ><div class="card"><p>Ada</p></div></hmi-hover-card
+                >`,
+            );
+            const card = el.querySelector('.card') as HTMLElement;
+            expect(card.id).toMatch(/^hmi-hover-card-content-\d+$/);
+            expect(details(trigger(el))).toEqual([card]);
+            card.slot = 'elsewhere';
+            await wait(0);
+            await el.updateComplete;
+            expect(card.hasAttribute('id')).toBe(false);
+        });
+
+        it('reaches the anchor inside an hmi-link trigger', async () => {
+            const el = await fixture(
+                html`<hmi-hover-card
+                    ><hmi-link slot="trigger" href="#ada">@ada</hmi-link
+                    ><div id="content">Ada</div></hmi-hover-card
+                >`,
+            );
+            const link = trigger(el) as HTMLElement & {
+                updateComplete: Promise<unknown>;
+            };
+            await link.updateComplete;
+            await link.updateComplete;
+            const a = link.shadowRoot?.querySelector('a') as HTMLElement;
+            expect(details(a)).toEqual([content(el)]);
+        });
+
+        it('reaches the inner button of an hmi-button trigger', async () => {
+            const el = await fixture(
+                html`<hmi-hover-card
+                    ><hmi-button slot="trigger">Press 4</hmi-button
+                    ><div id="content">Running</div></hmi-hover-card
+                >`,
+            );
+            const button = trigger(el) as HTMLElement & {
+                updateComplete: Promise<unknown>;
+            };
+            await wait(0);
+            await button.updateComplete;
+            const inner = button.shadowRoot?.querySelector(
+                'button',
+            ) as HTMLElement;
+            expect(details(inner)).toEqual([content(el)]);
+        });
+
+        it('follows the content, and leaves a trigger that has none', async () => {
+            const el = await fixture(BASIC);
+            const extra = document.createElement('p');
+            el.append(extra);
+            await wait(0);
+            await el.updateComplete;
+            expect(details(trigger(el))).toEqual([content(el), extra]);
+            content(el).remove();
+            extra.remove();
+            await wait(0);
+            await el.updateComplete;
+            expect(details(trigger(el))).toBeNull();
+            expect(trigger(el).hasAttribute('aria-details')).toBe(false);
+        });
+
+        it('keeps a trigger’s own aria-details, and gives none for bare text', async () => {
+            const own = await fixture(
+                html`<div id="elsewhere"></div><hmi-hover-card
+                    ><button slot="trigger" aria-details="elsewhere">Hover</button
+                    ><p id="content">Card</p></hmi-hover-card
+                >`,
+            );
+            expect(trigger(own).getAttribute('aria-details')).toBe('elsewhere');
+            expect(details(trigger(own))?.map((n) => n.id)).toEqual([
+                'elsewhere',
+            ]);
+            document.body.replaceChildren();
+            const bare = await fixture(
+                html`<hmi-hover-card><button slot="trigger">Hover</button>Bare text</hmi-hover-card>`,
+            );
+            expect(details(trigger(bare))).toBeNull();
+        });
+
+        it('takes it off a trigger that leaves the slot', async () => {
+            const el = await fixture(BASIC);
+            const old = trigger(el);
+            const next = document.createElement('button');
+            next.slot = 'trigger';
+            next.textContent = 'Next';
+            old.replaceWith(next);
+            await wait(0);
+            await el.updateComplete;
+            expect(details(old)).toBeNull();
+            expect(details(next)).toEqual([content(el)]);
+        });
     });
 });
 
