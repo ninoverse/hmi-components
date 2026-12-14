@@ -1444,9 +1444,11 @@ export function Example() {
 
         <section>
             <h2>HoverCard</h2>
-            <!-- The trigger is the trigger slot. The card stays open while the pointer
-                 is over it or focus is inside it; hmi-open-change reports what the
-                 pointer, focus or Escape did, and its detail is logged to the console. -->
+            <!-- The trigger is the trigger slot, and points at the card's content with
+                 aria-details. The card stays open while the pointer is over it or focus
+                 is inside it; Escape closes it and gives focus back to the trigger.
+                 hmi-open-change reports what the pointer, focus or Escape did, and its
+                 detail is logged to the console. -->
             <div style="display: flex; gap: 4rem; flex-wrap: wrap; align-items: center; justify-content: space-between; width: 100%; padding: 8rem 0 16rem">
                 <hmi-hover-card align="start">
                     <hmi-link slot="trigger" href="#hovercard">@nino (bottom)</hmi-link>
@@ -1468,7 +1470,7 @@ export function Example() {
                 </hmi-hover-card>
                 <hmi-hover-card side="left" align="end" open-delay="0" close-delay="0">
                     <hmi-button slot="trigger" variant="ghost">Left / snappy</hmi-button>
-                    <span style="font-size: 14px">Zero open/close delay, to the left, end-aligned.</span>
+                    <span style="font-size: 14px">No delays, to the left, end-aligned: the pointer still has 100 ms to cross onto the card. <hmi-link href="#hovercard">A link to reach</hmi-link>.</span>
                 </hmi-hover-card>
             </div>
         </section>

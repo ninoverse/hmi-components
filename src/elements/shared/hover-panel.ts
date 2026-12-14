@@ -23,6 +23,11 @@ export interface HoverPanelOpenChangeDetail {
 // The hover panels open now, the last opened last: Escape closes only the last.
 const openPanels: HmiHoverPanel[] = [];
 
+// The least time the pointer gets to cross the gap from the trigger onto the
+// panel, whatever the close delay, so a panel that closes at once can still be
+// reached.
+const GAP_GRACE_MS = 100;
+
 /**
  * What the hover panels (tooltip, hover-card) share: a floating panel that opens
  * when the pointer enters or focus reaches its trigger, after a delay, and closes
@@ -34,11 +39,13 @@ const openPanels: HmiHoverPanel[] = [];
  * The element owns `open`. The pointer, focus, Escape and the browser (another
  * hint opening, an outside press) change it and fire `hmi-open-change` with the
  * new state; setting `open` yourself opens or closes it at once and fires nothing.
- * It stays open while the pointer is on the trigger or the panel, or keyboard
- * focus is in either; focus from a press holds nothing, so a panel doesn't
- * stay behind after a click once the pointer has gone. Escape closes the last
- * panel opened and goes no further, so it doesn't also close a dialog or a
- * popover the panel sits in.
+ * It stays open while the pointer is on the trigger or the panel, keyboard
+ * focus is on the trigger, or any focus is in the panel; focus a press gave
+ * the trigger holds nothing, so a panel doesn't stay behind after a click once
+ * the pointer has gone. Leaving the trigger always leaves the pointer
+ * 100 ms to cross onto the panel. Escape closes the last panel opened and goes
+ * no further, so it doesn't also close a dialog or a popover the panel sits
+ * in. A panel that closes with focus inside gives it back to the trigger.
  *
  * A subclass is the element: it brings its `@customElement` tag, its styles, its
  * own properties, the delays and the placement through the protected methods, and
@@ -68,6 +75,10 @@ export class HmiHoverPanel extends LitElement {
     // keyboard focus in either.
     #pointer = false;
     #focus = false;
+    // Whether focus was in the panel as it began to close, and whether it is
+    // being given back to the trigger, which opens nothing.
+    #focusWasInside = false;
+    #restoring = false;
 
     /** The element the panel is placed against: the first element in the `trigger` slot. */
     protected get anchor(): Element | null {
@@ -156,7 +167,14 @@ export class HmiHoverPanel extends LitElement {
             this.#listenForEscape();
             this.#position.start();
         } else {
-            if (native && panel.matches(':popover-open')) panel.hidePopover();
+            if (native) {
+                // Its beforetoggle notes whether focus was inside, and its
+                // toggle gives focus back.
+                if (panel.matches(':popover-open')) panel.hidePopover();
+            } else {
+                this.#focusWasInside = this.#focusInside();
+                this.#restoreFocus();
+            }
             this.#escape?.abort();
             this.#escape = undefined;
             this.#unstack();
@@ -186,6 +204,36 @@ export class HmiHoverPanel extends LitElement {
         );
     }
 
+    // Whether focus is in the panel's content: slotted, so in the tree the
+    // element is in, where a control with a shadow root of its own, such as
+    // hmi-button, is the active element, or in the element's own shadow root.
+    #focusInside(): boolean {
+        if (this.shadowRoot?.activeElement) return true;
+        const active = (this.getRootNode() as Document | ShadowRoot)
+            .activeElement;
+        return (
+            !!active && this.contains(active) && !this.anchor?.contains(active)
+        );
+    }
+
+    // Gives focus back to the trigger if the panel closed with focus inside
+    // it, unless focus has moved on since. The trigger taking it opens
+    // nothing.
+    #restoreFocus(): void {
+        if (!this.#focusWasInside) return;
+        this.#focusWasInside = false;
+        const active = document.activeElement;
+        if (active && active !== document.body && !this.#focusInside()) return;
+        const trigger = this.anchor as HTMLElement | null;
+        if (!trigger) return;
+        this.#restoring = true;
+        try {
+            trigger.focus({ preventScroll: true });
+        } finally {
+            this.#restoring = false;
+        }
+    }
+
     #unstack(): void {
         const at = openPanels.indexOf(this);
         if (at >= 0) openPanels.splice(at, 1);
@@ -199,11 +247,13 @@ export class HmiHoverPanel extends LitElement {
 
     // Opens or closes after the delay, and lets a later enter or leave take the
     // pending one back.
-    #schedule(open: boolean): void {
+    #schedule(open: boolean, least = 0): void {
         this.#cancel();
         if (this.open === open) return;
         if (open && !this.hasContent()) return;
-        const delay = open ? this.openDelayMs() : this.closeDelayMs();
+        const delay = open
+            ? this.openDelayMs()
+            : Math.max(least, this.closeDelayMs());
         if (delay > 0) {
             this.#timer = setTimeout(() => {
                 this.#timer = undefined;
@@ -228,6 +278,15 @@ export class HmiHoverPanel extends LitElement {
         if (event.newState !== 'closed') return;
         this.#cancel();
         this.#setOpen(false);
+        this.#restoreFocus();
+    }
+
+    // Fires before the panel hides, however it hides, while what it holds can
+    // still have focus.
+    #onBeforeToggle(event: ToggleEvent): void {
+        if (event.newState === 'closed') {
+            this.#focusWasInside = this.#focusInside();
+        }
     }
 
     #onEnter(): void {
@@ -235,20 +294,32 @@ export class HmiHoverPanel extends LitElement {
         this.#schedule(true);
     }
 
-    #onLeave(): void {
+    // Leaving the trigger leaves the pointer time to cross onto the panel.
+    #onTriggerLeave(): void {
+        this.#pointer = false;
+        if (!this.#focus) this.#schedule(false, GAP_GRACE_MS);
+    }
+
+    #onPanelLeave(): void {
         this.#pointer = false;
         if (!this.#focus) this.#schedule(false);
     }
 
-    // Focus from the keyboard opens the panel and holds it; focus a press
-    // gave leaves that to the pointer.
+    // Focus from the keyboard on the trigger opens the panel and holds it;
+    // focus a press gave the trigger leaves that to the pointer. Focus given
+    // back to the trigger as the panel closed opens nothing.
     #onFocusIn(event: FocusEvent): void {
         const target = event.composedPath()[0];
-        if (!(target instanceof Element) || !target.matches(':focus-visible')) {
-            return;
-        }
+        this.#focus =
+            target instanceof Element && target.matches(':focus-visible');
+        if (this.#focus && !this.#restoring) this.#schedule(true);
+    }
+
+    // Any focus in the panel holds it open: the user is working in it, from
+    // the keyboard or after a press on a button or a field.
+    #onPanelFocusIn(): void {
         this.#focus = true;
-        this.#schedule(true);
+        this.#cancel();
     }
 
     // Focus moving between the trigger and the panel's content stays inside.
@@ -275,7 +346,7 @@ export class HmiHoverPanel extends LitElement {
                 part="trigger"
                 class="trigger"
                 @mouseenter=${this.#onEnter}
-                @mouseleave=${this.#onLeave}
+                @mouseleave=${this.#onTriggerLeave}
                 @focusin=${this.#onFocusIn}
                 @focusout=${this.#onFocusOut}
                 ><slot
@@ -288,10 +359,11 @@ export class HmiHoverPanel extends LitElement {
                 class="panel"
                 popover="hint"
                 role=${ifDefined(this.panelRole())}
+                @beforetoggle=${this.#onBeforeToggle}
                 @toggle=${this.#onToggle}
                 @mouseenter=${this.#onEnter}
-                @mouseleave=${this.#onLeave}
-                @focusin=${this.#onFocusIn}
+                @mouseleave=${this.#onPanelLeave}
+                @focusin=${this.#onPanelFocusIn}
                 @focusout=${this.#onFocusOut}
             >
                 ${this.renderPanelContent()}

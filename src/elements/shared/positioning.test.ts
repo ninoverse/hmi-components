@@ -123,6 +123,25 @@ describe('placement', () => {
         );
     });
 
+    it('goes below, centred, when a side panel fits on neither side, or above when it does not fit below and there is more room', () => {
+        const phone = { width: 390, height: 760 };
+        const panel = { width: 280, height: 60 };
+        expect(
+            at('right', 'start', {
+                anchor: box(32, 460, 155, 40),
+                panel,
+                viewport: phone,
+            }),
+        ).toMatchObject({ side: 'bottom', top: '506px', left: '8px' });
+        expect(
+            at('left', 'end', {
+                anchor: box(200, 600, 155, 40),
+                panel: { width: 280, height: 200 },
+                viewport: phone,
+            }),
+        ).toMatchObject({ side: 'top', bottom: '166px', left: '102px' });
+    });
+
     it('stays on its side when the other has less room, and takes the room it has', () => {
         expect(
             at('bottom', 'start', { panel: { width: 200, height: 600 } }),
