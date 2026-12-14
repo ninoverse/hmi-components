@@ -602,7 +602,7 @@ do **not** cross the boundary, which changes how themes may be written:
   Start 2P are hard to read at a key's size. `--line-height-display` is
   `hmi-heading`'s line height: it has no default, so a heading falls back to
   1.2, and `structure/pixel.css` sets 1.4, since Press Start 2P's capitals
-  fill 0.875em and leave no room under them for a code chip or a link's
+  fill the whole em and leave no room under them for a code chip or a link's
   underline. `--skeleton-bg` and `--skeleton-highlight`
   are the skeleton's surface and sweeping highlight. They have no default: the
   element falls back to `--surface-container-high` and

@@ -196,7 +196,7 @@ describe('hmi-heading', () => {
         expect(getComputedStyle(hooked).lineHeight).toBe('28px');
     });
 
-    /* Press Start 2P's capitals fill 0.875em, so at 1.2 a line leaves no
+    /* Press Start 2P's capitals fill the whole em, so at 1.2 a line leaves no
        room under them for a code chip or a link's underline. */
     it('opens its lines to 1.4 in the pixel structure', async () => {
         const sheet = document.createElement('style');

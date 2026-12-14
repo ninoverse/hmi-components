@@ -70,8 +70,8 @@
        has only two of the four arrows. */
     --kbd-font: var(--font-default);
 
-    /* Headings' line height: Press Start 2P's capitals fill 0.875em, so the
-       default 1.2 leaves no room under them for a code chip or a link's
+    /* Headings' line height: Press Start 2P's capitals fill the whole em, so
+       the default 1.2 leaves no room under them for a code chip or a link's
        underline. */
     --line-height-display: 1.4;
 }
