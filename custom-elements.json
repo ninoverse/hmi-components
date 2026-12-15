@@ -8045,19 +8045,6 @@
               }
             },
             {
-              "kind": "field",
-              "name": "#asked",
-              "privacy": "private",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
-              "inheritedFrom": {
-                "name": "HmiDialogBase",
-                "module": "src/elements/shared/dialog.ts"
-              }
-            },
-            {
               "kind": "method",
               "name": "#sync",
               "privacy": "private",
@@ -8742,19 +8729,6 @@
               "type": {
                 "text": "(() => void) | undefined"
               },
-              "inheritedFrom": {
-                "name": "HmiDialogBase",
-                "module": "src/elements/shared/dialog.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "#asked",
-              "privacy": "private",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
               "inheritedFrom": {
                 "name": "HmiDialogBase",
                 "module": "src/elements/shared/dialog.ts"
@@ -11355,19 +11329,6 @@
               "type": {
                 "text": "(() => void) | undefined"
               },
-              "inheritedFrom": {
-                "name": "HmiDialogBase",
-                "module": "src/elements/shared/dialog.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "#asked",
-              "privacy": "private",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
               "inheritedFrom": {
                 "name": "HmiDialogBase",
                 "module": "src/elements/shared/dialog.ts"
@@ -19625,19 +19586,6 @@
               "type": {
                 "text": "(() => void) | undefined"
               },
-              "inheritedFrom": {
-                "name": "HmiDialogBase",
-                "module": "src/elements/shared/dialog.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "#asked",
-              "privacy": "private",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
               "inheritedFrom": {
                 "name": "HmiDialogBase",
                 "module": "src/elements/shared/dialog.ts"
@@ -32475,15 +32423,6 @@
               }
             },
             {
-              "kind": "field",
-              "name": "#asked",
-              "privacy": "private",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false"
-            },
-            {
               "kind": "method",
               "name": "#sync",
               "privacy": "private",
@@ -32827,19 +32766,6 @@
               "type": {
                 "text": "(() => void) | undefined"
               },
-              "inheritedFrom": {
-                "name": "HmiDialogBase",
-                "module": "src/elements/shared/dialog.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "#asked",
-              "privacy": "private",
-              "type": {
-                "text": "boolean"
-              },
-              "default": "false",
               "inheritedFrom": {
                 "name": "HmiDialogBase",
                 "module": "src/elements/shared/dialog.ts"
