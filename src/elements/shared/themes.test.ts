@@ -509,7 +509,9 @@ describe('text meets AA in every look', () => {
                             `${f.target} in ${f.look}: ${f.ratio.toFixed(2)}:1, under ${f.min}:1`,
                     );
                 expect(unexpected).toEqual([]);
-            });
+                // Twelve looks, two shots each: 12 to 14.5 s on the CI
+                // runner, too close to the 15 s default.
+            }, 60_000);
         }
     }
 
