@@ -157,9 +157,6 @@ export class HmiDialogBase extends LitElement {
 
     #restoreFocusTo: HTMLElement | null = null;
     #unlockScroll: (() => void) | undefined;
-    // Whether a `cancel` the browser would not let us cancel has asked already
-    // about the `close` that follows it.
-    #asked = false;
 
     constructor() {
         super();
@@ -265,19 +262,32 @@ export class HmiDialogBase extends LitElement {
     // `open`, after `hmi-close`.
     #onCancel(event: Event): void {
         event.preventDefault();
-        if (!event.cancelable) this.#asked = true;
-        this.requestClose('escape');
+        if (event.cancelable) {
+            this.requestClose('escape');
+            return;
+        }
+        // A second Escape with no other interaction in between cannot be
+        // cancelled: the browser closes the dialog right after this event. If
+        // `hmi-close` is cancelled, it opens again within the same task, before
+        // the next key press or a frame, with focus where it was: waiting for
+        // its `close` event, a task later, would lose a press in between.
+        const focused = activeElementDeep(document) as HTMLElement | null;
+        if (this.requestClose('escape')) return;
+        const reopen = new MutationObserver(() => {
+            reopen.disconnect();
+            if (!this.open || this.dialog.open) return;
+            this.dialog.showModal();
+            focused?.focus();
+        });
+        reopen.observe(this.dialog, { attributeFilter: ['open'] });
     }
 
-    // The browser closed the dialog by itself: a second Escape with no other
-    // interaction in between cannot be cancelled. If `hmi-close` was cancelled,
-    // or not asked yet and is cancelled now, the dialog opens again.
+    // The browser closed the dialog without a `cancel` to hold it back: it asks
+    // now, and opens again if `hmi-close` is cancelled.
     #onClose(): void {
-        const asked = this.#asked;
-        this.#asked = false;
         if (!this.open || this.dialog.open) return;
-        if (!asked && this.requestClose('escape')) return;
-        if (this.open) this.dialog.showModal();
+        if (this.requestClose('escape')) return;
+        this.dialog.showModal();
     }
 
     #onCommand(event: Event & { command: string }): void {

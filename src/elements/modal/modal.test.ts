@@ -287,13 +287,27 @@ describe('hmi-modal', () => {
         );
         const events = listen<ModalCloseDetail>(el, 'hmi-close');
         el.addEventListener('hmi-close', (e) => e.preventDefault());
-        await userEvent.keyboard('{Escape}');
-        await userEvent.keyboard('{Escape}');
-        await userEvent.keyboard('{Escape}');
-        await new Promise((resolve) => setTimeout(resolve, 20));
+        // Back to back, as a held key sends them: the browser closes the dialog
+        // on the second press, which cannot be cancelled, and the third comes
+        // before that close's `close` event. Each `hmi-close` fires during its
+        // press, which the keyboard call waits for.
+        await userEvent.keyboard('{Escape}{Escape}{Escape}');
         expect(events).toHaveLength(3);
         expect(dialog(el).matches(':modal')).toBe(true);
         expect(el.open).toBe(true);
+    });
+
+    it('keeps focus where it was through a cancelled Escape the browser closes it on', async () => {
+        const el = await fixture(
+            html`<hmi-modal open heading="Edit"><input /></hmi-modal>`,
+        );
+        el.addEventListener('hmi-close', (e) => e.preventDefault());
+        const input = el.querySelector('input') as HTMLInputElement;
+        input.focus();
+        await userEvent.keyboard('{Escape}');
+        await userEvent.keyboard('{Escape}');
+        expect(dialog(el).matches(':modal')).toBe(true);
+        expect(activeElementDeep(document)).toBe(input);
     });
 
     it('closes when the consumer sets open to false from the hmi-close listener', async () => {
