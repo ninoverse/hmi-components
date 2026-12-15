@@ -671,6 +671,34 @@ describe('hmi-tabs indicator', () => {
         expect(radii()).toEqual(['3px', '4px', '6px', '3px']);
     });
 
+    it("gives each tab the indicator's corners, so the focus ring stays inside the pill", async () => {
+        const el = await fixture(
+            html`<hmi-tabs
+                style="--corner-tl: 20px; --corner-tr: 4px; --corner-br: 6px; --corner-bl: 8px; --corner-extra-small: 3px"
+                value="inbox"
+                >${tabs3}</hmi-tabs
+            >`,
+        );
+        const radii = (tab: HmiTab) => {
+            const style = getComputedStyle(control(tab));
+            return [
+                style.borderTopLeftRadius,
+                style.borderTopRightRadius,
+                style.borderBottomRightRadius,
+                style.borderBottomLeftRadius,
+            ];
+        };
+        const [first, middle, last] = tabs(el) as HmiTab[];
+        expect(radii(first as HmiTab)).toEqual(['20px', '3px', '3px', '8px']);
+        expect(radii(middle as HmiTab)).toEqual(['3px', '3px', '3px', '3px']);
+        expect(radii(last as HmiTab)).toEqual(['3px', '4px', '6px', '3px']);
+        // Focused, the base ring's small radius doesn't replace them.
+        control(first as HmiTab).focus();
+        await frames();
+        expect(control(first as HmiTab).matches(':focus-visible')).toBe(true);
+        expect(radii(first as HmiTab)).toEqual(['20px', '3px', '3px', '8px']);
+    });
+
     it('keeps the underline indicator square, on the baseline', async () => {
         const el = await fixture(
             html`<hmi-tabs

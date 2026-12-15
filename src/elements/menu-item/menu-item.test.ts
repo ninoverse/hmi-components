@@ -372,7 +372,7 @@ describe('hmi-menu-item', () => {
 
         it('shows the library’s ring inside the row on keyboard focus, highlighted', async () => {
             const el = await fixture(
-                html`<hmi-menu-item style="${TOKENS}; --ring: rgb(0, 0, 255)">Save</hmi-menu-item>`,
+                html`<hmi-menu-item style="${TOKENS}; --focus-ring: rgb(0, 0, 255)">Save</hmi-menu-item>`,
             );
             await userEvent.tab();
             expect(el.shadowRoot?.activeElement).toBe(base(el));
@@ -387,7 +387,7 @@ describe('hmi-menu-item', () => {
 
         it('keeps a disabled row’s ring and highlight at full strength on keyboard focus', async () => {
             const el = await fixture(
-                html`<hmi-menu-item disabled style="${TOKENS}; --ring: rgb(0, 0, 255)">Save</hmi-menu-item>`,
+                html`<hmi-menu-item disabled style="${TOKENS}; --focus-ring: rgb(0, 0, 255)">Save</hmi-menu-item>`,
             );
             await userEvent.tab();
             const style = getComputedStyle(base(el));

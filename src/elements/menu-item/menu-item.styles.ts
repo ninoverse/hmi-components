@@ -15,6 +15,9 @@ import { css } from 'lit';
 export const styles = css`
     :host {
         display: block;
+        /* The ring sits on the row's highlight, which keeps the page's
+           colours in an ink card too, so it keeps the page's ring. */
+        --_focus-ring: var(--focus-ring);
     }
 
     .base {

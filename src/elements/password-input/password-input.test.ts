@@ -285,7 +285,7 @@ describe('hmi-password-input', () => {
         const el = await fixture(
             html`<hmi-password-input></hmi-password-input>`,
         );
-        el.style.setProperty('--ring', 'rgb(7, 8, 9)');
+        el.style.setProperty('--focus-ring', 'rgb(7, 8, 9)');
         toggle(el).focus({ focusVisible: true } as FocusOptions);
         const ring = getComputedStyle(toggle(el));
         expect(ring.outlineStyle).toBe('solid');

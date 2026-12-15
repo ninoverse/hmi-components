@@ -282,7 +282,7 @@ describe('hmi-button', () => {
             const el = await fixture(
                 html`<hmi-button
                     variant=${variant}
-                    style="--corner-tl: 12px; --corner-tr: 4px; --corner-br: 4px; --corner-bl: 4px; --corner-extra-small: 2px; --ring: rgb(0, 0, 255)"
+                    style="--corner-tl: 12px; --corner-tr: 4px; --corner-br: 4px; --corner-bl: 4px; --corner-extra-small: 2px; --focus-ring: rgb(0, 0, 255)"
                     >Go</hmi-button
                 >`,
             );

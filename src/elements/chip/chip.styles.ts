@@ -16,6 +16,9 @@ export const styles = css`
     :host {
         display: inline-flex;
         max-width: 100%;
+        /* The ring sits on the chip's own fill, which keeps the page's colours
+           in an ink card too, so it keeps the page's ring. */
+        --_focus-ring: var(--focus-ring);
     }
 
     .base {
@@ -76,7 +79,7 @@ export const styles = css`
 
     .control:focus-visible,
     .close:focus-visible {
-        outline: calc(var(--_base) * 0.375) solid var(--ring);
+        outline: calc(var(--_base) * 0.375) solid var(--_focus-ring);
         outline-offset: calc(var(--_base) * -0.375);
     }
 

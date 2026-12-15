@@ -1156,8 +1156,8 @@ export const styles = css`
     }
 
     button:focus-visible {
-        outline: none;
-        box-shadow: 0 0 0 calc(var(--_base) * 0.375) var(--ring);
+        outline: calc(var(--_base) * 0.25) solid var(--_focus-ring);
+        outline-offset: calc(var(--_base) * 0.25);
     }
 
     /* Variants */

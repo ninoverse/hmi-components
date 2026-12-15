@@ -387,7 +387,7 @@ describe('hmi-textarea', () => {
     /* TA2 */
     it('draws the focus ring as an outline', async () => {
         const el = await fixture(html`<hmi-textarea></hmi-textarea>`);
-        el.style.setProperty('--ring', 'rgb(7, 8, 9)');
+        el.style.setProperty('--focus-ring', 'rgb(7, 8, 9)');
         field(el).focus();
         const box = getComputedStyle(field(el));
         expect(box.outlineStyle).toBe('solid');

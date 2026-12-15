@@ -376,7 +376,7 @@ describe('hmi-checkbox', () => {
 
         it('rings the focused box with an outline off its edge', async () => {
             const el = await fixture(
-                html`<hmi-checkbox label="x" checked style="--ring: rgb(1, 2, 3)"></hmi-checkbox>`,
+                html`<hmi-checkbox label="x" checked style="--focus-ring: rgb(1, 2, 3)"></hmi-checkbox>`,
             );
             await userEvent.tab();
             expect(el.shadowRoot?.activeElement).toBe(input(el));
@@ -404,8 +404,8 @@ describe('hmi-checkbox', () => {
 
         it('fills a checked or mixed box with Highlight in forced colours, and keeps the ring', async () => {
             const host = await mount(html`
-                <hmi-checkbox label="a" style="--ring: rgb(1, 2, 3)"></hmi-checkbox>
-                <hmi-checkbox label="b" checked style="--ring: rgb(1, 2, 3)"></hmi-checkbox>
+                <hmi-checkbox label="a" style="--focus-ring: rgb(1, 2, 3)"></hmi-checkbox>
+                <hmi-checkbox label="b" checked style="--focus-ring: rgb(1, 2, 3)"></hmi-checkbox>
                 <hmi-checkbox label="c" indeterminate></hmi-checkbox>
             `);
             const [off, on, mixed] = [

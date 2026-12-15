@@ -168,7 +168,7 @@ export const styles = css`
     }
 
     .links ::slotted(a:focus-visible) {
-        outline: calc(var(--_base) * 0.25) solid var(--ring);
+        outline: calc(var(--_base) * 0.25) solid var(--_focus-ring);
         outline-offset: calc(var(--_base) * 0.25);
     }
 

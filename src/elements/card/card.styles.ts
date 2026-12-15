@@ -36,7 +36,12 @@ import { inkPanelColours } from '../shared/panel.styles.js';
    --on-panel-link and --on-panel-error are also hmi-text's primary and error
    tones. They take --panel-ink-link and --panel-ink-error where a material
    sets them, since the see-through glass and liquid inks need other colours;
-   else the theme's --inverse-primary and the card's mix of --error. */
+   else the theme's --inverse-primary and the card's mix of --error.
+
+   The ink card also sets --on-panel-focus-ring, the focus ring of what it
+   holds, in the link's colour: --primary, the page's ring, falls to 1:1 on
+   the inverse surface. Every other card leaves it unset, so its controls
+   take --focus-ring. */
 export const styles = css`
     :host {
         display: block;
@@ -53,6 +58,7 @@ export const styles = css`
         --on-panel-success: initial;
         --on-panel-warning: initial;
         --on-panel-error: initial;
+        --on-panel-focus-ring: initial;
         background: var(--panel-bg);
         color: var(--on-background);
         border: calc(var(--_base) * 0.125) solid var(--panel-border);

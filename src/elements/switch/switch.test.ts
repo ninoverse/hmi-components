@@ -348,7 +348,7 @@ describe('hmi-switch', () => {
 
         it('rings the focused track with an outline off its edge', async () => {
             const el = await fixture(
-                html`<hmi-switch label="x" checked style="--ring: rgb(1, 2, 3)"></hmi-switch>`,
+                html`<hmi-switch label="x" checked style="--focus-ring: rgb(1, 2, 3)"></hmi-switch>`,
             );
             await userEvent.tab();
             expect(el.shadowRoot?.activeElement).toBe(input(el));
@@ -418,8 +418,8 @@ describe('hmi-switch', () => {
 
         it('draws in the system colours in forced colours, and keeps the ring', async () => {
             const host = await mount(html`
-                <hmi-switch label="a" style="--ring: rgb(1, 2, 3)"></hmi-switch>
-                <hmi-switch label="b" checked style="--ring: rgb(1, 2, 3)"></hmi-switch>
+                <hmi-switch label="a" style="--focus-ring: rgb(1, 2, 3)"></hmi-switch>
+                <hmi-switch label="b" checked style="--focus-ring: rgb(1, 2, 3)"></hmi-switch>
                 <hmi-switch label="c" disabled checked></hmi-switch>
             `);
             const [off, on, disabled] = [

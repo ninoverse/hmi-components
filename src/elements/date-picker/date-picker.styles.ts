@@ -37,11 +37,12 @@ export const styles = css`
         border-color: var(--on-surface);
     }
 
+    /* The library's ring, drawn as an outline, so forced colours keep it. */
     .base:focus-visible,
     .base[aria-expanded='true'] {
-        outline: none;
         border-color: var(--primary);
-        box-shadow: 0 0 0 calc(var(--_base) * 0.5) var(--ring);
+        outline: calc(var(--_base) * 0.25) solid var(--_focus-ring);
+        outline-offset: calc(var(--_base) * 0.25);
     }
 
     .base:disabled {
@@ -60,8 +61,7 @@ export const styles = css`
     .invalid:focus-visible,
     .invalid[aria-expanded='true'] {
         border-color: var(--error);
-        box-shadow: 0 0 0 calc(var(--_base) * 0.5)
-            color-mix(in oklab, var(--error) 35%, transparent);
+        outline-color: var(--on-panel-error, var(--error));
     }
 
     .icon {
@@ -243,12 +243,6 @@ export const styles = css`
     .action:hover {
         background: var(--surface-container-high);
         color: var(--primary);
-    }
-
-    .nav:focus-visible,
-    .action:focus-visible {
-        outline: none;
-        box-shadow: 0 0 0 calc(var(--_base) * 0.25) var(--ring);
     }
 
     @media (prefers-reduced-motion: reduce) {

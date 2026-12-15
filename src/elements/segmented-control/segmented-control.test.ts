@@ -450,7 +450,7 @@ describe('hmi-segmented-control', () => {
         const host = document.createElement('div');
         document.body.append(host);
         render(
-            html`<button>before</button><hmi-segmented-control value="grid" style="--ring: rgb(1, 2, 3)" .options=${OPTIONS}></hmi-segmented-control>`,
+            html`<button>before</button><hmi-segmented-control value="grid" style="--focus-ring: rgb(1, 2, 3)" .options=${OPTIONS}></hmi-segmented-control>`,
             host,
         );
         const el = host.querySelector(

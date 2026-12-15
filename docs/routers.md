@@ -132,7 +132,7 @@ element:
 A custom element can use the theme tokens in its own styles, because they inherit
 into it: `--on-surface-variant` for text, `--surface-container` for the hover and
 active background, `--primary-container` and `--on-primary-container` for the
-sidebar's active pair, and `--ring` for the focus ring.
+sidebar's active pair, and `--focus-ring` for the focus ring.
 
 If you slot an element that renders its own `<a>` inside a shadow root, neither the
 look nor `aria-current` reaches that inner anchor: set `aria-current` there, and

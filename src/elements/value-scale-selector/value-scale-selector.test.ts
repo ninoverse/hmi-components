@@ -553,7 +553,7 @@ describe('hmi-value-scale-selector', () => {
         const host = document.createElement('div');
         document.body.append(host);
         render(
-            html`<button>before</button><hmi-value-scale-selector value="2" style="--ring: rgb(1, 2, 3)"></hmi-value-scale-selector
+            html`<button>before</button><hmi-value-scale-selector value="2" style="--focus-ring: rgb(1, 2, 3)"></hmi-value-scale-selector
                 ><hmi-value-scale-selector id="off" value="2" disabled></hmi-value-scale-selector>`,
             host,
         );

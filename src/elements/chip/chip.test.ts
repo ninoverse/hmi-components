@@ -285,7 +285,7 @@ describe('hmi-chip', () => {
 
     it('keeps the focus ring and the selected edge in forced colors', async () => {
         const el = await fixture(
-            html`<hmi-chip selectable selected style="--ring: blue"
+            html`<hmi-chip selectable selected style="--focus-ring: blue"
                 >Filter</hmi-chip
             >`,
         );
