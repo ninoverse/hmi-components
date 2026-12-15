@@ -9044,7 +9044,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Context menu: a card of menu items that opens at the pointer when the trigger\nis right-clicked, kept inside the screen. The card is a `popover=\"manual\"`\nelement in the top layer, so no overflowing ancestor clips it. The element closes\nit itself on an outside press, on Escape, on scroll and resize (it does not\nfollow the trigger) and when an item is activated; a click on its padding or a\nlabel leaves it open. It is not `popover=\"auto\"`: macOS and Linux fire\n`contextmenu` when the button goes down, and the light dismiss of an auto popover\nwould close the card as that same press is released.\n\nThe trigger is the `trigger` slot, and the card's content is the `menu` slot:\nan `hmi-menu` of `hmi-menu-item`, `hmi-menu-label` and `hmi-menu-separator`.\nThe native context menu is prevented on the trigger.\n\nThe element owns `open`. A right-click, an outside press, Escape, a scroll and an\nactivated item change it and fire `hmi-open-change` with the new state; setting\n`open` yourself opens or closes it and fires nothing. Opened from code it sits at\nthe trigger's top-left corner. A right-click on the trigger while it is open moves\nit to the new point; a press anywhere else outside the card closes it.\n\n`focus-on-open` decides when the first enabled item takes focus as the menu\nopens, so the arrow keys work at once: `keyboard` (the default) when the\n`contextmenu` event is not a right-button press, such as the Menu key and\nShift+F10; `always`; or `never`, as the React menu did, when Tab from the trigger\nstill reaches the card. As the menu closes, focus goes back to where it was if\nit was in the menu or lost; the browser does not do that for slotted content.\n\nWhere the browser has no Popover API, the same card is a fixed-position element\nthat the element shows and hides.",
+          "description": "Context menu: a card of menu items that opens at the pointer when the trigger\nis right-clicked, kept inside the screen. The card is a `popover=\"manual\"`\nelement in the top layer, so no overflowing ancestor clips it. The element closes\nit itself on an outside press, on Escape, on scroll and resize (it does not\nfollow the trigger) and when an item is activated; a click on its padding or a\ngroup's heading leaves it open. It is not `popover=\"auto\"`: macOS and Linux fire\n`contextmenu` when the button goes down, and the light dismiss of an auto popover\nwould close the card as that same press is released.\n\nThe trigger is the `trigger` slot, and the card's content is the `menu` slot:\nan `hmi-menu` of `hmi-menu-item`, `hmi-menu-group` and `hmi-menu-separator`.\nThe native context menu is prevented on the trigger.\n\nThe element owns `open`. A right-click, an outside press, Escape, a scroll and an\nactivated item change it and fire `hmi-open-change` with the new state; setting\n`open` yourself opens or closes it and fires nothing. Opened from code it sits at\nthe trigger's top-left corner. A right-click on the trigger while it is open moves\nit to the new point; a press anywhere else outside the card closes it.\n\n`focus-on-open` decides when the first enabled item takes focus as the menu\nopens, so the arrow keys work at once: `keyboard` (the default) when the\n`contextmenu` event is not a right-button press, such as the Menu key and\nShift+F10; `always`; or `never`, as the React menu did, when Tab from the trigger\nstill reaches the card. As the menu closes, focus goes back to where it was if\nit was in the menu or lost; the browser does not do that for slotted content.\n\nWhere the browser has no Popover API, the same card is a fixed-position element\nthat the element shows and hides.",
           "name": "HmiContextMenu",
           "cssParts": [
             {
@@ -18694,54 +18694,6 @@
     },
     {
       "kind": "javascript-module",
-      "path": "src/elements/menu-label/menu-label.ts",
-      "declarations": [
-        {
-          "kind": "class",
-          "description": "Menu label: a non-interactive group heading inside a menu, in small capitals.",
-          "name": "HmiMenuLabel",
-          "cssParts": [
-            {
-              "description": "The wrapper around the heading.",
-              "name": "base"
-            }
-          ],
-          "slots": [
-            {
-              "description": "The heading.",
-              "name": ""
-            }
-          ],
-          "members": [],
-          "superclass": {
-            "name": "LitElement",
-            "package": "lit"
-          },
-          "tagName": "hmi-menu-label",
-          "customElement": true
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "HmiMenuLabel",
-          "declaration": {
-            "name": "HmiMenuLabel",
-            "module": "src/elements/menu-label/menu-label.ts"
-          }
-        },
-        {
-          "kind": "custom-element-definition",
-          "name": "hmi-menu-label",
-          "declaration": {
-            "name": "HmiMenuLabel",
-            "module": "src/elements/menu-label/menu-label.ts"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
       "path": "src/elements/menu-separator/menu-separator.ts",
       "declarations": [
         {
@@ -18788,7 +18740,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Menu: a vertical list of `hmi-menu-item` rows, with `hmi-menu-label` headings\nand `hmi-menu-separator` dividers between them. It paints nothing of its own:\nthe surface comes from the `hmi-popover` or `hmi-context-menu` around it, so it\ncan sit in either. On its own it is a transparent column.\n\nThe list is a `role=\"menu\"`, named by `label`, or by an `aria-label` or\n`aria-labelledby` on the host. It is one Tab stop: the item last focused, else\nthe first enabled one. ArrowDown and ArrowUp move focus to the next and\nprevious item, wrapping at the ends, Home and End to the first and last, and a\ntyped letter to the next item whose label starts with what was typed. A\ndisabled item takes focus too, as the WAI-ARIA menu pattern advises, but does\nnothing when chosen; an item that is not rendered, such as one with `hidden`,\nis skipped. Once focus is in the menu, the pointer moving onto an item focuses\nit, so the keys go on from there.\n\nChoosing an item, by a click, Enter or Space, fires `hmi-action` with its\n`value`. An `hmi-popover` or `hmi-context-menu` around the menu closes on it\nand gives focus back to the trigger. In a popover, Enter, Space and ArrowDown\non the trigger open the menu on its first item, and ArrowUp on its last.\nSpace on a checkbox item toggles it without choosing it, so the menu stays\nopen.\n\nWhen any item has an icon, or is a checkbox or radio item, every row keeps\none leading column for it, so the labels line up. An `hmi-menu-group` sets a\ngroup of items off with a heading and its own dividers, and keeps its radio\nitems one choice.",
+          "description": "Menu: a vertical list of `hmi-menu-item` rows, with `hmi-menu-group` sets\nand `hmi-menu-separator` dividers between them. It paints nothing of its own:\nthe surface comes from the `hmi-popover` or `hmi-context-menu` around it, so it\ncan sit in either. On its own it is a transparent column.\n\nThe list is a `role=\"menu\"`, named by `label`, or by an `aria-label` or\n`aria-labelledby` on the host. It is one Tab stop: the item last focused, else\nthe first enabled one. ArrowDown and ArrowUp move focus to the next and\nprevious item, wrapping at the ends, Home and End to the first and last, and a\ntyped letter to the next item whose label starts with what was typed. A\ndisabled item takes focus too, as the WAI-ARIA menu pattern advises, but does\nnothing when chosen; an item that is not rendered, such as one with `hidden`,\nis skipped. Once focus is in the menu, the pointer moving onto an item focuses\nit, so the keys go on from there; a press anywhere else in it, such as on a\ngroup's heading or a separator, leaves focus where it is.\n\nChoosing an item, by a click, Enter or Space, fires `hmi-action` with its\n`value`. An `hmi-popover` or `hmi-context-menu` around the menu closes on it\nand gives focus back to the trigger. In a popover, Enter, Space and ArrowDown\non the trigger open the menu on its first item, and ArrowUp on its last.\nSpace on a checkbox item toggles it without choosing it, so the menu stays\nopen.\n\nWhen any item has an icon, or is a checkbox or radio item, every row keeps\none leading column for it, so the labels line up. An `hmi-menu-group` sets a\ngroup of items off with a heading, lined up with the item labels, and its own\ndividers, names the group for a screen reader, and keeps its radio items one\nchoice: it is how a menu gets headings.",
           "name": "HmiMenu",
           "cssParts": [
             {
@@ -18798,7 +18750,7 @@
           ],
           "slots": [
             {
-              "description": "The `hmi-menu-item`, `hmi-menu-group`, `hmi-menu-label` and `hmi-menu-separator` elements.",
+              "description": "The `hmi-menu-item`, `hmi-menu-group` and `hmi-menu-separator` elements.",
               "name": ""
             }
           ],
@@ -18961,6 +18913,24 @@
                   "name": "event",
                   "type": {
                     "text": "PointerEvent"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#onMouseDown",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "MouseEvent"
                   }
                 }
               ]

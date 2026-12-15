@@ -7,8 +7,8 @@ export type { MenuActionDetail, MenuFocusTarget } from './menu.js';
 /**
  * React wrapper for `<hmi-menu>`.
  *
- * Its children are `MenuItem`, `MenuLabel` and `MenuSeparator`, from their own
- * `react/menu-item`, `react/menu-label` and `react/menu-separator` subpaths. The
+ * Its children are `MenuItem`, `MenuGroup` and `MenuSeparator`, from their own
+ * `react/menu-item`, `react/menu-group` and `react/menu-separator` subpaths. The
  * menu paints no surface: put it in a `Popover` or a `ContextMenu`, which close
  * when an item is chosen. `label` names the menu; it is one Tab stop, and the
  * arrow keys and typed letters move between its items. `onAction` receives the

@@ -600,8 +600,11 @@ a `label` slot gets none, since the element never reads your DOM). The tooltip's
 trigger is the `trigger` slot, as the hover-card's is, and its content is `label` or
 the `label` slot.
 
-The menu is four elements, one folder each, from the four components of `menu.tsx`:
-`hmi-menu`, `hmi-menu-item`, `hmi-menu-label` and `hmi-menu-separator`. `hmi-menu`
+The menu's elements have one folder each: `hmi-menu`, `hmi-menu-item` and
+`hmi-menu-separator` from `Menu`, `MenuItem` and `MenuSeparator`, and `hmi-menu-group`,
+which replaces `MenuLabel`: v5's label was plain text inside the menu, which a screen
+reader moving by arrows never reached, while the group names its items, draws the same
+heading lined up with their labels, and sets them off with its own dividers. `hmi-menu`
 paints nothing, as `Menu` did: the popover, the context menu or the select's list
 around it is the surface, and the first and last item take that surface's corner
 radii, less the padding the surface passes down as `--_panel-padding`, through
@@ -619,7 +622,9 @@ the WAI-ARIA menu pattern advises. Choosing an item fires `hmi-action { value }`
 from the menu, with the item's `value`, which replaces v5's `onClick` on each
 item and its `data-*` bookkeeping; `hmi-popover` closes on it, and, holding an
 `hmi-menu`, opens from its trigger's Enter, Space and ArrowDown on the first item
-and ArrowUp on the last, the menu button pattern.
+and ArrowUp on the last, the menu button pattern. A press anywhere in the menu but
+an item, such as a group's heading or a separator, cancels its `mousedown`, so focus
+stays on the item that had it.
 
 An item's `type` is `normal`, `checkbox` (`menuitemcheckbox`) or `radio`
 (`menuitemradio`); a checkable item paints its mark, a check or a radio dot, in the
@@ -630,7 +635,8 @@ parent, such as an `hmi-menu-group`: a `role="group"` named by its `label`, whic
 draws as a heading lined up with the item labels, and set off by dividers it draws
 itself from internal `separatorBefore` and `separatorAfter` the menu hands it, one
 between adjacent groups and none beside an `hmi-menu-separator`
-(`hide-separators` turns them off). v5 had no groups. When any item has an icon or is
+(`hide-separators` turns them off). Its heading is v5's label, small bold capitals,
+at 11px where v5's was 10px, and wraps a word too long for the menu. When any item has an icon or is
 checkable, the menu hands every item an internal `leadColumn`, written in
 `updated()` as `tabStop` is, so every row keeps one leading column and the labels
 line up. An `href` makes the row an `<a role="menuitem">`. The row's

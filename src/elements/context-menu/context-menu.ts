@@ -23,12 +23,12 @@ const MARGIN = 1;
  * element in the top layer, so no overflowing ancestor clips it. The element closes
  * it itself on an outside press, on Escape, on scroll and resize (it does not
  * follow the trigger) and when an item is activated; a click on its padding or a
- * label leaves it open. It is not `popover="auto"`: macOS and Linux fire
+ * group's heading leaves it open. It is not `popover="auto"`: macOS and Linux fire
  * `contextmenu` when the button goes down, and the light dismiss of an auto popover
  * would close the card as that same press is released.
  *
  * The trigger is the `trigger` slot, and the card's content is the `menu` slot:
- * an `hmi-menu` of `hmi-menu-item`, `hmi-menu-label` and `hmi-menu-separator`.
+ * an `hmi-menu` of `hmi-menu-item`, `hmi-menu-group` and `hmi-menu-separator`.
  * The native context menu is prevented on the trigger.
  *
  * The element owns `open`. A right-click, an outside press, Escape, a scroll and an

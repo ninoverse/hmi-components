@@ -4,7 +4,7 @@ import { createRoot } from 'react-dom/client';
 import { afterEach, describe, expect, it } from 'vitest';
 import { userEvent } from 'vitest/browser';
 import '../menu-item/menu-item.js';
-import '../menu-label/menu-label.js';
+import '../menu-group/menu-group.js';
 import '../menu-separator/menu-separator.js';
 import './menu.js';
 import type { HmiMenu, MenuActionDetail } from './menu.js';
@@ -33,7 +33,6 @@ const focused = (el: HmiMenu) =>
     items(el).indexOf(document.activeElement as HTMLElement);
 
 const FULL = html`<hmi-menu label="Actions">
-    <hmi-menu-label>Workspace</hmi-menu-label>
     <hmi-menu-item id="a">New file</hmi-menu-item>
     <hmi-menu-item id="b" disabled>Open…</hmi-menu-item>
     <hmi-menu-item id="c">Save</hmi-menu-item>
@@ -82,7 +81,6 @@ describe('hmi-menu', () => {
         const el = await fixture(FULL);
         const slot = base(el).querySelector('slot') as HTMLSlotElement;
         expect(slot.assignedElements().map((e) => e.localName)).toEqual([
-            'hmi-menu-label',
             'hmi-menu-item',
             'hmi-menu-item',
             'hmi-menu-item',
@@ -145,9 +143,10 @@ describe('hmi-menu', () => {
             ]);
             const labelled = await fixture(
                 html`<hmi-menu style="${TOKENS}">
-                    <hmi-menu-label>Group</hmi-menu-label>
-                    <hmi-menu-item>One</hmi-menu-item>
-                    <hmi-menu-item>Two</hmi-menu-item>
+                    <hmi-menu-group label="Group">
+                        <hmi-menu-item>One</hmi-menu-item>
+                        <hmi-menu-item>Two</hmi-menu-item>
+                    </hmi-menu-group>
                 </hmi-menu>`,
             );
             expect(radii(items(labelled)[0] as Element)).toEqual([
@@ -449,23 +448,54 @@ describe('hmi-menu', () => {
             expect(seen.map((e) => e.detail.value)).toEqual(['new', '']);
         });
 
-        it('fires nothing for a disabled item, a label or the gap between items', async () => {
+        it('fires nothing for a disabled item, a group’s heading or the gap between items', async () => {
             const el = await fixture(html`<hmi-menu>
-                <hmi-menu-label>Group</hmi-menu-label>
-                <hmi-menu-item value="a" disabled>A</hmi-menu-item>
+                <hmi-menu-group label="Group">
+                    <hmi-menu-item value="a" disabled>A</hmi-menu-item>
+                </hmi-menu-group>
             </hmi-menu>`);
             const seen = actions();
             await userEvent.click(items(el)[0] as HTMLElement, { force: true });
             items(el)[0]?.focus();
             await userEvent.keyboard('{Enter}');
             await userEvent.click(
-                el.querySelector('hmi-menu-label') as HTMLElement,
+                el.querySelector('hmi-menu-group') as HTMLElement,
+                { position: { x: 20, y: 4 } },
             );
             expect(seen).toHaveLength(0);
         });
     });
 
     describe('pointer', () => {
+        it('keeps focus on its item when a press lands on a group’s heading or a separator', async () => {
+            const el =
+                await fixture(html`<hmi-menu label="Edit" style="--space-2: 4px; --space-4: 8px; --space-5: 10px">
+                <hmi-menu-item>Cut</hmi-menu-item>
+                <hmi-menu-separator></hmi-menu-separator>
+                <hmi-menu-group label="Clipboard" hide-separators>
+                    <hmi-menu-item>Copy</hmi-menu-item>
+                </hmi-menu-group>
+            </hmi-menu>`);
+            await (
+                el.querySelector('hmi-menu-group') as HTMLElement & {
+                    updateComplete: Promise<unknown>;
+                }
+            ).updateComplete;
+            items(el)[0]?.focus();
+            await userEvent.click(
+                el.querySelector('hmi-menu-group') as HTMLElement,
+                { position: { x: 20, y: 4 } },
+            );
+            expect(focused(el)).toBe(0);
+            await userEvent.click(
+                el.querySelector('hmi-menu-separator') as HTMLElement,
+                { force: true },
+            );
+            expect(focused(el)).toBe(0);
+            await userEvent.keyboard('{ArrowDown}');
+            expect(focused(el)).toBe(1);
+        });
+
         it('moves focus to the item under the pointer once focus is in the menu', async () => {
             const el = await fixture(FULL);
             items(el)[0]?.focus();

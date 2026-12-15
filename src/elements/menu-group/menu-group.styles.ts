@@ -1,7 +1,8 @@
 import { css } from 'lit';
 
 /* Menu group — a set of items with a heading and its own dividers. The heading
-   is drawn as hmi-menu-label draws one, but starts where the item labels start:
+   is v5's menu label, small bold capitals, at 11px, as the sidebar's group
+   heading over rows of the same size, and starts where the item labels start:
    past the leading column (.lead-column) when the menu's rows keep one. The
    dividers are drawn as hmi-menu-separator draws one, reaching past the menu's
    padding; the menu tells the group which of them to draw (.before, .after).
@@ -39,10 +40,11 @@ export const styles = css`
         display: block;
         padding: var(--space-4) var(--space-5) var(--space-2);
         font-family: var(--font-default);
-        font-size: calc(var(--_base) * 1.25);
+        font-size: calc(var(--_base) * 1.375);
         font-weight: 700;
         text-transform: uppercase;
         letter-spacing: 0.08em;
+        overflow-wrap: anywhere;
         color: var(--on-surface-variant);
     }
 

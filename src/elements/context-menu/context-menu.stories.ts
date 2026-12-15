@@ -1,8 +1,8 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
 import '../menu/menu.js';
+import '../menu-group/menu-group.js';
 import '../menu-item/menu-item.js';
-import '../menu-label/menu-label.js';
 import '../menu-separator/menu-separator.js';
 import './context-menu.js';
 import type { ContextMenuFocusOnOpen, HmiContextMenu } from './context-menu.js';
@@ -33,11 +33,11 @@ const meta = {
                     Right-click anywhere in this area
                 </div>
                 <hmi-menu slot="menu" label="Edit">
-                    <hmi-menu-label>Edit</hmi-menu-label>
-                    <hmi-menu-item shortcut="⌘C">Copy</hmi-menu-item>
-                    <hmi-menu-item shortcut="⌘V">Paste</hmi-menu-item>
-                    <hmi-menu-item shortcut="⌘D">Duplicate</hmi-menu-item>
-                    <hmi-menu-separator></hmi-menu-separator>
+                    <hmi-menu-group label="Clipboard">
+                        <hmi-menu-item shortcut="⌘C">Copy</hmi-menu-item>
+                        <hmi-menu-item shortcut="⌘V">Paste</hmi-menu-item>
+                        <hmi-menu-item shortcut="⌘D">Duplicate</hmi-menu-item>
+                    </hmi-menu-group>
                     <hmi-menu-item danger shortcut="⌫">Delete</hmi-menu-item>
                 </hmi-menu>
             </hmi-context-menu>

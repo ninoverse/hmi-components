@@ -147,6 +147,38 @@ describe('hmi-menu-group', () => {
         );
     });
 
+    it('sets its heading in 11px bold capitals, as the sidebar’s group heading', async () => {
+        const menu = await menuFixture(
+            html`<hmi-menu style="${TOKENS}; --on-surface-variant: rgb(1, 2, 3)"
+                ><hmi-menu-group label="Sort by"
+                    ><hmi-menu-item>Name</hmi-menu-item></hmi-menu-group
+                ></hmi-menu
+            >`,
+        );
+        const style = getComputedStyle(
+            part(groups(menu)[0] as HmiMenuGroup, 'label'),
+        );
+        expect(style.fontSize).toBe('11px');
+        expect(style.fontWeight).toBe('700');
+        expect(style.textTransform).toBe('uppercase');
+        expect(style.color).toBe('rgb(1, 2, 3)');
+    });
+
+    it('wraps a heading too long for the menu instead of running past it', async () => {
+        const menu = await menuFixture(
+            html`<hmi-menu style="${TOKENS}; width: 160px"
+                ><hmi-menu-group label="Supercalifragilisticexpialidocious"
+                    ><hmi-menu-item>Name</hmi-menu-item></hmi-menu-group
+                ></hmi-menu
+            >`,
+        );
+        const heading = part(groups(menu)[0] as HmiMenuGroup, 'label');
+        expect(heading.scrollWidth).toBeLessThanOrEqual(heading.clientWidth);
+        expect(heading.getBoundingClientRect().right).toBeLessThanOrEqual(
+            menu.getBoundingClientRect().right,
+        );
+    });
+
     describe('dividers', () => {
         it('draws one above when anything comes before it and one below when an item follows', async () => {
             const menu = await menuFixture(

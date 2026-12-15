@@ -487,10 +487,6 @@
             "types": "./dist/elements/menu-item/menu-item.react.d.ts",
             "import": "./dist/react/menu-item.js"
         },
-        "./react/menu-label": {
-            "types": "./dist/elements/menu-label/menu-label.react.d.ts",
-            "import": "./dist/react/menu-label.js"
-        },
         "./react/menu-separator": {
             "types": "./dist/elements/menu-separator/menu-separator.react.d.ts",
             "import": "./dist/react/menu-separator.js"
@@ -995,10 +991,6 @@
         "./wc/menu-item": {
             "types": "./dist/elements/menu-item/menu-item.d.ts",
             "import": "./dist/wc/menu-item.js"
-        },
-        "./wc/menu-label": {
-            "types": "./dist/elements/menu-label/menu-label.d.ts",
-            "import": "./dist/wc/menu-label.js"
         },
         "./wc/menu-separator": {
             "types": "./dist/elements/menu-separator/menu-separator.d.ts",
