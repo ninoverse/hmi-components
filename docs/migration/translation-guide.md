@@ -635,7 +635,14 @@ parent, such as an `hmi-menu-group`: a `role="group"` named by its `label`, whic
 draws as a heading lined up with the item labels, and set off by dividers it draws
 itself from internal `separatorBefore` and `separatorAfter` the menu hands it, one
 between adjacent groups and none beside an `hmi-menu-separator`
-(`hide-separators` turns them off). Its heading is v5's label, small bold capitals,
+(`hide-separators` turns them off). Those dividers and the separator are one line,
+which reaches past the surface's padding, the `--_panel-padding` the popover and
+the context menu pass down, to meet its border, where v5's `.menu__sep` reached a
+fixed half base past the items and so stopped short in a popover; it draws in
+`GrayText` in forced colours. The menu hands each separator an internal `collapsed`,
+the host's `:state(collapsed)`, when no shown row or group is on one side of it or
+another is right before it, so hidden items leave no line at an edge and never two
+in a row, where v5 drew every `<hr>` the page wrote. Its heading is v5's label, small bold capitals,
 at 11px where v5's was 10px, and wraps a word too long for the menu. When any item has an icon or is
 checkable, the menu hands every item an internal `leadColumn`, written in
 `updated()` as `tabStop` is, so every row keeps one leading column and the labels

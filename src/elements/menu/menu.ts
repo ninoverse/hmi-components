@@ -2,6 +2,7 @@ import { html, isServer, LitElement } from 'lit';
 import { customElement, property, query } from 'lit/decorators.js';
 import type { HmiMenuGroup } from '../menu-group/menu-group.js';
 import type { HmiMenuItem } from '../menu-item/menu-item.js';
+import type { HmiMenuSeparator } from '../menu-separator/menu-separator.js';
 import { HostAriaController } from '../shared/aria.js';
 import { baseStyles } from '../shared/base.styles.js';
 import { emit } from '../shared/events.js';
@@ -48,7 +49,9 @@ const TYPEAHEAD_MS = 500;
  * one leading column for it, so the labels line up. An `hmi-menu-group` sets a
  * group of items off with a heading, lined up with the item labels, and its own
  * dividers, names the group for a screen reader, and keeps its radio items one
- * choice: it is how a menu gets headings.
+ * choice: it is how a menu gets headings. An `hmi-menu-separator` draws only
+ * between two shown rows or groups: none at the top or bottom, and one where
+ * several meet, as when the items between them are `hidden`.
  *
  * @tag hmi-menu
  * @slot - The `hmi-menu-item`, `hmi-menu-group` and `hmi-menu-separator` elements.
@@ -170,6 +173,20 @@ export class HmiMenu extends LitElement {
                 after.localName !== 'hmi-menu-separator' &&
                 after.localName !== 'hmi-menu-group';
             group.leadColumn = leadColumn;
+        }
+        // A separator draws only between two shown rows or groups: none at an
+        // edge, and one of a run, as when the items between them are hidden.
+        for (const separator of this.querySelectorAll<HmiMenuSeparator>(
+            'hmi-menu-separator',
+        )) {
+            if (separator.closest('hmi-menu') !== this) continue;
+            const before = shownSibling(separator, 'previousElementSibling');
+            let after = shownSibling(separator, 'nextElementSibling');
+            while (after?.localName === 'hmi-menu-separator') {
+                after = shownSibling(after, 'nextElementSibling');
+            }
+            separator.collapsed =
+                !before || before.localName === 'hmi-menu-separator' || !after;
         }
     }
 

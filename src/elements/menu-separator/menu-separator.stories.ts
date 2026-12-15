@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
+import '../menu/menu.js';
 import '../menu-item/menu-item.js';
 import './menu-separator.js';
 
@@ -8,11 +9,12 @@ const meta = {
     component: 'hmi-menu-separator',
     tags: ['autodocs'],
     render: () =>
-        html`<div style="width: 260px; padding: 4px; display: flex; flex-direction: column">
-            <hmi-menu-item>New file</hmi-menu-item>
+        html`<hmi-menu label="File" style="width: 260px">
+            <hmi-menu-item shortcut="⌘N">New file</hmi-menu-item>
+            <hmi-menu-item shortcut="⌘O">Open…</hmi-menu-item>
             <hmi-menu-separator></hmi-menu-separator>
-            <hmi-menu-item danger>Delete</hmi-menu-item>
-        </div>`,
+            <hmi-menu-item danger shortcut="⌫">Delete</hmi-menu-item>
+        </hmi-menu>`,
     parameters: {
         docs: {
             description: {
@@ -26,5 +28,19 @@ const meta = {
 export default meta;
 type Story = StoryObj;
 
-/** A divider between two groups of items, reaching past the padding around them. */
+/** A divider between two sets of items. In a popover or a context menu it meets the surface's border on both sides. */
 export const Default: Story = {};
+
+/** The menu draws a separator only between two shown rows: here "Share" and "Archive" are `hidden`, so of the three separators one draws, and none at the bottom. */
+export const HiddenItems: Story = {
+    render: () =>
+        html`<hmi-menu label="File" style="width: 260px">
+            <hmi-menu-item>Open</hmi-menu-item>
+            <hmi-menu-separator></hmi-menu-separator>
+            <hmi-menu-item hidden>Share</hmi-menu-item>
+            <hmi-menu-separator></hmi-menu-separator>
+            <hmi-menu-item>Rename</hmi-menu-item>
+            <hmi-menu-separator></hmi-menu-separator>
+            <hmi-menu-item hidden>Archive</hmi-menu-item>
+        </hmi-menu>`,
+};

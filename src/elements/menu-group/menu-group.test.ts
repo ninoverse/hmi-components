@@ -216,6 +216,26 @@ describe('hmi-menu-group', () => {
             expect(separators(three)).toEqual([false, false]);
         });
 
+        it("draws hmi-menu-separator's line, past the surface's padding to its edges", async () => {
+            const menu = await menuFixture(
+                html`<hmi-menu
+                    style="width: 200px; --_panel-padding: 8px; --outline-variant: rgb(4, 5, 6); ${TOKENS}"
+                    ><hmi-menu-item>Open</hmi-menu-item
+                    ><hmi-menu-group label="Sort by"
+                        ><hmi-menu-item type="radio">Name</hmi-menu-item></hmi-menu-group
+                    ></hmi-menu
+                >`,
+            );
+            const [group] = groups(menu) as [HmiMenuGroup];
+            const line = part(group, 'separator');
+            const box = line.getBoundingClientRect();
+            const edge = menu.getBoundingClientRect();
+            expect(box.left).toBeCloseTo(edge.left - 8, 1);
+            expect(box.right).toBeCloseTo(edge.right + 8, 1);
+            expect(box.height).toBe(1);
+            expect(getComputedStyle(line).backgroundColor).toBe('rgb(4, 5, 6)');
+        });
+
         it('follows the menu as rows come and go, and hide-separators turns them off', async () => {
             const menu = await menuFixture(
                 html`<hmi-menu

@@ -466,6 +466,54 @@ describe('hmi-menu', () => {
         });
     });
 
+    describe('separators', () => {
+        const drawn = (el: HmiMenu) =>
+            Array.from(el.querySelectorAll('hmi-menu-separator')).map(
+                (separator) => getComputedStyle(separator).display !== 'none',
+            );
+        const settle = async (el: HmiMenu) => {
+            await new Promise((r) => setTimeout(r));
+            for (const separator of el.querySelectorAll('hmi-menu-separator')) {
+                await (
+                    separator as unknown as { updateComplete: Promise<unknown> }
+                ).updateComplete;
+            }
+        };
+
+        it('draws none at the top or bottom, and one of several in a row', async () => {
+            const el = await fixture(html`<hmi-menu label="Edges">
+                <hmi-menu-separator></hmi-menu-separator>
+                <hmi-menu-item>Cut</hmi-menu-item>
+                <hmi-menu-separator></hmi-menu-separator>
+                <hmi-menu-separator></hmi-menu-separator>
+                <hmi-menu-item>Copy</hmi-menu-item>
+                <hmi-menu-separator></hmi-menu-separator>
+            </hmi-menu>`);
+            await settle(el);
+            expect(drawn(el)).toEqual([false, true, false, false]);
+        });
+
+        it('draws one where hidden items leave two together, and follows them as they show', async () => {
+            const el = await fixture(html`<hmi-menu label="Permissions">
+                <hmi-menu-item>Open</hmi-menu-item>
+                <hmi-menu-separator></hmi-menu-separator>
+                <hmi-menu-item id="share" hidden>Share</hmi-menu-item>
+                <hmi-menu-separator></hmi-menu-separator>
+                <hmi-menu-group label="Sort by">
+                    <hmi-menu-item type="radio" checked>Name</hmi-menu-item>
+                </hmi-menu-group>
+                <hmi-menu-separator></hmi-menu-separator>
+                <hmi-menu-item id="delete" hidden>Delete</hmi-menu-item>
+            </hmi-menu>`);
+            await settle(el);
+            expect(drawn(el)).toEqual([true, false, false]);
+            (el.querySelector('#share') as HTMLElement).hidden = false;
+            (el.querySelector('#delete') as HTMLElement).hidden = false;
+            await settle(el);
+            expect(drawn(el)).toEqual([true, true, true]);
+        });
+    });
+
     describe('pointer', () => {
         it('keeps focus on its item when a press lands on a group’s heading or a separator', async () => {
             const el =

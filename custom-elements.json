@@ -18659,7 +18659,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Menu separator: a horizontal divider between groups of menu items. It spans the\nfull width of the menu's surface, past the padding around the items.",
+          "description": "Menu separator: a horizontal divider between sets of menu items. It meets the\nborder of the surface around the menu on both sides, past the padding around\nthe items, and is flush with a menu on its own. In forced colours it draws in\n`GrayText`.\n\nInside an `hmi-menu`, a separator with no shown item or group before or after\nit, or right after another shown separator, draws nothing, so a page that\nhides items leaves no line at an edge and never two in a row.",
           "name": "HmiMenuSeparator",
           "cssParts": [
             {
@@ -18667,7 +18667,14 @@
               "name": "base"
             }
           ],
-          "members": [],
+          "members": [
+            {
+              "kind": "field",
+              "name": "#internals",
+              "privacy": "private",
+              "readonly": true
+            }
+          ],
           "superclass": {
             "name": "LitElement",
             "package": "lit"
@@ -18701,7 +18708,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Menu: a vertical list of `hmi-menu-item` rows, with `hmi-menu-group` sets\nand `hmi-menu-separator` dividers between them. It paints nothing of its own:\nthe surface comes from the `hmi-popover` or `hmi-context-menu` around it, so it\ncan sit in either. On its own it is a transparent column.\n\nThe list is a `role=\"menu\"`, named by `label`, or by an `aria-label` or\n`aria-labelledby` on the host. It is one Tab stop: the item last focused, else\nthe first enabled one. ArrowDown and ArrowUp move focus to the next and\nprevious item, wrapping at the ends, Home and End to the first and last, and a\ntyped letter to the next item whose label starts with what was typed. A\ndisabled item takes focus too, as the WAI-ARIA menu pattern advises, but does\nnothing when chosen; an item that is not rendered, such as one with `hidden`,\nis skipped. Once focus is in the menu, the pointer moving onto an item focuses\nit, so the keys go on from there; a press anywhere else in it, such as on a\ngroup's heading or a separator, leaves focus where it is.\n\nChoosing an item, by a click, Enter or Space, fires `hmi-action` with its\n`value`. An `hmi-popover` or `hmi-context-menu` around the menu closes on it\nand gives focus back to the trigger. In a popover, Enter, Space and ArrowDown\non the trigger open the menu on its first item, and ArrowUp on its last.\nSpace on a checkbox item toggles it without choosing it, so the menu stays\nopen.\n\nWhen any item has an icon, or is a checkbox or radio item, every row keeps\none leading column for it, so the labels line up. An `hmi-menu-group` sets a\ngroup of items off with a heading, lined up with the item labels, and its own\ndividers, names the group for a screen reader, and keeps its radio items one\nchoice: it is how a menu gets headings.",
+          "description": "Menu: a vertical list of `hmi-menu-item` rows, with `hmi-menu-group` sets\nand `hmi-menu-separator` dividers between them. It paints nothing of its own:\nthe surface comes from the `hmi-popover` or `hmi-context-menu` around it, so it\ncan sit in either. On its own it is a transparent column.\n\nThe list is a `role=\"menu\"`, named by `label`, or by an `aria-label` or\n`aria-labelledby` on the host. It is one Tab stop: the item last focused, else\nthe first enabled one. ArrowDown and ArrowUp move focus to the next and\nprevious item, wrapping at the ends, Home and End to the first and last, and a\ntyped letter to the next item whose label starts with what was typed. A\ndisabled item takes focus too, as the WAI-ARIA menu pattern advises, but does\nnothing when chosen; an item that is not rendered, such as one with `hidden`,\nis skipped. Once focus is in the menu, the pointer moving onto an item focuses\nit, so the keys go on from there; a press anywhere else in it, such as on a\ngroup's heading or a separator, leaves focus where it is.\n\nChoosing an item, by a click, Enter or Space, fires `hmi-action` with its\n`value`. An `hmi-popover` or `hmi-context-menu` around the menu closes on it\nand gives focus back to the trigger. In a popover, Enter, Space and ArrowDown\non the trigger open the menu on its first item, and ArrowUp on its last.\nSpace on a checkbox item toggles it without choosing it, so the menu stays\nopen.\n\nWhen any item has an icon, or is a checkbox or radio item, every row keeps\none leading column for it, so the labels line up. An `hmi-menu-group` sets a\ngroup of items off with a heading, lined up with the item labels, and its own\ndividers, names the group for a screen reader, and keeps its radio items one\nchoice: it is how a menu gets headings. An `hmi-menu-separator` draws only\nbetween two shown rows or groups: none at the top or bottom, and one where\nseveral meet, as when the items between them are `hidden`.",
           "name": "HmiMenu",
           "cssParts": [
             {
