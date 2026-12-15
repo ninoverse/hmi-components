@@ -33,6 +33,10 @@ const checkMark = html`<svg
     <path d="M3 8.5l3 3 7-7" />
 </svg>`;
 
+const radioMark = html`<svg viewBox="0 0 16 16" aria-hidden="true">
+    <circle cx="8" cy="8" r="3.5" fill="currentColor" />
+</svg>`;
+
 /**
  * Menu item: an activatable row of a menu, with a label, an optional leading
  * icon and an optional trailing hint such as a keyboard shortcut. The row is a
@@ -46,11 +50,12 @@ const checkMark = html`<svg
  * focus, so the menu's arrow keys reach it and a screen reader learns the
  * command exists; its contents are dimmed, its focus ring is not.
  *
- * `type="checkbox"` makes a toggle, a `menuitemcheckbox`, and `type="radio"`
- * one choice of a group, a `menuitemradio`; both paint a check mark in a
- * leading column while `checked`. Choosing a checkbox item flips its
- * `checked`; choosing a radio item checks it and unchecks the radio items
- * beside it, those with the same parent. Either fires a cancelable
+ * `type="checkbox"` makes a toggle, a `menuitemcheckbox`, which paints a check
+ * mark while `checked`, and `type="radio"` one choice of a group, a
+ * `menuitemradio`, which paints a dot. The mark takes the place of the icon:
+ * a checkable item draws no `icon` slot. Choosing a checkbox item flips its
+ * `checked`; choosing a radio item checks it and unchecks the other radio
+ * items of its group, those with the same parent. Either fires a cancelable
  * `hmi-change` with the new state before the click reaches the menu, and
  * `preventDefault()` puts the old state back. Space on a checkbox item toggles
  * it without a click, so the menu stays open. `checked` set from code fires
@@ -62,17 +67,17 @@ const checkMark = html`<svg
  * name: it describes the row, and reads left to right in right-to-left text.
  *
  * Inside an `hmi-menu`, the labels line up: when any item has an icon, or is a
- * checkbox or radio item, every row keeps a column for it.
+ * checkbox or radio item, every row keeps one leading column for it.
  *
  * `shortcut` is a plain-text default of the `shortcut` slot, and an
  * `<svg slot="icon">` is sized to the row's text.
  *
  * @tag hmi-menu-item
  * @slot - The label.
- * @slot icon - Rendered before the label. An `<svg>` is sized to the text.
+ * @slot icon - Rendered before the label. An `<svg>` is sized to the text. Not drawn on a checkbox or radio item, whose mark takes its place.
  * @slot shortcut - Rendered after the label. Defaults to `shortcut`.
  * @csspart base - The row: the inner `<button>`, or `<a>` with an `href`.
- * @csspart check - The wrapper around the check mark of a checkbox or radio item.
+ * @csspart check - The wrapper around the mark of a checkbox or radio item: a check mark, or a dot.
  * @csspart icon - The wrapper around the icon slot. It is hidden while the slot is empty.
  * @csspart label - The wrapper around the label.
  * @csspart shortcut - The wrapper around the shortcut slot. It is hidden while there is no shortcut.
@@ -103,7 +108,7 @@ export class HmiMenuItem extends LitElement {
     /** A command (`normal`), a toggle (`checkbox`) or one choice of a group (`radio`). @default 'normal' */
     @property({ reflect: true }) accessor type: MenuItemType = 'normal';
 
-    /** Whether a checkbox or radio item is checked: it paints a check mark. @default false */
+    /** Whether a checkbox or radio item is checked: it paints a check mark, or a radio item a dot. @default false */
     @property({ type: Boolean, reflect: true }) accessor checked = false;
 
     /** A trailing hint, such as a keyboard shortcut: the default of the `shortcut` slot. @default '' */
@@ -123,11 +128,8 @@ export class HmiMenuItem extends LitElement {
         | boolean
         | undefined;
 
-    /** Whether the row keeps a column for an icon, as another item of its menu has one. The menu sets it. @internal */
-    @property({ type: Boolean, attribute: false }) accessor iconColumn = false;
-
-    /** Whether the row keeps a column for a check mark, as its menu has checkable items. The menu sets it. @internal */
-    @property({ type: Boolean, attribute: false }) accessor checkColumn = false;
+    /** Whether the row keeps a leading column, as another item of its menu has an icon or a mark. The menu sets it. @internal */
+    @property({ type: Boolean, attribute: false }) accessor leadColumn = false;
 
     @query('.base') private accessor base!: HTMLElement | null;
     @query('.shortcut') private accessor shortcutPart!: HTMLElement | null;
@@ -244,24 +246,27 @@ export class HmiMenuItem extends LitElement {
                 base.removeAttribute('tabindex');
             }
         }
-        base.classList.toggle('icon-column', this.iconColumn);
-        base.classList.toggle('check-column', this.checkColumn);
+        base.classList.toggle('lead-column', this.leadColumn);
+    }
+
+    // One leading column: a checkable item's mark, or the icon.
+    #renderLead() {
+        if (this.#checkable) {
+            const mark = this.type === 'radio' ? radioMark : checkMark;
+            return html`<span part="check" class="check" aria-hidden="true"
+                >${this.checked ? mark : nothing}</span
+            >`;
+        }
+        return html`<span part="icon" class="icon" hidden
+            ><slot
+                name="icon"
+                @slotchange=${(e: Event) => toggleEmpty(e, false)}
+            ></slot
+        ></span>`;
     }
 
     #renderContent() {
-        const checkable = this.#checkable;
-        return html`<span
-                part="check"
-                class="check"
-                ?hidden=${!checkable}
-                aria-hidden="true"
-                >${checkable && this.checked ? checkMark : nothing}</span
-            ><span part="icon" class="icon" hidden
-                ><slot
-                    name="icon"
-                    @slotchange=${(e: Event) => toggleEmpty(e, false)}
-                ></slot></span
-            ><span part="label" class="label"><slot></slot></span
+        return html`${this.#renderLead()}<span part="label" class="label"><slot></slot></span
             ><span
                 part="shortcut"
                 class="shortcut"

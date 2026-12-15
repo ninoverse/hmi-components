@@ -12,7 +12,7 @@ export type { MenuItemChangeDetail, MenuItemType } from './menu-item.js';
  * `icon` is now a child with `slot="icon"`, and `shortcut` is a string (or a
  * child with `slot="shortcut"`). New: `value`, which the menu's `onAction`
  * carries; `type="checkbox"` or `"radio"` with `checked`, which paint a check
- * mark, and `onChange` when the user checks or unchecks one; `label`, the
+ * mark or a dot, and `onChange` when the user checks or unchecks one; `label`, the
  * row's name when its content isn't one; and `href` with `target`, which make
  * the row a link. `onClick` and `disabled` work as on a button, and
  * `aria-label` and the other `aria-*` props reach the row; `type="submit"`,

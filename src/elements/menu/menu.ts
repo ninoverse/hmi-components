@@ -42,8 +42,8 @@ const TYPEAHEAD_MS = 500;
  * Space on a checkbox item toggles it without choosing it, so the menu stays
  * open.
  *
- * When any item has an icon, or is a checkbox or radio item, every row keeps a
- * column for it, so the labels line up.
+ * When any item has an icon, or is a checkbox or radio item, every row keeps
+ * one leading column for it, so the labels line up.
  *
  * @tag hmi-menu
  * @slot - The `hmi-menu-item`, `hmi-menu-label` and `hmi-menu-separator` elements.
@@ -129,18 +129,17 @@ export class HmiMenu extends LitElement {
             this.#tabStop =
                 shown.find((item) => !item.disabled) ?? shown[0] ?? undefined;
         }
-        // When any item has an icon or a check mark, every row keeps a column
-        // for it, so the labels line up.
-        const iconColumn = items.some((item) =>
-            item.querySelector(':scope > [slot="icon"]'),
-        );
-        const checkColumn = items.some(
-            (item) => item.type === 'checkbox' || item.type === 'radio',
+        // When any item has an icon or a mark, every row keeps one leading
+        // column, so the labels line up.
+        const leadColumn = items.some(
+            (item) =>
+                item.type === 'checkbox' ||
+                item.type === 'radio' ||
+                item.querySelector(':scope > [slot="icon"]'),
         );
         for (const item of items) {
             item.tabStop = item === this.#tabStop;
-            item.iconColumn = iconColumn;
-            item.checkColumn = checkColumn;
+            item.leadColumn = leadColumn;
         }
     }
 

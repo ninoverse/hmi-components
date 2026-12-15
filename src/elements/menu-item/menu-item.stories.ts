@@ -2,6 +2,7 @@ import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import '../menu/menu.js';
+import '../menu-label/menu-label.js';
 import './menu-item.js';
 import type { HmiMenuItem } from './menu-item.js';
 
@@ -66,7 +67,7 @@ export const Disabled: Story = {
     args: { disabled: true },
 };
 
-/** `type="checkbox"` makes a toggle: choosing it flips `checked` and fires `hmi-change { checked }`, and Space toggles it without closing the menu. The check mark sits in a leading column every row of the menu keeps. */
+/** `type="checkbox"` makes a toggle: choosing it flips `checked` and fires `hmi-change { checked }`, and Space toggles it without closing the menu. The check mark sits in the leading column, in place of an icon, which every row of the menu keeps. */
 export const Checkbox: Story = {
     render: () =>
         html`<hmi-menu label="View" style="width: 260px">
@@ -77,10 +78,11 @@ export const Checkbox: Story = {
         </hmi-menu>`,
 };
 
-/** `type="radio"` makes one choice of a group: choosing one checks it and unchecks the radio items beside it, those with the same parent. */
+/** `type="radio"` makes one choice of a group, marked with a dot: choosing one checks it and unchecks the radio items with the same parent. */
 export const Radio: Story = {
     render: () =>
-        html`<hmi-menu label="Sort by" style="width: 260px">
+        html`<hmi-menu label="View" style="width: 260px">
+                <hmi-menu-label>Sort by</hmi-menu-label>
                 <hmi-menu-item type="radio" checked>Name</hmi-menu-item>
                 <hmi-menu-item type="radio">Date modified</hmi-menu-item>
                 <hmi-menu-item type="radio">Size</hmi-menu-item>

@@ -622,12 +622,14 @@ item and its `data-*` bookkeeping; `hmi-popover` closes on it, and, holding an
 and ArrowUp on the last, the menu button pattern.
 
 An item's `type` is `normal`, `checkbox` (`menuitemcheckbox`) or `radio`
-(`menuitemradio`); a checkable item paints its check mark in a leading column, flips
-or takes its own `checked` when chosen and fires a cancelable `hmi-change`, and
-Space toggles a checkbox item without a click, so the menu stays open. When any item
-has an icon or is checkable, the menu hands every item an internal `iconColumn` or
-`checkColumn`, written in `updated()` as `tabStop` is, so every row keeps that column
-and the labels line up. An `href` makes the row an `<a role="menuitem">`. The row's
+(`menuitemradio`); a checkable item paints its mark, a check or a radio dot, in the
+leading column in place of its icon, flips or takes its own `checked` when chosen
+and fires a cancelable `hmi-change`, and Space toggles a checkbox item without a
+click, so the menu stays open. A radio item's group is the radio items with the same
+parent. When any item has an icon or is
+checkable, the menu hands every item an internal `leadColumn`, written in
+`updated()` as `tabStop` is, so every row keeps one leading column and the labels
+line up. An `href` makes the row an `<a role="menuitem">`. The row's
 name is its label, `label`, or the host's ARIA through `shared/aria.ts`; the
 shortcut is `aria-hidden` and describes the row, isolated left to right so `⌘N`
 doesn't draw as `N⌘` in right-to-left text.

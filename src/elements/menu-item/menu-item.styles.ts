@@ -3,11 +3,12 @@ import { css } from 'lit';
 /* Menu item — a row of a menu. Ported from .menu__item in
    src/components/styled/menu.styled.css: a flex row that highlights on hover
    and focus, with the danger colours. The first and last item of a menu take the
-   menu's corner radii through --_radius-*, which hmi-menu sets on them. The check,
-   icon and shortcut wrappers are real boxes, hidden while empty so that they add
-   no gap; inside a menu that has icons or checkable items, every row keeps their
-   column (.icon-column, .check-column, which the item writes from what the menu
-   tells it), so the labels line up. The label's flex: 1 pushes the shortcut to
+   menu's corner radii through --_radius-*, which hmi-menu sets on them. A row
+   leads with one column: a checkable item's mark, or the icon. The icon and
+   shortcut wrappers are real boxes, hidden while empty so that they add no gap;
+   inside a menu that has icons or checkable items, every row keeps the leading
+   column (.lead-column, which the item writes from what the menu tells it), so
+   the labels line up. The label's flex: 1 pushes the shortcut to
    the end. The label and the shortcut share one line height, so a row is as
    tall with a shortcut as without. A disabled row dims its contents, never its
    focus ring or highlight, since the arrows reach it. */
@@ -88,14 +89,12 @@ export const styles = css`
         color: var(--on-surface-variant);
     }
 
-    .check[hidden],
     .icon[hidden],
     .shortcut[hidden] {
         display: none;
     }
 
-    .base.check-column .check[hidden],
-    .base.icon-column .icon[hidden] {
+    .base.lead-column .icon[hidden] {
         display: inline-flex;
     }
 

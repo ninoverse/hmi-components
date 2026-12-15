@@ -137,11 +137,16 @@ describe('hmi-menu-item', () => {
         expect(base(el).getAttribute('aria-checked')).toBe('false');
     });
 
-    it('exposes base, check, icon, label and shortcut as parts', async () => {
+    it('exposes base, icon, label and shortcut as parts, and check in place of icon on a checkable item', async () => {
         const el = await fixture(html`<hmi-menu-item>Save</hmi-menu-item>`);
-        for (const name of ['base', 'check', 'icon', 'label', 'shortcut']) {
+        for (const name of ['base', 'icon', 'label', 'shortcut']) {
             expect(part(el, name)).not.toBeNull();
         }
+        expect(part(el, 'check')).toBeNull();
+        el.type = 'checkbox';
+        await el.updateComplete;
+        expect(part(el, 'check')).not.toBeNull();
+        expect(part(el, 'icon')).toBeNull();
     });
 
     describe('shortcut', () => {
@@ -296,9 +301,12 @@ describe('hmi-menu-item', () => {
             const el = await fixture(
                 html`<hmi-menu-item disabled shortcut="⌘S" style="${TOKENS}">Save</hmi-menu-item>`,
             );
-            for (const name of ['check', 'icon', 'label', 'shortcut']) {
+            for (const name of ['icon', 'label', 'shortcut']) {
                 expect(getComputedStyle(part(el, name)).opacity).toBe('0.4');
             }
+            el.type = 'checkbox';
+            await el.updateComplete;
+            expect(getComputedStyle(part(el, 'check')).opacity).toBe('0.4');
             expect(getComputedStyle(base(el)).cursor).toBe('not-allowed');
             await userEvent.hover(base(el), { force: true });
             await new Promise((resolve) => setTimeout(resolve, 20));
@@ -416,9 +424,11 @@ describe('hmi-menu-item', () => {
     });
 
     describe('checkbox and radio items', () => {
-        it('paint a check mark while checked, in a leading column a normal item has not', async () => {
+        it('paint a check mark, or a radio item a dot, while checked, in a leading column in place of the icon', async () => {
             const el = await fixture(
-                html`<hmi-menu-item type="checkbox" style="${TOKENS}">Grid</hmi-menu-item>`,
+                html`<hmi-menu-item type="checkbox" style="${TOKENS}"
+                    ><svg slot="icon" viewBox="0 0 10 10"></svg>Grid</hmi-menu-item
+                >`,
             );
             const check = part(el, 'check');
             expect(getComputedStyle(check).display).toBe('flex');
@@ -432,9 +442,21 @@ describe('hmi-menu-item', () => {
             const mark = check.querySelector('svg') as SVGElement;
             expect(mark.getBoundingClientRect().width).toBe(14);
             expect(mark.getAttribute('aria-hidden')).toBe('true');
+            expect(mark.querySelector('path')).not.toBeNull();
+            // The icon slot isn't drawn: the mark takes its place.
+            expect(
+                (el.querySelector('svg') as SVGElement).getBoundingClientRect()
+                    .width,
+            ).toBe(0);
+            el.type = 'radio';
+            await el.updateComplete;
+            const dot = part(el, 'check').querySelector('svg') as SVGElement;
+            expect(dot.querySelector('circle')).not.toBeNull();
+            expect(dot.querySelector('path')).toBeNull();
             el.type = 'normal';
             await el.updateComplete;
-            expect(getComputedStyle(check).display).toBe('none');
+            expect(part(el, 'check')).toBeNull();
+            expect(getComputedStyle(part(el, 'icon')).display).toBe('flex');
         });
 
         it('dispatches hmi-change with detail when a checkbox item is chosen, after flipping checked', async () => {
@@ -477,17 +499,17 @@ describe('hmi-menu-item', () => {
             expect(fired).toBe(1);
         });
 
-        it('checks a radio item and unchecks the radio items beside it; choosing the checked one fires nothing', async () => {
+        it('checks a radio item and unchecks the radio items with the same parent; choosing the checked one fires nothing', async () => {
             const host = document.createElement('div');
             document.body.append(host);
             render(
                 html`<hmi-menu-item type="radio" checked>Name</hmi-menu-item
-                    ><hmi-menu-item type="radio">Date</hmi-menu-item
                     ><hmi-menu-item>Refresh</hmi-menu-item
+                    ><hmi-menu-item type="radio">Date</hmi-menu-item
                     ><div><hmi-menu-item type="radio" checked>Other group</hmi-menu-item></div>`,
                 host,
             );
-            const [name, date, , other] = Array.from(
+            const [name, , date, other] = Array.from(
                 host.querySelectorAll('hmi-menu-item'),
             ) as HmiMenuItem[];
             await (date as HmiMenuItem).updateComplete;
@@ -533,7 +555,7 @@ describe('hmi-menu-item', () => {
     });
 
     describe('in a menu', () => {
-        it('keeps an icon and a check column in every row when any item has one, so the labels line up', async () => {
+        it('keeps one leading column in every row when any item has an icon or a mark, so the labels line up', async () => {
             const host = document.createElement('div');
             document.body.append(host);
             render(
@@ -554,10 +576,10 @@ describe('hmi-menu-item', () => {
                 Math.round(part(item, 'label').getBoundingClientRect().left),
             );
             expect(new Set(lefts).size).toBe(1);
-            // The plain row starts its label past both columns.
+            // The plain row starts its label past the one column.
             const row = base(items[0] as HmiMenuItem).getBoundingClientRect();
             expect((lefts[0] as number) - row.left).toBeCloseTo(
-                10 + 14 + 10 + 14 + 10,
+                10 + 14 + 10,
                 0,
             );
         });
