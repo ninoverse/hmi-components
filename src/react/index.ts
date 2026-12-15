@@ -208,6 +208,7 @@ export {
     type ListReorderDetail,
 } from '../elements/list/list.react.js';
 export { Menu } from '../elements/menu/menu.react.js';
+export { MenuGroup } from '../elements/menu-group/menu-group.react.js';
 export {
     MenuItem,
     type MenuItemChangeDetail,

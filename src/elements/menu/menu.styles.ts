@@ -5,8 +5,9 @@ import { css } from 'lit';
    context menu around it supplies the chrome, as in the React tree. The first and
    last item take the surface's corner radii, which the React CSS did with
    .menu > .menu__item:first-child and :last-child; here the menu sets the
-   --_radius-* properties on its first and last slotted item, and the item's
-   button reads them. The item sits inside the surface's padding, which the
+   --_radius-* properties on its first and last slotted item or group, and the
+   item's button reads them; a group passes them on to its own first and last
+   item. The item sits inside the surface's padding, which the
    popover and the context menu pass down as --_panel-padding, so its corners
    are the surface's less that inset: concentric, never below the items' own. */
 export const styles = css`
@@ -20,7 +21,7 @@ export const styles = css`
         gap: calc(var(--_base) * 0.125);
     }
 
-    ::slotted(hmi-menu-item:first-child) {
+    ::slotted(:is(hmi-menu-item, hmi-menu-group):first-child) {
         --_radius-tl: max(
             var(--corner-extra-small),
             calc(var(--corner-tl) - var(--_panel-padding, 0px))
@@ -31,7 +32,7 @@ export const styles = css`
         );
     }
 
-    ::slotted(hmi-menu-item:last-child) {
+    ::slotted(:is(hmi-menu-item, hmi-menu-group):last-child) {
         --_radius-br: max(
             var(--corner-extra-small),
             calc(var(--corner-br) - var(--_panel-padding, 0px))

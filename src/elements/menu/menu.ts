@@ -1,5 +1,6 @@
 import { html, isServer, LitElement } from 'lit';
 import { customElement, property, query } from 'lit/decorators.js';
+import type { HmiMenuGroup } from '../menu-group/menu-group.js';
 import type { HmiMenuItem } from '../menu-item/menu-item.js';
 import { HostAriaController } from '../shared/aria.js';
 import { baseStyles } from '../shared/base.styles.js';
@@ -43,10 +44,12 @@ const TYPEAHEAD_MS = 500;
  * open.
  *
  * When any item has an icon, or is a checkbox or radio item, every row keeps
- * one leading column for it, so the labels line up.
+ * one leading column for it, so the labels line up. An `hmi-menu-group` sets a
+ * group of items off with a heading and its own dividers, and keeps its radio
+ * items one choice.
  *
  * @tag hmi-menu
- * @slot - The `hmi-menu-item`, `hmi-menu-label` and `hmi-menu-separator` elements.
+ * @slot - The `hmi-menu-item`, `hmi-menu-group`, `hmi-menu-label` and `hmi-menu-separator` elements.
  * @csspart base - The column that holds them, with `role="menu"`.
  * @fires {CustomEvent<MenuActionDetail>} hmi-action - An enabled item was chosen, by a click, Enter or Space. `detail.value` is its `value`, `detail.item` the item. Not cancelable.
  *
@@ -140,6 +143,31 @@ export class HmiMenu extends LitElement {
         for (const item of items) {
             item.tabStop = item === this.#tabStop;
             item.leadColumn = leadColumn;
+        }
+        // A group draws a divider above when anything comes before it, and
+        // below when an item or a label follows: never two between adjacent
+        // groups, and none beside a separator.
+        const shownSibling = (
+            from: Element,
+            step: 'previousElementSibling' | 'nextElementSibling',
+        ): Element | null => {
+            let node = from[step];
+            while (node?.hasAttribute('hidden')) node = node[step];
+            return node;
+        };
+        for (const group of this.querySelectorAll<HmiMenuGroup>(
+            'hmi-menu-group',
+        )) {
+            if (group.closest('hmi-menu') !== this) continue;
+            const before = shownSibling(group, 'previousElementSibling');
+            const after = shownSibling(group, 'nextElementSibling');
+            group.separatorBefore =
+                !!before && before.localName !== 'hmi-menu-separator';
+            group.separatorAfter =
+                !!after &&
+                after.localName !== 'hmi-menu-separator' &&
+                after.localName !== 'hmi-menu-group';
+            group.leadColumn = leadColumn;
         }
     }
 

@@ -98,6 +98,9 @@ const cases: Case[] = [
         ><hmi-menu-item>Copy</hmi-menu-item
         ><hmi-menu-item><span slot="icon">+</span>New</hmi-menu-item
         ><hmi-menu-item type="checkbox" checked shortcut="G">Grid</hmi-menu-item
+        ><hmi-menu-group label="Sort by"
+            ><hmi-menu-item type="radio" checked>Name</hmi-menu-item
+            ><hmi-menu-item type="radio">Date</hmi-menu-item></hmi-menu-group
         ><hmi-menu-item href="#docs" disabled>Docs</hmi-menu-item></hmi-menu>`,
     row('hmi-menu-item')`<hmi-menu-item
         ><span slot="icon">+</span>New<kbd slot="shortcut">N</kbd></hmi-menu-item>`,

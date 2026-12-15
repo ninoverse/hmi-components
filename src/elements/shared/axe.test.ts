@@ -327,6 +327,19 @@ const cases: ReadonlyArray<{
         >`,
     },
     {
+        name: 'hmi-menu-group: two radio sets under their headings',
+        template: html`<hmi-menu label="View"
+            ><hmi-menu-item>Refresh</hmi-menu-item
+            ><hmi-menu-group label="Sort by"
+                ><hmi-menu-item type="radio" checked>Name</hmi-menu-item
+                ><hmi-menu-item type="radio">Date</hmi-menu-item></hmi-menu-group
+            ><hmi-menu-group label="Order"
+                ><hmi-menu-item type="radio" checked>Ascending</hmi-menu-item
+                ><hmi-menu-item type="radio">Descending</hmi-menu-item></hmi-menu-group
+            ></hmi-menu
+        >`,
+    },
+    {
         name: 'hmi-meter',
         template: html`<hmi-meter value="0.8" low="0.3" high="0.7" show-value
             ><span slot="label">Disk</span></hmi-meter

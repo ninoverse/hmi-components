@@ -1496,6 +1496,10 @@ export function Example() {
                         <hmi-menu-label>View</hmi-menu-label>
                         <hmi-menu-item value="grid" type="checkbox" checked shortcut="⌘G">Show grid</hmi-menu-item>
                         <hmi-menu-item value="docs" href="#menu-popover"><svg slot="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M4 2h6l3 3v9H4zM10 2v3h3"/></svg>Documentation</hmi-menu-item>
+                        <hmi-menu-group label="Sort by">
+                            <hmi-menu-item value="sort-name" type="radio" checked>Name</hmi-menu-item>
+                            <hmi-menu-item value="sort-date" type="radio">Date modified</hmi-menu-item>
+                        </hmi-menu-group>
                         <hmi-menu-separator></hmi-menu-separator>
                         <hmi-menu-label>Danger zone</hmi-menu-label>
                         <hmi-menu-item value="delete" danger shortcut="⌫">Delete file</hmi-menu-item>

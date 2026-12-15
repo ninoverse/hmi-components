@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import '../menu/menu.js';
-import '../menu-label/menu-label.js';
+import '../menu-group/menu-group.js';
 import './menu-item.js';
 import type { HmiMenuItem } from './menu-item.js';
 
@@ -78,14 +78,16 @@ export const Checkbox: Story = {
         </hmi-menu>`,
 };
 
-/** `type="radio"` makes one choice of a group, marked with a dot: choosing one checks it and unchecks the radio items with the same parent. */
+/** `type="radio"` makes one choice of a group, marked with a dot: choosing one checks it and unchecks the radio items with the same parent, such as an `hmi-menu-group`. */
 export const Radio: Story = {
     render: () =>
         html`<hmi-menu label="View" style="width: 260px">
-                <hmi-menu-label>Sort by</hmi-menu-label>
-                <hmi-menu-item type="radio" checked>Name</hmi-menu-item>
-                <hmi-menu-item type="radio">Date modified</hmi-menu-item>
-                <hmi-menu-item type="radio">Size</hmi-menu-item>
+                <hmi-menu-group label="Sort by">
+                    <hmi-menu-item type="radio" checked>Name</hmi-menu-item>
+                    <hmi-menu-item type="radio">Date modified</hmi-menu-item>
+                    <hmi-menu-item type="radio">Size</hmi-menu-item>
+                </hmi-menu-group>
+                <hmi-menu-item shortcut="⌘R">Refresh</hmi-menu-item>
         </hmi-menu>`,
 };
 
