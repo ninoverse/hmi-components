@@ -299,11 +299,11 @@ const cases: ReadonlyArray<{
         </nav>`,
     },
     {
-        name: 'hmi-menu with labels, a separator and a disabled item',
+        name: 'hmi-menu with a group, a separator and a disabled item',
         template: html`<hmi-menu label="File"
-            ><hmi-menu-label>Workspace</hmi-menu-label
-            ><hmi-menu-item value="new" shortcut="⌘N">New file</hmi-menu-item
-            ><hmi-menu-item value="save" disabled>Save</hmi-menu-item
+            ><hmi-menu-group label="Workspace"
+                ><hmi-menu-item value="new" shortcut="⌘N">New file</hmi-menu-item
+                ><hmi-menu-item value="save" disabled>Save</hmi-menu-item></hmi-menu-group
             ><hmi-menu-separator></hmi-menu-separator
             ><hmi-menu-item value="delete" danger>Delete</hmi-menu-item></hmi-menu
         >`,

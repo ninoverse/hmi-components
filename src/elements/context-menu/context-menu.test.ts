@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import '../menu/menu.js';
 import '../menu-item/menu-item.js';
-import '../menu-label/menu-label.js';
+import '../menu-group/menu-group.js';
 import '../menu-separator/menu-separator.js';
 import './context-menu.js';
 import type {
@@ -15,9 +15,10 @@ import type {
 import { ContextMenu } from './context-menu.react.js';
 
 const MENU = html`<hmi-menu slot="menu" label="Edit">
-    <hmi-menu-label id="label">Edit</hmi-menu-label>
-    <hmi-menu-item id="copy" shortcut="⌘C">Copy</hmi-menu-item>
-    <hmi-menu-item id="paste" disabled>Paste</hmi-menu-item>
+    <hmi-menu-group id="group" label="Clipboard">
+        <hmi-menu-item id="copy" shortcut="⌘C">Copy</hmi-menu-item>
+        <hmi-menu-item id="paste" disabled>Paste</hmi-menu-item>
+    </hmi-menu-group>
     <hmi-menu-separator></hmi-menu-separator>
     <hmi-menu-item id="delete" danger>Delete</hmi-menu-item>
 </hmi-menu>`;
@@ -38,7 +39,7 @@ async function fixture(menu = MENU) {
     );
     const el = host.querySelector('hmi-context-menu') as HmiContextMenu;
     await el.updateComplete;
-    for (const item of el.querySelectorAll('hmi-menu-item')) {
+    for (const item of el.querySelectorAll('hmi-menu-item, hmi-menu-group')) {
         await (item as unknown as { updateComplete: Promise<unknown> })
             .updateComplete;
     }
@@ -324,13 +325,15 @@ describe('hmi-context-menu', () => {
             expect(events.map((e) => e.detail)).toEqual([{ open: false }]);
         });
 
-        it('closes on a click outside, and stays open on a click on its padding or a label', async () => {
+        it('closes on a click outside, and stays open on a click on its padding or a group’s heading', async () => {
             const el = await fixture();
             el.style.setProperty('--space-2', '6px');
             contextMenu(area(el), 320, 260);
             await el.updateComplete;
             const events = listen(el);
-            await userEvent.click(item(el, 'label'));
+            await userEvent.click(item(el, 'group'), {
+                position: { x: 20, y: 4 },
+            });
             expect(el.open).toBe(true);
             await userEvent.click(panel(el), { position: { x: 3, y: 3 } });
             expect(el.open).toBe(true);

@@ -402,14 +402,6 @@ export default defineConfig({
                     dirname,
                     'src/elements/menu-item/menu-item.react.ts',
                 ),
-                'wc/menu-label': resolve(
-                    dirname,
-                    'src/elements/menu-label/menu-label.ts',
-                ),
-                'react/menu-label': resolve(
-                    dirname,
-                    'src/elements/menu-label/menu-label.react.ts',
-                ),
                 'wc/menu-separator': resolve(
                     dirname,
                     'src/elements/menu-separator/menu-separator.ts',

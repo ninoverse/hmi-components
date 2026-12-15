@@ -55,7 +55,6 @@ export * from './list/list.js';
 export * from './menu/menu.js';
 export * from './menu-group/menu-group.js';
 export * from './menu-item/menu-item.js';
-export * from './menu-label/menu-label.js';
 export * from './menu-separator/menu-separator.js';
 export * from './meter/meter.js';
 export * from './modal/modal.js';

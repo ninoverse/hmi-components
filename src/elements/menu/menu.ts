@@ -21,7 +21,7 @@ export type MenuFocusTarget = 'first' | 'last';
 const TYPEAHEAD_MS = 500;
 
 /**
- * Menu: a vertical list of `hmi-menu-item` rows, with `hmi-menu-label` headings
+ * Menu: a vertical list of `hmi-menu-item` rows, with `hmi-menu-group` sets
  * and `hmi-menu-separator` dividers between them. It paints nothing of its own:
  * the surface comes from the `hmi-popover` or `hmi-context-menu` around it, so it
  * can sit in either. On its own it is a transparent column.
@@ -34,7 +34,8 @@ const TYPEAHEAD_MS = 500;
  * disabled item takes focus too, as the WAI-ARIA menu pattern advises, but does
  * nothing when chosen; an item that is not rendered, such as one with `hidden`,
  * is skipped. Once focus is in the menu, the pointer moving onto an item focuses
- * it, so the keys go on from there.
+ * it, so the keys go on from there; a press anywhere else in it, such as on a
+ * group's heading or a separator, leaves focus where it is.
  *
  * Choosing an item, by a click, Enter or Space, fires `hmi-action` with its
  * `value`. An `hmi-popover` or `hmi-context-menu` around the menu closes on it
@@ -45,11 +46,12 @@ const TYPEAHEAD_MS = 500;
  *
  * When any item has an icon, or is a checkbox or radio item, every row keeps
  * one leading column for it, so the labels line up. An `hmi-menu-group` sets a
- * group of items off with a heading and its own dividers, and keeps its radio
- * items one choice.
+ * group of items off with a heading, lined up with the item labels, and its own
+ * dividers, names the group for a screen reader, and keeps its radio items one
+ * choice: it is how a menu gets headings.
  *
  * @tag hmi-menu
- * @slot - The `hmi-menu-item`, `hmi-menu-group`, `hmi-menu-label` and `hmi-menu-separator` elements.
+ * @slot - The `hmi-menu-item`, `hmi-menu-group` and `hmi-menu-separator` elements.
  * @csspart base - The column that holds them, with `role="menu"`.
  * @fires {CustomEvent<MenuActionDetail>} hmi-action - An enabled item was chosen, by a click, Enter or Space. `detail.value` is its `value`, `detail.item` the item. Not cancelable.
  *
@@ -197,6 +199,13 @@ export class HmiMenu extends LitElement {
         item.focus({ preventScroll: true });
     }
 
+    // A press on anything but an item, such as a group's heading, a separator
+    // or the gap between rows, leaves focus where it is, as in a native menu,
+    // instead of moving it out of the menu, where the keys no longer reach it.
+    #onMouseDown(event: MouseEvent): void {
+        if (!this.#itemIn(event)) event.preventDefault();
+    }
+
     #onClick(event: MouseEvent): void {
         const item = this.#itemIn(event);
         if (!item || item.disabled) return;
@@ -298,6 +307,7 @@ export class HmiMenu extends LitElement {
             @keydown=${this.#onKeyDown}
             @focusin=${this.#onFocusIn}
             @pointermove=${this.#onPointerMove}
+            @mousedown=${this.#onMouseDown}
             @click=${this.#onClick}
         >
             <slot @slotchange=${() => this.#syncTabStop()}></slot>
