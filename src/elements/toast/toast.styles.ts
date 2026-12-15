@@ -154,11 +154,6 @@ export const styles = css`
         color: var(--on-background);
     }
 
-    .close:focus-visible {
-        outline: none;
-        box-shadow: 0 0 0 calc(var(--_base) * 0.375) var(--ring);
-    }
-
     .close svg {
         width: calc(var(--_base) * 1.5);
         height: calc(var(--_base) * 1.5);

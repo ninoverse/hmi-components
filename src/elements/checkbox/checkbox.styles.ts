@@ -79,7 +79,7 @@ export const styles = css`
 
     /* The library's ring, drawn as an outline, so forced colours keep it. */
     .input:focus-visible ~ .box {
-        outline: calc(var(--_base) * 0.25) solid var(--ring);
+        outline: calc(var(--_base) * 0.25) solid var(--_focus-ring);
         outline-offset: calc(var(--_base) * 0.25);
     }
 

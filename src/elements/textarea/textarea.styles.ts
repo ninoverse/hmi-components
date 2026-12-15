@@ -57,7 +57,7 @@ export const styles = css`
     /* The library's ring, an outline, so forced colours keep it. */
     .control:focus-visible {
         border-color: var(--primary);
-        outline: calc(var(--_base) * 0.25) solid var(--ring);
+        outline: calc(var(--_base) * 0.25) solid var(--_focus-ring);
         outline-offset: calc(var(--_base) * 0.25);
     }
 
@@ -68,7 +68,7 @@ export const styles = css`
 
     .invalid:focus-visible {
         border-color: var(--error);
-        outline-color: color-mix(in oklab, var(--error) 50%, transparent);
+        outline-color: var(--on-panel-error, var(--error));
     }
 
     /* Read-only: muted, so it doesn't invite an edit. */

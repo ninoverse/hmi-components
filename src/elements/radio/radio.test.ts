@@ -377,7 +377,7 @@ describe('hmi-radio', () => {
 
         it('rings the focused circle with an outline off its edge', async () => {
             const { radios } = await fixture(
-                html`<hmi-radio label="x" checked style="--ring: rgb(1, 2, 3)"></hmi-radio>`,
+                html`<hmi-radio label="x" checked style="--focus-ring: rgb(1, 2, 3)"></hmi-radio>`,
             );
             const [el] = radios as [HmiRadio];
             await userEvent.tab();
@@ -391,8 +391,8 @@ describe('hmi-radio', () => {
 
         it('draws in the system colours in forced colours, and keeps the ring', async () => {
             const { radios } = await fixture(html`
-                <hmi-radio label="a" style="--ring: rgb(1, 2, 3)"></hmi-radio>
-                <hmi-radio label="b" checked style="--ring: rgb(1, 2, 3)"></hmi-radio>
+                <hmi-radio label="a" style="--focus-ring: rgb(1, 2, 3)"></hmi-radio>
+                <hmi-radio label="b" checked style="--focus-ring: rgb(1, 2, 3)"></hmi-radio>
                 <hmi-radio label="c" disabled checked></hmi-radio>
             `);
             const [off, on, disabled] = radios as [

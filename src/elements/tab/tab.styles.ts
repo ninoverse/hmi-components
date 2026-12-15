@@ -44,6 +44,37 @@ export const styles = css`
         outline-offset: calc(var(--_base) * -0.25);
     }
 
+    /* The chosen pill is filled: in an ink card with --on-panel-fill, so the
+       ring there takes the colour drawn on that fill. */
+    :host(:state(selected)) .control[data-variant='pill']:focus-visible {
+        outline-color: var(--on-panel-on-fill, var(--_focus-ring));
+    }
+
+    /* At an end of the strip the indicator takes the strip's outer corners,
+       a padding in, and so does the tab, so its ring and hover layer stay
+       inside the pill. */
+    .control[data-variant='pill'][data-edge='start']:not([data-vertical]),
+    .control[data-variant='pill'][data-edge='both'] {
+        border-start-start-radius: var(--_tabs-corner-tl);
+        border-end-start-radius: var(--_tabs-corner-bl);
+    }
+
+    .control[data-variant='pill'][data-edge='end']:not([data-vertical]),
+    .control[data-variant='pill'][data-edge='both'] {
+        border-start-end-radius: var(--_tabs-corner-tr);
+        border-end-end-radius: var(--_tabs-corner-br);
+    }
+
+    .control[data-variant='pill'][data-edge='start'][data-vertical] {
+        border-start-start-radius: var(--_tabs-corner-tl);
+        border-start-end-radius: var(--_tabs-corner-tr);
+    }
+
+    .control[data-variant='pill'][data-edge='end'][data-vertical] {
+        border-end-start-radius: var(--_tabs-corner-bl);
+        border-end-end-radius: var(--_tabs-corner-br);
+    }
+
     .control[data-variant='underline'] {
         height: calc(var(--_base) * 5);
         padding: 0 var(--space-6);

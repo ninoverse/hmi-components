@@ -20,6 +20,7 @@ import sharpStructure from '../../../public/css/themes/structure/sharp.css?inlin
 import '../button/button.js';
 import '../card/card.js';
 import '../checkbox/checkbox.js';
+import '../chip/chip.js';
 import '../color-picker/color-picker.js';
 import '../combobox/combobox.js';
 import '../date-picker/date-picker.js';
@@ -27,6 +28,8 @@ import '../file-upload/file-upload.js';
 import '../heading/heading.js';
 import '../input/input.js';
 import '../link/link.js';
+import '../menu/menu.js';
+import '../menu-item/menu-item.js';
 import '../meter/meter.js';
 import '../multi-input/multi-input.js';
 import '../number-input/number-input.js';
@@ -36,6 +39,8 @@ import '../select/select.js';
 import '../sidebar/sidebar.js';
 import '../stat/stat.js';
 import '../switch/switch.js';
+import '../tab/tab.js';
+import '../tabs/tabs.js';
 import '../text/text.js';
 import '../textarea/textarea.js';
 import { renderLiquidFilter } from './panel.js';
@@ -504,7 +509,9 @@ describe('text meets AA in every look', () => {
                             `${f.target} in ${f.look}: ${f.ratio.toFixed(2)}:1, under ${f.min}:1`,
                     );
                 expect(unexpected).toEqual([]);
-            });
+                // Twelve looks, two shots each: 12 to 14.5 s on the CI
+                // runner, too close to the 15 s default.
+            }, 60_000);
         }
     }
 
@@ -677,6 +684,265 @@ describe('control edges reach 3:1 in every look', () => {
                     }
                     expect(low).toEqual([]);
                 });
+            }
+        }
+    }
+});
+
+/* The focus ring is what shows where the keyboard is: 3:1, WCAG 1.4.11, in
+   every look, against the colours beside it. Each element is focused from
+   the keyboard and shot once; the ring's computed colour is compared with the
+   pixels just outside it, the surface around the element, and just inside
+   it: the gap before the element, or, for a ring drawn inside the element,
+   the element's own fill, which is what a ring inside a chip or a tab has to
+   stand out from. The ring passes on the side where it contrasts most. On the
+   page, in the ink and accent cards and on a listbox panel; the default card
+   paints the page's colours, and the structures change no colours, so the
+   default one. */
+describe('focus rings reach 3:1 in every look', () => {
+    const host = document.createElement('div');
+    host.id = 'rings';
+
+    const targets = (where: string) => html`
+        <span class="ring" data-ring="${where} hmi-button"><hmi-button>Button</hmi-button></span>
+        <span class="ring" data-ring="${where} hmi-input"><hmi-input label="Name" value="Ada"></hmi-input></span>
+        <span class="ring" data-ring="${where} hmi-input invalid"
+            ><hmi-input label="Email" value="x" error="Enter an email."></hmi-input
+        ></span>
+        <span class="ring" data-ring="${where} hmi-chip"><hmi-chip selectable selected>Chip</hmi-chip></span>
+        <span class="ring" data-ring="${where} hmi-select"><hmi-select label="Framework"></hmi-select></span>
+        <span class="ring" data-ring="${where} hmi-tab"
+            ><hmi-tabs label="Folders" value="a"
+                ><hmi-tab value="a">Inbox</hmi-tab><hmi-tab value="b">Sent</hmi-tab></hmi-tabs
+            ></span
+        >
+        <span class="ring" data-ring="${where} hmi-menu-item"
+            ><hmi-menu label="Actions" style="width: 160px"
+                ><hmi-menu-item value="a">Open</hmi-menu-item></hmi-menu
+            ></span
+        >
+    `;
+
+    const rings = html`
+        ${renderLiquidFilter()}
+        <div class="where" data-where="page">${targets('page')}</div>
+        ${['ink', 'accent'].map(
+            (variant) => html`
+                <hmi-card variant=${variant} data-where="${variant} card">
+                    <div class="where">${targets(`${variant} card`)}</div>
+                </hmi-card>
+            `,
+        )}
+        <div
+            class="where listbox"
+            data-where="listbox panel"
+            style="background: var(--listbox-bg); backdrop-filter: var(--panel-filter)"
+        >
+            ${targets('listbox panel')}
+        </div>
+    `;
+
+    const ringCss = `
+        #rings { display: grid; gap: 16px; padding: 16px; width: 1200px; }
+        /* A ring that transitions in would be read halfway. */
+        #rings {
+            --duration-short-1: 0s; --duration-short-2: 0s; --duration-short-3: 0s; --duration-short-4: 0s;
+            --duration-medium-1: 0s; --duration-medium-2: 0s; --duration-medium-3: 0s; --duration-medium-4: 0s;
+        }
+        #rings .where { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+        #rings .listbox { padding: 16px; }
+        #rings .ring { display: inline-block; padding: 8px; }
+    `;
+    const ringStyle = document.createElement('style');
+    ringStyle.textContent = ringCss;
+
+    beforeAll(async () => {
+        await page.viewport(1240, 1600);
+        root.style.display = 'none';
+        document.head.append(ringStyle);
+        document.body.append(host);
+        render(rings, host);
+        await Promise.all(
+            [...host.querySelectorAll('*')]
+                .filter((el) => el.localName.startsWith('hmi-'))
+                .map(
+                    (el) =>
+                        (
+                            el as HTMLElement & {
+                                updateComplete: Promise<unknown>;
+                            }
+                        ).updateComplete,
+                ),
+        );
+        // The pointer rests where no control draws a hover state.
+        await cdp().send('Input.dispatchMouseEvent', {
+            type: 'mouseMoved',
+            x: 0,
+            y: 0,
+        });
+    });
+
+    afterAll(async () => {
+        host.remove();
+        ringStyle.remove();
+        root.style.display = '';
+        await page.viewport(1240, 1400);
+    });
+
+    /* The first node in a tree, shadow roots included, that the keyboard
+       reaches: the element's own tab stop. */
+    function tabStop(node: ParentNode): HTMLElement | null {
+        for (const el of node.querySelectorAll<HTMLElement>('*')) {
+            if (
+                el.tabIndex >= 0 &&
+                !el.matches(':disabled') &&
+                el.getClientRects().length
+            ) {
+                if (
+                    !el.shadowRoot ||
+                    el.matches('a, button, input, [tabindex]')
+                )
+                    return el;
+            }
+            if (el.shadowRoot) {
+                const inner = tabStop(el.shadowRoot);
+                if (inner) return inner;
+            }
+        }
+        return null;
+    }
+
+    function deepActive(): Element | null {
+        let el = document.activeElement;
+        while (el?.shadowRoot?.activeElement) el = el.shadowRoot.activeElement;
+        return el;
+    }
+
+    /* The node that draws the ring: in the shadow root that holds focus, the
+       one with an outline. */
+    function ringNode(focused: Element): HTMLElement | undefined {
+        const tree = focused.getRootNode() as ShadowRoot;
+        return [...tree.querySelectorAll<HTMLElement>('*')].find((el) => {
+            const style = getComputedStyle(el);
+            return (
+                style.outlineStyle !== 'none' &&
+                Number.parseFloat(style.outlineWidth) > 0
+            );
+        });
+    }
+
+    async function measureRing(wrapper: HTMLElement): Promise<number | string> {
+        const stop = tabStop(wrapper);
+        if (!stop) return 'nothing to focus';
+        // No pointer has moved over the page, so a focus from script shows
+        // :focus-visible, as one from the keyboard does.
+        stop.focus();
+        await frame();
+        const focused = deepActive();
+        if (!focused?.matches(':focus-visible')) return 'no :focus-visible';
+        const node = ringNode(focused);
+        if (!node) return 'no ring';
+        const style = getComputedStyle(node);
+        const [r = 0, g = 0, b = 0, alpha = 1] = rgba(style.outlineColor);
+        const offset = Number.parseFloat(style.outlineOffset);
+        const thick = Number.parseFloat(style.outlineWidth);
+        const radius = Math.max(
+            ...[
+                'border-top-left-radius',
+                'border-top-right-radius',
+                'border-bottom-right-radius',
+                'border-bottom-left-radius',
+            ].map(
+                (name) => Number.parseFloat(style.getPropertyValue(name)) || 0,
+            ),
+        );
+        const box = node.getBoundingClientRect();
+        const origin = wrapper.getBoundingClientRect();
+        const shot = await pixels(wrapper);
+        stop.blur();
+        const scale = shot.width / origin.width;
+
+        /* The pixels on a line round the box, `by` CSS pixels out from its
+           edge (in, where negative), along the straight sides: a round
+           corner bends the ring away from the box's corner. */
+        const line = (by: number): number[] => {
+            const x0 = box.left - by - origin.left;
+            const y0 = box.top - by - origin.top;
+            const x1 = box.right + by - origin.left;
+            const y1 = box.bottom + by - origin.top;
+            const skip = radius + thick + 1;
+            const found: number[] = [];
+            const add = (x: number, y: number) => {
+                const px = Math.floor(x * scale);
+                const py = Math.floor(y * scale);
+                if (px >= 0 && py >= 0 && px < shot.width && py < shot.height) {
+                    found.push(py * shot.width + px);
+                }
+            };
+            for (let x = x0 + skip; x <= x1 - skip; x += 1 / scale) {
+                add(x, y0);
+                add(x, y1);
+            }
+            for (let y = y0 + skip; y <= y1 - skip; y += 1 / scale) {
+                add(x0, y);
+                add(x1, y);
+            }
+            return found;
+        };
+        /* The colours beside the ring: 1.5px past its outer edge, and
+           inside its inner edge, in the middle of the gap a ring drawn
+           outside the element leaves, or 1.5px into the element for one
+           drawn inside it. */
+        const outer = line(offset + thick + 1.5);
+        const inner = line(offset > 0 ? offset / 2 : offset - 1.5);
+        const side = (pixelsBeside: number[]) => {
+            let low = Number.POSITIVE_INFINITY;
+            for (const i of pixelsBeside) {
+                const br = shot.data[i * 4] ?? 0;
+                const bg = shot.data[i * 4 + 1] ?? 0;
+                const bb = shot.data[i * 4 + 2] ?? 0;
+                // A see-through ring blends over what is beside it.
+                const drawn = luminance(
+                    r * alpha + br * (1 - alpha),
+                    g * alpha + bg * (1 - alpha),
+                    b * alpha + bb * (1 - alpha),
+                );
+                low = Math.min(low, ratio(drawn, luminance(br, bg, bb)));
+            }
+            return low;
+        };
+        // The ring passes on the side where it contrasts most: a ring drawn
+        // inside a chip or a tab is held to the fill it is drawn on.
+        return Math.max(side(outer), side(inner));
+    }
+
+    for (const scheme of schemes) {
+        for (const colour of colours) {
+            for (const material of materials) {
+                it(`${colour} ${material}, ${scheme}`, async () => {
+                    await cdp().send('Emulation.setEmulatedMedia', {
+                        features: [
+                            { name: 'prefers-color-scheme', value: scheme },
+                        ],
+                    });
+                    const html = document.documentElement;
+                    html.setAttribute('data-theme', colour);
+                    html.setAttribute('data-structure', 'default');
+                    html.setAttribute('data-material', material);
+                    await frame();
+                    const low: string[] = [];
+                    for (const wrapper of host.querySelectorAll<HTMLElement>(
+                        '[data-ring]',
+                    )) {
+                        const m = await measureRing(wrapper);
+                        if (typeof m === 'string' || m < 3) {
+                            low.push(
+                                `${wrapper.dataset.ring} in ${colour} ${material} ${scheme}: ${typeof m === 'string' ? m : `${m.toFixed(2)}:1`}`,
+                            );
+                        }
+                    }
+                    expect(low).toEqual([]);
+                }, 60_000);
             }
         }
     }

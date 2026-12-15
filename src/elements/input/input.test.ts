@@ -639,7 +639,7 @@ describe('hmi-input', () => {
     /* IN3 */
     it('draws the focus ring as an outline on the box', async () => {
         const el = await fixture(html`<hmi-input></hmi-input>`);
-        el.style.setProperty('--ring', 'rgb(7, 8, 9)');
+        el.style.setProperty('--focus-ring', 'rgb(7, 8, 9)');
         field(el).focus();
         const box = getComputedStyle(part(el, 'base'));
         expect(box.outlineStyle).toBe('solid');

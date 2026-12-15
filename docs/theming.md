@@ -555,6 +555,18 @@ do **not** cross the boundary, which changes how themes may be written:
   every `--on-panel*` token with `resetPanelColours` from
   `src/elements/shared/panel.styles.ts`, so what they hold reads the surface
   roles, as on the page, wherever they are declared.
+- **The focus ring on a panel.** Every element draws its ring in
+  `--on-panel-focus-ring` before `--focus-ring`. The ink card and the tooltip
+  set it to the ink's link colour, `--panel-ink-link` where a material sets it,
+  else `--inverse-primary`: `--primary` falls to 1:1 on the inverse surface,
+  where this holds 3.8:1 or more in every look. The other cards and every
+  floating panel leave it unset. An invalid field's ring is
+  `--on-panel-error`, else `--error`. Chip, menu item and segmented control
+  draw their ring over a fill of their own, which keeps the page's colours in
+  an ink card, so they keep `--focus-ring`; a chosen pill tab, filled with
+  `--on-panel-fill` in an ink card, draws it in `--on-panel-on-fill`.
+  `src/elements/shared/themes.test.ts` measures each ring against what is
+  behind it in every look.
 - **Bars on an ink card.** `hmi-progress`, `hmi-meter` and `hmi-slider` read
   `--on-panel-track` for the empty track, `--on-panel-fill` for progress's and
   slider's fill, and `--on-panel-success`, `--on-panel-warning` and
@@ -663,7 +675,7 @@ content drawn on top of it.
 - **Surfaces:** `--background` / `--on-background`, `--surface` / `--on-surface`, `--surface-variant` / `--on-surface-variant`, and the tonal tiers `--surface-container-lowest` → `--surface-container-low` → `--surface-container` → `--surface-container-high` → `--surface-container-highest`.
 - **Lines & effects:** `--outline`, `--outline-variant`, `--shadow`, `--scrim`.
 - **Inverse:** `--inverse-surface`, `--inverse-on-surface`, `--inverse-primary`.
-- **Focus ring:** `--ring` (derived from the active `--primary`).
+- **Focus ring:** `--focus-ring`, the active `--primary` at full strength, which every theme holds to 4.5:1 on every surface. In an ink card the elements take `--on-panel-focus-ring` instead (see [Theme rules during the Lit migration](#theme-rules-during-the-lit-migration)). `--ring`, v5's ring at 50% of `--primary`, is read only by the legacy React components and goes with them at 6.0.0.
 
 The complete role → property map is exported as `colors` for imperative use
 (see [Reading tokens from JS](#reading-tokens-from-js)).

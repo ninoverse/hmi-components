@@ -6,6 +6,9 @@ import { css } from 'lit';
    styles. */
 export const styles = css`
     .base {
+        /* The ring sits on the track, which keeps the page's colours in an
+           ink card too, so it keeps the page's ring. */
+        --_focus-ring: var(--focus-ring);
         --_edge: calc(var(--_base) * 0.125);
         --_inset: calc(var(--_base) * 0.5);
         display: inline-flex;
@@ -139,7 +142,7 @@ export const styles = css`
 
     /* The library's ring, drawn as an outline, so forced colours keep it. */
     .segment:has(:focus-visible) {
-        outline: calc(var(--_base) * 0.25) solid var(--ring);
+        outline: calc(var(--_base) * 0.25) solid var(--_focus-ring);
         outline-offset: calc(var(--_base) * 0.25);
     }
 

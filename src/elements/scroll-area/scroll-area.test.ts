@@ -258,7 +258,7 @@ describe('hmi-scroll-area', () => {
                     >${tall}</hmi-scroll-area
                 >`,
         );
-        el.style.setProperty('--ring', 'rgb(1, 2, 3)');
+        el.style.setProperty('--focus-ring', 'rgb(1, 2, 3)');
         (document.querySelector('button') as HTMLButtonElement).focus();
         await userEvent.tab();
         expect(document.activeElement).toBe(el);

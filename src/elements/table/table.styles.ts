@@ -114,11 +114,6 @@ export const styles = css`
         background: color-mix(in srgb, currentColor 6%, transparent);
     }
 
-    .sort:focus-visible {
-        outline: none;
-        box-shadow: 0 0 0 calc(var(--_base) * 0.375) var(--ring);
-    }
-
     .sort-icon {
         display: inline-flex;
         color: inherit;

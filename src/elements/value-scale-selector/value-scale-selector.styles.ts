@@ -109,7 +109,7 @@ export const styles = css`
 
     /* The library's ring, round the position that holds the focused radio. */
     .item:has(:focus-visible) {
-        outline: calc(var(--_base) * 0.25) solid var(--ring);
+        outline: calc(var(--_base) * 0.25) solid var(--_focus-ring);
         outline-offset: calc(var(--_base) * 0.125);
     }
 

@@ -85,7 +85,7 @@
 }
 
 .inbox-subject:focus-visible {
-    outline: calc(var(--hmi-base) * 0.25) solid var(--ring);
+    outline: calc(var(--hmi-base) * 0.25) solid var(--focus-ring);
     outline-offset: calc(var(--hmi-base) * 0.25);
     border-radius: var(--corner-extra-small);
 }

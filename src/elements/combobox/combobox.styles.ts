@@ -32,9 +32,11 @@ export const styles = css`
         border-color: var(--on-surface);
     }
 
+    /* The library's ring, drawn as an outline, so forced colours keep it. */
     .base:focus-within {
         border-color: var(--primary);
-        box-shadow: 0 0 0 calc(var(--_base) * 0.5) var(--ring);
+        outline: calc(var(--_base) * 0.25) solid var(--_focus-ring);
+        outline-offset: calc(var(--_base) * 0.25);
     }
 
     .invalid {
@@ -43,8 +45,7 @@ export const styles = css`
 
     .invalid:focus-within {
         border-color: var(--error);
-        box-shadow: 0 0 0 calc(var(--_base) * 0.5)
-            color-mix(in oklab, var(--error) 35%, transparent);
+        outline-color: var(--on-panel-error, var(--error));
     }
 
     .disabled {

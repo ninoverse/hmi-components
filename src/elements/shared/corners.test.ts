@@ -308,21 +308,22 @@ const cases: ReadonlyArray<{
     },
     {
         name: "hmi-tabs' indicator on the first tab",
-        template: html`<hmi-tabs value="a"
+        template: html`<hmi-tabs value="a" style="--space-2: 2px"
             ><hmi-tab value="a">A</hmi-tab
             ><hmi-tab value="b">B</hmi-tab></hmi-tabs
         >`,
         node: (el) => el.shadowRoot?.querySelector('.indicator'),
-        ltr: ['10px', '3px', '3px', '13px'],
+        // The strip's corners less its padding, never below the small radius.
+        ltr: ['8px', '3px', '3px', '11px'],
     },
     {
         name: "hmi-tabs' indicator on the last tab",
-        template: html`<hmi-tabs value="b"
+        template: html`<hmi-tabs value="b" style="--space-2: 2px"
             ><hmi-tab value="a">A</hmi-tab
             ><hmi-tab value="b">B</hmi-tab></hmi-tabs
         >`,
         node: (el) => el.shadowRoot?.querySelector('.indicator'),
-        ltr: ['3px', '11px', '12px', '3px'],
+        ltr: ['3px', '9px', '10px', '3px'],
     },
     {
         name: 'hmi-textarea',

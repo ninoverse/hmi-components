@@ -32,10 +32,11 @@ export const styles = css`
             box-shadow var(--duration-short-3) var(--easing-standard);
     }
 
+    /* The library's ring, drawn as an outline, so forced colours keep it. */
     .base:focus-visible {
-        outline: none;
         border-color: var(--primary);
-        box-shadow: 0 0 0 calc(var(--_base) * 0.5) var(--ring);
+        outline: calc(var(--_base) * 0.25) solid var(--_focus-ring);
+        outline-offset: calc(var(--_base) * 0.25);
     }
 
     .base:disabled {
@@ -49,8 +50,7 @@ export const styles = css`
 
     .invalid:focus-visible {
         border-color: var(--error);
-        box-shadow: 0 0 0 calc(var(--_base) * 0.5)
-            color-mix(in oklab, var(--error) 35%, transparent);
+        outline-color: var(--on-panel-error, var(--error));
     }
 
     .preview {
@@ -105,8 +105,11 @@ export const styles = css`
         outline-offset: calc(var(--_base) * 0.25);
     }
 
+    /* The library's ring, drawn as an outline, so forced colours keep it,
+       and twice as wide as the chosen swatch's, so the two read apart. */
     .swatch:focus-visible {
-        box-shadow: 0 0 0 calc(var(--_base) * 0.5) var(--ring);
+        outline: calc(var(--_base) * 0.5) solid var(--_focus-ring);
+        outline-offset: calc(var(--_base) * 0.25);
     }
 
     .inputs {
@@ -130,7 +133,7 @@ export const styles = css`
     }
 
     .hex:focus-visible {
-        outline: calc(var(--_base) * 0.25) solid var(--ring);
+        outline: calc(var(--_base) * 0.25) solid var(--_focus-ring);
         outline-offset: calc(var(--_base) * 0.125);
         border-color: var(--primary);
     }

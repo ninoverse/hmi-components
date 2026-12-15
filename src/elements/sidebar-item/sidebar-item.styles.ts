@@ -61,7 +61,7 @@ export const sideMark = css`
 
 /* The shared focus ring, an outline, which forced colours keep. */
 export const sideFocus = css`
-    outline: calc(var(--_base) * 0.25) solid var(--_side-ring, var(--ring));
+    outline: calc(var(--_base) * 0.25) solid var(--_side-ring, var(--_focus-ring));
     outline-offset: calc(var(--_base) * 0.25);
 `;
 

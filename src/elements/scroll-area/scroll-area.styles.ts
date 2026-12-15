@@ -30,7 +30,7 @@ export const styles = css`
     /* baseStyles' ring reaches only the shadow tree. Inset, so a scrolling
        ancestor doesn't clip it and the host's corners stay square. */
     :host(:focus-visible) {
-        outline: calc(var(--_base) * 0.25) solid var(--ring);
+        outline: calc(var(--_base) * 0.25) solid var(--_focus-ring);
         outline-offset: calc(var(--_base) * -0.25);
     }
 

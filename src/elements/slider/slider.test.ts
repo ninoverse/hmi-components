@@ -461,7 +461,7 @@ describe('hmi-slider', () => {
         const host = document.createElement('div');
         document.body.append(host);
         render(
-            html`<button>before</button><hmi-slider label="Volume" style="--ring: rgb(1, 2, 3)"></hmi-slider>`,
+            html`<button>before</button><hmi-slider label="Volume" style="--focus-ring: rgb(1, 2, 3)"></hmi-slider>`,
             host,
         );
         const el = host.querySelector('hmi-slider') as HmiSlider;

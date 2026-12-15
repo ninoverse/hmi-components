@@ -156,6 +156,14 @@ export class HmiTabs extends LitElement {
             tab.tabbable = i === stop;
             tab.variant = variant;
             tab.vertical = this.#vertical;
+            tab.edge =
+                tabs.length === 1
+                    ? 'both'
+                    : i === 0
+                      ? 'start'
+                      : i === tabs.length - 1
+                        ? 'end'
+                        : '';
             tab.panel = linked
                 ? null
                 : (panels.find((panel) => panel.key === tab.key) ?? null);

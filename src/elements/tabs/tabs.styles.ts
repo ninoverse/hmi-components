@@ -65,6 +65,26 @@ export const styles = css`
         max-width: 100%;
         min-width: 0;
         padding: var(--space-2);
+        /* An indicator at an end of the strip sits a padding in from its
+           corner, so its corner is the strip's less that padding: the gap
+           between them stays even round the curve. Never below a tab's own
+           small radius. The tabs read these too, for their focus ring. */
+        --_tabs-corner-tl: max(
+            var(--corner-extra-small),
+            calc(var(--corner-tl) - var(--space-2))
+        );
+        --_tabs-corner-tr: max(
+            var(--corner-extra-small),
+            calc(var(--corner-tr) - var(--space-2))
+        );
+        --_tabs-corner-br: max(
+            var(--corner-extra-small),
+            calc(var(--corner-br) - var(--space-2))
+        );
+        --_tabs-corner-bl: max(
+            var(--corner-extra-small),
+            calc(var(--corner-bl) - var(--space-2))
+        );
         background: var(--on-panel-track, var(--surface-container));
         border-start-start-radius: var(--corner-tl);
         border-start-end-radius: var(--corner-tr);
@@ -157,23 +177,23 @@ export const styles = css`
             border-radius var(--duration-short-3) var(--easing-standard);
     }
 
-    /* The outer corners follow the strip's, so the indicator on the first or
-       last tab fits its corner. A middle tab keeps the small radius. */
+    /* The outer corners follow the strip's, a padding in, so the indicator on
+       the first or last tab fits its corner. A middle tab keeps the small radius. */
     :host(:not([variant='underline'])) .indicator[data-edge='start'] {
-        border-start-start-radius: var(--corner-tl);
-        border-end-start-radius: var(--corner-bl);
+        border-start-start-radius: var(--_tabs-corner-tl);
+        border-end-start-radius: var(--_tabs-corner-bl);
     }
 
     :host(:not([variant='underline'])) .indicator[data-edge='end'] {
-        border-start-end-radius: var(--corner-tr);
-        border-end-end-radius: var(--corner-br);
+        border-start-end-radius: var(--_tabs-corner-tr);
+        border-end-end-radius: var(--_tabs-corner-br);
     }
 
     :host(:not([variant='underline'])) .indicator[data-edge='both'] {
-        border-start-start-radius: var(--corner-tl);
-        border-start-end-radius: var(--corner-tr);
-        border-end-end-radius: var(--corner-br);
-        border-end-start-radius: var(--corner-bl);
+        border-start-start-radius: var(--_tabs-corner-tl);
+        border-start-end-radius: var(--_tabs-corner-tr);
+        border-end-end-radius: var(--_tabs-corner-br);
+        border-end-start-radius: var(--_tabs-corner-bl);
     }
 
     /* Vertical, the first tab is at the top: its corners are the strip's top
@@ -181,15 +201,15 @@ export const styles = css`
     :host([orientation='vertical']:not([variant='underline']))
         .indicator[data-edge='start'] {
         border-radius: var(--corner-extra-small);
-        border-start-start-radius: var(--corner-tl);
-        border-start-end-radius: var(--corner-tr);
+        border-start-start-radius: var(--_tabs-corner-tl);
+        border-start-end-radius: var(--_tabs-corner-tr);
     }
 
     :host([orientation='vertical']:not([variant='underline']))
         .indicator[data-edge='end'] {
         border-radius: var(--corner-extra-small);
-        border-end-start-radius: var(--corner-bl);
-        border-end-end-radius: var(--corner-br);
+        border-end-start-radius: var(--_tabs-corner-bl);
+        border-end-end-radius: var(--_tabs-corner-br);
     }
 
     :host([variant='underline']) .list {

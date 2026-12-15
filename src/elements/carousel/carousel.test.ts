@@ -458,7 +458,7 @@ describe('hmi-carousel', () => {
     it('keeps the dots and the focus ring in forced colours', async () => {
         const el = await fixture(
             html`<button id="before">Before</button
-                ><hmi-carousel style="--ring: rgb(1, 2, 3)">${slides}</hmi-carousel>`,
+                ><hmi-carousel style="--focus-ring: rgb(1, 2, 3)">${slides}</hmi-carousel>`,
         );
         await withMedia(
             [{ name: 'forced-colors', value: 'active' }],

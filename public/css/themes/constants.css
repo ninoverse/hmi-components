@@ -119,7 +119,14 @@
         0 calc(var(--hmi-base, 8px) * 0.125) calc(var(--hmi-base, 8px) * 0.25) rgba(0, 0, 0, 0.2),
         0 calc(var(--hmi-base, 8px) * 0.125) 0 rgba(0, 0, 0, 0.05);
 
-    /* Focus ring (derived from the active --primary) */
+    /* Focus ring: the active --primary at full strength, which every theme
+       holds to 4.5:1 on every surface, so the ring reaches the 3:1 a focus
+       indicator needs (WCAG 1.4.11). The elements read --on-panel-focus-ring
+       first, which an ink card sets for what it holds. */
+    --focus-ring: var(--primary);
+
+    /* v5's ring, which only the legacy React components read. It goes with
+       them at 6.0.0. */
     --ring: color-mix(in oklab, var(--primary) 50%, transparent);
 
     /* Let native UI (form controls, scrollbars) follow the OS color scheme */

@@ -81,6 +81,13 @@ export class HmiTab extends LitElement {
     /** The tabs are a column. The tabs set it. @internal */
     @property({ type: Boolean, attribute: false }) accessor vertical = false;
 
+    /** Which end of the strip the tab is at: `start`, `end`, `both` or none. The tabs set it, so the ring takes the indicator's corners. @internal */
+    @property({ attribute: false }) accessor edge:
+        | ''
+        | 'start'
+        | 'end'
+        | 'both' = '';
+
     /** The panel the tab controls. The tabs set it. @internal */
     @property({ attribute: false }) accessor panel: HTMLElement | null = null;
 
@@ -166,6 +173,7 @@ export class HmiTab extends LitElement {
                 class="control"
                 data-variant=${look}
                 ?data-vertical=${this.vertical}
+                data-edge=${this.edge || nothing}
                 href=${this.disabled ? nothing : this.href}
                 aria-current=${this.selected ? 'page' : nothing}
                 aria-disabled=${this.disabled ? 'true' : nothing}
@@ -177,6 +185,7 @@ export class HmiTab extends LitElement {
             class="control"
             data-variant=${look}
             ?data-vertical=${this.vertical}
+            data-edge=${this.edge || nothing}
             type="button"
             role="tab"
             aria-selected=${this.selected ? 'true' : 'false'}

@@ -565,7 +565,7 @@ describe('hmi-multi-input', () => {
         const el = await fixture(
             html`<hmi-multi-input length="4" value="1"></hmi-multi-input>`,
         );
-        el.style.setProperty('--ring', 'rgb(7, 8, 9)');
+        el.style.setProperty('--focus-ring', 'rgb(7, 8, 9)');
         await userEvent.click(field(el));
         await frame();
         await el.updateComplete;
