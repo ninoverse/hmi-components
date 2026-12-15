@@ -7,7 +7,7 @@ import '../menu-item/menu-item.js';
 import '../menu-label/menu-label.js';
 import '../menu-separator/menu-separator.js';
 import './menu.js';
-import type { HmiMenu } from './menu.js';
+import type { HmiMenu, MenuActionDetail } from './menu.js';
 import { Menu } from './menu.react.js';
 
 async function fixture(template: ReturnType<typeof html>) {
@@ -163,17 +163,45 @@ describe('hmi-menu', () => {
                 '14px',
             ]);
         });
+
+        it("takes the surface's corners less the padding it passes down, never below the items' own", async () => {
+            const el = await fixture(
+                html`<hmi-menu
+                    style="${TOKENS}; --_panel-padding: 10px; --corner-tl: 22px; --corner-tr: 22px; --corner-br: 12px; --corner-bl: 4px"
+                >
+                    <hmi-menu-item>One</hmi-menu-item>
+                    <hmi-menu-item>Two</hmi-menu-item>
+                </hmi-menu>`,
+            );
+            const [first, last] = items(el);
+            expect(radii(first as Element).slice(0, 2)).toEqual([
+                '12px',
+                '12px',
+            ]);
+            // 12 − 10 and 4 − 10 fall below the items' own 3px.
+            expect(radii(last as Element).slice(2)).toEqual(['3px', '3px']);
+        });
     });
 
     describe('keyboard', () => {
-        it('moves focus to the next enabled item on ArrowDown, skipping a disabled one', async () => {
+        it('moves focus to the next item on ArrowDown, a disabled one included', async () => {
             const el = await fixture(FULL);
             items(el)[0]?.focus();
             expect(focused(el)).toBe(0);
             await userEvent.keyboard('{ArrowDown}');
+            expect(focused(el)).toBe(1);
+            await userEvent.keyboard('{ArrowDown}');
             expect(focused(el)).toBe(2);
+        });
+
+        it('skips an item that is not rendered', async () => {
+            const el = await fixture(FULL);
+            (items(el)[2] as HTMLElement).hidden = true;
+            items(el)[1]?.focus();
             await userEvent.keyboard('{ArrowDown}');
             expect(focused(el)).toBe(3);
+            await userEvent.keyboard('{ArrowUp}');
+            expect(focused(el)).toBe(1);
         });
 
         it('wraps from the last item to the first, and from the first to the last on ArrowUp', async () => {
@@ -234,11 +262,11 @@ describe('hmi-menu', () => {
             expect(focused(el)).toBe(1);
         });
 
-        it('does nothing in a menu with no enabled item', async () => {
+        it('does nothing in a menu with no rendered item', async () => {
             const el = await fixture(
                 html`<hmi-menu>
                     <button id="own">Own</button>
-                    <hmi-menu-item disabled>One</hmi-menu-item>
+                    <hmi-menu-item hidden>One</hmi-menu-item>
                 </hmi-menu>`,
             );
             (el.querySelector('#own') as HTMLElement).focus();
@@ -258,13 +286,115 @@ describe('hmi-menu', () => {
             expect(focused(el)).toBe(1);
         });
 
-        it('leaves the items in the Tab order', async () => {
-            const el = await fixture(FULL);
+        it('is one Tab stop: the first enabled item, then out of the menu', async () => {
+            const el = await fixture(
+                html`<div>
+                    <button id="before">Before</button>
+                    <hmi-menu>
+                        <hmi-menu-item disabled>Zero</hmi-menu-item>
+                        <hmi-menu-item>One</hmi-menu-item>
+                        <hmi-menu-item>Two</hmi-menu-item>
+                    </hmi-menu>
+                    <button id="after">After</button>
+                </div>`,
+            ).then((div) => div.querySelector('hmi-menu') as HmiMenu);
+            await Promise.all(
+                items(el).map(
+                    (i) =>
+                        (i as unknown as { updateComplete: Promise<unknown> })
+                            .updateComplete,
+                ),
+            );
+            (document.getElementById('before') as HTMLElement).focus();
             await userEvent.tab();
-            expect(focused(el)).toBe(0);
+            expect(focused(el)).toBe(1);
             await userEvent.tab();
+            expect(document.activeElement?.id).toBe('after');
+        });
+
+        it('keeps the item last focused as its Tab stop', async () => {
+            const el = await fixture(
+                html`<div>
+                    <hmi-menu>
+                        <hmi-menu-item>One</hmi-menu-item>
+                        <hmi-menu-item>Two</hmi-menu-item>
+                        <hmi-menu-item>Three</hmi-menu-item>
+                    </hmi-menu>
+                    <button id="after">After</button>
+                </div>`,
+            ).then((div) => div.querySelector('hmi-menu') as HmiMenu);
+            items(el)[0]?.focus();
+            await userEvent.keyboard('{End}');
+            await userEvent.tab();
+            expect(document.activeElement?.id).toBe('after');
+            await userEvent.tab({ shift: true });
             expect(focused(el)).toBe(2);
-            await userEvent.tab();
+        });
+
+        it('moves its Tab stop when that item is hidden or removed', async () => {
+            const el = await fixture(FULL);
+            const tabStops = () =>
+                items(el).filter(
+                    (item) => itemButton(item).tabIndex === 0,
+                ) as Element[];
+            expect(tabStops()).toEqual([items(el)[0]]);
+            (items(el)[0] as HTMLElement).hidden = true;
+            await new Promise((r) => setTimeout(r));
+            await Promise.all(
+                items(el).map(
+                    (i) =>
+                        (i as unknown as { updateComplete: Promise<unknown> })
+                            .updateComplete,
+                ),
+            );
+            expect(tabStops()).toEqual([items(el)[2]]);
+        });
+
+        it('finds the next item by its first letters, cycling on a repeated letter', async () => {
+            const el = await fixture(
+                html`<hmi-menu>
+                    <hmi-menu-item shortcut="⌘C">Copy</hmi-menu-item>
+                    <hmi-menu-item><span slot="icon">P</span>Cut</hmi-menu-item>
+                    <hmi-menu-item>Paste</hmi-menu-item>
+                    <hmi-menu-item>Paste special</hmi-menu-item>
+                    <hmi-menu-item>Clear</hmi-menu-item>
+                </hmi-menu>`,
+            );
+            items(el)[0]?.focus();
+            await userEvent.keyboard('p');
+            expect(focused(el)).toBe(2);
+            await userEvent.keyboard('c');
+            await new Promise((r) => setTimeout(r, 600));
+            expect(focused(el)).toBe(2);
+            await userEvent.keyboard('c');
+            expect(focused(el)).toBe(4);
+            await userEvent.keyboard('c');
+            expect(focused(el)).toBe(0);
+            await new Promise((r) => setTimeout(r, 600));
+            await userEvent.keyboard('{Shift>}C{/Shift}u');
+            expect(focused(el)).toBe(1);
+        });
+
+        it('leaves letters typed in a field inside it alone', async () => {
+            const el = await fixture(
+                html`<hmi-menu>
+                    <input id="field" />
+                    <hmi-menu-item>Paste</hmi-menu-item>
+                </hmi-menu>`,
+            );
+            (el.querySelector('#field') as HTMLInputElement).focus();
+            await userEvent.keyboard('p');
+            expect((el.querySelector('#field') as HTMLInputElement).value).toBe(
+                'p',
+            );
+            expect(document.activeElement?.id).toBe('field');
+        });
+
+        it('focuses its first or last item on focusItem()', async () => {
+            const el = await fixture(FULL);
+            el.focusItem();
+            expect(focused(el)).toBe(0);
+            el.focusItem('last');
             expect(focused(el)).toBe(3);
         });
 
@@ -280,10 +410,114 @@ describe('hmi-menu', () => {
             expect(focused(el)).toBe(2);
         });
     });
+
+    describe('hmi-action', () => {
+        const VALUED = html`<hmi-menu label="Actions">
+            <hmi-menu-item value="new">New file</hmi-menu-item>
+            <hmi-menu-item value="open" disabled>Open…</hmi-menu-item>
+            <hmi-menu-item><span slot="icon">+</span>No value</hmi-menu-item>
+        </hmi-menu>`;
+        const actions = () => {
+            const seen: CustomEvent<MenuActionDetail>[] = [];
+            document.addEventListener('hmi-action', (e) =>
+                seen.push(e as CustomEvent<MenuActionDetail>),
+            );
+            return seen;
+        };
+
+        it('fires on a click with the item and its value, bubbling, composed and not cancelable', async () => {
+            const el = await fixture(VALUED);
+            const seen = actions();
+            await userEvent.click(items(el)[0] as HTMLElement);
+            expect(seen).toHaveLength(1);
+            const [event] = seen as [CustomEvent<MenuActionDetail>];
+            expect(event.target).toBe(el);
+            expect(event.detail.value).toBe('new');
+            expect(event.detail.item).toBe(items(el)[0]);
+            expect(event.bubbles).toBe(true);
+            expect(event.composed).toBe(true);
+            expect(event.cancelable).toBe(false);
+        });
+
+        it('fires on Enter and on Space, with an empty value when the item has none', async () => {
+            const el = await fixture(VALUED);
+            const seen = actions();
+            items(el)[0]?.focus();
+            await userEvent.keyboard('{Enter}');
+            items(el)[2]?.focus();
+            await userEvent.keyboard(' ');
+            expect(seen.map((e) => e.detail.value)).toEqual(['new', '']);
+        });
+
+        it('fires nothing for a disabled item, a label or the gap between items', async () => {
+            const el = await fixture(html`<hmi-menu>
+                <hmi-menu-label>Group</hmi-menu-label>
+                <hmi-menu-item value="a" disabled>A</hmi-menu-item>
+            </hmi-menu>`);
+            const seen = actions();
+            await userEvent.click(items(el)[0] as HTMLElement, { force: true });
+            items(el)[0]?.focus();
+            await userEvent.keyboard('{Enter}');
+            await userEvent.click(
+                el.querySelector('hmi-menu-label') as HTMLElement,
+            );
+            expect(seen).toHaveLength(0);
+        });
+    });
+
+    describe('pointer', () => {
+        it('moves focus to the item under the pointer once focus is in the menu', async () => {
+            const el = await fixture(FULL);
+            items(el)[0]?.focus();
+            await userEvent.hover(items(el)[3] as HTMLElement);
+            expect(focused(el)).toBe(3);
+            await userEvent.keyboard('{ArrowUp}');
+            expect(focused(el)).toBe(2);
+        });
+
+        it('leaves focus alone while it is outside the menu', async () => {
+            const el = await fixture(FULL);
+            const field = document.createElement('input');
+            document.body.prepend(field);
+            field.focus();
+            await userEvent.hover(items(el)[2] as HTMLElement);
+            expect(document.activeElement).toBe(field);
+        });
+    });
+
+    describe('name', () => {
+        it('takes its name from aria-label or aria-labelledby on the host', async () => {
+            const el = await fixture(
+                html`<hmi-menu aria-label="Clipboard"
+                    ><hmi-menu-item>Cut</hmi-menu-item></hmi-menu
+                >`,
+            );
+            expect(base(el).getAttribute('aria-label')).toBe('Clipboard');
+            el.label = 'Edit';
+            await el.updateComplete;
+            expect(base(el).getAttribute('aria-label')).toBe('Edit');
+            const heading = document.createElement('h2');
+            heading.id = 'menu-heading';
+            heading.textContent = 'File';
+            document.body.prepend(heading);
+            const named = await fixture(
+                html`<hmi-menu aria-labelledby="menu-heading"
+                    ><hmi-menu-item>Open</hmi-menu-item></hmi-menu
+                >`,
+            );
+            expect(
+                (
+                    base(named) as HTMLElement & {
+                        ariaLabelledByElements: Element[];
+                    }
+                ).ariaLabelledByElements,
+            ).toEqual([heading]);
+        });
+    });
 });
 
 describe('Menu (React wrapper)', () => {
-    it('mounts through the React wrapper, with its label', async () => {
+    it('mounts through the React wrapper, with its label and onAction', async () => {
         const host = document.createElement('div');
         document.body.append(host);
         const root = createRoot(host);
@@ -294,6 +528,22 @@ describe('Menu (React wrapper)', () => {
         await el.updateComplete;
         expect(el.label).toBe('Actions');
         expect(base(el).getAttribute('aria-label')).toBe('Actions');
+        const values: string[] = [];
+        await act(async () => {
+            root.render(
+                createElement(
+                    Menu,
+                    {
+                        label: 'Actions',
+                        onAction: (e: CustomEvent<MenuActionDetail>) =>
+                            values.push(e.detail.value),
+                    },
+                    createElement('hmi-menu-item', { value: 'copy' }, 'Copy'),
+                ),
+            );
+        });
+        await userEvent.click(el.querySelector('hmi-menu-item') as HTMLElement);
+        expect(values).toEqual(['copy']);
         await act(async () => root.unmount());
     });
 });

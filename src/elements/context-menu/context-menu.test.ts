@@ -494,6 +494,9 @@ describe('hmi-context-menu', () => {
             contextMenu(area(el), 320, 260, 0);
             await el.updateComplete;
             expect(focusedItem(el)).toBe('copy');
+            // The disabled item takes focus, as the menu pattern advises.
+            await userEvent.keyboard('{ArrowDown}');
+            expect(focusedItem(el)).toBe('paste');
             await userEvent.keyboard('{ArrowDown}');
             expect(focusedItem(el)).toBe('delete');
             await userEvent.keyboard('{Escape}');

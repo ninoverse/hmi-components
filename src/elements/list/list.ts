@@ -518,6 +518,7 @@ export class HmiList extends LitElement {
         return html`<hmi-popover
             class="menu"
             .open=${open}
+            @hmi-action=${(e: Event) => e.stopPropagation()}
             @hmi-open-change=${(e: CustomEvent<PopoverOpenChangeDetail>) =>
                 this.#onMenuOpenChange(e, item)}
         >

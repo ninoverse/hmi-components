@@ -68,6 +68,10 @@ const check = html`<svg
     <path d="M3 8.5l3 3 7-7" />
 </svg>`;
 
+// The list's own menu reports a chosen option, which the select tells as
+// `hmi-change`: it stays inside.
+const stopAction = (event: Event) => event.stopPropagation();
+
 /**
  * Single-select dropdown: a trigger that shows the chosen option, and a list in
  * a popover that opens under it. It is built from `hmi-popover`, `hmi-menu` and
@@ -340,6 +344,7 @@ export class HmiSelect extends HmiFormField {
                 align=${this.align}
                 .open=${this.open && !this.isDisabled}
                 @hmi-open-change=${this.#onPopoverOpenChange}
+                @hmi-action=${stopAction}
             >
                 <button
                     slot="trigger"

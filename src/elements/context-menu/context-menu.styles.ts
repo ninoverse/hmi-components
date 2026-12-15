@@ -29,6 +29,8 @@ export const styles = css`
         min-width: calc(var(--_base) * 18);
         max-width: calc(100vw - var(--_base) * 2);
         padding: var(--space-2);
+        /* What a menu inside insets its corners by. */
+        --_panel-padding: var(--space-2);
         overflow: visible;
         background: var(--panel-bg);
         color: var(--on-background);

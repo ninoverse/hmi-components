@@ -38,7 +38,7 @@ export const styles = css`
             box-shadow var(--duration-short-2) var(--easing-standard);
     }
 
-    .base:hover:not([disabled]) {
+    :host(:not([disabled])) .base:hover {
         background: var(--surface-container-highest);
     }
 
@@ -48,7 +48,7 @@ export const styles = css`
         background: var(--surface-container-highest);
     }
 
-    .base[disabled] {
+    :host([disabled]) .base {
         opacity: var(--state-disabled-opacity);
         cursor: not-allowed;
     }
@@ -57,7 +57,7 @@ export const styles = css`
         color: var(--error);
     }
 
-    :host([danger]) .base:hover:not([disabled]) {
+    :host([danger]:not([disabled])) .base:hover {
         background: var(--error-container);
     }
 

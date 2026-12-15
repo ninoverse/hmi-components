@@ -60,12 +60,13 @@ describe('hmi-menu-item', () => {
         await el.updateComplete;
         expect(el.hasAttribute('danger')).toBe(true);
         expect(el.hasAttribute('disabled')).toBe(true);
-        expect(base(el).disabled).toBe(true);
+        expect(base(el).getAttribute('aria-disabled')).toBe('true');
+        expect(base(el).disabled).toBe(false);
         el.danger = false;
         el.disabled = false;
         await el.updateComplete;
         expect(el.hasAttribute('danger')).toBe(false);
-        expect(base(el).disabled).toBe(false);
+        expect(base(el).hasAttribute('aria-disabled')).toBe(false);
     });
 
     it('reflects checked, and a checked item is a menuitemradio with aria-checked', async () => {
@@ -289,7 +290,7 @@ describe('hmi-menu-item', () => {
             expect(targets).toEqual([el, el, el]);
         });
 
-        it('takes no click and no focus when disabled', async () => {
+        it('takes focus but lets no click out when disabled, by pointer, Enter or Space', async () => {
             const el = await fixture(
                 html`<hmi-menu-item disabled>Save</hmi-menu-item>`,
             );
@@ -297,8 +298,10 @@ describe('hmi-menu-item', () => {
             el.addEventListener('click', () => clicks++);
             await userEvent.click(base(el), { force: true });
             el.focus();
+            expect(el.shadowRoot?.activeElement).toBe(base(el));
+            await userEvent.keyboard('{Enter}');
+            await userEvent.keyboard(' ');
             expect(clicks).toBe(0);
-            expect(el.shadowRoot?.activeElement).toBeNull();
         });
 
         it('delegates focus to the inner button', async () => {

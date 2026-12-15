@@ -1,4 +1,4 @@
-import { html, LitElement } from 'lit';
+import { html, LitElement, type PropertyValues } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { baseStyles } from '../shared/base.styles.js';
@@ -8,13 +8,14 @@ import { styles } from './menu-item.styles.js';
 /**
  * Menu item: an activatable row of a menu, with a label, an optional leading
  * icon and an optional trailing hint such as a keyboard shortcut. The row is a
- * native `<button>`, so Enter and Space activate it and a disabled item takes no
- * focus or click. Activation is the native `click`, which crosses the shadow
- * root: listen for `click` on the item.
+ * native `<button>`, so Enter and Space activate it. Activation is the native
+ * `click`, which crosses the shadow root; inside an `hmi-menu`, the menu also
+ * fires `hmi-action` with the item's `value`, and closes the popover or context
+ * menu around it.
  *
- * Use it inside `hmi-menu`, `hmi-popover` or `hmi-context-menu`. An item inside a
- * context menu closes it; one inside a popover leaves that to the page, which
- * sets the popover's `open` to `false`.
+ * A disabled item reads as unavailable (`aria-disabled`) and does nothing when
+ * activated: no `click` leaves it. It still takes focus, so the menu's arrow keys
+ * reach it and a screen reader learns the command exists.
  *
  * `checked` marks the item as the chosen one of a group, as in a select's list:
  * the row becomes a `menuitemradio` with `aria-checked="true"`, which is how
@@ -49,18 +50,44 @@ export class HmiMenuItem extends LitElement {
     /** Styles the item as a destructive action. @default false */
     @property({ type: Boolean, reflect: true }) accessor danger = false;
 
-    /** Disables the item: it takes no focus and no click. @default false */
+    /** Disables the item: it reads as unavailable and does nothing when activated, but still takes focus. @default false */
     @property({ type: Boolean, reflect: true }) accessor disabled = false;
+
+    /** What the menu's `hmi-action` carries when the item is chosen. @default '' */
+    @property() accessor value = '';
 
     /** Marks the item as the chosen one: a `menuitemradio` with `aria-checked`. It paints no mark. @default false */
     @property({ type: Boolean, reflect: true }) accessor checked = false;
 
-    /** A trailing hint, such as a keyboard shortcut: the default of the `shortcut` slot. */
+    /** A trailing hint, such as a keyboard shortcut: the default of the `shortcut` slot. @default '' */
     @property() accessor shortcut = '';
+
+    /** Whether the item is its menu's one Tab stop; unset outside a menu. The menu sets it. @internal */
+    @property({ type: Boolean, attribute: false }) accessor tabStop:
+        | boolean
+        | undefined;
+
+    // A disabled item lets no click out: the button stays focusable, so the
+    // browser would otherwise activate it.
+    #onClick(event: MouseEvent): void {
+        if (!this.disabled) return;
+        event.preventDefault();
+        event.stopPropagation();
+    }
 
     /* A hydrated root fires no slotchange for the slots the server filled. */
     protected override firstUpdated(): void {
         readSlots(this.renderRoot);
+    }
+
+    /* Written here, not bound in the template: the menu sets it as the page
+       loads, and hydration adopts the server's button without writing a
+       binding's value. */
+    protected override updated(changed: PropertyValues<this>): void {
+        if (!changed.has('tabStop')) return;
+        const button = this.renderRoot.querySelector('button');
+        if (this.tabStop === undefined) button?.removeAttribute('tabindex');
+        else button?.setAttribute('tabindex', this.tabStop ? '0' : '-1');
     }
 
     override render() {
@@ -70,7 +97,8 @@ export class HmiMenuItem extends LitElement {
             type="button"
             role=${this.checked ? 'menuitemradio' : 'menuitem'}
             aria-checked=${ifDefined(this.checked ? 'true' : undefined)}
-            ?disabled=${this.disabled}
+            aria-disabled=${ifDefined(this.disabled ? 'true' : undefined)}
+            @click=${this.#onClick}
         >
             <span part="icon" class="icon" hidden
                 ><slot

@@ -18,9 +18,10 @@ it('renders declarative shadow DOM with the button, its slots and the shortcut o
     expect(out).toContain('Delete');
 });
 
-it('renders a disabled item with a disabled button', async () => {
+it('renders a disabled item as an aria-disabled button that keeps its focus', async () => {
     const out = await collectResult(
         render(html`<hmi-menu-item disabled>Save</hmi-menu-item>`),
     );
-    expect(out).toMatch(/<button[^>]*\sdisabled/);
+    expect(out).toMatch(/<button[^>]*\saria-disabled="true"/);
+    expect(out).not.toMatch(/<button[^>]*\sdisabled/);
 });

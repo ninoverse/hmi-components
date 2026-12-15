@@ -33,6 +33,8 @@ export const styles = css`
         max-width: calc(100vw - var(--_base) * 2);
         max-height: var(--_max-height, none);
         padding: var(--space-4);
+        /* What a menu inside insets its corners by. */
+        --_panel-padding: var(--space-4);
         overflow: auto;
         overscroll-behavior: contain;
         background: var(--panel-bg);

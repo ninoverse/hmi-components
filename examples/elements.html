@@ -1477,20 +1477,22 @@ export function Example() {
 
         <section>
             <h2>Menu</h2>
-            <!-- hmi-menu paints no surface: the popover around it supplies it. Each
-                 item's native click sets the last action and closes the popover, which
-                 owns its open; the arrow keys, Home and End move between the items. -->
+            <!-- hmi-menu paints no surface: the popover around it supplies it. Choosing
+                 an item fires hmi-action with its value, which closes the popover; Enter,
+                 Space or ArrowDown on the trigger open it on the first item. The menu is
+                 one Tab stop; the arrow keys, Home, End and typed letters move between the
+                 items, a disabled one included. -->
             <div style="display: flex; gap: 3rem; align-items: center; width: 100%; padding: 2rem 0 14rem">
                 <hmi-popover id="menu-popover" width="260">
                     <hmi-button slot="trigger" variant="secondary" aria-haspopup="menu">Actions ▾</hmi-button>
                     <hmi-menu id="menu-demo" label="Actions">
                         <hmi-menu-label>Workspace</hmi-menu-label>
-                        <hmi-menu-item data-action="new-file" shortcut="⌘N">New file</hmi-menu-item>
-                        <hmi-menu-item data-action="open" shortcut="⌘O">Open…</hmi-menu-item>
-                        <hmi-menu-item data-action="save" shortcut="⌘S">Save</hmi-menu-item>
+                        <hmi-menu-item value="new-file" shortcut="⌘N">New file</hmi-menu-item>
+                        <hmi-menu-item value="open" shortcut="⌘O">Open…</hmi-menu-item>
+                        <hmi-menu-item value="save" shortcut="⌘S" disabled>Save</hmi-menu-item>
                         <hmi-menu-separator></hmi-menu-separator>
                         <hmi-menu-label>Danger zone</hmi-menu-label>
-                        <hmi-menu-item data-action="delete" danger shortcut="⌫">Delete file</hmi-menu-item>
+                        <hmi-menu-item value="delete" danger shortcut="⌫">Delete file</hmi-menu-item>
                     </hmi-menu>
                 </hmi-popover>
                 <span style="font-size: 14px; color: var(--on-surface-variant)">Last action: <strong id="menu-last">none</strong></span>
@@ -1509,11 +1511,11 @@ export function Example() {
                     <div slot="trigger" tabindex="0" style="display: flex; align-items: center; justify-content: center; width: 384px; height: 160px; border: 2px dashed var(--outline-variant); border-radius: var(--corner-large); background: var(--surface-container-low); color: var(--on-surface-variant); font-size: 15px; user-select: none">Right-click anywhere in this area</div>
                     <hmi-menu slot="menu" label="Edit">
                         <hmi-menu-label>Edit</hmi-menu-label>
-                        <hmi-menu-item data-action="copy" shortcut="⌘C">Copy</hmi-menu-item>
-                        <hmi-menu-item data-action="paste" shortcut="⌘V">Paste</hmi-menu-item>
-                        <hmi-menu-item data-action="duplicate" shortcut="⌘D">Duplicate</hmi-menu-item>
+                        <hmi-menu-item value="copy" shortcut="⌘C">Copy</hmi-menu-item>
+                        <hmi-menu-item value="paste" shortcut="⌘V">Paste</hmi-menu-item>
+                        <hmi-menu-item value="duplicate" shortcut="⌘D">Duplicate</hmi-menu-item>
                         <hmi-menu-separator></hmi-menu-separator>
-                        <hmi-menu-item data-action="delete" danger shortcut="⌫">Delete</hmi-menu-item>
+                        <hmi-menu-item value="delete" danger shortcut="⌫">Delete</hmi-menu-item>
                     </hmi-menu>
                 </hmi-context-menu>
                 <span style="font-size: 14px; color: var(--on-surface-variant)">Last action: <strong id="ctx-last">none</strong></span>
@@ -2176,20 +2178,16 @@ export function Example() {
             for (const card of document.querySelectorAll('hmi-hover-card')) {
                 card.addEventListener('hmi-open-change', (event) => console.log('hover-card hmi-open-change', event.detail));
             }
-            // The popover owns its open: an item closes it by setting it to false.
-            document.getElementById('menu-demo').addEventListener('click', (event) => {
-                const item = event.target.closest('hmi-menu-item');
-                if (!item) return;
-                console.log('hmi-menu-item click', item.dataset.action);
-                document.getElementById('menu-last').textContent = item.dataset.action;
-                document.getElementById('menu-popover').open = false;
+            // A chosen item closes the popover by itself.
+            document.getElementById('menu-demo').addEventListener('hmi-action', (event) => {
+                console.log('hmi-menu hmi-action', event.detail);
+                document.getElementById('menu-last').textContent = event.detail.value;
             });
             // An activated item closes the context menu by itself.
             const ctxDemo = document.getElementById('ctx-demo');
             ctxDemo.addEventListener('hmi-open-change', (event) => console.log('context-menu hmi-open-change', event.detail));
-            ctxDemo.addEventListener('click', (event) => {
-                const item = event.target.closest('hmi-menu-item');
-                if (item) document.getElementById('ctx-last').textContent = item.dataset.action;
+            ctxDemo.addEventListener('hmi-action', (event) => {
+                document.getElementById('ctx-last').textContent = event.detail.value;
             });
             const tablePeople = [
                 { id: 'ada', name: 'Ada Lovelace', role: 'Analyst', commits: 142, status: 'active' },

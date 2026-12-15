@@ -277,7 +277,10 @@ stem (`AreaChart`), the tag is `hmi-<kebab>`, the class is `Hmi<Pascal>`,
 - **The popover group** is popover, tooltip, hover-card, context-menu, the select
   and combobox listbox, date-picker, color-picker and toast. `hmi-menu` is not in
   it: it paints nothing and is the content of a popover, a context menu or a
-  select. Toast uses `popover="manual"`. The tooltip and hover-card are `popover="hint"`: a
+  select. A popover that holds an `hmi-menu` is a menu button: Enter, Space and
+  ArrowDown on the trigger open it on the first item, ArrowUp on the last, and
+  the menu's `hmi-action` closes it. A surface a menu sits in passes its padding
+  down as `--_panel-padding`, which the first and last item's corners subtract. Toast uses `popover="manual"`. The tooltip and hover-card are `popover="hint"`: a
   browser without `hint` reads an unknown value as `manual`, so the attribute is
   written as it is and nothing is detected. Both extend `HmiHoverPanel`
   (`src/elements/shared/hover-panel.ts`), which owns the hover and focus timers,

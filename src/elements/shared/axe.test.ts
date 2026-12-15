@@ -299,6 +299,23 @@ const cases: ReadonlyArray<{
         </nav>`,
     },
     {
+        name: 'hmi-menu with labels, a separator and a disabled item',
+        template: html`<hmi-menu label="File"
+            ><hmi-menu-label>Workspace</hmi-menu-label
+            ><hmi-menu-item value="new" shortcut="⌘N">New file</hmi-menu-item
+            ><hmi-menu-item value="save" disabled>Save</hmi-menu-item
+            ><hmi-menu-separator></hmi-menu-separator
+            ><hmi-menu-item value="delete" danger>Delete</hmi-menu-item></hmi-menu
+        >`,
+    },
+    {
+        name: 'hmi-menu named by the host, with a checked item',
+        template: html`<hmi-menu aria-label="Sort by"
+            ><hmi-menu-item checked>Name</hmi-menu-item
+            ><hmi-menu-item>Date</hmi-menu-item></hmi-menu
+        >`,
+    },
+    {
         name: 'hmi-meter',
         template: html`<hmi-meter value="0.8" low="0.3" high="0.7" show-value
             ><span slot="label">Disk</span></hmi-meter
