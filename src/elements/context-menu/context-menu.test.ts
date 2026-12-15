@@ -1,7 +1,7 @@
 import { html, render } from 'lit';
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import '../menu/menu.js';
 import '../menu-item/menu-item.js';
@@ -13,6 +13,7 @@ import type {
     HmiContextMenu,
 } from './context-menu.js';
 import { ContextMenu } from './context-menu.react.js';
+import { styles } from './context-menu.styles.js';
 
 const MENU = html`<hmi-menu slot="menu" label="Edit">
     <hmi-menu-group id="group" label="Clipboard">
@@ -53,6 +54,16 @@ const area = (el: HmiContextMenu) => el.querySelector('#area') as HTMLElement;
 const item = (el: HmiContextMenu, id: string) =>
     el.querySelector(`#${id}`) as HTMLElement;
 const isShown = (el: HmiContextMenu) => panel(el).matches(':popover-open');
+// Once the menu has opened and its first item has taken focus.
+const settled = async (el: HmiContextMenu) => {
+    await el.updateComplete;
+    await (
+        el.querySelector('hmi-menu') as unknown as {
+            updateComplete: Promise<unknown>;
+        } | null
+    )?.updateComplete;
+    await new Promise((resolve) => setTimeout(resolve, 0));
+};
 const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 const frame = () => new Promise((resolve) => requestAnimationFrame(resolve));
 
@@ -117,13 +128,6 @@ describe('hmi-context-menu', () => {
         await el.updateComplete;
         expect(isShown(el)).toBe(false);
         expect(el.hasAttribute('open')).toBe(false);
-    });
-
-    it('has focus-on-open keyboard by default, and takes it from the attribute', async () => {
-        const el = await fixture();
-        expect(el.focusOnOpen).toBe('keyboard');
-        el.setAttribute('focus-on-open', 'always');
-        expect(el.focusOnOpen).toBe('always');
     });
 
     it('exposes the trigger wrapper and the card as base and panel, with the menu slot', async () => {
@@ -209,20 +213,69 @@ describe('hmi-context-menu', () => {
             );
         });
 
-        it('clamps to the screen with a margin of 8px', async () => {
+        it('opens before and above the point where it does not fit after and below it, growing from the corner at the point', async () => {
             const el = await fixture();
-            contextMenu(area(el), 990, 695);
+            contextMenu(area(el), 320, 260);
             await el.updateComplete;
-            const box = panel(el).getBoundingClientRect();
-            expect(box.right).toBeCloseTo(1000 - 8, 0);
-            expect(box.bottom).toBeCloseTo(700 - 8, 0);
+            expect(panel(el).style.transformOrigin).toBe('left top');
             el.open = false;
             await el.updateComplete;
+            contextMenu(area(el), 990, 680);
+            await el.updateComplete;
+            const box = panel(el).getBoundingClientRect();
+            expect(box.right).toBeCloseTo(990, 0);
+            expect(box.bottom).toBeCloseTo(680, 0);
+            expect(panel(el).style.transformOrigin).toBe('right bottom');
+        });
+
+        it('opens to the left of the point in right-to-left text, and to the right where that does not fit', async () => {
+            const el = await fixture();
+            el.closest('div')?.setAttribute('dir', 'rtl');
+            contextMenu(area(el), 600, 260);
+            await el.updateComplete;
+            let box = panel(el).getBoundingClientRect();
+            expect(box.right).toBeCloseTo(600, 0);
+            expect(box.top).toBeCloseTo(260, 0);
+            expect(panel(el).style.transformOrigin).toBe('right top');
+            el.open = false;
+            await el.updateComplete;
+            contextMenu(area(el), 20, 260);
+            await el.updateComplete;
+            box = panel(el).getBoundingClientRect();
+            expect(box.left).toBeCloseTo(20, 0);
+        });
+
+        it('is pushed inside the screen with a margin of 8px where it fits on neither side', async () => {
+            const el = await fixture();
             contextMenu(area(el), 2, 3);
             await el.updateComplete;
             const corner = panel(el).getBoundingClientRect();
             expect(corner.left).toBeCloseTo(8, 0);
             expect(corner.top).toBeCloseTo(8, 0);
+            el.open = false;
+            await el.updateComplete;
+        });
+
+        it('caps a menu taller than the screen at the screen less the margins, and scrolls it inside the card, which a scroll there keeps open', async () => {
+            const items = Array.from(
+                { length: 60 },
+                (_, i) => html`<hmi-menu-item>Item ${i + 1}</hmi-menu-item>`,
+            );
+            const el = await fixture(
+                html`<hmi-menu slot="menu" label="Tall">${items}</hmi-menu>`,
+            );
+            contextMenu(area(el), 320, 350);
+            await settled(el);
+            const card = panel(el);
+            const box = card.getBoundingClientRect();
+            expect(box.top).toBeCloseTo(8, 0);
+            expect(box.bottom).toBeCloseTo(700 - 8, 0);
+            expect(card.scrollHeight).toBeGreaterThan(card.clientHeight);
+            card.scrollTop = 60;
+            await frame();
+            await frame();
+            expect(card.scrollTop).toBe(60);
+            expect(el.open).toBe(true);
         });
 
         it('moves to the new point on a second right-click on the trigger, without closing', async () => {
@@ -368,7 +421,7 @@ describe('hmi-context-menu', () => {
         it('closes when an item is activated from the keyboard', async () => {
             const el = await fixture();
             contextMenu(area(el), 320, 260, 0);
-            await el.updateComplete;
+            await settled(el);
             expect(document.activeElement).toBe(item(el, 'copy'));
             await userEvent.keyboard('{Enter}');
             await el.updateComplete;
@@ -380,6 +433,111 @@ describe('hmi-context-menu', () => {
             contextMenu(area(el), 320, 260);
             await el.updateComplete;
             await userEvent.click(item(el, 'paste'), { force: true });
+            expect(el.open).toBe(true);
+        });
+
+        it('closes when a link item is chosen', async () => {
+            const el = await fixture(
+                html`<hmi-menu slot="menu" label="Links">
+                    <hmi-menu-item id="docs" value="docs" href="#docs">Docs</hmi-menu-item>
+                </hmi-menu>`,
+            );
+            contextMenu(area(el), 320, 260);
+            await settled(el);
+            await userEvent.click(item(el, 'docs'));
+            await el.updateComplete;
+            expect(el.open).toBe(false);
+            history.replaceState(null, '', location.pathname + location.search);
+        });
+
+        it('stays open for a plain button in the card that is not a menu item', async () => {
+            const el = await fixture(
+                html`<div slot="menu"><button id="plain">Plain</button></div>`,
+            );
+            el.open = true;
+            await el.updateComplete;
+            await userEvent.click(item(el, 'plain'));
+            expect(el.open).toBe(true);
+        });
+
+        it('keeps the browser’s own menu off the open card', async () => {
+            const el = await fixture();
+            contextMenu(area(el), 320, 260);
+            await settled(el);
+            const event = contextMenu(item(el, 'copy'), 340, 280);
+            expect(event.defaultPrevented).toBe(true);
+            expect(el.open).toBe(true);
+        });
+
+        it('closes on Escape without closing a dialog it sits in', async () => {
+            const host = document.createElement('div');
+            document.body.append(host);
+            render(
+                html`<dialog id="dialog">
+                    <hmi-context-menu>
+                        <div slot="trigger" id="in-dialog" style="width: 200px; height: 100px">Right-click</div>
+                        <hmi-menu slot="menu"><hmi-menu-item>One</hmi-menu-item></hmi-menu>
+                    </hmi-context-menu>
+                </dialog>`,
+                host,
+            );
+            const dialog = host.querySelector('dialog') as HTMLDialogElement;
+            dialog.showModal();
+            const el = host.querySelector('hmi-context-menu') as HmiContextMenu;
+            await el.updateComplete;
+            contextMenu(
+                host.querySelector('#in-dialog') as HTMLElement,
+                320,
+                260,
+            );
+            await settled(el);
+            await userEvent.keyboard('{Escape}');
+            await el.updateComplete;
+            expect(el.open).toBe(false);
+            expect(dialog.open).toBe(true);
+            dialog.close();
+        });
+
+        it('closes only the last menu opened on Escape', async () => {
+            const first = await fixture();
+            const second = await fixture();
+            first.open = true;
+            await first.updateComplete;
+            second.open = true;
+            await second.updateComplete;
+            await userEvent.keyboard('{Escape}');
+            await second.updateComplete;
+            expect(second.open).toBe(false);
+            expect(first.open).toBe(true);
+            await userEvent.keyboard('{Escape}');
+            await first.updateComplete;
+            expect(first.open).toBe(false);
+        });
+
+        it('stays open for a scroll that leaves the trigger where it was', async () => {
+            const el = await fixture();
+            const box = document.createElement('div');
+            box.style.cssText =
+                'position: fixed; right: 0; bottom: 0; width: 100px; height: 60px; overflow: auto';
+            box.innerHTML = '<div style="height: 400px"></div>';
+            document.body.append(box);
+            contextMenu(area(el), 320, 260);
+            await settled(el);
+            box.scrollTop = 50;
+            await frame();
+            await frame();
+            expect(el.open).toBe(true);
+        });
+
+        it('stays open for a page scroll made just before the right-click, whose event comes after it', async () => {
+            const el = await fixture();
+            // The scroll happens now; its event is sent with the next frame,
+            // after the menu has opened where the trigger now is.
+            window.scrollTo(0, 30);
+            contextMenu(area(el), 320, 230);
+            await el.updateComplete;
+            await frame();
+            await frame();
             expect(el.open).toBe(true);
         });
 
@@ -411,6 +569,50 @@ describe('hmi-context-menu', () => {
             expect(events).toHaveLength(0);
         });
 
+        it('opens only the innermost context menu for a right-click on a trigger inside another’s', async () => {
+            const host = document.createElement('div');
+            document.body.append(host);
+            render(
+                html`<hmi-context-menu id="outer">
+                    <div slot="trigger" id="folder" style="padding: 40px; width: 400px">
+                        Folder
+                        <hmi-context-menu id="inner">
+                            <div slot="trigger" id="file" style="width: 200px; height: 40px">file.pdf</div>
+                            <hmi-menu slot="menu"><hmi-menu-item>Open</hmi-menu-item></hmi-menu>
+                        </hmi-context-menu>
+                    </div>
+                    <hmi-menu slot="menu"><hmi-menu-item>New</hmi-menu-item></hmi-menu>
+                </hmi-context-menu>`,
+                host,
+            );
+            const outer = host.querySelector('#outer') as HmiContextMenu;
+            const inner = host.querySelector('#inner') as HmiContextMenu;
+            await outer.updateComplete;
+            await inner.updateComplete;
+            contextMenu(host.querySelector('#folder') as HTMLElement, 20, 20);
+            await outer.updateComplete;
+            expect(outer.open).toBe(true);
+            const event = contextMenu(
+                host.querySelector('#file') as HTMLElement,
+                60,
+                60,
+            );
+            await outer.updateComplete;
+            await inner.updateComplete;
+            expect(event.defaultPrevented).toBe(true);
+            expect(inner.open).toBe(true);
+            expect(outer.open).toBe(false);
+            // A right-click on the inner card opens nothing around it either.
+            const onCard = contextMenu(
+                inner.querySelector('hmi-menu-item') as HTMLElement,
+                70,
+                70,
+            );
+            await outer.updateComplete;
+            expect(onCard.defaultPrevented).toBe(true);
+            expect(outer.open).toBe(false);
+        });
+
         it('shows its card again when taken out of the document and put back while open', async () => {
             const el = await fixture();
             contextMenu(area(el), 320, 260);
@@ -424,126 +626,206 @@ describe('hmi-context-menu', () => {
         });
     });
 
-    describe('focus-on-open', () => {
+    describe('focus', () => {
         const focusedItem = (el: HmiContextMenu) =>
             (el.querySelector('hmi-menu-item:focus') as HTMLElement | null)?.id;
 
-        it('moves focus to the first enabled item for a contextmenu that is not a right-button press, by default', async () => {
+        it('moves focus to the first item as the user opens it, from a right-click or the keyboard', async () => {
             const el = await fixture();
-            contextMenu(area(el), 320, 260, 0);
-            await el.updateComplete;
+            contextMenu(area(el), 320, 260, 2);
+            await settled(el);
             expect(focusedItem(el)).toBe('copy');
             el.open = false;
             await el.updateComplete;
             contextMenu(area(el), 320, 260, -1);
-            await el.updateComplete;
+            await settled(el);
             expect(focusedItem(el)).toBe('copy');
         });
 
-        it('skips a disabled first item', async () => {
+        it('focuses the first item after a real right-click, and the arrows go on from it', async () => {
+            const el = await fixture();
+            await userEvent.click(area(el), {
+                button: 'right',
+                position: { x: 40, y: 30 },
+            });
+            await settled(el);
+            expect(focusedItem(el)).toBe('copy');
+            await userEvent.keyboard('{ArrowDown}');
+            expect(focusedItem(el)).toBe('paste');
+            expect(el.open).toBe(true);
+        });
+
+        it('focuses the first item the menu can reach: a hidden one is skipped, a disabled one takes it', async () => {
             const el = await fixture(
                 html`<hmi-menu slot="menu">
-                    <hmi-menu-item id="first" disabled>First</hmi-menu-item>
-                    <hmi-menu-item id="second">Second</hmi-menu-item>
+                    <hmi-menu-item id="gone" hidden>Gone</hmi-menu-item>
+                    <hmi-menu-item id="off" disabled>Off</hmi-menu-item>
+                    <hmi-menu-item id="on">On</hmi-menu-item>
                 </hmi-menu>`,
             );
-            contextMenu(area(el), 320, 260, 0);
-            await el.updateComplete;
-            expect(focusedItem(el)).toBe('second');
+            contextMenu(area(el), 320, 260);
+            await settled(el);
+            expect(focusedItem(el)).toBe('off');
         });
 
-        it('leaves focus alone for a right-click by default', async () => {
+        it('moves focus to the first item again when a right-click moves the open menu', async () => {
             const el = await fixture();
-            contextMenu(area(el), 320, 260, 2);
-            await el.updateComplete;
-            expect(focusedItem(el)).toBeUndefined();
-        });
-
-        it('always moves focus with focus-on-open="always", from a right-click and from code', async () => {
-            const el = await fixture();
-            el.focusOnOpen = 'always';
-            contextMenu(area(el), 320, 260, 2);
-            await el.updateComplete;
-            expect(focusedItem(el)).toBe('copy');
-            el.open = false;
-            await el.updateComplete;
-            (document.activeElement as HTMLElement | null)?.blur();
-            el.open = true;
-            await el.updateComplete;
+            contextMenu(area(el), 320, 260);
+            await settled(el);
+            item(el, 'delete').focus();
+            contextMenu(area(el), 400, 300);
+            await settled(el);
             expect(focusedItem(el)).toBe('copy');
         });
 
-        it('never moves focus with focus-on-open="never"', async () => {
-            const el = await fixture();
-            el.focusOnOpen = 'never';
-            contextMenu(area(el), 320, 260, 0);
-            await el.updateComplete;
-            expect(focusedItem(el)).toBeUndefined();
-        });
-
-        it('does not move focus when open is set from code, by default', async () => {
+        it('does not move focus when open is set from code', async () => {
             const el = await fixture();
             el.open = true;
-            await el.updateComplete;
+            await settled(el);
             expect(focusedItem(el)).toBeUndefined();
         });
 
-        it('lets the arrow keys move on from the focused item, and gives focus back on Escape', async () => {
+        it('gives focus back on Escape', async () => {
             const el = await fixture();
             const before = document.createElement('button');
             before.textContent = 'before';
             document.body.prepend(before);
             before.focus();
             contextMenu(area(el), 320, 260, 0);
-            await el.updateComplete;
+            await settled(el);
             expect(focusedItem(el)).toBe('copy');
-            // The disabled item takes focus, as the menu pattern advises.
-            await userEvent.keyboard('{ArrowDown}');
-            expect(focusedItem(el)).toBe('paste');
-            await userEvent.keyboard('{ArrowDown}');
-            expect(focusedItem(el)).toBe('delete');
             await userEvent.keyboard('{Escape}');
             await el.updateComplete;
             expect(el.open).toBe(false);
             expect(document.activeElement).toBe(before);
         });
 
-        it('gives focus back to where it was when an activated item closes the menu', async () => {
+        it('gives focus back to where it was when a chosen item closes the menu', async () => {
             const el = await fixture();
             const before = document.createElement('button');
             before.textContent = 'before';
             document.body.prepend(before);
             before.focus();
             contextMenu(area(el), 320, 260, 2);
-            await el.updateComplete;
-            expect(document.activeElement).toBe(before);
+            await settled(el);
             await userEvent.click(item(el, 'copy'));
             await el.updateComplete;
             expect(el.open).toBe(false);
             expect(document.activeElement).toBe(before);
         });
 
-        it('does not take focus from an element the user moved to on purpose', async () => {
+        it('closes, and leaves focus where the user moved it, when focus leaves the card', async () => {
             const el = await fixture();
-            const before = document.createElement('button');
             const other = document.createElement('button');
-            document.body.prepend(before, other);
-            before.focus();
-            contextMenu(area(el), 320, 260, 2);
-            await el.updateComplete;
+            document.body.append(other);
+            contextMenu(area(el), 320, 260);
+            await settled(el);
+            const events = listen(el);
             other.focus();
-            el.open = false;
             await el.updateComplete;
+            expect(el.open).toBe(false);
+            expect(events.map((e) => e.detail)).toEqual([{ open: false }]);
             expect(document.activeElement).toBe(other);
+        });
+
+        it('closes when Tab moves focus out of the menu', async () => {
+            const el = await fixture();
+            const after = document.createElement('button');
+            after.textContent = 'after';
+            document.body.append(after);
+            contextMenu(area(el), 320, 260);
+            await settled(el);
+            await userEvent.tab();
+            await el.updateComplete;
+            expect(el.open).toBe(false);
+        });
+
+        it('stays open when a right-press on the trigger focuses it to move the menu', async () => {
+            const el = await fixture();
+            area(el).tabIndex = 0;
+            contextMenu(area(el), 320, 260);
+            await settled(el);
+            const events = listen(el);
+            await userEvent.click(area(el), {
+                button: 'right',
+                position: { x: 60, y: 50 },
+            });
+            await settled(el);
+            expect(el.open).toBe(true);
+            expect(events).toHaveLength(0);
         });
 
         it('does not scroll the page when it takes focus', async () => {
             const el = await fixture();
             contextMenu(area(el), 320, 260, 0);
-            await el.updateComplete;
+            await settled(el);
             await frame();
             expect(window.scrollY).toBe(0);
             expect(el.open).toBe(true);
+        });
+    });
+
+    describe('long press', () => {
+        const touch = (
+            target: HTMLElement,
+            type: string,
+            x: number,
+            y: number,
+            pointerType = 'touch',
+        ) =>
+            target.dispatchEvent(
+                new PointerEvent(type, {
+                    bubbles: true,
+                    composed: true,
+                    pointerId: 7,
+                    isPrimary: true,
+                    pointerType,
+                    clientX: x,
+                    clientY: y,
+                }),
+            );
+
+        afterEach(() => {
+            vi.useRealTimers();
+        });
+
+        it('opens at the finger after a touch held for half a second', async () => {
+            const el = await fixture();
+            vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+            const events = listen(el);
+            touch(area(el), 'pointerdown', 300, 250);
+            vi.advanceTimersByTime(450);
+            await el.updateComplete;
+            expect(el.open).toBe(false);
+            vi.advanceTimersByTime(100);
+            await el.updateComplete;
+            expect(el.open).toBe(true);
+            expect(events.map((e) => e.detail)).toEqual([{ open: true }]);
+            const box = panel(el).getBoundingClientRect();
+            expect(box.left).toBeCloseTo(300, 0);
+            expect(box.top).toBeCloseTo(250, 0);
+        });
+
+        it('opens nothing for a touch that moves, lifts early, or a mouse held down', async () => {
+            const el = await fixture();
+            vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+            touch(area(el), 'pointerdown', 300, 250);
+            touch(area(el), 'pointermove', 300, 270);
+            vi.advanceTimersByTime(600);
+            touch(area(el), 'pointerdown', 300, 250);
+            vi.advanceTimersByTime(200);
+            touch(area(el), 'pointerup', 300, 250);
+            vi.advanceTimersByTime(600);
+            touch(area(el), 'pointerdown', 300, 250, 'mouse');
+            vi.advanceTimersByTime(600);
+            await el.updateComplete;
+            expect(el.open).toBe(false);
+        });
+
+        it('turns the system callout off on the trigger', () => {
+            expect(styles.cssText).toMatch(
+                /::slotted\(\[slot='trigger'\]\)\s*\{\s*-webkit-touch-callout: none;/,
+            );
         });
     });
 
@@ -660,7 +942,6 @@ describe('ContextMenu (React wrapper)', () => {
                 createElement(
                     ContextMenu,
                     {
-                        focusOnOpen: 'always',
                         onOpenChange: (e) => changes.push(e.detail.open),
                     },
                     createElement(
@@ -682,9 +963,8 @@ describe('ContextMenu (React wrapper)', () => {
         });
         const el = host.querySelector('hmi-context-menu') as HmiContextMenu;
         await el.updateComplete;
-        expect(el.focusOnOpen).toBe('always');
         contextMenu(host.querySelector('#rt') as HTMLElement, 320, 260);
-        await el.updateComplete;
+        await settled(el);
         expect(changes).toEqual([true]);
         expect(isShown(el)).toBe(true);
         expect(document.activeElement).toBe(host.querySelector('#ri'));

@@ -107,7 +107,6 @@ export {
 } from '../elements/confirm-dialog/confirm-dialog.react.js';
 export {
     ContextMenu,
-    type ContextMenuFocusOnOpen,
     type ContextMenuOpenChangeDetail,
 } from '../elements/context-menu/context-menu.react.js';
 export {

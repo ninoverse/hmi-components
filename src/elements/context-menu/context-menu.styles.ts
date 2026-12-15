@@ -2,9 +2,10 @@ import { css } from 'lit';
 import { resetPanelColours } from '../shared/panel.styles.js';
 
 /* Context menu — a card at the pointer, in the top layer. The card is placed by
-   the element with fixed left and top (it clamps them to the screen), so it takes
-   no inset of its own here, and it is as wide as its content: measured by its
-   layout size, it never shrinks to fit the room beside the pointer. Ported from
+   the element with fixed left and top, and grows from the corner at the pointer,
+   which the element sets as its transform-origin, so it takes no inset of its
+   own here, and it is as wide as its content: measured by its layout size, it
+   never shrinks to fit the room beside the pointer. Ported from
    src/components/styled/contextMenu.styled.css: the surface, the border and the
    blur are re-based onto the --panel-* tokens so the glass and liquid materials
    reach it (R4); under the solid material they resolve to the values the React
@@ -18,6 +19,11 @@ export const styles = css`
         display: contents;
     }
 
+    /* A long press opens the menu, not the system's callout. */
+    ::slotted([slot='trigger']) {
+        -webkit-touch-callout: none;
+    }
+
     .panel {
         /* Its own colours, not those of an ink or accent card around it. */
         ${resetPanelColours}
@@ -28,10 +34,14 @@ export const styles = css`
         width: max-content;
         min-width: calc(var(--_base) * 18);
         max-width: calc(100vw - var(--_base) * 2);
+        /* A menu taller than the screen scrolls inside the card, and the page
+           behind it stays put. */
+        max-height: calc(100dvh - var(--_base) * 2);
         padding: var(--space-2);
         /* What a menu inside insets its corners by. */
         --_panel-padding: var(--space-2);
-        overflow: visible;
+        overflow: auto;
+        overscroll-behavior: contain;
         background: var(--panel-bg);
         color: var(--on-background);
         border: calc(var(--_base) * 0.125) solid var(--panel-border);
@@ -42,7 +52,6 @@ export const styles = css`
         box-shadow: var(--elevation-3);
         -webkit-backdrop-filter: var(--panel-filter);
         backdrop-filter: var(--panel-filter);
-        transform-origin: top left;
     }
 
     .panel:popover-open {

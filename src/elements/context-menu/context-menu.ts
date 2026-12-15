@@ -1,13 +1,11 @@
 import { html, isServer, LitElement, type PropertyValues } from 'lit';
 import { customElement, property, query } from 'lit/decorators.js';
+import type { HmiMenu } from '../menu/menu.js';
 import { baseStyles } from '../shared/base.styles.js';
 import { activeElementDeep, supportsPopover } from '../shared/dom.js';
 import { emit } from '../shared/events.js';
 import { renderLiquidFilter } from '../shared/panel.js';
 import { styles } from './context-menu.styles.js';
-
-/** When the menu moves focus to its first item as it opens. */
-export type ContextMenuFocusOnOpen = 'keyboard' | 'always' | 'never';
 
 export interface ContextMenuOpenChangeDetail {
     /** Whether the context menu is open now. */
@@ -16,51 +14,77 @@ export interface ContextMenuOpenChangeDetail {
 
 // The gap the menu keeps from the edges of the screen, in base units.
 const MARGIN = 1;
+// How long a touch is held before it opens the menu, and how far, in CSS
+// pixels, it may move meanwhile.
+const LONG_PRESS_MS = 500;
+const LONG_PRESS_SLOP = 10;
+
+// The context menus open now, the last opened last: Escape closes only the last.
+const openMenus: HmiContextMenu[] = [];
+// The `contextmenu` events a context menu has taken, so one around it, whose
+// trigger holds it, lets them be.
+const taken = new WeakSet<Event>();
 
 /**
  * Context menu: a card of menu items that opens at the pointer when the trigger
- * is right-clicked, kept inside the screen. The card is a `popover="manual"`
- * element in the top layer, so no overflowing ancestor clips it. The element closes
- * it itself on an outside press, on Escape, on scroll and resize (it does not
- * follow the trigger) and when an item is activated; a click on its padding or a
- * group's heading leaves it open. It is not `popover="auto"`: macOS and Linux fire
- * `contextmenu` when the button goes down, and the light dismiss of an auto popover
- * would close the card as that same press is released.
+ * is right-clicked, or pressed and held on a touch screen. The card is a
+ * `popover="manual"` element in the top layer, so no overflowing ancestor clips
+ * it. It is not `popover="auto"`: macOS and Linux fire `contextmenu` when the
+ * button goes down, and the light dismiss of an auto popover would close the
+ * card as that same press is released, so the element closes it itself.
  *
  * The trigger is the `trigger` slot, and the card's content is the `menu` slot:
  * an `hmi-menu` of `hmi-menu-item`, `hmi-menu-group` and `hmi-menu-separator`.
- * The native context menu is prevented on the trigger.
+ * The browser's own context menu is prevented on the trigger and on the card. A
+ * context menu inside another one's trigger, such as a row's menu in a list
+ * that has one too, takes the right-click on its own trigger, and the outer one
+ * stays shut.
  *
- * The element owns `open`. A right-click, an outside press, Escape, a scroll and an
- * activated item change it and fire `hmi-open-change` with the new state; setting
- * `open` yourself opens or closes it and fires nothing. Opened from code it sits at
- * the trigger's top-left corner. A right-click on the trigger while it is open moves
- * it to the new point; a press anywhere else outside the card closes it.
+ * The keyboard opens it with the Menu key or Shift+F10, from an element inside
+ * the trigger that has focus, so the trigger must be focusable, such as with
+ * `tabindex="0"`. A context menu is a shortcut: offer its actions another way
+ * too, since some keyboards have neither key. Safari on iPhone and iPad fires
+ * no `contextmenu`, so a touch held for half a second opens it at the finger;
+ * `user-select: none` on the trigger keeps the press from selecting text.
  *
- * `focus-on-open` decides when the first enabled item takes focus as the menu
- * opens, so the arrow keys work at once: `keyboard` (the default) when the
- * `contextmenu` event is not a right-button press, such as the Menu key and
- * Shift+F10; `always`; or `never`, as the React menu did, when Tab from the trigger
- * still reaches the card. As the menu closes, focus goes back to where it was if
- * it was in the menu or lost; the browser does not do that for slotted content.
+ * The card opens below and after the point, to its right in left-to-right text
+ * and its left in right-to-left text, and grows from the corner at the point.
+ * Where it does not fit on one side of the point it opens on the other, and
+ * only then is pushed back inside the screen, 8px from its edges. A menu taller
+ * than the screen scrolls inside the card. Opened from code it sits at the
+ * trigger's top-left corner, or top-right in right-to-left text.
+ *
+ * The element owns `open`. A right-click, a long press, an outside press, focus
+ * moving out, Escape, the trigger moving as the page scrolls, a resize and a
+ * chosen item, the menu's `hmi-action`, change it and fire `hmi-open-change`
+ * with the new state; setting `open` yourself opens or closes it and fires
+ * nothing. A right-click on the trigger while it is open moves it to the new
+ * point; a press anywhere else outside the card closes it, and a click on its
+ * padding or a group's heading leaves it open. Escape closes the last context
+ * menu opened and goes no further, so a dialog it sits in stays open.
+ *
+ * As the user opens it, focus moves to the menu's first item, so the arrow keys
+ * and the pointer work at once; after a press no ring shows until a key is
+ * used. As the menu closes, focus goes back to where it was if it was in the
+ * menu or lost; the browser does not do that for slotted content.
  *
  * Where the browser has no Popover API, the same card is a fixed-position element
  * that the element shows and hides.
  *
  * @tag hmi-context-menu
- * @slot trigger - The element that opens the menu when right-clicked: anything inside it counts.
+ * @slot trigger - The element that opens the menu when right-clicked: anything inside it counts. Make it focusable so the keyboard reaches it.
  * @slot menu - The card's content: an `hmi-menu`.
- * @fires {CustomEvent<ContextMenuOpenChangeDetail>} hmi-open-change - The user opened or closed the menu: a right-click, an outside press, Escape, a scroll or an activated item. Not cancelable, and not fired when `open` is set from code.
+ * @fires {CustomEvent<ContextMenuOpenChangeDetail>} hmi-open-change - The user opened or closed the menu: a right-click, a long press, an outside press, focus moving out, Escape, the trigger scrolling away, a resize or a chosen item. Not cancelable, and not fired when `open` is set from code.
  * @csspart trigger - The wrapper around the trigger slot.
  * @csspart base - The floating card.
  * @csspart panel - The floating card, under its panel-group name.
  *
  * @example
  * <hmi-context-menu>
- *   <div slot="trigger">Right-click anywhere in this area</div>
+ *   <div slot="trigger" tabindex="0">Right-click anywhere in this area</div>
  *   <hmi-menu slot="menu" label="Edit">
- *     <hmi-menu-item shortcut="⌘C">Copy</hmi-menu-item>
- *     <hmi-menu-item danger>Delete</hmi-menu-item>
+ *     <hmi-menu-item value="copy" shortcut="⌘C">Copy</hmi-menu-item>
+ *     <hmi-menu-item value="delete" danger>Delete</hmi-menu-item>
  *   </hmi-menu>
  * </hmi-context-menu>
  */
@@ -71,24 +95,29 @@ export class HmiContextMenu extends LitElement {
     /** Whether the context menu is open. @default false */
     @property({ type: Boolean, reflect: true }) accessor open = false;
 
-    /** When the first enabled item takes focus as the menu opens: for a `contextmenu` that is not a right-button press, always, or never. @default 'keyboard' */
-    @property({ attribute: 'focus-on-open' })
-    accessor focusOnOpen: ContextMenuFocusOnOpen = 'keyboard';
-
     @query('.panel') private accessor panel!: HTMLElement;
     @query('.trigger') private accessor trigger!: HTMLElement;
     @query('slot[name="trigger"]')
     private accessor triggerSlot!: HTMLSlotElement;
 
-    // Where the right-click was, until the menu closes.
+    // Where the right-click or long press was, until the menu closes.
     #point: { x: number; y: number } | undefined;
-    // Whether the `contextmenu` that opened it was not a right-button press.
-    #keyboard = false;
-    // The listeners that close the menu on an outside press, Escape, scroll and
-    // resize; they live while it is open.
+    // Where the trigger was as the menu opened: a scroll that moves it closes
+    // the menu, which does not follow it.
+    #anchorAt: { x: number; y: number } | undefined;
+    // The listeners that close the menu; they live while it is open.
     #listeners: AbortController | undefined;
     // What had focus as the menu opened, to give it back as the menu closes.
     #restoreFocusTo: HTMLElement | null = null;
+    // A touch held on the trigger, until it opens the menu or lets go.
+    #longPress:
+        | {
+              id: number;
+              x: number;
+              y: number;
+              timer: ReturnType<typeof setTimeout>;
+          }
+        | undefined;
 
     override connectedCallback(): void {
         super.connectedCallback();
@@ -99,8 +128,8 @@ export class HmiContextMenu extends LitElement {
 
     override disconnectedCallback(): void {
         super.disconnectedCallback();
-        this.#listeners?.abort();
-        this.#listeners = undefined;
+        this.#stopListening();
+        this.#cancelLongPress();
     }
 
     protected override updated(changed: PropertyValues<this>): void {
@@ -118,15 +147,14 @@ export class HmiContextMenu extends LitElement {
                 document,
             ) as HTMLElement | null;
             if (native && !panel.matches(':popover-open')) panel.showPopover();
+            this.#anchorAt = this.#anchorCorner();
             this.#listen();
             this.#place();
-            this.#focusFirstItem();
         } else {
             if (native && panel.matches(':popover-open')) panel.hidePopover();
-            this.#listeners?.abort();
-            this.#listeners = undefined;
+            this.#stopListening();
             this.#point = undefined;
-            this.#keyboard = false;
+            this.#anchorAt = undefined;
             this.#restoreFocus();
         }
     }
@@ -148,15 +176,18 @@ export class HmiContextMenu extends LitElement {
     }
 
     #listen(): void {
-        this.#listeners?.abort();
+        this.#stopListening();
         this.#listeners = new AbortController();
+        openMenus.push(this);
         const { signal } = this.#listeners;
         const close = () => this.#setOpen(false);
-        window.addEventListener('scroll', close, {
-            capture: true,
-            passive: true,
-            signal,
-        });
+        window.addEventListener(
+            'scroll',
+            () => {
+                if (this.#anchorMoved()) close();
+            },
+            { capture: true, passive: true, signal },
+        );
         window.addEventListener('resize', close, { signal });
         document.addEventListener(
             'pointerdown',
@@ -170,57 +201,121 @@ export class HmiContextMenu extends LitElement {
             },
             { capture: true, signal },
         );
+        // Focus moving anywhere but the card or the trigger, such as by Tab,
+        // closes it.
         document.addEventListener(
-            'keydown',
+            'focusin',
             (event) => {
-                if (event.key === 'Escape') close();
+                const path = event.composedPath();
+                // A right-press on the trigger focuses it as it moves the menu.
+                if (
+                    !path.includes(this.panel) &&
+                    !path.includes(this.trigger)
+                ) {
+                    close();
+                }
             },
             { signal },
         );
+        // On the window, before anything else hears it: a dialog the menu sits
+        // in would close on the same key, and a handled Escape's default is
+        // what the browser closes it with.
+        window.addEventListener(
+            'keydown',
+            (event) => {
+                if (event.key !== 'Escape' || event.defaultPrevented) return;
+                if (openMenus.at(-1) !== this) return;
+                event.preventDefault();
+                event.stopPropagation();
+                close();
+            },
+            { capture: true, signal },
+        );
     }
 
-    // The card sits at the point, clamped inside the screen with a margin. It is
-    // measured by its layout size: its entry animation scales it.
+    #stopListening(): void {
+        this.#listeners?.abort();
+        this.#listeners = undefined;
+        const at = openMenus.indexOf(this);
+        if (at >= 0) openMenus.splice(at, 1);
+    }
+
+    // The trigger's corner, where a menu opened from code sits, and what a
+    // scroll is measured against.
+    #anchorCorner(): { x: number; y: number } | undefined {
+        const box = this.triggerSlot
+            ?.assignedElements()[0]
+            ?.getBoundingClientRect();
+        if (!box) return undefined;
+        return { x: this.#rtl() ? box.right : box.left, y: box.top };
+    }
+
+    #anchorMoved(): boolean {
+        const was = this.#anchorAt;
+        const now = this.#anchorCorner();
+        if (!was || !now) return true;
+        return Math.abs(now.x - was.x) > 0.5 || Math.abs(now.y - was.y) > 0.5;
+    }
+
+    #rtl(): boolean {
+        return getComputedStyle(this).direction === 'rtl';
+    }
+
+    // The card opens below and after the point, and on the other side of it
+    // along an axis where it does not fit and that side has more room; then it
+    // is pushed inside the screen with a margin. It is measured by its layout
+    // size: its entry animation scales it.
     #place(): void {
         const panel = this.panel;
-        const point = this.#point ?? this.#triggerCorner();
+        const point = this.#point ?? this.#anchorCorner() ?? { x: 0, y: 0 };
         const base =
             Number.parseFloat(
                 getComputedStyle(panel).getPropertyValue('--_base'),
             ) || 8;
         const margin = base * MARGIN;
         const { clientWidth, clientHeight } = document.documentElement;
-        const x = Math.max(
-            margin,
-            Math.min(point.x, clientWidth - panel.offsetWidth - margin),
-        );
-        const y = Math.max(
-            margin,
-            Math.min(point.y, clientHeight - panel.offsetHeight - margin),
-        );
+        const width = panel.offsetWidth;
+        const height = panel.offsetHeight;
+        const rtl = this.#rtl();
+        // Along each axis: the start of the card, opening forward from the
+        // point or back from it.
+        const side = (
+            at: number,
+            size: number,
+            room: number,
+            back: boolean,
+        ) => {
+            const forward = room - margin - at;
+            const backward = at - margin;
+            const fitsForward = back ? backward >= size : forward >= size;
+            const otherRoom = back ? forward : backward;
+            const ownRoom = back ? backward : forward;
+            const flip = !fitsForward && otherRoom > ownRoom;
+            const goesBack = back !== flip;
+            const start = goesBack ? at - size : at;
+            return Math.max(margin, Math.min(start, room - size - margin));
+        };
+        const x = side(point.x, width, clientWidth, rtl);
+        const y = side(point.y, height, clientHeight, false);
         panel.style.left = `${x}px`;
         panel.style.top = `${y}px`;
+        // Grow from the corner at the point.
+        const originX = x + width / 2 <= point.x ? 'right' : 'left';
+        const originY = y + height / 2 <= point.y ? 'bottom' : 'top';
+        panel.style.transformOrigin = `${originX} ${originY}`;
     }
 
-    #triggerCorner(): { x: number; y: number } {
-        const box = this.triggerSlot
-            ?.assignedElements()[0]
-            ?.getBoundingClientRect();
-        return { x: box?.left ?? 0, y: box?.top ?? 0 };
-    }
-
-    #focusFirstItem(): void {
-        const wanted =
-            this.focusOnOpen === 'always' ||
-            (this.focusOnOpen === 'keyboard' && this.#keyboard);
-        if (!wanted) return;
-        const menu = this.querySelector('[slot="menu"]');
-        const item = menu?.matches('hmi-menu-item:not([disabled])')
-            ? menu
-            : menu?.querySelector('hmi-menu-item:not([disabled])');
-        (item as HTMLElement | null | undefined)?.focus({
-            preventScroll: true,
-        });
+    // The menu's first item takes focus, once the menu has rendered.
+    #focusMenu(): void {
+        const menu = this.querySelector<HmiMenu>(
+            ':scope > hmi-menu[slot="menu"]',
+        );
+        if (!menu) return;
+        void this.updateComplete
+            .then(() => menu.updateComplete)
+            .then(() => {
+                if (this.open) menu.focusItem('first');
+            });
     }
 
     // A change the user made: it is told to the consumer. Nothing is told for a
@@ -231,27 +326,70 @@ export class HmiContextMenu extends LitElement {
         emit<ContextMenuOpenChangeDetail>(this, 'hmi-open-change', { open });
     }
 
-    #onContextMenu(event: MouseEvent): void {
-        event.preventDefault();
-        this.#point = { x: event.clientX, y: event.clientY };
-        this.#keyboard = event.button !== 2;
+    // The user asks for the menu at a point: it opens there, or moves there.
+    #openAt(x: number, y: number): void {
+        this.#point = { x, y };
         if (this.open) {
             this.#place();
-            this.#focusFirstItem();
         } else {
             this.#setOpen(true);
         }
+        this.#focusMenu();
     }
 
-    // An activated button closes the menu, after the handlers on the item and
-    // above it have run; a click on the padding or a label does not.
-    #onClick(event: MouseEvent): void {
-        for (const node of event.composedPath()) {
-            if (node === this.panel) return;
-            if (node instanceof HTMLButtonElement) {
-                this.#setOpen(false);
-                return;
-            }
+    #onContextMenu(event: MouseEvent): void {
+        // A context menu inside this one's trigger took it.
+        if (taken.has(event)) {
+            this.#setOpen(false);
+            return;
+        }
+        taken.add(event);
+        event.preventDefault();
+        this.#cancelLongPress();
+        this.#openAt(event.clientX, event.clientY);
+    }
+
+    // No browser menu over the card; one around this element lets it be too.
+    #onPanelContextMenu(event: MouseEvent): void {
+        taken.add(event);
+        event.preventDefault();
+    }
+
+    // A touch held still on the trigger opens the menu: Safari on iPhone and
+    // iPad fires no `contextmenu` for it.
+    #onPointerDown(event: PointerEvent): void {
+        if (event.pointerType === 'mouse' || !event.isPrimary) return;
+        this.#cancelLongPress();
+        const { pointerId: id, clientX: x, clientY: y } = event;
+        const timer = setTimeout(() => {
+            this.#longPress = undefined;
+            this.#openAt(x, y);
+        }, LONG_PRESS_MS);
+        this.#longPress = { id, x, y, timer };
+    }
+
+    #onPointerMove(event: PointerEvent): void {
+        const press = this.#longPress;
+        if (!press || event.pointerId !== press.id) return;
+        if (
+            Math.hypot(event.clientX - press.x, event.clientY - press.y) >
+            LONG_PRESS_SLOP
+        ) {
+            this.#cancelLongPress();
+        }
+    }
+
+    #cancelLongPress(): void {
+        if (this.#longPress) clearTimeout(this.#longPress.timer);
+        this.#longPress = undefined;
+    }
+
+    // An item chosen in the menu closes the card, after the handlers on the
+    // item have run; a click on the padding or a heading does not.
+    #onAction(event: Event): void {
+        const source = event.composedPath()[0];
+        if (source instanceof Element && source.localName === 'hmi-menu') {
+            this.#setOpen(false);
         }
     }
 
@@ -260,13 +398,18 @@ export class HmiContextMenu extends LitElement {
                 part="trigger"
                 class="trigger"
                 @contextmenu=${this.#onContextMenu}
+                @pointerdown=${this.#onPointerDown}
+                @pointermove=${this.#onPointerMove}
+                @pointerup=${this.#cancelLongPress}
+                @pointercancel=${this.#cancelLongPress}
                 ><slot name="trigger"></slot
             ></span>
             <div
                 part="base panel"
                 class="panel"
                 popover="manual"
-                @click=${this.#onClick}
+                @contextmenu=${this.#onPanelContextMenu}
+                @hmi-action=${this.#onAction}
             >
                 ${renderLiquidFilter()}
                 <slot name="menu"></slot>

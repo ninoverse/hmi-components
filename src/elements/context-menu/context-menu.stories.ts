@@ -5,29 +5,27 @@ import '../menu-group/menu-group.js';
 import '../menu-item/menu-item.js';
 import '../menu-separator/menu-separator.js';
 import './context-menu.js';
-import type { ContextMenuFocusOnOpen, HmiContextMenu } from './context-menu.js';
+import type { HmiContextMenu } from './context-menu.js';
 
-type Args = Pick<HmiContextMenu, 'focusOnOpen' | 'open'>;
+type Args = Pick<HmiContextMenu, 'open'>;
 
-// The context menu owns `open`: a right-click, an outside click, Escape and an
-// activated item change it, so a story needs no wiring.
+// The context menu owns `open`: a right-click, a long press, an outside click,
+// Escape and a chosen item change it, so a story needs no wiring. Each trigger
+// has `tabindex="0"`, so the Menu key and Shift+F10 reach it.
 const meta = {
     title: 'Components/Overlays/ContextMenu',
     component: 'hmi-context-menu',
     tags: ['autodocs'],
-    args: { focusOnOpen: 'keyboard' as ContextMenuFocusOnOpen, open: false },
+    args: { open: false },
     argTypes: {
-        focusOnOpen: {
-            control: 'inline-radio',
-            options: ['keyboard', 'always', 'never'],
-        },
         open: { control: 'boolean' },
     },
     render: (args) =>
         html`<div style="padding: 24px 0 200px">
-            <hmi-context-menu focus-on-open=${args.focusOnOpen} ?open=${args.open}>
+            <hmi-context-menu ?open=${args.open}>
                 <div
                     slot="trigger"
+                    tabindex="0"
                     style="display: flex; align-items: center; justify-content: center; width: 384px; height: 160px; border: 2px dashed var(--outline-variant); border-radius: var(--corner-large); background: var(--surface-container-low); color: var(--on-surface-variant); user-select: none"
                 >
                     Right-click anywhere in this area
@@ -59,11 +57,12 @@ export const Default: Story = {};
 
 /** Any element works as the trigger, not just a drop zone. */
 export const OnAListRow: Story = {
-    render: (args) =>
+    render: () =>
         html`<div style="padding: 24px 0 200px">
-            <hmi-context-menu focus-on-open=${args.focusOnOpen}>
+            <hmi-context-menu>
                 <div
                     slot="trigger"
+                    tabindex="0"
                     style="padding: 12px 16px; max-width: 320px; border-radius: var(--corner-medium); background: var(--surface-container-high); user-select: none"
                 >
                     report-q3.pdf — right-click for actions
@@ -78,7 +77,37 @@ export const OnAListRow: Story = {
         </div>`,
 };
 
-/** `focus-on-open="always"` puts focus on the first enabled item whenever the menu opens, so the arrow keys work after a right-click. */
-export const FocusOnOpen: Story = {
-    args: { focusOnOpen: 'always' },
+/** A row with its own menu inside an area that has one: a right-click on the row opens the row's menu alone. */
+export const Nested: Story = {
+    render: () =>
+        html`<div style="padding: 24px 0 200px">
+            <hmi-context-menu>
+                <div
+                    slot="trigger"
+                    tabindex="0"
+                    style="display: flex; flex-direction: column; gap: 8px; width: 384px; padding: 16px; border: 2px dashed var(--outline-variant); border-radius: var(--corner-large); background: var(--surface-container-low); color: var(--on-surface-variant); user-select: none"
+                >
+                    Reports — right-click the folder or a file
+                    <hmi-context-menu>
+                        <div
+                            slot="trigger"
+                            tabindex="0"
+                            style="padding: 12px 16px; border-radius: var(--corner-medium); background: var(--surface-container-high); color: var(--on-surface)"
+                        >
+                            report-q3.pdf
+                        </div>
+                        <hmi-menu slot="menu" label="File actions">
+                            <hmi-menu-item value="open">Open</hmi-menu-item>
+                            <hmi-menu-item value="rename">Rename</hmi-menu-item>
+                            <hmi-menu-separator></hmi-menu-separator>
+                            <hmi-menu-item value="delete" danger>Delete</hmi-menu-item>
+                        </hmi-menu>
+                    </hmi-context-menu>
+                </div>
+                <hmi-menu slot="menu" label="Folder actions">
+                    <hmi-menu-item value="new">New file</hmi-menu-item>
+                    <hmi-menu-item value="paste">Paste</hmi-menu-item>
+                </hmi-menu>
+            </hmi-context-menu>
+        </div>`,
 };
