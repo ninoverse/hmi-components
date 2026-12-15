@@ -95,7 +95,10 @@ const cases: Case[] = [
         ><b slot="title-1">One</b><i slot="subtitle-1">First</i><u slot="end-1">1</u></hmi-list>`,
     row('hmi-menu')`<hmi-menu label="Edit"
         ><hmi-menu-item disabled>Cut</hmi-menu-item
-        ><hmi-menu-item>Copy</hmi-menu-item></hmi-menu>`,
+        ><hmi-menu-item>Copy</hmi-menu-item
+        ><hmi-menu-item><span slot="icon">+</span>New</hmi-menu-item
+        ><hmi-menu-item type="checkbox" checked shortcut="G">Grid</hmi-menu-item
+        ><hmi-menu-item href="#docs" disabled>Docs</hmi-menu-item></hmi-menu>`,
     row('hmi-menu-item')`<hmi-menu-item
         ><span slot="icon">+</span>New<kbd slot="shortcut">N</kbd></hmi-menu-item>`,
     row(

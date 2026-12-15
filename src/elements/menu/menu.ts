@@ -39,6 +39,11 @@ const TYPEAHEAD_MS = 500;
  * `value`. An `hmi-popover` or `hmi-context-menu` around the menu closes on it
  * and gives focus back to the trigger. In a popover, Enter, Space and ArrowDown
  * on the trigger open the menu on its first item, and ArrowUp on its last.
+ * Space on a checkbox item toggles it without choosing it, so the menu stays
+ * open.
+ *
+ * When any item has an icon, or is a checkbox or radio item, every row keeps a
+ * column for it, so the labels line up.
  *
  * @tag hmi-menu
  * @slot - The `hmi-menu-item`, `hmi-menu-label` and `hmi-menu-separator` elements.
@@ -79,7 +84,7 @@ export class HmiMenu extends LitElement {
             childList: true,
             subtree: true,
             attributes: true,
-            attributeFilter: ['hidden', 'disabled'],
+            attributeFilter: ['hidden', 'disabled', 'type', 'slot'],
         });
         this.#syncTabStop();
     }
@@ -124,7 +129,19 @@ export class HmiMenu extends LitElement {
             this.#tabStop =
                 shown.find((item) => !item.disabled) ?? shown[0] ?? undefined;
         }
-        for (const item of items) item.tabStop = item === this.#tabStop;
+        // When any item has an icon or a check mark, every row keeps a column
+        // for it, so the labels line up.
+        const iconColumn = items.some((item) =>
+            item.querySelector(':scope > [slot="icon"]'),
+        );
+        const checkColumn = items.some(
+            (item) => item.type === 'checkbox' || item.type === 'radio',
+        );
+        for (const item of items) {
+            item.tabStop = item === this.#tabStop;
+            item.iconColumn = iconColumn;
+            item.checkColumn = checkColumn;
+        }
     }
 
     #itemIn(event: Event): HmiMenuItem | undefined {
@@ -162,12 +179,15 @@ export class HmiMenu extends LitElement {
         });
     }
 
-    // The item's label: its text outside the icon and shortcut slots.
+    // The item's label: its text outside the icon and shortcut slots, else
+    // its name, for an item that shows an icon alone.
     #labelOf(item: HmiMenuItem): string {
-        return Array.from(item.childNodes)
+        const text = Array.from(item.childNodes)
             .filter((node) => !(node instanceof Element && node.slot))
             .map((node) => node.textContent ?? '')
             .join('')
+            .trim();
+        return (text || item.label || item.getAttribute('aria-label') || '')
             .trim()
             .toLowerCase();
     }

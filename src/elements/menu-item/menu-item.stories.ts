@@ -1,30 +1,51 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
+import { ifDefined } from 'lit/directives/if-defined.js';
+import '../menu/menu.js';
 import './menu-item.js';
 import type { HmiMenuItem } from './menu-item.js';
 
-type Args = Pick<HmiMenuItem, 'checked' | 'danger' | 'disabled' | 'shortcut'>;
+type Args = Pick<
+    HmiMenuItem,
+    'checked' | 'danger' | 'disabled' | 'href' | 'shortcut' | 'type'
+>;
+
+const plus = html`<svg slot="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M8 3v10M3 8h10" /></svg>`;
+const trash = html`<svg slot="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M3 4h10M6 4V3h4v1M5 4l.5 9h5L11 4" /></svg>`;
+const pin = html`<svg slot="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M6 2h4l-1 4 3 3H4l3-3zM8 9v5" /></svg>`;
 
 const meta = {
     title: 'Components/Overlays/MenuItem',
     component: 'hmi-menu-item',
     tags: ['autodocs'],
-    args: { checked: false, danger: false, disabled: false, shortcut: '⌘S' },
+    args: {
+        type: 'normal',
+        checked: false,
+        danger: false,
+        disabled: false,
+        shortcut: '⌘S',
+        href: undefined,
+    },
     argTypes: {
+        type: {
+            control: 'inline-radio',
+            options: ['normal', 'checkbox', 'radio'],
+        },
         checked: { control: 'boolean' },
         danger: { control: 'boolean' },
         disabled: { control: 'boolean' },
         shortcut: { control: 'text' },
+        href: { control: 'text' },
     },
     render: (args) =>
-        html`<div style="width: 260px; display: flex; flex-direction: column">
-                <hmi-menu-item ?checked=${args.checked} ?danger=${args.danger} ?disabled=${args.disabled} shortcut=${args.shortcut}>Save</hmi-menu-item>
-        </div>`,
+        html`<hmi-menu label="Story" style="width: 260px">
+                <hmi-menu-item type=${args.type} ?checked=${args.checked} ?danger=${args.danger} ?disabled=${args.disabled} shortcut=${args.shortcut} href=${ifDefined(args.href || undefined)}>Save</hmi-menu-item>
+        </hmi-menu>`,
     parameters: {
         docs: {
             description: {
                 component:
-                    'React: `import { MenuItem } from \'@ninoverse/hmi-components/react/menu-item\'` — `<MenuItem shortcut="⌘S" onClick={save}>Save</MenuItem>`. Activation is the native `click`. `icon` is a child with `slot="icon"`.',
+                    'React: `import { MenuItem } from \'@ninoverse/hmi-components/react/menu-item\'` — `<MenuItem value="save" shortcut="⌘S">Save</MenuItem>`, or `<MenuItem type="checkbox" checked={grid} onChange={(e) => setGrid(e.detail.checked)}>Show grid</MenuItem>`. Activation is the native `click`, and the menu around it fires `hmi-action` (`onAction`). `icon` is a child with `slot="icon"`.',
             },
         },
     },
@@ -35,42 +56,72 @@ type Story = StoryObj<Args>;
 
 export const Default: Story = {};
 
-/** `danger` styles a destructive action. */
+/** `danger` styles a destructive action, on hover and keyboard focus alike. */
 export const Danger: Story = {
     args: { danger: true, shortcut: '⌫' },
 };
 
-/** `checked` makes the item a `menuitemradio` with `aria-checked`, for the chosen one of a group. It paints no mark: show it in the `shortcut` slot. */
-export const Checked: Story = {
-    args: { checked: true, shortcut: '' },
-    render: () =>
-        html`<div style="width: 260px; display: flex; flex-direction: column">
-                <hmi-menu-item>Free</hmi-menu-item>
-                <hmi-menu-item checked>
-                    Pro
-                    <svg slot="shortcut" viewBox="0 0 16 16" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8.5l3 3 7-7" /></svg>
-                </hmi-menu-item>
-                <hmi-menu-item>Team</hmi-menu-item>
-        </div>`,
-};
-
-/** A disabled item takes no focus and no click. */
+/** A disabled item reads as unavailable and lets no click out, but the menu's arrows still reach it: its contents dim, its focus ring doesn't. */
 export const Disabled: Story = {
     args: { disabled: true },
 };
 
-/** An `<svg slot="icon">` is sized to the row's text; the `shortcut` slot takes rich content. */
+/** `type="checkbox"` makes a toggle: choosing it flips `checked` and fires `hmi-change { checked }`, and Space toggles it without closing the menu. The check mark sits in a leading column every row of the menu keeps. */
+export const Checkbox: Story = {
+    render: () =>
+        html`<hmi-menu label="View" style="width: 260px">
+                <hmi-menu-item type="checkbox" checked shortcut="⌘G">Show grid</hmi-menu-item>
+                <hmi-menu-item type="checkbox">Show rulers</hmi-menu-item>
+                <hmi-menu-item type="checkbox" disabled>Word wrap</hmi-menu-item>
+                <hmi-menu-item shortcut="⌘0">Reset zoom</hmi-menu-item>
+        </hmi-menu>`,
+};
+
+/** `type="radio"` makes one choice of a group: choosing one checks it and unchecks the radio items beside it, those with the same parent. */
+export const Radio: Story = {
+    render: () =>
+        html`<hmi-menu label="Sort by" style="width: 260px">
+                <hmi-menu-item type="radio" checked>Name</hmi-menu-item>
+                <hmi-menu-item type="radio">Date modified</hmi-menu-item>
+                <hmi-menu-item type="radio">Size</hmi-menu-item>
+        </hmi-menu>`,
+};
+
+/** An `<svg slot="icon">` is sized to the row's text; when any item of a menu has an icon, every row keeps its column, so the labels line up. The `shortcut` slot takes rich content. */
 export const WithIcon: Story = {
     render: () =>
-        html`<div style="width: 260px; display: flex; flex-direction: column">
-                <hmi-menu-item shortcut="⌘N">
-                    <svg slot="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 3v10M3 8h10" /></svg>
-                    New file
-                </hmi-menu-item>
-                <hmi-menu-item>
-                    <svg slot="icon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 4h10M6 4V3h4v1M5 4l.5 9h5L11 4" /></svg>
-                    Delete
-                    <kbd slot="shortcut">⌫</kbd>
-                </hmi-menu-item>
-        </div>`,
+        html`<hmi-menu label="File" style="width: 260px">
+                <hmi-menu-item shortcut="⌘N">${plus}New file</hmi-menu-item>
+                <hmi-menu-item shortcut="⌘O">Open…</hmi-menu-item>
+                <hmi-menu-item danger>${trash}Delete<kbd slot="shortcut">⌫</kbd></hmi-menu-item>
+        </hmi-menu>`,
+};
+
+/** A row whose content isn't a name, such as an icon alone, takes `label`. The shortcut is not part of the name: it describes the row. */
+export const IconOnly: Story = {
+    render: () =>
+        html`<hmi-menu label="Tab" style="width: 120px">
+                <hmi-menu-item label="Pin tab">${pin}</hmi-menu-item>
+                <hmi-menu-item label="Delete tab" danger>${trash}</hmi-menu-item>
+        </hmi-menu>`,
+};
+
+/** `href` makes the row a link: middle-click, Ctrl+click and opening in a new tab work, and the menu still fires `hmi-action`. A disabled link row has no `href`. */
+export const Link: Story = {
+    render: () =>
+        html`<hmi-menu label="Help" style="width: 260px">
+                <hmi-menu-item href="https://github.com/ninoverse/hmi-components" target="_blank">Source on GitHub</hmi-menu-item>
+                <hmi-menu-item href="#changelog">Changelog</hmi-menu-item>
+                <hmi-menu-item href="#status" disabled>Status page</hmi-menu-item>
+        </hmi-menu>`,
+};
+
+/** In right-to-left text the row mirrors, and the shortcut still reads left to right. */
+export const RightToLeft: Story = {
+    render: () =>
+        html`<div dir="rtl"><hmi-menu label="קובץ" style="width: 220px">
+                <hmi-menu-item shortcut="⌘N">${plus}חדש</hmi-menu-item>
+                <hmi-menu-item shortcut="⌘S">שמור</hmi-menu-item>
+                <hmi-menu-item type="checkbox" checked>הצג רשת</hmi-menu-item>
+        </hmi-menu></div>`,
 };

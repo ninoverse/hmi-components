@@ -1,10 +1,13 @@
+// The Playwright provider's types give `cdp()` its `send`.
+import type {} from '@vitest/browser-playwright';
 import { html, render } from 'lit';
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, describe, expect, it } from 'vitest';
-import { userEvent } from 'vitest/browser';
+import { cdp, userEvent } from 'vitest/browser';
+import '../menu/menu.js';
 import './menu-item.js';
-import type { HmiMenuItem } from './menu-item.js';
+import type { HmiMenuItem, MenuItemChangeDetail } from './menu-item.js';
 import { MenuItem } from './menu-item.react.js';
 
 async function fixture(template: ReturnType<typeof html>) {
@@ -20,6 +23,46 @@ const base = (el: HmiMenuItem) =>
     el.shadowRoot?.querySelector('[part="base"]') as HTMLButtonElement;
 const part = (el: HmiMenuItem, name: string) =>
     el.shadowRoot?.querySelector(`[part="${name}"]`) as HTMLElement;
+
+/** The menu items Chromium's accessibility tree holds: role, name and description. */
+async function axItems(): Promise<string[]> {
+    /* The tests run in a frame of the runner's page. */
+    const { frameTree } = (await cdp().send('Page.getFrameTree')) as {
+        frameTree: { childFrames: { frame: { id: string } }[] };
+    };
+    const [frame] = frameTree.childFrames;
+    const { nodes } = (await cdp().send(
+        'Accessibility.getFullAXTree',
+        frame ? { frameId: frame.frame.id } : {},
+    )) as {
+        nodes: {
+            role?: { value: string };
+            name?: { value: string };
+            description?: { value: string };
+        }[];
+    };
+    return nodes
+        .filter((node) => node.role?.value.startsWith('menuitem'))
+        .map(
+            (node) =>
+                `${node.role?.value} "${node.name?.value ?? ''}" "${node.description?.value ?? ''}"`,
+        );
+}
+
+async function withMedia(
+    features: { name: string; value: string }[],
+    check: () => void | Promise<void>,
+) {
+    const session = cdp();
+    await session.send('Emulation.setEmulatedMedia', { features });
+    try {
+        await check();
+    } finally {
+        await session.send('Emulation.setEmulatedMedia', { features: [] });
+    }
+}
+
+const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 const TOKENS =
     '--space-4: 8px; --space-5: 10px; --on-background: rgb(1, 2, 3); --error: rgb(200, 0, 0); --error-container: rgb(250, 200, 200); --surface-container-highest: rgb(9, 9, 9); --state-disabled-opacity: 0.4';
@@ -69,26 +112,34 @@ describe('hmi-menu-item', () => {
         expect(base(el).hasAttribute('aria-disabled')).toBe(false);
     });
 
-    it('reflects checked, and a checked item is a menuitemradio with aria-checked', async () => {
+    it('reflects type and checked: a checkbox item is a menuitemcheckbox, a radio item a menuitemradio, each with aria-checked', async () => {
         const el = await fixture(html`<hmi-menu-item>Save</hmi-menu-item>`);
+        expect(el.type).toBe('normal');
         expect(el.checked).toBe(false);
         expect(base(el).getAttribute('role')).toBe('menuitem');
-        expect(base(el).hasAttribute('aria-checked')).toBe(false);
         el.checked = true;
         await el.updateComplete;
         expect(el.hasAttribute('checked')).toBe(true);
-        expect(base(el).getAttribute('role')).toBe('menuitemradio');
-        expect(base(el).getAttribute('aria-checked')).toBe('true');
-        el.removeAttribute('checked');
-        await el.updateComplete;
-        expect(el.checked).toBe(false);
+        // A normal item is no checkable one, checked or not.
         expect(base(el).getAttribute('role')).toBe('menuitem');
         expect(base(el).hasAttribute('aria-checked')).toBe(false);
+        el.type = 'checkbox';
+        await el.updateComplete;
+        expect(el.getAttribute('type')).toBe('checkbox');
+        expect(base(el).getAttribute('role')).toBe('menuitemcheckbox');
+        expect(base(el).getAttribute('aria-checked')).toBe('true');
+        el.setAttribute('type', 'radio');
+        el.removeAttribute('checked');
+        await el.updateComplete;
+        expect(el.type).toBe('radio');
+        expect(el.checked).toBe(false);
+        expect(base(el).getAttribute('role')).toBe('menuitemradio');
+        expect(base(el).getAttribute('aria-checked')).toBe('false');
     });
 
-    it('exposes base, icon, label and shortcut as parts', async () => {
+    it('exposes base, check, icon, label and shortcut as parts', async () => {
         const el = await fixture(html`<hmi-menu-item>Save</hmi-menu-item>`);
-        for (const name of ['base', 'icon', 'label', 'shortcut']) {
+        for (const name of ['base', 'check', 'icon', 'label', 'shortcut']) {
             expect(part(el, name)).not.toBeNull();
         }
     });
@@ -163,22 +214,20 @@ describe('hmi-menu-item', () => {
     });
 
     describe('row height', () => {
-        it('follows the inherited line height, as the React row did: the taller of the label and the shortcut', async () => {
+        it('is the same with a shortcut and without: the label’s 1.2 line height', async () => {
             const withShortcut = await fixture(
                 html`<hmi-menu-item shortcut="⌘S" style="${TOKENS}; line-height: 1.5">Save</hmi-menu-item>`,
             );
-            // 8px of padding above and below the shortcut's 11px × 1.5.
-            expect(
-                base(withShortcut).getBoundingClientRect().height,
-            ).toBeCloseTo(16 + 16.5, 1);
             const plain = await fixture(
                 html`<hmi-menu-item style="${TOKENS}; line-height: 1.5">Save</hmi-menu-item>`,
             );
-            // The label's own line height is 1.2 × 13.
-            expect(base(plain).getBoundingClientRect().height).toBeCloseTo(
-                16 + 15.6,
-                1,
-            );
+            // 8px of padding above and below 1.2 × 13px.
+            for (const el of [withShortcut, plain]) {
+                expect(base(el).getBoundingClientRect().height).toBeCloseTo(
+                    16 + 15.6,
+                    1,
+                );
+            }
         });
     });
 
@@ -243,11 +292,13 @@ describe('hmi-menu-item', () => {
             );
         });
 
-        it('dims a disabled item, and does not highlight it on hover', async () => {
+        it('dims a disabled item’s contents, and does not highlight it on hover', async () => {
             const el = await fixture(
-                html`<hmi-menu-item disabled style="${TOKENS}">Save</hmi-menu-item>`,
+                html`<hmi-menu-item disabled shortcut="⌘S" style="${TOKENS}">Save</hmi-menu-item>`,
             );
-            expect(getComputedStyle(base(el)).opacity).toBe('0.4');
+            for (const name of ['check', 'icon', 'label', 'shortcut']) {
+                expect(getComputedStyle(part(el, name)).opacity).toBe('0.4');
+            }
             expect(getComputedStyle(base(el)).cursor).toBe('not-allowed');
             await userEvent.hover(base(el), { force: true });
             await new Promise((resolve) => setTimeout(resolve, 20));
@@ -311,32 +362,424 @@ describe('hmi-menu-item', () => {
             expect(document.activeElement).toBe(el);
         });
 
-        it('shows the focus ring on keyboard focus', async () => {
+        it('shows the library’s ring inside the row on keyboard focus, highlighted', async () => {
             const el = await fixture(
                 html`<hmi-menu-item style="${TOKENS}; --ring: rgb(0, 0, 255)">Save</hmi-menu-item>`,
             );
             await userEvent.tab();
             expect(el.shadowRoot?.activeElement).toBe(base(el));
-            expect(getComputedStyle(base(el)).boxShadow).toContain(
-                'rgb(0, 0, 255)',
+            const style = getComputedStyle(base(el));
+            expect(style.outlineStyle).toBe('solid');
+            expect(style.outlineColor).toBe('rgb(0, 0, 255)');
+            expect(style.outlineWidth).toBe('2px');
+            expect(style.outlineOffset).toBe('-2px');
+            expect(style.boxShadow).toBe('none');
+            expect(style.backgroundColor).toBe('rgb(9, 9, 9)');
+        });
+
+        it('keeps a disabled row’s ring and highlight at full strength on keyboard focus', async () => {
+            const el = await fixture(
+                html`<hmi-menu-item disabled style="${TOKENS}; --ring: rgb(0, 0, 255)">Save</hmi-menu-item>`,
             );
+            await userEvent.tab();
+            const style = getComputedStyle(base(el));
+            expect(style.opacity).toBe('1');
+            expect(style.outlineColor).toBe('rgb(0, 0, 255)');
+            expect(style.backgroundColor).toBe('rgb(9, 9, 9)');
+        });
+
+        it('takes the error container on keyboard focus when danger, as on hover', async () => {
+            const el = await fixture(
+                html`<hmi-menu-item danger style="${TOKENS}">Delete</hmi-menu-item>`,
+            );
+            await userEvent.tab();
+            expect(getComputedStyle(base(el)).backgroundColor).toBe(
+                'rgb(250, 200, 200)',
+            );
+        });
+
+        it('lets no click out of click() while disabled, and activates the row otherwise', async () => {
+            const el = await fixture(
+                html`<hmi-menu-item disabled type="checkbox">Grid</hmi-menu-item>`,
+            );
+            let clicks = 0;
+            el.addEventListener('click', () => clicks++);
+            el.click();
+            expect(clicks).toBe(0);
+            expect(el.checked).toBe(false);
+            el.disabled = false;
+            await el.updateComplete;
+            el.click();
+            expect(clicks).toBe(1);
+            expect(el.checked).toBe(true);
+        });
+    });
+
+    describe('checkbox and radio items', () => {
+        it('paint a check mark while checked, in a leading column a normal item has not', async () => {
+            const el = await fixture(
+                html`<hmi-menu-item type="checkbox" style="${TOKENS}">Grid</hmi-menu-item>`,
+            );
+            const check = part(el, 'check');
+            expect(getComputedStyle(check).display).toBe('flex');
+            expect(check.querySelector('svg')).toBeNull();
+            const row = base(el).getBoundingClientRect();
+            const label = part(el, 'label').getBoundingClientRect();
+            // The empty column keeps its place: 14px and the 10px gap.
+            expect(label.left).toBeCloseTo(row.left + 10 + 14 + 10, 1);
+            el.checked = true;
+            await el.updateComplete;
+            const mark = check.querySelector('svg') as SVGElement;
+            expect(mark.getBoundingClientRect().width).toBe(14);
+            expect(mark.getAttribute('aria-hidden')).toBe('true');
+            el.type = 'normal';
+            await el.updateComplete;
+            expect(getComputedStyle(check).display).toBe('none');
+        });
+
+        it('dispatches hmi-change with detail when a checkbox item is chosen, after flipping checked', async () => {
+            const el = await fixture(
+                html`<hmi-menu-item type="checkbox">Grid</hmi-menu-item>`,
+            );
+            const events: CustomEvent<MenuItemChangeDetail>[] = [];
+            const seen: boolean[] = [];
+            const listen = (e: Event) => {
+                events.push(e as CustomEvent<MenuItemChangeDetail>);
+                seen.push(el.checked);
+            };
+            document.addEventListener('hmi-change', listen);
+            await userEvent.click(base(el));
+            await userEvent.click(base(el));
+            document.removeEventListener('hmi-change', listen);
+            expect(events.map((e) => e.detail)).toEqual([
+                { checked: true },
+                { checked: false },
+            ]);
+            expect(seen).toEqual([true, false]);
+            expect(events[0]?.bubbles).toBe(true);
+            expect(events[0]?.composed).toBe(true);
+            expect(events[0]?.cancelable).toBe(true);
+        });
+
+        it('puts the old state back when hmi-change is cancelled, and fires nothing for checked set from code', async () => {
+            const el = await fixture(
+                html`<hmi-menu-item type="checkbox">Grid</hmi-menu-item>`,
+            );
+            let fired = 0;
+            el.addEventListener('hmi-change', (e) => {
+                fired++;
+                e.preventDefault();
+            });
+            await userEvent.click(base(el));
+            expect(el.checked).toBe(false);
+            el.checked = true;
+            await el.updateComplete;
+            expect(fired).toBe(1);
+        });
+
+        it('checks a radio item and unchecks the radio items beside it; choosing the checked one fires nothing', async () => {
+            const host = document.createElement('div');
+            document.body.append(host);
+            render(
+                html`<hmi-menu-item type="radio" checked>Name</hmi-menu-item
+                    ><hmi-menu-item type="radio">Date</hmi-menu-item
+                    ><hmi-menu-item>Refresh</hmi-menu-item
+                    ><div><hmi-menu-item type="radio" checked>Other group</hmi-menu-item></div>`,
+                host,
+            );
+            const [name, date, , other] = Array.from(
+                host.querySelectorAll('hmi-menu-item'),
+            ) as HmiMenuItem[];
+            await (date as HmiMenuItem).updateComplete;
+            const details: unknown[] = [];
+            host.addEventListener('hmi-change', (e) =>
+                details.push((e as CustomEvent).detail),
+            );
+            await userEvent.click(base(date as HmiMenuItem));
+            expect([name?.checked, date?.checked, other?.checked]).toEqual([
+                false,
+                true,
+                true,
+            ]);
+            await userEvent.click(base(date as HmiMenuItem));
+            expect(details).toEqual([{ checked: true }]);
+        });
+
+        it('toggles a checkbox item on Space without a click, so its menu stays open; Enter toggles and clicks', async () => {
+            const el = await fixture(
+                html`<hmi-menu-item type="checkbox">Grid</hmi-menu-item>`,
+            );
+            let clicks = 0;
+            el.addEventListener('click', () => clicks++);
+            el.focus();
+            await userEvent.keyboard(' ');
+            expect(el.checked).toBe(true);
+            expect(clicks).toBe(0);
+            await userEvent.keyboard('{Enter}');
+            expect(el.checked).toBe(false);
+            expect(clicks).toBe(1);
+        });
+
+        it('changes nothing when disabled', async () => {
+            const el = await fixture(
+                html`<hmi-menu-item type="checkbox" disabled>Grid</hmi-menu-item>`,
+            );
+            el.focus();
+            await userEvent.keyboard(' ');
+            await userEvent.keyboard('{Enter}');
+            await userEvent.click(base(el), { force: true });
+            expect(el.checked).toBe(false);
+        });
+    });
+
+    describe('in a menu', () => {
+        it('keeps an icon and a check column in every row when any item has one, so the labels line up', async () => {
+            const host = document.createElement('div');
+            document.body.append(host);
+            render(
+                html`<hmi-menu style="${TOKENS}; width: 240px"
+                    ><hmi-menu-item>Open</hmi-menu-item
+                    ><hmi-menu-item
+                        ><svg slot="icon" viewBox="0 0 10 10"></svg>New</hmi-menu-item
+                    ><hmi-menu-item type="checkbox" checked>Grid</hmi-menu-item></hmi-menu
+                >`,
+                host,
+            );
+            const items = Array.from(
+                host.querySelectorAll('hmi-menu-item'),
+            ) as HmiMenuItem[];
+            await Promise.all(items.map((item) => item.updateComplete));
+            await tick();
+            const lefts = items.map((item) =>
+                Math.round(part(item, 'label').getBoundingClientRect().left),
+            );
+            expect(new Set(lefts).size).toBe(1);
+            // The plain row starts its label past both columns.
+            const row = base(items[0] as HmiMenuItem).getBoundingClientRect();
+            expect((lefts[0] as number) - row.left).toBeCloseTo(
+                10 + 14 + 10 + 14 + 10,
+                0,
+            );
+        });
+
+        it('keeps no column where no item has an icon or a check mark', async () => {
+            const host = document.createElement('div');
+            document.body.append(host);
+            render(
+                html`<hmi-menu style="${TOKENS}"
+                    ><hmi-menu-item>Open</hmi-menu-item
+                    ><hmi-menu-item>Save</hmi-menu-item></hmi-menu
+                >`,
+                host,
+            );
+            const item = host.querySelector('hmi-menu-item') as HmiMenuItem;
+            await item.updateComplete;
+            await tick();
+            const row = base(item).getBoundingClientRect();
+            expect(
+                part(item, 'label').getBoundingClientRect().left,
+            ).toBeCloseTo(row.left + 10, 1);
+        });
+    });
+
+    describe('name', () => {
+        it('is the label; the shortcut describes the row instead of naming it', async () => {
+            await fixture(
+                html`<hmi-menu-item shortcut="⌘S">Save</hmi-menu-item>`,
+            );
+            expect(await axItems()).toEqual(['menuitem "Save" "⌘S"']);
+        });
+
+        it('takes label, else the host’s aria-label, for a row with an icon alone', async () => {
+            const host = document.createElement('div');
+            document.body.append(host);
+            render(
+                html`<hmi-menu-item label="Pin tab"
+                        ><svg slot="icon" viewBox="0 0 10 10"></svg></hmi-menu-item
+                    ><hmi-menu-item aria-label="Unpin tab"
+                        ><svg slot="icon" viewBox="0 0 10 10"></svg></hmi-menu-item
+                    ><hmi-menu-item label="Close" aria-label="Ignored"
+                        >X</hmi-menu-item
+                    >`,
+                host,
+            );
+            await Promise.all(
+                Array.from(host.querySelectorAll('hmi-menu-item')).map(
+                    (el) => (el as HmiMenuItem).updateComplete,
+                ),
+            );
+            expect(await axItems()).toEqual([
+                'menuitem "Pin tab" ""',
+                'menuitem "Unpin tab" ""',
+                'menuitem "Close" ""',
+            ]);
+        });
+
+        it('takes the host’s aria-labelledby and aria-describedby as references', async () => {
+            const host = document.createElement('div');
+            document.body.append(host);
+            render(
+                html`<span id="n">Rename</span><span id="d">Opens a dialog</span
+                    ><hmi-menu-item aria-labelledby="n" aria-describedby="d"
+                        ><svg slot="icon" viewBox="0 0 10 10"></svg></hmi-menu-item
+                    >`,
+                host,
+            );
+            await (host.querySelector('hmi-menu-item') as HmiMenuItem)
+                .updateComplete;
+            expect(await axItems()).toEqual([
+                'menuitem "Rename" "Opens a dialog"',
+            ]);
+        });
+    });
+
+    describe('shortcut text', () => {
+        it('is drawn in the label’s font and size, never wraps, and reads left to right in right-to-left text', async () => {
+            const host = document.createElement('div');
+            document.body.append(host);
+            render(
+                html`<div dir="rtl" style="width: 120px"
+                    ><hmi-menu-item shortcut="⌘N" style="${TOKENS}"
+                        >חדש קובץ ארוך מאוד</hmi-menu-item
+                    ></div
+                >`,
+                host,
+            );
+            const el = host.querySelector('hmi-menu-item') as HmiMenuItem;
+            await el.updateComplete;
+            const shortcut = part(el, 'shortcut');
+            const style = getComputedStyle(shortcut);
+            expect(style.fontFamily).toBe(
+                getComputedStyle(part(el, 'label')).fontFamily,
+            );
+            expect(style.fontSize).toBe('13px');
+            expect(style.whiteSpace).toBe('nowrap');
+            const slot = shortcut.querySelector('slot') as HTMLSlotElement;
+            const text = Array.from(slot.childNodes).find(
+                (node) => node.nodeType === Node.TEXT_NODE,
+            ) as Text;
+            const at = (i: number) => {
+                const range = document.createRange();
+                range.setStart(text, i);
+                range.setEnd(text, i + 1);
+                return range.getBoundingClientRect().left;
+            };
+            // ⌘ stays left of N.
+            expect(at(0)).toBeLessThan(at(1));
+            // At the row's end, which is its left in right-to-left text.
+            expect(shortcut.getBoundingClientRect().left).toBeCloseTo(
+                base(el).getBoundingClientRect().left + 10,
+                0,
+            );
+        });
+    });
+
+    describe('long words', () => {
+        it('wrap inside the row instead of running past it', async () => {
+            const el = await fixture(
+                html`<hmi-menu-item style="${TOKENS}; width: 120px"
+                    >Supercalifragilisticexpialidocious</hmi-menu-item
+                >`,
+            );
+            const row = base(el).getBoundingClientRect();
+            const label = part(el, 'label');
+            expect(label.getBoundingClientRect().right).toBeLessThanOrEqual(
+                row.right - 10 + 0.5,
+            );
+            expect(label.scrollWidth).toBeLessThanOrEqual(label.clientWidth);
+        });
+    });
+
+    describe('forced colours', () => {
+        it('draws the focused row in Highlight with its ring in HighlightText, and a disabled row in GrayText', async () => {
+            const el = await fixture(
+                html`<hmi-menu-item style="${TOKENS}">Save</hmi-menu-item>`,
+            );
+            await userEvent.tab();
+            await withMedia(
+                [{ name: 'forced-colors', value: 'active' }],
+                () => {
+                    const probe = document.createElement('span');
+                    probe.style.cssText =
+                        'forced-color-adjust: none; color: Highlight; background: Highlight';
+                    document.body.append(probe);
+                    const highlight = getComputedStyle(probe).color;
+                    probe.style.color = 'HighlightText';
+                    const highlightText = getComputedStyle(probe).color;
+                    probe.style.color = 'GrayText';
+                    const grayText = getComputedStyle(probe).color;
+                    probe.remove();
+                    const style = getComputedStyle(base(el));
+                    expect(style.backgroundColor).toBe(highlight);
+                    expect(style.color).toBe(highlightText);
+                    expect(style.outlineColor).toBe(highlightText);
+                    el.disabled = true;
+                    return el.updateComplete.then(() => {
+                        expect(getComputedStyle(base(el)).color).toBe(grayText);
+                        expect(
+                            getComputedStyle(part(el, 'label')).opacity,
+                        ).toBe('1');
+                    });
+                },
+            );
+        });
+    });
+
+    describe('link rows', () => {
+        it('render an anchor menuitem with href and target, fire a click, and activate on Space', async () => {
+            const el = await fixture(
+                html`<hmi-menu-item href="#docs" target="_self">Docs</hmi-menu-item>`,
+            );
+            const anchor = base(el) as unknown as HTMLAnchorElement;
+            expect(anchor.tagName).toBe('A');
+            expect(anchor.getAttribute('role')).toBe('menuitem');
+            expect(anchor.getAttribute('href')).toBe('#docs');
+            expect(anchor.target).toBe('_self');
+            let clicks = 0;
+            el.addEventListener('click', (e) => {
+                clicks++;
+                e.preventDefault();
+            });
+            el.focus();
+            expect(el.shadowRoot?.activeElement).toBe(anchor);
+            await userEvent.keyboard('{Enter}');
+            await userEvent.keyboard(' ');
+            expect(clicks).toBe(2);
+        });
+
+        it('have no href while disabled, and stay focusable', async () => {
+            const el = await fixture(
+                html`<hmi-menu-item href="#docs" disabled>Docs</hmi-menu-item>`,
+            );
+            const anchor = base(el);
+            expect(anchor.hasAttribute('href')).toBe(false);
+            expect(anchor.getAttribute('aria-disabled')).toBe('true');
+            el.focus();
+            expect(el.shadowRoot?.activeElement).toBe(anchor);
+            el.disabled = false;
+            await el.updateComplete;
+            expect(anchor.getAttribute('href')).toBe('#docs');
         });
     });
 });
 
 describe('MenuItem (React wrapper)', () => {
-    it('mounts through the React wrapper, with its properties and click', async () => {
+    it('mounts through the React wrapper, with its properties, click and onChange', async () => {
         const host = document.createElement('div');
         document.body.append(host);
         const root = createRoot(host);
         let clicks = 0;
+        const changes: boolean[] = [];
         await act(async () => {
             root.render(
                 createElement(
                     MenuItem,
                     {
+                        type: 'checkbox',
                         checked: true,
                         danger: true,
+                        onChange: (e: CustomEvent<MenuItemChangeDetail>) =>
+                            changes.push(e.detail.checked),
                         shortcut: '⌫',
                         onClick: () => clicks++,
                     },
@@ -347,11 +790,13 @@ describe('MenuItem (React wrapper)', () => {
         const el = host.querySelector('hmi-menu-item') as HmiMenuItem;
         await el.updateComplete;
         expect(el.checked).toBe(true);
-        expect(base(el).getAttribute('role')).toBe('menuitemradio');
+        expect(el.type).toBe('checkbox');
+        expect(base(el).getAttribute('role')).toBe('menuitemcheckbox');
         expect(el.danger).toBe(true);
         expect(el.shortcut).toBe('⌫');
         await userEvent.click(base(el));
         expect(clicks).toBe(1);
+        expect(changes).toEqual([false]);
         await act(async () => root.unmount());
     });
 });

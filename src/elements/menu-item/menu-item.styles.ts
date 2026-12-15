@@ -1,14 +1,16 @@
 import { css } from 'lit';
 
 /* Menu item — a row of a menu. Ported from .menu__item in
-   src/components/styled/menu.styled.css: a flex button that highlights on hover
+   src/components/styled/menu.styled.css: a flex row that highlights on hover
    and focus, with the danger colours. The first and last item of a menu take the
-   menu's corner radii through --_radius-*, which hmi-menu sets on them. The line
-   height is inherited, as the React tree's global `button { font: inherit }` made
-   it: a native button's own `normal` would make the row a pixel shorter. The icon
-   and shortcut wrappers are real boxes, as the React spans were, and are hidden
-   while empty so that they add no gap; the label's flex: 1 pushes the shortcut to
-   the end. */
+   menu's corner radii through --_radius-*, which hmi-menu sets on them. The check,
+   icon and shortcut wrappers are real boxes, hidden while empty so that they add
+   no gap; inside a menu that has icons or checkable items, every row keeps their
+   column (.icon-column, .check-column, which the item writes from what the menu
+   tells it), so the labels line up. The label's flex: 1 pushes the shortcut to
+   the end. The label and the shortcut share one line height, so a row is as
+   tall with a shortcut as without. A disabled row dims its contents, never its
+   focus ring or highlight, since the arrows reach it. */
 export const styles = css`
     :host {
         display: block;
@@ -31,45 +33,70 @@ export const styles = css`
         line-height: inherit;
         color: var(--on-background);
         text-align: start;
+        text-decoration: none;
         cursor: default;
         transition:
             background var(--duration-short-2) var(--easing-standard),
-            color var(--duration-short-2) var(--easing-standard),
-            box-shadow var(--duration-short-2) var(--easing-standard);
+            color var(--duration-short-2) var(--easing-standard);
     }
 
-    :host(:not([disabled])) .base:hover {
-        background: var(--surface-container-highest);
-    }
-
+    :host(:not([disabled])) .base:hover,
     .base:focus-visible {
-        outline: none;
-        box-shadow: 0 0 0 calc(var(--_base) * 0.375) var(--ring);
         background: var(--surface-container-highest);
+    }
+
+    /* The library's ring, inside the row: rows sit 1px apart. */
+    .base:focus-visible {
+        outline-offset: calc(var(--_base) * -0.25);
     }
 
     :host([disabled]) .base {
-        opacity: var(--state-disabled-opacity);
         cursor: not-allowed;
+    }
+
+    :host([disabled]) :is(.check, .icon, .label, .shortcut) {
+        opacity: var(--state-disabled-opacity);
     }
 
     :host([danger]) .base {
         color: var(--error);
     }
 
-    :host([danger]:not([disabled])) .base:hover {
+    :host([danger]:not([disabled])) .base:hover,
+    :host([danger]) .base:focus-visible {
         background: var(--error-container);
     }
 
+    .check,
     .icon {
         display: inline-flex;
         flex: none;
+        justify-content: center;
+        min-inline-size: calc(var(--_base) * 1.75);
+    }
+
+    .check {
+        color: var(--primary);
+    }
+
+    .check svg {
+        width: calc(var(--_base) * 1.75);
+        height: calc(var(--_base) * 1.75);
+    }
+
+    .icon {
         color: var(--on-surface-variant);
     }
 
+    .check[hidden],
     .icon[hidden],
     .shortcut[hidden] {
         display: none;
+    }
+
+    .base.check-column .check[hidden],
+    .base.icon-column .icon[hidden] {
+        display: inline-flex;
     }
 
     ::slotted(svg[slot='icon']) {
@@ -83,14 +110,44 @@ export const styles = css`
 
     .label {
         flex: 1;
+        min-width: 0;
         line-height: 1.2;
+        overflow-wrap: anywhere;
     }
 
+    /* A shortcut reads left to right in right-to-left text too, as ⌘N. */
     .shortcut {
-        margin-left: auto;
-        font-family: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, monospace;
-        font-size: calc(var(--_base) * 1.375);
+        margin-inline-start: auto;
+        line-height: 1.2;
         color: var(--on-surface-variant);
+        white-space: nowrap;
+        direction: ltr;
+        unicode-bidi: isolate;
+    }
+
+    @media (forced-colors: active) {
+        /* Drawn by the row, as native menus draw it, or the text's backplate
+           would hide the highlight. */
+        :host(:not([disabled])) .base:hover,
+        :host(:not([disabled])) .base:focus-visible {
+            forced-color-adjust: none;
+            background: Highlight;
+            color: HighlightText;
+            outline-color: HighlightText;
+        }
+
+        :host(:not([disabled])) .base:is(:hover, :focus-visible)
+            :is(.check, .icon, .shortcut) {
+            color: HighlightText;
+        }
+
+        :host([disabled]) .base {
+            color: GrayText;
+        }
+
+        :host([disabled]) :is(.check, .icon, .label, .shortcut) {
+            opacity: 1;
+        }
     }
 
     @media (prefers-reduced-motion: reduce) {
