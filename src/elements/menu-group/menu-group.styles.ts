@@ -1,11 +1,15 @@
 import { css } from 'lit';
+import {
+    menuLine,
+    menuLineForced,
+} from '../menu-separator/menu-separator.styles.js';
 
 /* Menu group — a set of items with a heading and its own dividers. The heading
    is v5's menu label, small bold capitals, at 11px, as the sidebar's group
    heading over rows of the same size, and starts where the item labels start:
    past the leading column (.lead-column) when the menu's rows keep one. The
-   dividers are drawn as hmi-menu-separator draws one, reaching past the menu's
-   padding; the menu tells the group which of them to draw (.before, .after).
+   dividers are hmi-menu-separator's line, which meets the surface's border; the
+   menu tells the group which of them to draw (.before, .after).
    The items inside take the menu's corner radii only where they touch the
    surface: the first item of a first group without a heading, and the last item
    of a last group. */
@@ -26,9 +30,7 @@ export const styles = css`
 
     .separator {
         display: none;
-        height: calc(var(--_base) * 0.125);
-        margin: var(--space-2) calc(var(--_base) * -0.5);
-        background: var(--outline-variant);
+        ${menuLine}
     }
 
     .base.before .separator.start,
@@ -77,8 +79,7 @@ export const styles = css`
 
     @media (forced-colors: active) {
         .separator {
-            forced-color-adjust: none;
-            background: GrayText;
+            ${menuLineForced}
         }
     }
 `;
