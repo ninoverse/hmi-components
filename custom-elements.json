@@ -18201,16 +18201,133 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/elements/menu-group/menu-group.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "Menu group: a set of `hmi-menu-item` rows inside an `hmi-menu`, such as the\nchoices of \"Sort by\". It is a `role=\"group\"` named by `label`, which it also\ndraws as the group's heading, lined up with the item labels. An\n`aria-label` or `aria-labelledby` on the host names it too, for a group\nwithout a heading, but `label` keeps the host out of the menu's\naccessibility tree.\n\nInside a menu, the group sets itself off with its own dividers: one above\nwhen anything comes before it, and one below when an item or label follows,\nnever two between adjacent groups, and none beside an `hmi-menu-separator`.\n`hide-separators` turns them off.\n\nRadio items are one choice per group: choosing one unchecks the other radio\nitems of its group only, so a menu can hold several sets. The menu's arrow\nkeys, typeahead and Tab stop go through the group as if its items were the\nmenu's own.",
+          "name": "HmiMenuGroup",
+          "cssParts": [
+            {
+              "description": "The group, with `role=\"group\"`.",
+              "name": "base"
+            },
+            {
+              "description": "The heading. It is hidden while `label` is empty.",
+              "name": "label"
+            },
+            {
+              "description": "Each divider the group draws.",
+              "name": "separator"
+            }
+          ],
+          "slots": [
+            {
+              "description": "The group's `hmi-menu-item` rows.",
+              "name": ""
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "The group's name, drawn as its heading.",
+              "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "hideSeparators",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Turns off the dividers the group draws in a menu.",
+              "attribute": "hide-separators",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "base",
+              "type": {
+                "text": "HTMLElement | null"
+              },
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "#aria",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new HostAriaController(this, () => this.base)"
+            }
+          ],
+          "attributes": [
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "The group's name, drawn as its heading.",
+              "fieldName": "label"
+            },
+            {
+              "name": "hide-separators",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Turns off the dividers the group draws in a menu.",
+              "fieldName": "hideSeparators"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "hmi-menu-group",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "HmiMenuGroup",
+          "declaration": {
+            "name": "HmiMenuGroup",
+            "module": "src/elements/menu-group/menu-group.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "hmi-menu-group",
+          "declaration": {
+            "name": "HmiMenuGroup",
+            "module": "src/elements/menu-group/menu-group.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/elements/menu-item/menu-item.ts",
       "declarations": [
         {
           "kind": "class",
-          "description": "Menu item: an activatable row of a menu, with a label, an optional leading\nicon and an optional trailing hint such as a keyboard shortcut. The row is a\nnative `<button>`, so Enter and Space activate it. Activation is the native\n`click`, which crosses the shadow root; inside an `hmi-menu`, the menu also\nfires `hmi-action` with the item's `value`, and closes the popover or context\nmenu around it.\n\nA disabled item reads as unavailable (`aria-disabled`) and does nothing when\nactivated: no `click` leaves it. It still takes focus, so the menu's arrow keys\nreach it and a screen reader learns the command exists.\n\n`checked` marks the item as the chosen one of a group, as in a select's list:\nthe row becomes a `menuitemradio` with `aria-checked=\"true\"`, which is how\nassistive technology learns which one is chosen. It paints nothing, so show the\nmark yourself, in the `shortcut` slot.\n\n`shortcut` is a plain-text default of the `shortcut` slot, and an\n`<svg slot=\"icon\">` is sized to the row's text. `aria-label` and other\nattributes set on the host do not reach the inner `<button>`; its name is the\nlabel.",
+          "description": "Menu item: an activatable row of a menu, with a label, an optional leading\nicon and an optional trailing hint such as a keyboard shortcut. The row is a\nnative `<button>`, or an `<a>` when it has an `href`. Enter and Space\nactivate it, and activation is the native `click`, which crosses the shadow\nroot; inside an `hmi-menu`, the menu also fires `hmi-action` with the item's\n`value`, and closes the popover or context menu around it.\n\nA disabled item reads as unavailable (`aria-disabled`) and does nothing when\nactivated: no `click` leaves it, and a link row has no `href`. It still takes\nfocus, so the menu's arrow keys reach it and a screen reader learns the\ncommand exists; its contents are dimmed, its focus ring is not.\n\n`type=\"checkbox\"` makes a toggle, a `menuitemcheckbox`, which paints a check\nmark while `checked`, and `type=\"radio\"` one choice of a group, a\n`menuitemradio`, which paints a dot. The mark takes the place of the icon:\na checkable item draws no `icon` slot. Choosing a checkbox item flips its\n`checked`; choosing a radio item checks it and unchecks the other radio\nitems of its group, those with the same parent. Either fires a cancelable\n`hmi-change` with the new state before the click reaches the menu, and\n`preventDefault()` puts the old state back. Space on a checkbox item toggles\nit without a click, so the menu stays open. `checked` set from code fires\nnothing, and means nothing on a `normal` item.\n\nThe row's name is its label, or `label` when set; the host's `aria-label`,\n`aria-labelledby` and other ARIA reach the row too, but `label` keeps the\nhost out of the menu's accessibility tree. The shortcut is not part of the\nname: it describes the row, and reads left to right in right-to-left text.\n\nInside an `hmi-menu`, the labels line up: when any item has an icon, or is a\ncheckbox or radio item, every row keeps one leading column for it.\n\n`shortcut` is a plain-text default of the `shortcut` slot, and an\n`<svg slot=\"icon\">` is sized to the row's text.",
           "name": "HmiMenuItem",
           "cssParts": [
             {
-              "description": "The inner `<button>`.",
+              "description": "The row: the inner `<button>`, or `<a>` with an `href`.",
               "name": "base"
+            },
+            {
+              "description": "The wrapper around the mark of a checkbox or radio item: a check mark, or a dot.",
+              "name": "check"
             },
             {
               "description": "The wrapper around the icon slot. It is hidden while the slot is empty.",
@@ -18231,7 +18348,7 @@
               "name": ""
             },
             {
-              "description": "Rendered before the label. An `<svg>` is sized to the text.",
+              "description": "Rendered before the label. An `<svg>` is sized to the text. Not drawn on a checkbox or radio item, whose mark takes its place.",
               "name": "icon"
             },
             {
@@ -18283,12 +18400,23 @@
             },
             {
               "kind": "field",
+              "name": "type",
+              "type": {
+                "text": "MenuItemType"
+              },
+              "default": "'normal'",
+              "description": "A command (`normal`), a toggle (`checkbox`) or one choice of a group (`radio`).",
+              "attribute": "type",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "checked",
               "type": {
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Marks the item as the chosen one: a `menuitemradio` with `aria-checked`. It paints no mark.",
+              "description": "Whether a checkbox or radio item is checked: it paints a check mark, or a radio item a dot.",
               "attribute": "checked",
               "reflects": true
             },
@@ -18301,6 +18429,97 @@
               "default": "''",
               "description": "A trailing hint, such as a keyboard shortcut: the default of the `shortcut` slot.",
               "attribute": "shortcut"
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Accessible name, before the host's `aria-label`: for a row whose content isn't one, such as an icon alone.",
+              "default": "undefined",
+              "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "href",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Makes the row a link to this URL.",
+              "default": "undefined",
+              "attribute": "href"
+            },
+            {
+              "kind": "field",
+              "name": "target",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Where a link row opens, as an anchor's `target`.",
+              "default": "undefined",
+              "attribute": "target"
+            },
+            {
+              "kind": "field",
+              "name": "base",
+              "type": {
+                "text": "HTMLElement | null"
+              },
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "shortcutPart",
+              "type": {
+                "text": "HTMLElement | null"
+              },
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "#aria",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new HostAriaController( this, () => this.base, // The shortcut describes the row while it shows. () => ({ 'aria-describedby': this.shortcutPart && !this.shortcutPart.hidden ? [this.shortcutPart] : [], }), )"
+            },
+            {
+              "kind": "field",
+              "name": "#checkable",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "#isLink",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "click",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Activates the row, as a press does; nothing while disabled."
+            },
+            {
+              "kind": "method",
+              "name": "#toggle",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
             },
             {
               "kind": "method",
@@ -18319,6 +18538,48 @@
                   }
                 }
               ]
+            },
+            {
+              "kind": "method",
+              "name": "#onKeyDown",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "KeyboardEvent"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "field",
+              "name": "#onShortcutChange",
+              "privacy": "private"
+            },
+            {
+              "kind": "method",
+              "name": "#renderLead",
+              "privacy": "private"
+            },
+            {
+              "kind": "method",
+              "name": "#renderContent",
+              "privacy": "private"
+            }
+          ],
+          "events": [
+            {
+              "type": {
+                "text": "CustomEvent<MenuItemChangeDetail>"
+              },
+              "description": "The user checked or unchecked a checkbox or radio item. Cancelable: `preventDefault()` puts the old state back.",
+              "name": "hmi-change"
             }
           ],
           "attributes": [
@@ -18350,12 +18611,21 @@
               "fieldName": "value"
             },
             {
+              "name": "type",
+              "type": {
+                "text": "MenuItemType"
+              },
+              "default": "'normal'",
+              "description": "A command (`normal`), a toggle (`checkbox`) or one choice of a group (`radio`).",
+              "fieldName": "type"
+            },
+            {
               "name": "checked",
               "type": {
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Marks the item as the chosen one: a `menuitemradio` with `aria-checked`. It paints no mark.",
+              "description": "Whether a checkbox or radio item is checked: it paints a check mark, or a radio item a dot.",
               "fieldName": "checked"
             },
             {
@@ -18366,6 +18636,33 @@
               "default": "''",
               "description": "A trailing hint, such as a keyboard shortcut: the default of the `shortcut` slot.",
               "fieldName": "shortcut"
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Accessible name, before the host's `aria-label`: for a row whose content isn't one, such as an icon alone.",
+              "default": "undefined",
+              "fieldName": "label"
+            },
+            {
+              "name": "href",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Makes the row a link to this URL.",
+              "default": "undefined",
+              "fieldName": "href"
+            },
+            {
+              "name": "target",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "Where a link row opens, as an anchor's `target`.",
+              "default": "undefined",
+              "fieldName": "target"
             }
           ],
           "superclass": {
@@ -18491,7 +18788,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Menu: a vertical list of `hmi-menu-item` rows, with `hmi-menu-label` headings\nand `hmi-menu-separator` dividers between them. It paints nothing of its own:\nthe surface comes from the `hmi-popover` or `hmi-context-menu` around it, so it\ncan sit in either. On its own it is a transparent column.\n\nThe list is a `role=\"menu\"`, named by `label`, or by an `aria-label` or\n`aria-labelledby` on the host. It is one Tab stop: the item last focused, else\nthe first enabled one. ArrowDown and ArrowUp move focus to the next and\nprevious item, wrapping at the ends, Home and End to the first and last, and a\ntyped letter to the next item whose label starts with what was typed. A\ndisabled item takes focus too, as the WAI-ARIA menu pattern advises, but does\nnothing when chosen; an item that is not rendered, such as one with `hidden`,\nis skipped. Once focus is in the menu, the pointer moving onto an item focuses\nit, so the keys go on from there.\n\nChoosing an item, by a click, Enter or Space, fires `hmi-action` with its\n`value`. An `hmi-popover` or `hmi-context-menu` around the menu closes on it\nand gives focus back to the trigger. In a popover, Enter, Space and ArrowDown\non the trigger open the menu on its first item, and ArrowUp on its last.",
+          "description": "Menu: a vertical list of `hmi-menu-item` rows, with `hmi-menu-label` headings\nand `hmi-menu-separator` dividers between them. It paints nothing of its own:\nthe surface comes from the `hmi-popover` or `hmi-context-menu` around it, so it\ncan sit in either. On its own it is a transparent column.\n\nThe list is a `role=\"menu\"`, named by `label`, or by an `aria-label` or\n`aria-labelledby` on the host. It is one Tab stop: the item last focused, else\nthe first enabled one. ArrowDown and ArrowUp move focus to the next and\nprevious item, wrapping at the ends, Home and End to the first and last, and a\ntyped letter to the next item whose label starts with what was typed. A\ndisabled item takes focus too, as the WAI-ARIA menu pattern advises, but does\nnothing when chosen; an item that is not rendered, such as one with `hidden`,\nis skipped. Once focus is in the menu, the pointer moving onto an item focuses\nit, so the keys go on from there.\n\nChoosing an item, by a click, Enter or Space, fires `hmi-action` with its\n`value`. An `hmi-popover` or `hmi-context-menu` around the menu closes on it\nand gives focus back to the trigger. In a popover, Enter, Space and ArrowDown\non the trigger open the menu on its first item, and ArrowUp on its last.\nSpace on a checkbox item toggles it without choosing it, so the menu stays\nopen.\n\nWhen any item has an icon, or is a checkbox or radio item, every row keeps\none leading column for it, so the labels line up. An `hmi-menu-group` sets a\ngroup of items off with a heading and its own dividers, and keeps its radio\nitems one choice.",
           "name": "HmiMenu",
           "cssParts": [
             {
@@ -18501,7 +18798,7 @@
           ],
           "slots": [
             {
-              "description": "The `hmi-menu-item`, `hmi-menu-label` and `hmi-menu-separator` elements.",
+              "description": "The `hmi-menu-item`, `hmi-menu-group`, `hmi-menu-label` and `hmi-menu-separator` elements.",
               "name": ""
             }
           ],

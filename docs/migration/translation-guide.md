@@ -326,6 +326,7 @@ Wrapper prop = `on` + PascalCase of the event minus `hmi-`.
 | chip | `onClose()` / `onSelect()` | `hmi-dismiss` (cancelable, as banner's and toast's: the element hides itself unless cancelled; `hmi-close` is a dialog asking to close) / `hmi-select` (cancelable) | `{}` / `{ selected: boolean }` |
 | modal, drawer, command-palette, table (`actions` cells) | `onAction(string)` (command-palette: also each command's `onSelect()`) | `hmi-action` | `{ value: string, row?: Row }` |
 | menu | each `MenuItem`'s `onClick` (new) | `hmi-action`, from the menu for its chosen item; a popover or context menu around it closes | `{ value: string, item: HmiMenuItem }` |
+| menu-item (`type="checkbox"` or `"radio"`) | none (new) | `hmi-change` (cancelable), when the user checks or unchecks the item, before the menu's `hmi-action` | `{ checked: boolean }` |
 | confirm-dialog | `onCancel()` / `onConfirm()` | `hmi-cancel` (fired while open; it then closes unless cancelled; a press on the backdrop is no answer) / `hmi-confirm` (reports only) | `{ reason: 'button' \| 'escape' \| 'command' }` / `{}` |
 | banner | `onDismiss()` | `hmi-dismiss` (cancelable) | `{}` |
 | toast | none in v5 (new) | `hmi-dismiss` (cancelable; the close button only, not the timer or `toast.dismiss()`) | `{ id: number }` |
@@ -619,6 +620,23 @@ from the menu, with the item's `value`, which replaces v5's `onClick` on each
 item and its `data-*` bookkeeping; `hmi-popover` closes on it, and, holding an
 `hmi-menu`, opens from its trigger's Enter, Space and ArrowDown on the first item
 and ArrowUp on the last, the menu button pattern.
+
+An item's `type` is `normal`, `checkbox` (`menuitemcheckbox`) or `radio`
+(`menuitemradio`); a checkable item paints its mark, a check or a radio dot, in the
+leading column in place of its icon, flips or takes its own `checked` when chosen
+and fires a cancelable `hmi-change`, and Space toggles a checkbox item without a
+click, so the menu stays open. A radio item's group is the radio items with the same
+parent, such as an `hmi-menu-group`: a `role="group"` named by its `label`, which it
+draws as a heading lined up with the item labels, and set off by dividers it draws
+itself from internal `separatorBefore` and `separatorAfter` the menu hands it, one
+between adjacent groups and none beside an `hmi-menu-separator`
+(`hide-separators` turns them off). v5 had no groups. When any item has an icon or is
+checkable, the menu hands every item an internal `leadColumn`, written in
+`updated()` as `tabStop` is, so every row keeps one leading column and the labels
+line up. An `href` makes the row an `<a role="menuitem">`. The row's
+name is its label, `label`, or the host's ARIA through `shared/aria.ts`; the
+shortcut is `aria-hidden` and describes the row, isolated left to right so `⌘N`
+doesn't draw as `N⌘` in right-to-left text.
 
 `hmi-context-menu` is `popover="manual"`: macOS and Linux fire `contextmenu` when the
 button goes down, so the light dismiss of an auto popover would close it as that

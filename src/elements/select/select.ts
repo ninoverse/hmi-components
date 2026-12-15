@@ -53,23 +53,9 @@ const chevron = html`<svg
     <path d="M4 6l4 4 4-4" />
 </svg>`;
 
-const check = html`<svg
-    slot="shortcut"
-    part="check"
-    class="check"
-    viewBox="0 0 16 16"
-    fill="none"
-    stroke="currentColor"
-    stroke-width="2.5"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-    aria-hidden="true"
->
-    <path d="M3 8.5l3 3 7-7" />
-</svg>`;
-
-// The list's own menu reports a chosen option, which the select tells as
-// `hmi-change`: it stays inside.
+// The list's own menu reports a chosen option, and its radio items their
+// own checks, which the select tells as `hmi-change { value }`: they stay
+// inside.
 const stopAction = (event: Event) => event.stopPropagation();
 
 /**
@@ -314,6 +300,8 @@ export class HmiSelect extends HmiFormField {
         return html`<hmi-menu-item
             part="option"
             tabindex="-1"
+            type="radio"
+            exportparts="check"
             ?checked=${chosen}
             ?disabled=${option.disabled}
             @click=${() => this.#pick(option)}
@@ -324,7 +312,7 @@ export class HmiSelect extends HmiFormField {
                         @slotchange=${(e: Event) => toggleEmpty(e, false)}
                     ></slot></span
                 ><slot name=${`label-${option.value}`}>${option.label}</slot></span
-            >${chosen ? check : nothing}</hmi-menu-item
+            >${nothing}</hmi-menu-item
         >`;
     }
 
@@ -382,6 +370,7 @@ export class HmiSelect extends HmiFormField {
                 </button>
                 <hmi-menu
                     label=${this.label}
+                    @hmi-change=${stopAction}
                     @keydown=${this.#onListKeydown}
                 >
                     ${this.options.map((option) => this.#renderOption(option))}

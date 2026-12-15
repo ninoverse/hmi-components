@@ -193,13 +193,46 @@ describe('hmi-select', () => {
             expect(
                 items(el).map((item) => item.hasAttribute('part')),
             ).not.toContain(false);
-            const marks = el.shadowRoot?.querySelectorAll('[part="check"]');
-            expect(marks).toHaveLength(1);
-            expect(marks?.[0]?.parentElement).toBe(items(el)[1]);
-            expect(marks?.[0]?.getAttribute('slot')).toBe('shortcut');
+            // Each option is a radio item, which paints the chosen one's mark
+            // and exports it as the select's check part.
+            expect(items(el).map((item) => item.type)).toEqual([
+                'radio',
+                'radio',
+                'radio',
+                'radio',
+            ]);
+            expect(
+                items(el).map(
+                    (item) =>
+                        !!item.shadowRoot?.querySelector('[part="check"] svg'),
+                ),
+            ).toEqual([false, true, false, false]);
+            expect(items(el)[1]?.getAttribute('exportparts')).toBe('check');
         });
 
-        it('is a menu named by label, and the chosen option is a menuitemradio', async () => {
+        it('keeps its options’ own hmi-change inside: it fires one hmi-change with the value', async () => {
+            const el = await fixture(
+                html`<hmi-select value="free" .options=${OPTIONS}></hmi-select>`,
+            );
+            const details: unknown[] = [];
+            const listen = (e: Event) =>
+                details.push((e as CustomEvent).detail);
+            document.addEventListener('hmi-change', listen);
+            el.open = true;
+            await el.updateComplete;
+            (items(el)[1] as HTMLElement).click();
+            await el.updateComplete;
+            document.removeEventListener('hmi-change', listen);
+            expect(details).toEqual([{ value: 'pro' }]);
+            expect(items(el).map((item) => item.checked)).toEqual([
+                false,
+                true,
+                false,
+                false,
+            ]);
+        });
+
+        it('is a menu named by label, and every option a menuitemradio', async () => {
             const el = await fixture(
                 html`<hmi-select label="Plan" value="pro" .options=${OPTIONS}></hmi-select>`,
             );
@@ -216,11 +249,18 @@ describe('hmi-select', () => {
                 item.shadowRoot?.querySelector('button')?.getAttribute('role'),
             );
             expect(roles).toEqual([
-                'menuitem',
                 'menuitemradio',
-                'menuitem',
-                'menuitem',
+                'menuitemradio',
+                'menuitemradio',
+                'menuitemradio',
             ]);
+            expect(
+                items(el).map((item) =>
+                    item.shadowRoot
+                        ?.querySelector('button')
+                        ?.getAttribute('aria-checked'),
+                ),
+            ).toEqual(['false', 'true', 'false', 'false']);
         });
 
         it('keeps the options out of the Tab order', async () => {

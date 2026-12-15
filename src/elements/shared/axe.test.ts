@@ -309,10 +309,34 @@ const cases: ReadonlyArray<{
         >`,
     },
     {
-        name: 'hmi-menu named by the host, with a checked item',
+        name: 'hmi-menu named by the host, with radio items',
         template: html`<hmi-menu aria-label="Sort by"
-            ><hmi-menu-item checked>Name</hmi-menu-item
-            ><hmi-menu-item>Date</hmi-menu-item></hmi-menu
+            ><hmi-menu-item type="radio" checked>Name</hmi-menu-item
+            ><hmi-menu-item type="radio">Date</hmi-menu-item></hmi-menu
+        >`,
+    },
+    {
+        name: 'hmi-menu-item: a labelled icon row, checkbox items, a link and a disabled link',
+        template: html`<hmi-menu label="View"
+            ><hmi-menu-item label="Pin tab"
+                ><svg slot="icon" viewBox="0 0 16 16" aria-hidden="true"></svg></hmi-menu-item
+            ><hmi-menu-item type="checkbox" checked shortcut="⌘G">Show grid</hmi-menu-item
+            ><hmi-menu-item type="checkbox" disabled>Word wrap</hmi-menu-item
+            ><hmi-menu-item href="#docs">Documentation</hmi-menu-item
+            ><hmi-menu-item href="#help" disabled>Help</hmi-menu-item></hmi-menu
+        >`,
+    },
+    {
+        name: 'hmi-menu-group: two radio sets under their headings',
+        template: html`<hmi-menu label="View"
+            ><hmi-menu-item>Refresh</hmi-menu-item
+            ><hmi-menu-group label="Sort by"
+                ><hmi-menu-item type="radio" checked>Name</hmi-menu-item
+                ><hmi-menu-item type="radio">Date</hmi-menu-item></hmi-menu-group
+            ><hmi-menu-group label="Order"
+                ><hmi-menu-item type="radio" checked>Ascending</hmi-menu-item
+                ><hmi-menu-item type="radio">Descending</hmi-menu-item></hmi-menu-group
+            ></hmi-menu
         >`,
     },
     {

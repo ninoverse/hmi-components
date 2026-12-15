@@ -479,6 +479,10 @@
             "types": "./dist/elements/menu/menu.react.d.ts",
             "import": "./dist/react/menu.js"
         },
+        "./react/menu-group": {
+            "types": "./dist/elements/menu-group/menu-group.react.d.ts",
+            "import": "./dist/react/menu-group.js"
+        },
         "./react/menu-item": {
             "types": "./dist/elements/menu-item/menu-item.react.d.ts",
             "import": "./dist/react/menu-item.js"
@@ -983,6 +987,10 @@
         "./wc/menu": {
             "types": "./dist/elements/menu/menu.d.ts",
             "import": "./dist/wc/menu.js"
+        },
+        "./wc/menu-group": {
+            "types": "./dist/elements/menu-group/menu-group.d.ts",
+            "import": "./dist/wc/menu-group.js"
         },
         "./wc/menu-item": {
             "types": "./dist/elements/menu-item/menu-item.d.ts",

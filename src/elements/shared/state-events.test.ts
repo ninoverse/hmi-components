@@ -73,6 +73,17 @@ const cases: readonly Row[] = [
         },
     },
     {
+        name: 'hmi-menu-item',
+        event: 'hmi-change',
+        template: html`<hmi-menu-item type="checkbox">Show grid</hmi-menu-item>`,
+        act: (el) => part(el, 'base').click(),
+        read: (el) => (el as Host & { checked: boolean }).checked,
+        detail: { checked: true },
+        program: (el) => {
+            (el as Host & { checked: boolean }).checked = true;
+        },
+    },
+    {
         name: 'hmi-tabs',
         event: 'hmi-change',
         template: html`<hmi-tabs value="a"

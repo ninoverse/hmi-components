@@ -125,12 +125,6 @@ export const styles = css`
         height: calc(var(--_base) * 1.75);
     }
 
-    .check {
-        width: calc(var(--_base) * 1.75);
-        height: calc(var(--_base) * 1.75);
-        color: var(--primary);
-    }
-
     @media (prefers-reduced-motion: reduce) {
         .base,
         .chevron {

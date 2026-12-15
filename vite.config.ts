@@ -386,6 +386,14 @@ export default defineConfig({
                     dirname,
                     'src/elements/menu/menu.react.ts',
                 ),
+                'wc/menu-group': resolve(
+                    dirname,
+                    'src/elements/menu-group/menu-group.ts',
+                ),
+                'react/menu-group': resolve(
+                    dirname,
+                    'src/elements/menu-group/menu-group.react.ts',
+                ),
                 'wc/menu-item': resolve(
                     dirname,
                     'src/elements/menu-item/menu-item.ts',
