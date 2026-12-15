@@ -3,7 +3,10 @@ import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
+import '../menu/menu.js';
+import '../menu-item/menu-item.js';
 import './popover.js';
+import type { HmiMenu } from '../menu/menu.js';
 import type { HmiPopover, PopoverOpenChangeDetail } from './popover.js';
 import { Popover } from './popover.react.js';
 
@@ -426,6 +429,113 @@ describe('hmi-popover', () => {
             await el.updateComplete;
             expect(el.open).toBe(true);
             expect((el.querySelector('#inner') as HmiPopover).open).toBe(true);
+        });
+    });
+
+    describe('holding a menu', () => {
+        const MENU = html`<hmi-popover>
+            <button slot="trigger" aria-haspopup="menu">Actions</button>
+            <hmi-menu label="Actions">
+                <hmi-menu-item value="new">New</hmi-menu-item>
+                <hmi-menu-item value="open">Open</hmi-menu-item>
+                <hmi-menu-item value="save">Save</hmi-menu-item>
+            </hmi-menu>
+        </hmi-popover>`;
+        const items = (el: HmiPopover) =>
+            Array.from(el.querySelectorAll('hmi-menu-item'));
+        const settle = async (el: HmiPopover) => {
+            await el.updateComplete;
+            await el.querySelector<HmiMenu>('hmi-menu')?.updateComplete;
+            await frame();
+        };
+
+        it('opens on Enter or Space with focus on the first item', async () => {
+            for (const key of ['{Enter}', ' ']) {
+                const el = await fixture(MENU);
+                trigger(el).focus();
+                await userEvent.keyboard(key);
+                await settle(el);
+                expect(el.open).toBe(true);
+                expect(document.activeElement).toBe(items(el)[0]);
+                document.body.replaceChildren();
+            }
+        });
+
+        it('opens on ArrowDown on the first item and on ArrowUp on the last, and moves into an open menu', async () => {
+            const el = await fixture(MENU);
+            const events = listen(el);
+            trigger(el).focus();
+            await userEvent.keyboard('{ArrowDown}');
+            await settle(el);
+            expect(el.open).toBe(true);
+            expect(events.map((e) => e.detail.open)).toEqual([true]);
+            expect(document.activeElement).toBe(items(el)[0]);
+            await userEvent.keyboard('{Escape}');
+            await settle(el);
+            expect(el.open).toBe(false);
+            expect(document.activeElement).toBe(trigger(el));
+            await userEvent.keyboard('{ArrowUp}');
+            await settle(el);
+            expect(document.activeElement).toBe(items(el)[2]);
+            trigger(el).focus();
+            await userEvent.keyboard('{ArrowDown}');
+            expect(document.activeElement).toBe(items(el)[0]);
+        });
+
+        it('leaves focus on the trigger when a pointer opens it', async () => {
+            const el = await fixture(MENU);
+            await userEvent.click(trigger(el));
+            await settle(el);
+            expect(el.open).toBe(true);
+            expect(document.activeElement).toBe(trigger(el));
+        });
+
+        it('closes when an item is chosen, tells the consumer, and gives focus back to the trigger', async () => {
+            const el = await fixture(MENU);
+            trigger(el).focus();
+            await userEvent.keyboard('{ArrowDown}');
+            await settle(el);
+            const events = listen(el);
+            await userEvent.keyboard('{ArrowDown}');
+            await userEvent.keyboard('{Enter}');
+            await settle(el);
+            expect(el.open).toBe(false);
+            expect(isShown(el)).toBe(false);
+            expect(events.map((e) => e.detail.open)).toEqual([false]);
+            expect(document.activeElement).toBe(trigger(el));
+            await userEvent.click(trigger(el));
+            await settle(el);
+            await userEvent.click(items(el)[2] as HTMLElement);
+            await settle(el);
+            expect(el.open).toBe(false);
+        });
+
+        it('stays open for an hmi-action that does not come from a menu', async () => {
+            const el = await fixture(html`<hmi-popover open>
+                <button slot="trigger">Open</button>
+                <button id="act">Act</button>
+            </hmi-popover>`);
+            const button = el.querySelector('#act') as HTMLElement;
+            button.addEventListener('click', () =>
+                button.dispatchEvent(
+                    new CustomEvent('hmi-action', {
+                        detail: { value: 'x' },
+                        bubbles: true,
+                        composed: true,
+                    }),
+                ),
+            );
+            await userEvent.click(button);
+            await el.updateComplete;
+            expect(el.open).toBe(true);
+        });
+
+        it('leaves the keys of a trigger without a menu alone', async () => {
+            const el = await fixture(BASIC);
+            trigger(el).focus();
+            await userEvent.keyboard('{ArrowDown}');
+            await el.updateComplete;
+            expect(el.open).toBe(false);
         });
     });
 

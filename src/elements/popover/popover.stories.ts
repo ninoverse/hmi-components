@@ -70,29 +70,17 @@ export const CustomWidth: Story = {
     args: { width: '30em' },
 };
 
-/** A menu: the trigger says so with `aria-haspopup="menu"`, and the page closes the popover when an item is chosen. Focus goes back to the trigger. */
+/** A menu: the trigger says so with `aria-haspopup="menu"`. Enter, Space or ArrowDown on it open the menu on its first item, ArrowUp on its last; choosing an item closes the popover and gives focus back to the trigger. */
 export const Menu: Story = {
     args: { width: 240 },
     render: (args) =>
         html`<div style="padding: 24px 0 220px">
             <hmi-popover .width=${args.width}>
                 <hmi-button slot="trigger" variant="secondary" aria-haspopup="menu">Actions ▾</hmi-button>
-                <hmi-menu
-                    label="Actions"
-                    @click=${(event: Event) => {
-                        const popover = (
-                            event.currentTarget as Element
-                        ).closest('hmi-popover');
-                        if (
-                            popover &&
-                            (event.target as Element).closest('hmi-menu-item')
-                        )
-                            popover.open = false;
-                    }}
-                >
-                    <hmi-menu-item>Rename</hmi-menu-item>
-                    <hmi-menu-item>Duplicate</hmi-menu-item>
-                    <hmi-menu-item danger>Delete</hmi-menu-item>
+                <hmi-menu label="Actions">
+                    <hmi-menu-item value="rename">Rename</hmi-menu-item>
+                    <hmi-menu-item value="duplicate">Duplicate</hmi-menu-item>
+                    <hmi-menu-item value="delete" danger>Delete</hmi-menu-item>
                 </hmi-menu>
             </hmi-popover>
         </div>`,
