@@ -8,17 +8,14 @@ import { css } from 'lit';
    only paid when an icon is slotted. Hover tints are a currentColor layer at
    --state-hover-opacity, so they follow the theme's ink. The label keeps to
    one line and ends in an ellipsis when the chip is wider than its box, and
-   the remove button never shrinks below its 24px target. The focus ring is an
-   inset outline, not a box-shadow, so forced colours keep it; there, a
+   the remove button never shrinks below its 24px target. The focus rings are
+   outlines, not box-shadows, so forced colours keep them; there, a
    selected chip's edge and check mark take the system's Highlight. Ported from
    src/components/styled/chip.styled.css. */
 export const styles = css`
     :host {
         display: inline-flex;
         max-width: 100%;
-        /* The ring sits on the chip's own fill, which keeps the page's colours
-           in an ink card too, so it keeps the page's ring. */
-        --_focus-ring: var(--focus-ring);
     }
 
     .base {
@@ -77,10 +74,25 @@ export const styles = css`
         background: color-mix(in oklab, var(--primary) 12%, transparent);
     }
 
+    /* The chip's own action rings the whole pill, outside it, so the ring has
+       the chip's shape; the remove button rings its cross in a circle inside
+       the chip, so the two never look alike. */
     .control:focus-visible,
     .close:focus-visible {
-        outline: calc(var(--_base) * 0.375) solid var(--_focus-ring);
-        outline-offset: calc(var(--_base) * -0.375);
+        outline: none;
+    }
+
+    .base:has(> .control:focus-visible) {
+        outline: calc(var(--_base) * 0.25) solid var(--_focus-ring);
+        outline-offset: calc(var(--_base) * 0.25);
+    }
+
+    /* The cross's ring sits on the chip's own fill, which keeps the page's
+       colours in an ink card too, so it keeps the page's ring. */
+    .close:focus-visible svg {
+        border-radius: var(--corner-full);
+        outline: calc(var(--_base) * 0.25) solid var(--focus-ring);
+        outline-offset: calc(var(--_base) * 0.375);
     }
 
     .check {

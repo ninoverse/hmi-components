@@ -300,8 +300,11 @@ describe('hmi-chip', () => {
             const control = part(el, 'control') as HTMLElement;
             control.focus();
             expect(control.matches(':focus-visible')).toBe(true);
-            /* Forced colors drop box-shadow: the ring is an outline. */
-            expect(getComputedStyle(control).outlineStyle).toBe('solid');
+            /* Forced colors drop box-shadow: the ring is an outline, round
+               the whole pill. */
+            expect(
+                getComputedStyle(part(el, 'base') as HTMLElement).outlineStyle,
+            ).toBe('solid');
             expect(
                 getComputedStyle(part(el, 'base') as HTMLElement)
                     .borderTopColor,
@@ -309,6 +312,34 @@ describe('hmi-chip', () => {
         } finally {
             await session.send('Emulation.setEmulatedMedia', { features: [] });
         }
+    });
+
+    it('rings the whole pill for its action, and the cross alone for remove', async () => {
+        const el = await fixture(
+            html`<hmi-chip
+                selectable
+                closable
+                style="--corner-full: 9999px; --focus-ring: blue"
+                >Filter</hmi-chip
+            >`,
+        );
+        const base = part(el, 'base') as HTMLElement;
+        const control = part(el, 'control') as HTMLElement;
+        const close = part(el, 'close') as HTMLElement;
+        const cross = close.querySelector('svg') as SVGElement;
+        control.focus();
+        expect(control.matches(':focus-visible')).toBe(true);
+        /* Outside the pill, so it has the pill's shape, not a box cut by it. */
+        expect(getComputedStyle(control).outlineStyle).toBe('none');
+        expect(getComputedStyle(base).outlineStyle).toBe('solid');
+        expect(
+            Number.parseFloat(getComputedStyle(base).outlineOffset),
+        ).toBeGreaterThan(0);
+        close.focus();
+        expect(getComputedStyle(base).outlineStyle).toBe('none');
+        expect(getComputedStyle(close).outlineStyle).toBe('none');
+        expect(getComputedStyle(cross).outlineStyle).toBe('solid');
+        expect(getComputedStyle(cross).borderTopLeftRadius).toBe('9999px');
     });
 
     it('mounts through the React wrapper', async () => {

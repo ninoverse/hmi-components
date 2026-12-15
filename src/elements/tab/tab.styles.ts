@@ -51,27 +51,28 @@ export const styles = css`
     }
 
     /* At an end of the strip the indicator takes the strip's outer corners,
-       and so does the tab, so its ring and hover layer stay inside the pill. */
+       a padding in, and so does the tab, so its ring and hover layer stay
+       inside the pill. */
     .control[data-variant='pill'][data-edge='start']:not([data-vertical]),
     .control[data-variant='pill'][data-edge='both'] {
-        border-start-start-radius: var(--corner-tl);
-        border-end-start-radius: var(--corner-bl);
+        border-start-start-radius: var(--_tabs-corner-tl);
+        border-end-start-radius: var(--_tabs-corner-bl);
     }
 
     .control[data-variant='pill'][data-edge='end']:not([data-vertical]),
     .control[data-variant='pill'][data-edge='both'] {
-        border-start-end-radius: var(--corner-tr);
-        border-end-end-radius: var(--corner-br);
+        border-start-end-radius: var(--_tabs-corner-tr);
+        border-end-end-radius: var(--_tabs-corner-br);
     }
 
     .control[data-variant='pill'][data-edge='start'][data-vertical] {
-        border-start-start-radius: var(--corner-tl);
-        border-start-end-radius: var(--corner-tr);
+        border-start-start-radius: var(--_tabs-corner-tl);
+        border-start-end-radius: var(--_tabs-corner-tr);
     }
 
     .control[data-variant='pill'][data-edge='end'][data-vertical] {
-        border-end-start-radius: var(--corner-bl);
-        border-end-end-radius: var(--corner-br);
+        border-end-start-radius: var(--_tabs-corner-bl);
+        border-end-end-radius: var(--_tabs-corner-br);
     }
 
     .control[data-variant='underline'] {
