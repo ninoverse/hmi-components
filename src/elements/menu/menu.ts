@@ -1,74 +1,245 @@
-import { html, LitElement } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
-import { ifDefined } from 'lit/directives/if-defined.js';
+import { html, isServer, LitElement } from 'lit';
+import { customElement, property, query } from 'lit/decorators.js';
+import type { HmiMenuItem } from '../menu-item/menu-item.js';
+import { HostAriaController } from '../shared/aria.js';
 import { baseStyles } from '../shared/base.styles.js';
+import { emit } from '../shared/events.js';
 import { styles } from './menu.styles.js';
 
-type MenuItemElement = HTMLElement & { disabled: boolean };
+export interface MenuActionDetail {
+    /** The chosen item's `value`. */
+    value: string;
+    /** The chosen item. */
+    item: HmiMenuItem;
+}
+
+/** Which item `focusItem()` moves focus to. */
+export type MenuFocusTarget = 'first' | 'last';
+
+// How long the typed letters of a typeahead search are kept, in ms.
+const TYPEAHEAD_MS = 500;
 
 /**
  * Menu: a vertical list of `hmi-menu-item` rows, with `hmi-menu-label` headings
  * and `hmi-menu-separator` dividers between them. It paints nothing of its own:
- * the surface comes from the `hmi-popover` or `hmi-context-menu` around it, as
- * with the React menu, so it can sit in either. On its own it is a transparent
- * column.
+ * the surface comes from the `hmi-popover` or `hmi-context-menu` around it, so it
+ * can sit in either. On its own it is a transparent column.
  *
- * The list is a `role="menu"`, named by `label`. ArrowDown and ArrowUp move focus
- * to the next and previous enabled item, wrapping at the ends, and Home and End
- * to the first and last. The items stay in the Tab order, as the React buttons
- * were. Activating an item is the item's own `click`.
+ * The list is a `role="menu"`, named by `label`, or by an `aria-label` or
+ * `aria-labelledby` on the host. It is one Tab stop: the item last focused, else
+ * the first enabled one. ArrowDown and ArrowUp move focus to the next and
+ * previous item, wrapping at the ends, Home and End to the first and last, and a
+ * typed letter to the next item whose label starts with what was typed. A
+ * disabled item takes focus too, as the WAI-ARIA menu pattern advises, but does
+ * nothing when chosen; an item that is not rendered, such as one with `hidden`,
+ * is skipped. Once focus is in the menu, the pointer moving onto an item focuses
+ * it, so the keys go on from there.
+ *
+ * Choosing an item, by a click, Enter or Space, fires `hmi-action` with its
+ * `value`. An `hmi-popover` or `hmi-context-menu` around the menu closes on it
+ * and gives focus back to the trigger. In a popover, Enter, Space and ArrowDown
+ * on the trigger open the menu on its first item, and ArrowUp on its last.
  *
  * @tag hmi-menu
  * @slot - The `hmi-menu-item`, `hmi-menu-label` and `hmi-menu-separator` elements.
  * @csspart base - The column that holds them, with `role="menu"`.
+ * @fires {CustomEvent<MenuActionDetail>} hmi-action - An enabled item was chosen, by a click, Enter or Space. `detail.value` is its `value`, `detail.item` the item. Not cancelable.
  *
  * @example
  * <hmi-menu label="Actions">
- *   <hmi-menu-item shortcut="⌘N">New file</hmi-menu-item>
+ *   <hmi-menu-item value="new" shortcut="⌘N">New file</hmi-menu-item>
  *   <hmi-menu-separator></hmi-menu-separator>
- *   <hmi-menu-item danger>Delete</hmi-menu-item>
+ *   <hmi-menu-item value="delete" danger>Delete</hmi-menu-item>
  * </hmi-menu>
  */
 @customElement('hmi-menu')
 export class HmiMenu extends LitElement {
     static override styles = [baseStyles, styles];
 
-    /** The accessible name of the menu. */
+    /** The accessible name of the menu. @default '' */
     @property() accessor label = '';
 
-    // The enabled items, wherever they sit in the menu's light DOM.
-    #items(): MenuItemElement[] {
+    @query('.base') private accessor base!: HTMLElement;
+
+    readonly #aria = new HostAriaController(this, () => this.base);
+
+    // The item that is the menu's Tab stop.
+    #tabStop: HmiMenuItem | undefined;
+    // What has been typed for the typeahead, and when it is forgotten.
+    #typed = '';
+    #typedAt = 0;
+    #observer: MutationObserver | undefined;
+
+    override connectedCallback(): void {
+        super.connectedCallback();
+        if (isServer) return;
+        // Items come and go, are hidden and disabled, inside wrappers too.
+        this.#observer = new MutationObserver(() => this.#syncTabStop());
+        this.#observer.observe(this, {
+            childList: true,
+            subtree: true,
+            attributes: true,
+            attributeFilter: ['hidden', 'disabled'],
+        });
+        this.#syncTabStop();
+    }
+
+    override disconnectedCallback(): void {
+        super.disconnectedCallback();
+        this.#observer?.disconnect();
+        this.#observer = undefined;
+    }
+
+    /** Moves focus to the first or last item that can take it. */
+    focusItem(target: MenuFocusTarget = 'first'): void {
+        const items = this.#navigable();
+        (target === 'last' ? items.at(-1) : items[0])?.focus();
+    }
+
+    // The menu's own items, wherever they sit in its light DOM, but not those of
+    // a menu inside it.
+    #items(): HmiMenuItem[] {
         return Array.from(
-            this.querySelectorAll<MenuItemElement>('hmi-menu-item'),
-        ).filter((item) => !item.disabled);
+            this.querySelectorAll<HmiMenuItem>('hmi-menu-item'),
+        ).filter((item) => item.closest('hmi-menu') === this);
+    }
+
+    // The items the keys move between: those rendered, disabled ones included.
+    #navigable(): HmiMenuItem[] {
+        return this.#items().filter((item) =>
+            typeof item.checkVisibility === 'function'
+                ? item.checkVisibility()
+                : !item.closest('[hidden]'),
+        );
+    }
+
+    // One item is in the Tab order: the one last focused while it is still
+    // there and not hidden, else the first enabled one, else the first.
+    #syncTabStop(): void {
+        const items = this.#items();
+        const shown = items.filter(
+            (item) => !item.hidden && !item.parentElement?.closest('[hidden]'),
+        );
+        if (!this.#tabStop || !shown.includes(this.#tabStop)) {
+            this.#tabStop =
+                shown.find((item) => !item.disabled) ?? shown[0] ?? undefined;
+        }
+        for (const item of items) item.tabStop = item === this.#tabStop;
+    }
+
+    #itemIn(event: Event): HmiMenuItem | undefined {
+        const items = this.#items();
+        return event
+            .composedPath()
+            .find((node): node is HmiMenuItem =>
+                items.includes(node as HmiMenuItem),
+            );
+    }
+
+    #onFocusIn(event: FocusEvent): void {
+        const item = this.#itemIn(event);
+        if (!item || item === this.#tabStop) return;
+        this.#tabStop = item;
+        this.#syncTabStop();
+    }
+
+    // Once focus is in the menu, the item under the pointer takes it, so one row
+    // is lit and the keys go on from there.
+    #onPointerMove(event: PointerEvent): void {
+        if (event.pointerType === 'touch') return;
+        const item = this.#itemIn(event);
+        if (!item || item.matches(':focus-within')) return;
+        if (!this.matches(':focus-within')) return;
+        item.focus({ preventScroll: true });
+    }
+
+    #onClick(event: MouseEvent): void {
+        const item = this.#itemIn(event);
+        if (!item || item.disabled) return;
+        emit<MenuActionDetail>(this, 'hmi-action', {
+            value: item.value,
+            item,
+        });
+    }
+
+    // The item's label: its text outside the icon and shortcut slots.
+    #labelOf(item: HmiMenuItem): string {
+        return Array.from(item.childNodes)
+            .filter((node) => !(node instanceof Element && node.slot))
+            .map((node) => node.textContent ?? '')
+            .join('')
+            .trim()
+            .toLowerCase();
+    }
+
+    #typeahead(
+        key: string,
+        items: HmiMenuItem[],
+        current: number,
+    ): HmiMenuItem | undefined {
+        const now = Date.now();
+        this.#typed =
+            now - this.#typedAt > TYPEAHEAD_MS ? key : this.#typed + key;
+        this.#typedAt = now;
+        const typed = this.#typed;
+        // A first letter looks past the current item; more letters may stay on it.
+        const from = typed.length === 1 ? current + 1 : Math.max(current, 0);
+        const find = (prefix: string, start: number) => {
+            for (let i = 0; i < items.length; i++) {
+                const item = items[(start + i) % items.length] as HmiMenuItem;
+                if (this.#labelOf(item).startsWith(prefix)) return item;
+            }
+            return undefined;
+        };
+        // The same letter typed again cycles through the items it starts.
+        const repeated = [...typed].every((c) => c === typed[0]);
+        return (
+            find(typed, from) ??
+            (repeated ? find(typed[0] as string, current + 1) : undefined)
+        );
     }
 
     #onKeyDown(event: KeyboardEvent): void {
-        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
-            return;
-        }
-        const items = this.#items();
+        if (event.altKey || event.ctrlKey || event.metaKey) return;
+        const printable = event.key.length === 1 && event.key !== ' ';
+        if (event.shiftKey && !printable) return;
+        const items = this.#navigable();
         if (items.length === 0) return;
         const current = items.findIndex((item) =>
             event.composedPath().includes(item),
         );
-        let next: number;
+        let next: HmiMenuItem | undefined;
         if (event.key === 'ArrowDown') {
-            next = current < 0 ? 0 : (current + 1) % items.length;
+            next = items[current < 0 ? 0 : (current + 1) % items.length];
         } else if (event.key === 'ArrowUp') {
             next =
-                current < 0
-                    ? items.length - 1
-                    : (current - 1 + items.length) % items.length;
+                items[
+                    current < 0
+                        ? items.length - 1
+                        : (current - 1 + items.length) % items.length
+                ];
         } else if (event.key === 'Home') {
-            next = 0;
+            next = items[0];
         } else if (event.key === 'End') {
-            next = items.length - 1;
+            next = items.at(-1);
+        } else if (printable) {
+            // A field in the menu keeps its own letters.
+            const target = event.composedPath()[0];
+            if (
+                target instanceof HTMLElement &&
+                (target.isContentEditable ||
+                    target.localName === 'input' ||
+                    target.localName === 'textarea')
+            ) {
+                return;
+            }
+            next = this.#typeahead(event.key.toLowerCase(), items, current);
+            if (!next) return;
         } else {
             return;
         }
         event.preventDefault();
-        items[next]?.focus();
+        next?.focus();
     }
 
     override render() {
@@ -76,10 +247,13 @@ export class HmiMenu extends LitElement {
             part="base"
             class="base"
             role="menu"
-            aria-label=${ifDefined(this.label || undefined)}
+            aria-label=${this.label || this.#aria.aria('aria-label')}
             @keydown=${this.#onKeyDown}
+            @focusin=${this.#onFocusIn}
+            @pointermove=${this.#onPointerMove}
+            @click=${this.#onClick}
         >
-            <slot></slot>
+            <slot @slotchange=${() => this.#syncTabStop()}></slot>
         </div>`;
     }
 }

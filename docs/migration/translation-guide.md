@@ -325,6 +325,7 @@ Wrapper prop = `on` + PascalCase of the event minus `hmi-`.
 | modal, drawer, command-palette | `onClose()` (command-palette: `onOpenChange(false)`) | `hmi-close`, fired while the dialog is still open; it then closes unless cancelled (`preventDefault()` keeps it open) | `{ reason: 'escape' \| 'backdrop' \| 'button' \| 'command' }` (command-palette also `'select'`, after a command is chosen) |
 | chip | `onClose()` / `onSelect()` | `hmi-dismiss` (cancelable, as banner's and toast's: the element hides itself unless cancelled; `hmi-close` is a dialog asking to close) / `hmi-select` (cancelable) | `{}` / `{ selected: boolean }` |
 | modal, drawer, command-palette, table (`actions` cells) | `onAction(string)` (command-palette: also each command's `onSelect()`) | `hmi-action` | `{ value: string, row?: Row }` |
+| menu | each `MenuItem`'s `onClick` (new) | `hmi-action`, from the menu for its chosen item; a popover or context menu around it closes | `{ value: string, item: HmiMenuItem }` |
 | confirm-dialog | `onCancel()` / `onConfirm()` | `hmi-cancel` (fired while open; it then closes unless cancelled; a press on the backdrop is no answer) / `hmi-confirm` (reports only) | `{ reason: 'button' \| 'escape' \| 'command' }` / `{}` |
 | banner | `onDismiss()` | `hmi-dismiss` (cancelable) | `{}` |
 | toast | none in v5 (new) | `hmi-dismiss` (cancelable; the close button only, not the timer or `toast.dismiss()`) | `{ id: number }` |
@@ -602,13 +603,22 @@ The menu is four elements, one folder each, from the four components of `menu.ts
 `hmi-menu`, `hmi-menu-item`, `hmi-menu-label` and `hmi-menu-separator`. `hmi-menu`
 paints nothing, as `Menu` did: the popover, the context menu or the select's list
 around it is the surface, and the first and last item take that surface's corner
-radii through `--_radius-*` custom properties that the menu sets on them with
+radii, less the padding the surface passes down as `--_panel-padding`, through
+`--_radius-*` custom properties that the menu sets on them with
 `::slotted(hmi-menu-item:first-child)`, since a parent cannot reach the button
 inside an item's shadow root. The item is a native `<button role="menuitem">` with
 `delegatesFocus`, and its activation is the native `click` (retargeted to the
-host, so a consumer's `onClick` still works). The menu is a `role="menu"` named by
-`label`, with ArrowUp, ArrowDown, Home and End moving focus between the enabled
-items it finds in its light DOM; the items stay in the Tab order.
+host, so a consumer's `onClick` still works); a disabled item is `aria-disabled`,
+keeps its focus and lets no click out. The menu is a `role="menu"` named by
+`label` or the host's ARIA, and one Tab stop: it hands each item an internal
+`tabStop`, which the item writes as its button's `tabindex`, so nothing is written
+on the page's nodes. ArrowUp, ArrowDown, Home, End and typed letters move focus
+between the rendered items it finds in its light DOM, disabled ones included, as
+the WAI-ARIA menu pattern advises. Choosing an item fires `hmi-action { value }`
+from the menu, with the item's `value`, which replaces v5's `onClick` on each
+item and its `data-*` bookkeeping; `hmi-popover` closes on it, and, holding an
+`hmi-menu`, opens from its trigger's Enter, Space and ArrowDown on the first item
+and ArrowUp on the last, the menu button pattern.
 
 `hmi-context-menu` is `popover="manual"`: macOS and Linux fire `contextmenu` when the
 button goes down, so the light dismiss of an auto popover would close it as that

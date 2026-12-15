@@ -528,7 +528,9 @@ describe('hmi-select', () => {
             expect(focused(el)).toBe(items(el)[0]);
             await userEvent.keyboard('{ArrowDown}');
             expect(focused(el)).toBe(items(el)[1]);
-            // The disabled option is skipped.
+            // The disabled option takes focus, as the menu pattern advises.
+            await userEvent.keyboard('{ArrowDown}');
+            expect(focused(el)).toBe(items(el)[2]);
             await userEvent.keyboard('{ArrowDown}');
             expect(focused(el)).toBe(items(el)[3]);
             await userEvent.keyboard('{ArrowDown}');
@@ -553,6 +555,12 @@ describe('hmi-select', () => {
             expect(focused(el)).toBe(trigger(el));
             await userEvent.keyboard(' ');
             await settle(el);
+            expect(el.open).toBe(true);
+            // The disabled option takes focus, but choosing it does nothing.
+            await userEvent.keyboard('{ArrowDown}');
+            await userEvent.keyboard(' ');
+            await settle(el);
+            expect(el.value).toBe('pro');
             expect(el.open).toBe(true);
             await userEvent.keyboard('{ArrowDown}');
             await userEvent.keyboard(' ');

@@ -1,5 +1,6 @@
 import { html, isServer, LitElement, type PropertyValues } from 'lit';
 import { customElement, property, query } from 'lit/decorators.js';
+import type { HmiMenu, MenuFocusTarget } from '../menu/menu.js';
 import { baseStyles } from '../shared/base.styles.js';
 import { supportsPopover, toCssLength } from '../shared/dom.js';
 import { emit } from '../shared/events.js';
@@ -39,6 +40,12 @@ export interface PopoverOpenChangeDetail {
  * panel with `autofocus`. When the panel closes with focus inside it, focus goes
  * back to the trigger.
  *
+ * Holding an `hmi-menu`, it is a menu button: Enter, Space and ArrowDown on the
+ * trigger open it with focus on the menu's first item, ArrowUp on its last, and
+ * ArrowDown or ArrowUp on the trigger of an open menu move into it. Choosing an
+ * item, the menu's `hmi-action`, closes it. The trigger says it opens a menu
+ * with its own `aria-haspopup="menu"`.
+ *
  * Where the browser has no Popover API, the same panel is a fixed-position
  * element that the element shows and hides, and the element closes it on an
  * outside press or Escape itself.
@@ -46,7 +53,7 @@ export interface PopoverOpenChangeDetail {
  * @tag hmi-popover
  * @slot - The panel's content.
  * @slot trigger - The element that opens and closes the popover: the first element slotted is the anchor.
- * @fires {CustomEvent<PopoverOpenChangeDetail>} hmi-open-change - The user opened or closed the popover: a press on the trigger, an outside click, Escape, or focus leaving it. Not cancelable, and not fired when `open` is set from code.
+ * @fires {CustomEvent<PopoverOpenChangeDetail>} hmi-open-change - The user opened or closed the popover: a press on the trigger, an outside click, Escape, focus leaving it, or an item chosen in a menu inside it. Not cancelable, and not fired when `open` is set from code.
  * @csspart trigger - The wrapper around the trigger slot.
  * @csspart base - The floating panel.
  * @csspart panel - The floating panel, under its panel-group name.
@@ -93,6 +100,8 @@ export class HmiPopover extends LitElement {
     #ariaTrigger: Element | undefined;
     // Whether focus was in the panel as it started closing.
     #focusWasInside = false;
+    // Which item of a menu inside takes focus as the panel opens from the keyboard.
+    #focusMenu: MenuFocusTarget | undefined;
 
     override connectedCallback(): void {
         super.connectedCallback();
@@ -163,7 +172,9 @@ export class HmiPopover extends LitElement {
             this.#listen(native);
             this.#position.start();
             this.#focusOnOpen();
+            this.#focusMenuOnOpen();
         } else {
+            this.#focusMenu = undefined;
             this.#listeners?.abort();
             this.#listeners = undefined;
             if (native) {
@@ -197,6 +208,23 @@ export class HmiPopover extends LitElement {
         // A custom element that has not rendered yet has nothing to delegate
         // focus to.
         void target.updateComplete?.then(focus);
+    }
+
+    // The `hmi-menu` the panel holds, if it holds one.
+    #menu(): HmiMenu | null {
+        return this.querySelector<HmiMenu>(':scope > hmi-menu:not([slot])');
+    }
+
+    // A menu opened from the keyboard takes focus on its first or last item,
+    // once it has rendered.
+    #focusMenuOnOpen(): void {
+        const target = this.#focusMenu;
+        this.#focusMenu = undefined;
+        const menu = this.#menu();
+        if (!target || !menu) return;
+        void menu.updateComplete.then(() => {
+            if (this.open) menu.focusItem(target);
+        });
     }
 
     // Gives focus back to the trigger if the panel closed with focus inside it,
@@ -269,10 +297,38 @@ export class HmiPopover extends LitElement {
 
     #onPointerDown(): void {
         this.#openAtPress = this.open;
+        this.#focusMenu = undefined;
     }
 
-    #onKeyDown(): void {
+    #onKeyDown(event: KeyboardEvent): void {
         this.#openAtPress = undefined;
+        const menu = this.#menu();
+        if (!menu || event.defaultPrevented) return;
+        if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
+            return;
+        }
+        // Enter and Space click the trigger, which opens the panel.
+        if (event.key === 'Enter' || event.key === ' ') {
+            this.#focusMenu = this.open ? undefined : 'first';
+        } else if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+            event.preventDefault();
+            const target = event.key === 'ArrowDown' ? 'first' : 'last';
+            if (this.open) {
+                menu.focusItem(target);
+            } else {
+                this.#focusMenu = target;
+                this.#setOpen(true);
+            }
+        }
+    }
+
+    // An item chosen in a menu inside closes the panel; its toggle gives focus
+    // back to the trigger.
+    #onAction(event: Event): void {
+        const source = event.composedPath()[0];
+        if (source instanceof Element && source.localName === 'hmi-menu') {
+            this.#setOpen(false);
+        }
     }
 
     #onTriggerClick(): void {
@@ -306,6 +362,7 @@ export class HmiPopover extends LitElement {
                 popover="auto"
                 @beforetoggle=${this.#onBeforeToggle}
                 @toggle=${this.#onToggle}
+                @hmi-action=${this.#onAction}
             >
                 ${renderLiquidFilter()}
                 <slot></slot>
