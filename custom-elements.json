@@ -30424,11 +30424,11 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Single-select dropdown: a trigger that shows the chosen option, and a list in\na popover that opens under it. It is built from `hmi-popover`, `hmi-menu` and\n`hmi-menu-item`, so the list is a panel in the top layer that the page's\noverflow cannot clip. For type-ahead filtering over many options, use\n`hmi-combobox`.\n\nA native form control: it submits `name=value` for the chosen option (nothing\nwhile none is chosen), `form.reset()` restores `default-value`, and `required`\nmakes an empty choice invalid, with `required-message` as the text. A non-empty\n`error` makes it invalid with that message. A `value` that is not one of the\noptions shows the placeholder.\n\nThe element owns its value: choosing a different option sets `value` and fires\n`hmi-change` with `{ value }`; to veto a choice, set `value` back from a\nlistener. It owns `open` too, which follows the browser: a press on the trigger,\nan outside click and Escape change it and fire `hmi-open-change`; setting `open`\nfrom code opens or closes the list and fires nothing.\n\nFrom the keyboard, Enter, Space, ArrowDown and ArrowUp open the list and move\nfocus to the chosen option, else the first enabled one. A list a pointer opens\nleaves focus on the trigger, and ArrowDown or ArrowUp then moves it into the\nlist. The arrow keys, Home and End move between the options, Enter or Space\nchooses one, and choosing, Escape or Tab closes the list. Choosing and Escape\ngive focus back to the trigger. The options are not in the Tab order.\n\nAn option's `label` is text. For richer content, slot an element named\n`label-<value>`, and for an icon one named `icon-<value>`: both show in the\nlist only, and the trigger shows the option's label text. The chosen option is a\n`menuitemradio` with `aria-checked`, and carries a check mark. The select is\nnamed by `label`, else by the trigger's content.\n\nInside an ink or accent card its edge takes the card's `--on-panel-outline`,\nas a switch's off track does, so it reads against the card.",
+          "description": "Single-select dropdown: a trigger that shows the chosen option, and a list in\na popover that opens under it, in the top layer, so the page's overflow can't\nclip it. For filtering over many options as the user types, use\n`hmi-combobox`.\n\nIt follows the WAI-ARIA select-only combobox, as browsers expose a native\n`<select>`: the trigger is a `combobox` whose text is the chosen option, and\nthe list a `listbox` of `option`s. Focus stays on the trigger while the list\nis open; the highlighted option is its active descendant.\n\nA native form control: it submits `name=value` for the chosen option (nothing\nwhile none is chosen), `form.reset()` restores `default-value`, and `required`\nmakes an empty choice invalid, with `required-message` as the text. A non-empty\n`error` makes it invalid with that message. After a failed submit or\n`reportValidity()` it draws and reads invalid, and matches\n`:state(user-invalid)`, until the user chooses. A `value` that is not one of\nthe options shows the placeholder.\n\nThe element owns its value: choosing a different option sets `value` and fires\n`hmi-change` with `{ value }`; to veto a choice, set `value` back from a\nlistener. It owns `open` too, which follows the browser: a press on the trigger,\nan outside click and Escape change it and fire `hmi-open-change`; setting `open`\nfrom code opens or closes the list and fires nothing.\n\nOn the closed select, ArrowDown, ArrowUp, Enter, Space and Alt+ArrowDown open\nthe list on the chosen option, else the first enabled one, Home and End on the\nfirst or last, and a typed letter on the first option whose label starts with\nwhat was typed. In the open list, the arrows, Home, End, PageUp and PageDown\nmove the highlight over the enabled options, without wrapping, and typing\nmoves it to a match; the pointer moves it too. Enter, Space, Alt+ArrowUp or a\nclick chooses the highlighted option and closes the list; Tab chooses it and\nmoves on; Escape and an outside click close the list without choosing. A long\nlist scrolls inside the panel, and opens with the chosen option in its middle.\n\nAn option's `label` is text. For richer content, slot an element named\n`label-<value>`, and for an icon one named `icon-<value>`: both show in the\nlist only, and the trigger shows the option's label text. The chosen option\ncarries a check mark.\n\nIt is named by `label`, else by an `aria-label` or `aria-labelledby` on the\nhost, else by a `<label>` on the page, as a native select is; the hint, the\nerror and the host's `aria-describedby` or `aria-description` describe it. A\nclick on its own label focuses it without opening the list.\n\nInside an ink or accent card its edge takes the card's `--on-panel-outline`,\nas a switch's off track does, so it reads against the card.",
           "name": "HmiSelect",
           "cssParts": [
             {
-              "description": "The trigger `<button>`.",
+              "description": "The trigger: a `<button>` with `role=\"combobox\"`.",
               "name": "base"
             },
             {
@@ -30444,7 +30444,7 @@
               "name": "chevron"
             },
             {
-              "description": "The floating list.",
+              "description": "The floating panel around the list.",
               "name": "panel"
             },
             {
@@ -30452,12 +30452,12 @@
               "name": "option"
             },
             {
-              "description": "An option's icon.",
-              "name": "icon"
+              "description": "The leading column of a row, which holds the chosen option's check mark.",
+              "name": "check"
             },
             {
-              "description": "The check mark of the chosen option.",
-              "name": "check"
+              "description": "An option's icon.",
+              "name": "icon"
             },
             {
               "description": "The label.",
@@ -30574,9 +30574,35 @@
             },
             {
               "kind": "field",
+              "name": "active",
+              "type": {
+                "text": "number"
+              },
+              "privacy": "private",
+              "default": "-1"
+            },
+            {
+              "kind": "field",
+              "name": "byKeyboard",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false"
+            },
+            {
+              "kind": "field",
               "name": "trigger",
               "type": {
                 "text": "HTMLButtonElement"
+              },
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "listbox",
+              "type": {
+                "text": "HTMLElement"
               },
               "privacy": "private"
             },
@@ -30599,12 +30625,89 @@
             },
             {
               "kind": "field",
-              "name": "#byPointer",
+              "name": "#typed",
               "privacy": "private",
               "type": {
-                "text": "boolean"
+                "text": "string"
               },
-              "default": "false"
+              "default": "''"
+            },
+            {
+              "kind": "field",
+              "name": "#typedAt",
+              "privacy": "private",
+              "type": {
+                "text": "number"
+              },
+              "default": "0"
+            },
+            {
+              "kind": "field",
+              "name": "#reveal",
+              "privacy": "private",
+              "type": {
+                "text": "'center' | 'nearest' | undefined"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#openAt",
+              "privacy": "private",
+              "type": {
+                "text": "number | undefined"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#drawnInvalid",
+              "privacy": "private",
+              "type": {
+                "text": "'true' | undefined"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#pageLabel",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new PageLabelController(this, () => this.pageLabels)"
+            },
+            {
+              "kind": "field",
+              "name": "#aria",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new HostAriaController( this, () => this.renderRoot?.querySelector('.base'), () => ({ 'aria-controls': this.listbox ? [this.listbox] : [], 'aria-describedby': this.describedByElements, 'aria-labelledby': this.#ownLabels, }), )"
+            },
+            {
+              "kind": "field",
+              "name": "#userInvalid",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new UserInvalidController( this, this.internals, () => this.internals, () => Boolean(this.invalid), )"
+            },
+            {
+              "kind": "field",
+              "name": "#ownLabels",
+              "privacy": "private",
+              "type": {
+                "text": "Element[]"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "invalid",
+              "type": {
+                "text": "'true' | undefined"
+              },
+              "privacy": "protected",
+              "description": "`aria-invalid` for the control.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
             },
             {
               "kind": "field",
@@ -30711,6 +30814,26 @@
             },
             {
               "kind": "method",
+              "name": "#enabled",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "number[]"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#revealActive",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "Promise<void>"
+                }
+              }
+            },
+            {
+              "kind": "method",
               "name": "#setOpen",
               "privacy": "private",
               "return": {
@@ -30729,23 +30852,27 @@
             },
             {
               "kind": "method",
-              "name": "#focusList",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "Promise<void>"
-                }
-              }
-            },
-            {
-              "kind": "method",
-              "name": "#restoreFocus",
+              "name": "#highlight",
               "privacy": "private",
               "return": {
                 "type": {
                   "text": "void"
                 }
-              }
+              },
+              "parameters": [
+                {
+                  "name": "index",
+                  "type": {
+                    "text": "number | undefined"
+                  }
+                },
+                {
+                  "name": "byKeyboard",
+                  "type": {
+                    "text": "boolean"
+                  }
+                }
+              ]
             },
             {
               "kind": "method",
@@ -30758,9 +30885,63 @@
               },
               "parameters": [
                 {
-                  "name": "option",
+                  "name": "index",
                   "type": {
-                    "text": "SelectOption"
+                    "text": "number"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#typeahead",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "number | undefined"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "key",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#onKeyDown",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "KeyboardEvent"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#onKeyUp",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "KeyboardEvent"
                   }
                 }
               ]
@@ -30785,7 +30966,7 @@
             },
             {
               "kind": "method",
-              "name": "#onTriggerKeydown",
+              "name": "#onPointerMove",
               "privacy": "private",
               "return": {
                 "type": {
@@ -30796,14 +30977,38 @@
                 {
                   "name": "event",
                   "type": {
-                    "text": "KeyboardEvent"
+                    "text": "PointerEvent"
+                  }
+                },
+                {
+                  "name": "index",
+                  "type": {
+                    "text": "number"
                   }
                 }
               ]
             },
             {
               "kind": "method",
-              "name": "#onListKeydown",
+              "name": "#onOptionClick",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "index",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#onLabelClick",
               "privacy": "private",
               "return": {
                 "type": {
@@ -30814,7 +31019,7 @@
                 {
                   "name": "event",
                   "type": {
-                    "text": "KeyboardEvent"
+                    "text": "MouseEvent"
                   }
                 }
               ]
@@ -30828,7 +31033,7 @@
                   "text": "TemplateResult | typeof nothing"
                 }
               },
-              "description": "The label names the trigger together with its content.",
+              "description": "The label names the trigger by reference.",
               "inheritedFrom": {
                 "name": "HmiFormField",
                 "module": "src/elements/shared/form.ts"
@@ -30848,6 +31053,12 @@
                   "name": "option",
                   "type": {
                     "text": "SelectOption"
+                  }
+                },
+                {
+                  "name": "index",
+                  "type": {
+                    "text": "number"
                   }
                 }
               ]
@@ -31102,20 +31313,6 @@
               },
               "privacy": "protected",
               "description": "Whether `error` holds a message: whitespace alone, or a removed attribute, is none.",
-              "readonly": true,
-              "inheritedFrom": {
-                "name": "HmiFormField",
-                "module": "src/elements/shared/form.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "invalid",
-              "type": {
-                "text": "'true' | undefined"
-              },
-              "privacy": "protected",
-              "description": "`aria-invalid` for the control.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "HmiFormField",

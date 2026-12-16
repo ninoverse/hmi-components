@@ -302,7 +302,9 @@ export class PositionController implements ReactiveController {
             panel.style.setProperty('--_anchor-width', `${scaled.width}px`);
         }
         // Measured at rest, at the viewport's corner with no height cap, so a
-        // panel near an edge isn't measured squeezed.
+        // panel near an edge isn't measured squeezed. Without the cap a panel
+        // that scrolls inside loses its scroll position, which is put back.
+        const scrollTop = panel.scrollTop;
         panel.style.setProperty('top', '0px');
         panel.style.setProperty('left', '0px');
         panel.style.setProperty('right', 'auto');
@@ -325,6 +327,7 @@ export class PositionController implements ReactiveController {
             panel.style.setProperty(name, place[name]);
         }
         panel.style.setProperty('--_max-height', place.maxHeight);
+        if (scrollTop) panel.scrollTop = scrollTop;
         panel.style.setProperty('--_origin', place.origin);
         panel.style.setProperty('--_anchor-middle', place.middle);
         panel.dataset.side = place.side;

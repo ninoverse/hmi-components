@@ -605,7 +605,7 @@ The menu's elements have one folder each: `hmi-menu`, `hmi-menu-item` and
 which replaces `MenuLabel`: v5's label was plain text inside the menu, which a screen
 reader moving by arrows never reached, while the group names its items, draws the same
 heading lined up with their labels, and sets them off with its own dividers. `hmi-menu`
-paints nothing, as `Menu` did: the popover, the context menu or the select's list
+paints nothing, as `Menu` did: the popover or the context menu
 around it is the surface, and the first and last item take that surface's corner
 radii, less the padding the surface passes down as `--_panel-padding`, through
 `--_radius-*` custom properties that the menu sets on them with
@@ -677,26 +677,30 @@ no ring there. The browser gives focus back on close only to what had it when th
 was inside the popover in the node tree, and the menu is slotted, so the element
 restores it.
 
-`hmi-select` composes `hmi-popover`, `hmi-menu` and `hmi-menu-item` in its own root, and
-extends `HmiFormField`. The trigger is a native `<button slot="trigger">` in that root, so
-the popover sets `aria-expanded` on it and the chevron's `[aria-expanded='true']` selector
-in the select's own styles still works. The select owns `value` and `open`: it listens for
-the popover's `hmi-open-change`, stops it and fires its own, so what leaves the element is
-the select's event, and `open` set from code reaches the popover and fires nothing. The
-chosen option is the item with `checked`, a `menuitemradio`, and its check mark is the
-item's `shortcut` slot, as v5 had it. A slotted node renders in one place, so
-`label-<value>` and `icon-<value>` are the list's and the trigger shows the label text
-(the `selected-<value>` slot that would give the trigger rich content is in `TODO.md`).
-An icon slot sits in the select's own box and `slotchange` hides it while empty: a slot
-forwarded into the item's `icon` slot is one assigned node, which the item would never
-see as empty. The options have `tabindex="-1"`, so Tab from the list leaves the select
-instead of walking its rows: Tab closes the list and puts focus on the trigger, from
-where the browser's Tab goes on. A list the keyboard opens (Enter, Space, ArrowDown,
-ArrowUp) focuses the chosen option, else the first enabled one. A list a pointer opens
-leaves focus on the trigger, as v5's did, and ArrowDown or ArrowUp then moves it in:
-Chromium paints the focus ring on an item that script focus reaches, whatever opened the
-list, and `focus({ focusVisible })` is not read yet. A close gives focus back to the
-trigger when it is on an option or nowhere.
+`hmi-select` composes `hmi-popover` in its own root, and extends `HmiFormField`. Where v5
+built its list from `Menu` and `MenuItem`, the element follows the WAI-ARIA select-only
+combobox, as browsers expose a native `<select>`: the trigger is a native
+`<button slot="trigger" role="combobox">` in that root, named by the label alone, with the
+chosen option's label as its text, and the list is the select's own `role="listbox"` of
+`role="option"` rows, with `aria-selected` and `aria-disabled`, drawn as the menu's rows
+are. Focus never leaves the trigger: the highlighted option is its `aria-activedescendant`,
+which the keys and the pointer move, so hover then Enter chooses, and a press on the list
+is cancelled so focus stays put. The keys are the pattern's: the arrows, Home, End,
+PageUp and PageDown over the enabled options without wrapping, typing to jump, Enter,
+Space or Alt+ArrowUp to choose, Tab to choose and move on, and, on the closed select,
+the arrows, Enter, Space, Alt+ArrowDown, Home, End or a letter to open it. The select owns
+`value` and `open`: it listens for the popover's `hmi-open-change`, stops it and fires its
+own, so what leaves the element is the select's event, and `open` set from code reaches
+the popover and fires nothing. The chosen option carries v5's check mark, in the row's
+leading column. A slotted node renders in one place, so `label-<value>` and `icon-<value>`
+are the list's and the trigger shows the label text (the `selected-<value>` slot that
+would give the trigger rich content is in `TODO.md`). An icon slot sits in its own box and
+`slotchange` hides it while empty. The list opens with the chosen option in its middle,
+and the highlight is scrolled into view as it moves; `PositionController` keeps a panel's
+scroll position as it measures the panel without its height cap. The select is named as
+a native field is: by `label`, the host's `aria-label` or `aria-labelledby`, or a
+`<label>` on the page, and after a failed submit it draws and reads invalid,
+`:state(user-invalid)`, until the user chooses.
 
 `hmi-combobox` is not built on `hmi-popover`: its field is the trigger, and `hmi-popover`
 toggles on a click on its trigger and light-dismisses on a press there, while the combobox

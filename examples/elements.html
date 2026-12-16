@@ -1560,7 +1560,8 @@ export function Example() {
                  that follows hmi-change, and a chosen value; the others are a placeholder, a
                  disabled select with a default-value, and one with slotted icon and label.
                  hmi-change and hmi-open-change are logged to the console. The list opens
-                 with a press, Enter, Space or an arrow key, and focus goes into it. -->
+                 with a press, Enter, Space, an arrow key or a letter; focus stays on the
+                 trigger while the arrows, typing and the pointer move the highlight. -->
             <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 320px)); gap: 24px; padding-bottom: 192px; width: 100%">
                 <hmi-select id="select-framework" label="Framework" hint="Picked: react" value="react"></hmi-select>
                 <hmi-select id="select-region" label="Uncontrolled (with placeholder)" placeholder="Pick a region…"></hmi-select>

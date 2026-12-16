@@ -22,14 +22,20 @@ it('renders declarative shadow DOM with the trigger and the options on the serve
     expect(out).toContain('<template shadowroot');
     expect(out).toContain('part="base"');
     expect(out).toContain('<hmi-popover');
-    expect(out).toContain('<hmi-menu');
+    // A select-only combobox, named by its label, over its own listbox.
+    expect(out).toContain('role="combobox"');
+    expect(out).toContain('aria-labelledby="label"');
+    expect(out).toContain('aria-controls="listbox"');
+    expect(out).toContain('aria-describedby="hint"');
+    expect(out).toContain('role="listbox"');
     expect(out).toContain('Plan');
     expect(out).toContain('Pick one');
     // The chosen option is the trigger's text, and the options are in the list.
     expect(out).toContain('part="value"');
     expect(out).toContain('Free');
     expect(out).toContain('name="label-pro"');
-    expect(out).toContain('<hmi-menu-item');
+    expect(out).toContain('role="option"');
+    expect(out).toContain('aria-selected="true"');
 });
 
 it('renders the placeholder on the server while nothing is chosen', async () => {

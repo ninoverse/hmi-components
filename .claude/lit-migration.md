@@ -276,8 +276,10 @@ stem (`AreaChart`), the tag is `hmi-<kebab>`, the class is `Hmi<Pascal>`,
 - **The dialog group** is modal, drawer, confirm-dialog and command-palette.
 - **The popover group** is popover, tooltip, hover-card, context-menu, the select
   and combobox listbox, date-picker, color-picker and toast. `hmi-menu` is not in
-  it: it paints nothing and is the content of a popover, a context menu or a
-  select. A popover that holds an `hmi-menu` is a menu button: Enter, Space and
+  it: it paints nothing and is the content of a popover or a context menu. The
+  select is a select-only combobox: its trigger keeps focus, and its own
+  `listbox`, in an `hmi-popover`, has the highlighted option as the trigger's
+  active descendant. A popover that holds an `hmi-menu` is a menu button: Enter, Space and
   ArrowDown on the trigger open it on the first item, ArrowUp on the last, and
   the menu's `hmi-action` closes it. A surface a menu sits in passes its padding
   down as `--_panel-padding`, which the first and last item's corners subtract. Toast uses `popover="manual"`. The tooltip and hover-card are `popover="hint"`: a

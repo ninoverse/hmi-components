@@ -82,7 +82,7 @@ const meta = {
         docs: {
             description: {
                 component:
-                    'React: `import { Select } from \'@ninoverse/hmi-components/react/select\'` — `<Select options={plans} value={plan} label="Plan" onChange={(e) => setPlan(e.detail.value)} />`. The select owns its value: set `value` back from `onChange` to veto a choice. A rich label or an icon is a child with `slot="label-<value>"` or `slot="icon-<value>"`; both show in the list only.',
+                    'React: `import { Select } from \'@ninoverse/hmi-components/react/select\'` — `<Select options={plans} value={plan} label="Plan" onChange={(e) => setPlan(e.detail.value)} />`. The select owns its value: set `value` back from `onChange` to veto a choice. A rich label or an icon is a child with `slot="label-<value>"` or `slot="icon-<value>"`; both show in the list only. It is a select-only combobox: focus stays on the trigger, the arrows, Home, End, PageUp, PageDown, typing and the pointer move the highlight, and Enter, Space or a click chooses.',
             },
         },
     },
@@ -129,6 +129,30 @@ export const RichOptions: Story = {
                 <svg slot="icon-pro" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2l1.8 3.7 4.1.6-3 2.9.7 4.1L8 11.3 4.4 13.3l.7-4.1-3-2.9 4.1-.6z" /></svg>
                 <b slot="label-team">Team <small>(5+ seats)</small></b>
             </hmi-select>
+        </div>`,
+};
+
+/** A long list scrolls inside its panel, and opens with the chosen option in its middle. */
+export const LongList: Story = {
+    args: {
+        label: 'Country',
+        value: 'c20',
+        options: Array.from({ length: 40 }, (_, i) => ({
+            value: `c${i}`,
+            label: `Country ${i + 1}`,
+        })),
+    },
+};
+
+/** Without a visible label, the host's `aria-label` names it, as a `<label>` on the page would. */
+export const NamedByAriaLabel: Story = {
+    render: (args) =>
+        html`<div style="width: 320px; padding-bottom: 240px">
+            <hmi-select
+                aria-label="Plan"
+                value="free"
+                .options=${args.options}
+            ></hmi-select>
         </div>`,
 };
 
