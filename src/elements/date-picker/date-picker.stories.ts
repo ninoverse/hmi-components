@@ -64,7 +64,7 @@ const meta = {
         disabled: { control: 'boolean' },
     },
     render: (args) =>
-        html`<div style="width: 320px; padding-bottom: 440px">
+        html`<div style="width: min(320px, 100%); padding-bottom: 440px">
             <hmi-date-picker
                 name="date"
                 label=${ifDefined(args.label)}
@@ -110,7 +110,7 @@ export const Open: Story = { args: { open: true, value: '2026-05-15' } };
 export const Range: Story = {
     args: { mode: 'range', label: 'Stay' },
     render: (args) =>
-        html`<div style="width: 400px; padding-bottom: 440px">
+        html`<div style="width: min(400px, 100%); padding-bottom: 440px">
             <hmi-date-picker
                 name="stay"
                 mode="range"
@@ -156,7 +156,7 @@ export const RightToLeft: Story = {
         open: true,
     },
     render: (args) =>
-        html`<div dir="rtl" style="width: 320px; padding-bottom: 440px">
+        html`<div dir="rtl" style="width: min(320px, 100%); padding-bottom: 440px">
             <hmi-date-picker
                 label=${ifDefined(args.label)}
                 locale=${ifDefined(args.locale)}
@@ -183,7 +183,7 @@ export const Disabled: Story = {
 export const InAForm: Story = {
     render: () =>
         html`<form
-            style="width: 320px; padding-bottom: 440px; display: flex; flex-direction: column; gap: 16px"
+            style="width: min(320px, 100%); padding-bottom: 440px; display: flex; flex-direction: column; gap: 16px"
             @submit=${(e: SubmitEvent) => {
                 e.preventDefault();
                 console.log(
