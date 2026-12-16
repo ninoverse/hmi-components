@@ -22,8 +22,8 @@ export interface PopoverOpenChangeDetail {
  * and when another popover opens.
  *
  * The element owns `open`: it follows the browser. A press on the trigger, an
- * outside click, Escape and focus moving out of the trigger and the panel
- * change it and fire `hmi-open-change` with the new state; setting `open`
+ * outside click, Escape, focus moving out of the trigger and the panel, and
+ * the trigger scrolled out of view change it and fire `hmi-open-change` with the new state; setting `open`
  * yourself opens or closes it and fires nothing. The trigger is the `trigger`
  * slot, and it gets `aria-expanded`: the disclosure pattern, where the panel's
  * content is read right after the trigger. A trigger that opens a menu or a
@@ -34,7 +34,8 @@ export interface PopoverOpenChangeDetail {
  * the trigger at least. It stays on the screen: it opens above when there is
  * more room there, slides along the edge it would cross, and scrolls inside
  * when it is taller than the room it has. It follows the trigger as the page
- * scrolls or resizes.
+ * scrolls or resizes, and closes once the trigger is scrolled entirely out of
+ * view, in a scrolling box or off the screen.
  *
  * On open, focus stays on the trigger, or goes to the first element in the
  * panel with `autofocus`. When the panel closes with focus inside it, focus goes
@@ -53,7 +54,7 @@ export interface PopoverOpenChangeDetail {
  * @tag hmi-popover
  * @slot - The panel's content.
  * @slot trigger - The element that opens and closes the popover: the first element slotted is the anchor.
- * @fires {CustomEvent<PopoverOpenChangeDetail>} hmi-open-change - The user opened or closed the popover: a press on the trigger, an outside click, Escape, focus leaving it, or an item chosen in a menu inside it. Not cancelable, and not fired when `open` is set from code.
+ * @fires {CustomEvent<PopoverOpenChangeDetail>} hmi-open-change - The user opened or closed the popover: a press on the trigger, an outside click, Escape, focus leaving it, an item chosen in a menu inside it, or the trigger scrolled out of view. Not cancelable, and not fired when `open` is set from code.
  * @csspart trigger - The wrapper around the trigger slot.
  * @csspart base - The floating panel.
  * @csspart panel - The floating panel, under its panel-group name.
@@ -87,6 +88,9 @@ export class HmiPopover extends LitElement {
         align: () => (this.align === 'end' ? 'end' : 'start'),
         offset: 6,
         matchWidth: true,
+        onAnchorHidden: (hidden) => {
+            if (hidden) this.#setOpen(false);
+        },
     });
 
     // Whether the popover was open when the pointer went down on the trigger: the
@@ -229,13 +233,16 @@ export class HmiPopover extends LitElement {
 
     // Gives focus back to the trigger if the panel closed with focus inside it,
     // unless focus has moved on since, such as into another popover's
-    // `autofocus` field as that one opened.
+    // `autofocus` field as that one opened. It doesn't scroll: a trigger
+    // scrolled out of view closed it.
     #restoreFocus(): void {
         if (!this.#focusWasInside) return;
         this.#focusWasInside = false;
         const active = document.activeElement;
         if (!active || active === document.body || this.#focusInside()) {
-            (this.#trigger() as HTMLElement | null)?.focus();
+            (this.#trigger() as HTMLElement | null)?.focus({
+                preventScroll: true,
+            });
         }
     }
 

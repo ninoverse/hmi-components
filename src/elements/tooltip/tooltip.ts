@@ -30,7 +30,8 @@ type Reference = 'aria-label' | 'aria-description';
  * pointer rests on the trigger or keyboard focus reaches it, and hidden when
  * they leave or on Escape. The bubble is a `popover="hint"` element in the top
  * layer, so no overflowing ancestor clips it, and it follows the trigger as
- * the page scrolls or resizes. It flips to the other side when its own has no
+ * the page scrolls or resizes; while the trigger is scrolled entirely out of
+ * view, the bubble hides, and shows again when it is back. It flips to the other side when its own has no
  * room, slides along the screen's edge, and wraps a long label; its arrow
  * points at the trigger's middle wherever it ends up.
  *

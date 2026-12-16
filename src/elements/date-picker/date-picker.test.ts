@@ -1280,3 +1280,31 @@ describe('DatePicker (React wrapper)', () => {
         await act(async () => root.unmount());
     });
 });
+
+describe('hmi-date-picker, its trigger scrolled out of view', () => {
+    it('closes the calendar as the user, and gives focus back without scrolling the trigger into view', async () => {
+        const host = document.createElement('div');
+        document.body.append(host);
+        render(
+            html`<div id="box" style="height: 120px; overflow: auto"><hmi-date-picker label="Start" value="2026-05-15"></hmi-date-picker><div style="height: 800px"></div></div>`,
+            host,
+        );
+        const el = host.querySelector('hmi-date-picker') as HmiDatePicker;
+        await el.updateComplete;
+        const events = listen<DatePickerOpenChangeDetail>(
+            el,
+            'hmi-open-change',
+        );
+        await open(el);
+        await vi.waitFor(() =>
+            expect(focused(el)?.getAttribute('part')).toContain('day'),
+        );
+        const box = document.getElementById('box') as HTMLElement;
+        box.scrollTop = 500;
+        await vi.waitFor(() => expect(el.open).toBe(false));
+        await vi.waitFor(() => expect(isShown(el)).toBe(false));
+        expect(events.map((e) => e.detail.open)).toEqual([true, false]);
+        expect(focused(el)).toBe(trigger(el));
+        expect(box.scrollTop).toBe(500);
+    });
+});

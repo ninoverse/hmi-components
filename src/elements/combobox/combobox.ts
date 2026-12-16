@@ -113,8 +113,8 @@ const keepFocus = (event: Event) => event.preventDefault();
  * firing `hmi-input`.
  *
  * The element owns `open`, which follows the user: focus, typing and the arrow keys
- * open the list; a choice, Escape, an outside press and leaving the field close it;
- * each fires `hmi-open-change`. Setting `open` from code opens or closes it and
+ * open the list; a choice, Escape, an outside press, leaving the field and the
+ * field scrolled out of view close it; each fires `hmi-open-change`. Setting `open` from code opens or closes it and
  * fires nothing. ArrowDown and ArrowUp move the highlight over the options that are
  * not disabled, stopping at the first and last, Home and End jump to them while the
  * list is open, and Enter chooses the highlighted option.
@@ -210,6 +210,10 @@ export class HmiCombobox extends HmiFormField {
         panel: () => this.panel,
         offset: 6,
         matchWidth: true,
+        // The list closes, and the field keeps what was typed.
+        onAnchorHidden: (hidden) => {
+            if (hidden) this.#setOpen(false);
+        },
     });
 
     #initialValue = '';

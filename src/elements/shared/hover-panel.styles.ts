@@ -24,6 +24,11 @@ export const hoverPanelStyles = css`
         text-align: start;
     }
 
+    /* The trigger is scrolled out of view: hidden, still open, until it is back. */
+    .panel[data-anchor-hidden] {
+        visibility: hidden;
+    }
+
     /* Without the Popover API the panel is a plain fixed element: the element
        shows it while it is open. */
     @supports not selector(:popover-open) {

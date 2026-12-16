@@ -845,3 +845,42 @@ describe('HoverCard (React wrapper)', () => {
         await act(async () => root.unmount());
     });
 });
+
+describe('hmi-hover-card, its trigger scrolled out of view', () => {
+    const SCROLLED = html`<div id="box" style="height: 120px; overflow: auto"><hmi-hover-card open-delay="0" close-delay="0">
+            <button slot="trigger" style="display: block; width: 120px; height: 32px">Hover</button>
+            <p id="content" style="margin: 0; width: 160px">Content <a id="link" href="#x">link</a></p>
+        </hmi-hover-card><div style="height: 800px"></div></div>`;
+
+    it('hides, still open, and shows again when the trigger is back', async () => {
+        const el = await fixture(SCROLLED);
+        const events = listen(el);
+        el.open = true;
+        await el.updateComplete;
+        const box = document.getElementById('box') as HTMLElement;
+        box.scrollTop = 500;
+        await vi.waitFor(() =>
+            expect(getComputedStyle(panel(el)).visibility).toBe('hidden'),
+        );
+        expect(el.open).toBe(true);
+        box.scrollTop = 0;
+        await vi.waitFor(() =>
+            expect(getComputedStyle(panel(el)).visibility).toBe('visible'),
+        );
+        expect(events).toEqual([]);
+    });
+
+    it('closes as the user when focus is inside, giving it back without scrolling the trigger into view', async () => {
+        const el = await fixture(SCROLLED);
+        const events = listen(el);
+        el.open = true;
+        await el.updateComplete;
+        (document.getElementById('link') as HTMLElement).focus();
+        const box = document.getElementById('box') as HTMLElement;
+        box.scrollTop = 500;
+        await vi.waitFor(() => expect(el.open).toBe(false));
+        await vi.waitFor(() => expect(active()).toBe(trigger(el)));
+        expect(events.map((e) => e.detail.open)).toEqual([false]);
+        expect(box.scrollTop).toBe(500);
+    });
+});

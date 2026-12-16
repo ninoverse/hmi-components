@@ -153,7 +153,8 @@ function makeFormats(locale: string): Formats {
  * first day of a range, else today. The arrow keys move focus by a day or a week,
  * Home and End to the start and end of the week, PageUp and PageDown by a month, and
  * Shift with either by a year; Enter and Space choose. Escape closes the calendar
- * and gives focus back to the trigger. A day before `min` or after `max` is
+ * and gives focus back to the trigger, as does scrolling the trigger out of view,
+ * without scrolling it back. A day before `min` or after `max` is
  * `aria-disabled`: it takes focus, so the arrow keys cross the bound, and cannot be
  * chosen. Today is `aria-current="date"`.
  *
@@ -482,7 +483,7 @@ export class HmiDatePicker extends HmiFormField {
     #restoreFocus(): void {
         const inside = this.shadowRoot?.activeElement?.closest('.calendar');
         if (inside || document.activeElement === document.body) {
-            this.trigger?.focus();
+            this.trigger?.focus({ preventScroll: true });
         }
     }
 

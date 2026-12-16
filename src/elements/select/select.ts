@@ -101,8 +101,9 @@ const PAGE = 10;
  * The element owns its value: choosing a different option sets `value` and fires
  * `hmi-change` with `{ value }`; to veto a choice, set `value` back from a
  * listener. It owns `open` too, which follows the browser: a press on the trigger,
- * an outside click and Escape change it and fire `hmi-open-change`; setting `open`
- * from code opens or closes the list and fires nothing.
+ * an outside click, Escape and the trigger scrolled out of view change it and
+ * fire `hmi-open-change`; setting `open` from code opens or closes the list and
+ * fires nothing.
  *
  * On the closed select, ArrowDown, ArrowUp, Enter, Space and Alt+ArrowDown open
  * the list on the chosen option, else the first enabled one, Home and End on the

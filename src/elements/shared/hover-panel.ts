@@ -42,7 +42,9 @@ const GAP_GRACE_MS = 100;
  * It stays open while the pointer is on the trigger or the panel, keyboard
  * focus is on the trigger, or any focus is in the panel; focus a press gave
  * the trigger holds nothing, so a panel doesn't stay behind after a click once
- * the pointer has gone. Leaving the trigger always leaves the pointer
+ * the pointer has gone. While the trigger is scrolled entirely out of view,
+ * in a scrolling box or off the screen, the panel hides and stays open, and
+ * shows again when the trigger is back; one with focus inside closes. Leaving the trigger always leaves the pointer
  * 100 ms to cross onto the panel. Escape closes the last panel opened and goes
  * no further, so it doesn't also close a dialog or a popover the panel sits
  * in. A panel that closes with focus inside gives it back to the trigger.
@@ -65,6 +67,7 @@ export class HmiHoverPanel extends LitElement {
         side: () => this.placementSide(),
         align: () => this.alignment(),
         offset: () => this.gap(),
+        onAnchorHidden: (hidden) => this.#onAnchorHidden(hidden),
     });
 
     // The pending open or close.
@@ -179,7 +182,20 @@ export class HmiHoverPanel extends LitElement {
             this.#escape = undefined;
             this.#unstack();
             this.#position.stop();
+            panel.removeAttribute('data-anchor-hidden');
         }
+    }
+
+    // The trigger scrolled out of view: the panel hides until it is back, and
+    // stays open. One that holds focus closes, giving focus back, so focus
+    // isn't lost in a hidden panel.
+    #onAnchorHidden(hidden: boolean): void {
+        if (hidden && this.#focusInside()) {
+            this.#cancel();
+            this.#setOpen(false);
+            return;
+        }
+        this.panel.toggleAttribute('data-anchor-hidden', hidden);
     }
 
     // On the window, before anything else hears it: a dialog or popover the

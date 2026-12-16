@@ -214,6 +214,13 @@ export interface PositionOptions {
     offset?: number | (() => number);
     /** Writes the anchor's width on the panel as `--_anchor-width`, for a `min-width`. @default false */
     matchWidth?: boolean;
+    /**
+     * Told when the anchor goes entirely out of view, clipped by a scroller or
+     * off the screen (`true`), and when part of it is back (`false`). The
+     * panel is still placed against it meanwhile: what to do with the panel is
+     * the host's.
+     */
+    onAnchorHidden?: (hidden: boolean) => void;
 }
 
 /**
@@ -222,7 +229,9 @@ export interface PositionOptions {
  * change of the anchor or the panel, until `stop()`. The elements of the popover group call `start()` as
  * they open and `stop()` as they close, so nothing listens while a panel is
  * closed. It is rect maths on `position: fixed` insets; CSS anchor positioning
- * is in `TODO.md`.
+ * is in `TODO.md`. A panel in the top layer isn't clipped by the anchor's
+ * scrollers, so with `onAnchorHidden` an `IntersectionObserver` tells the host
+ * when the anchor is scrolled entirely out of view, and when it is back.
  *
  * Browser only: `start()` does nothing on the server.
  */
@@ -230,6 +239,8 @@ export class PositionController implements ReactiveController {
     readonly #options: PositionOptions;
     #abort: AbortController | undefined;
     #resize: ResizeObserver | undefined;
+    #visible: IntersectionObserver | undefined;
+    #hidden = false;
     #frame = 0;
 
     constructor(host: ReactiveControllerHost, options: PositionOptions) {
@@ -262,6 +273,18 @@ export class PositionController implements ReactiveController {
         const panel = this.#options.panel();
         if (anchor) this.#resize.observe(anchor);
         if (panel) this.#resize.observe(panel);
+        const onAnchorHidden = this.#options.onAnchorHidden;
+        if (anchor && onAnchorHidden) {
+            // The implicit root clips the anchor by every scroller it is in and
+            // by the screen. Its first report is the anchor as it is now.
+            this.#visible = new IntersectionObserver((entries) => {
+                const hidden = !entries.at(-1)?.isIntersecting;
+                if (hidden === this.#hidden) return;
+                this.#hidden = hidden;
+                onAnchorHidden(hidden);
+            });
+            this.#visible.observe(anchor);
+        }
     }
 
     /** Stops following the anchor. */
@@ -270,6 +293,9 @@ export class PositionController implements ReactiveController {
         this.#abort = undefined;
         this.#resize?.disconnect();
         this.#resize = undefined;
+        this.#visible?.disconnect();
+        this.#visible = undefined;
+        this.#hidden = false;
         if (this.#frame) cancelAnimationFrame(this.#frame);
         this.#frame = 0;
     }

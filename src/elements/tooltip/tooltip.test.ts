@@ -886,3 +886,34 @@ describe('Tooltip (React wrapper)', () => {
         await act(async () => root.unmount());
     });
 });
+
+describe('hmi-tooltip, its trigger scrolled out of view', () => {
+    it('hides, still open, and shows again when the trigger is back', async () => {
+        const host = document.createElement('div');
+        document.body.append(host);
+        render(
+            html`<div id="box" style="height: 120px; overflow: auto"><hmi-tooltip label="Copy">
+                    <button slot="trigger" style="display: block; width: 120px; height: 32px">Copy</button>
+                </hmi-tooltip><div style="height: 800px"></div></div>`,
+            host,
+        );
+        const el = host.querySelector('hmi-tooltip') as HmiTooltip;
+        await el.updateComplete;
+        const events = listen(el);
+        el.open = true;
+        await el.updateComplete;
+        expect(getComputedStyle(panel(el)).visibility).toBe('visible');
+        const box = document.getElementById('box') as HTMLElement;
+        box.scrollTop = 500;
+        await vi.waitFor(() =>
+            expect(getComputedStyle(panel(el)).visibility).toBe('hidden'),
+        );
+        expect(el.open).toBe(true);
+        expect(isShown(el)).toBe(true);
+        box.scrollTop = 0;
+        await vi.waitFor(() =>
+            expect(getComputedStyle(panel(el)).visibility).toBe('visible'),
+        );
+        expect(events).toEqual([]);
+    });
+});

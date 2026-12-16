@@ -29,7 +29,9 @@ let nextId = 0;
  * keyboard focus reaches it, that stays open while the pointer is over the
  * card or focus is inside it. The card is a `popover="hint"` element in the
  * top layer, so no overflowing ancestor clips it, and it follows the trigger
- * as the page scrolls or resizes. It flips to the other side when its own has
+ * as the page scrolls or resizes; while the trigger is scrolled entirely out
+ * of view, the card hides, and shows again when it is back, or closes if focus
+ * is inside it. It flips to the other side when its own has
  * no room, slides along the screen's edge, goes below or above when neither
  * side of the trigger has room, and scrolls inside when it is taller than the
  * room it has.

@@ -1004,3 +1004,30 @@ async function fixtureBare(): Promise<HmiColorPicker> {
     await el.updateComplete;
     return el;
 }
+
+describe('hmi-color-picker, its trigger scrolled out of view', () => {
+    it('closes the panel as the user, and gives focus back without scrolling the trigger into view', async () => {
+        const host = document.createElement('div');
+        host.innerHTML = `<div id="box" style="height: 120px; overflow: auto"><hmi-color-picker aria-label="x" value="#5c9a6a"></hmi-color-picker><div style="height: 800px"></div></div>${PAGE}`;
+        document.body.append(host);
+        const el = host.querySelector('hmi-color-picker') as HmiColorPicker;
+        await el.updateComplete;
+        const events = listen<ColorPickerOpenChangeDetail>(
+            el,
+            'hmi-open-change',
+        );
+        trigger(el).focus();
+        await userEvent.keyboard('{Enter}');
+        await settle(el);
+        await vi.waitFor(() =>
+            expect(focused(el)?.getAttribute('part')).toContain('swatch'),
+        );
+        const box = document.getElementById('box') as HTMLElement;
+        box.scrollTop = 500;
+        await vi.waitFor(() => expect(el.open).toBe(false));
+        await vi.waitFor(() => expect(isShown(el)).toBe(false));
+        expect(events.map((e) => e.detail.open)).toEqual([true, false]);
+        expect(focused(el)).toBe(trigger(el));
+        expect(box.scrollTop).toBe(500);
+    });
+});

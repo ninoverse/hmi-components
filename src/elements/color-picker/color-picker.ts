@@ -87,7 +87,8 @@ function normalizeHex(input: unknown): string | null {
  * colours; anything else in it is skipped. From the keyboard, Enter and Space on
  * the trigger open the panel and move focus to the chosen swatch, else the first;
  * a panel a pointer opens leaves focus on the trigger. Escape closes it and gives
- * focus back to the trigger. The picker is named by `label`, else by the host's
+ * focus back to the trigger, as does scrolling the trigger out of view, without
+ * scrolling it back. The picker is named by `label`, else by the host's
  * `aria-label`, else `Choose color`.
  *
  * Inside an ink or accent card its edge takes the card's `--on-panel-outline`,
@@ -292,7 +293,7 @@ export class HmiColorPicker extends HmiFormField {
     #restoreFocus(): void {
         const inside = this.shadowRoot?.activeElement?.closest('.body');
         if (inside || activeElementDeep(document) === document.body) {
-            this.trigger?.focus();
+            this.trigger?.focus({ preventScroll: true });
         }
     }
 

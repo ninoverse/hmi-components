@@ -1150,3 +1150,26 @@ describe('Combobox (React wrapper)', () => {
         await act(async () => root.unmount());
     });
 });
+
+describe('hmi-combobox, its field scrolled out of view', () => {
+    it('closes the list as the user, and keeps what was typed', async () => {
+        const host = document.createElement('div');
+        document.body.append(host);
+        render(
+            html`<div id="box" style="height: 120px; overflow: auto"><hmi-combobox label="City" .options=${CITIES}></hmi-combobox><div style="height: 800px"></div></div>`,
+            host,
+        );
+        const el = host.querySelector('hmi-combobox') as HmiCombobox;
+        await el.updateComplete;
+        const events = listen<ComboboxOpenChangeDetail>(el, 'hmi-open-change');
+        await userEvent.click(input(el));
+        await userEvent.keyboard('Pa');
+        await el.updateComplete;
+        expect(isShown(el)).toBe(true);
+        (document.getElementById('box') as HTMLElement).scrollTop = 500;
+        await vi.waitFor(() => expect(el.open).toBe(false));
+        expect(isShown(el)).toBe(false);
+        expect(events.map((e) => e.detail.open)).toEqual([true, false]);
+        expect(input(el).value).toBe('Pa');
+    });
+});
