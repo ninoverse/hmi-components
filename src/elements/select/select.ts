@@ -15,7 +15,7 @@ import type {
 } from '../popover/popover.js';
 import { HostAriaController } from '../shared/aria.js';
 import { baseStyles } from '../shared/base.styles.js';
-import { readSlots, toggleEmpty } from '../shared/dom.js';
+import { readSlots } from '../shared/dom.js';
 import { emit } from '../shared/events.js';
 import {
     type FormKind,
@@ -24,6 +24,13 @@ import {
     UserInvalidController,
 } from '../shared/form.js';
 import { formStyles } from '../shared/form.styles.js';
+import {
+    enabledIndexes,
+    moveHighlight,
+    renderListboxOption,
+    revealOption,
+} from '../shared/listbox.js';
+import { listboxStyles } from '../shared/listbox.styles.js';
 import { styles } from './select.styles.js';
 
 /** Which edge of the trigger the list lines up with. */
@@ -62,22 +69,8 @@ const chevron = html`<svg
     <path d="M4 6l4 4 4-4" />
 </svg>`;
 
-const checkMark = html`<svg
-    viewBox="0 0 16 16"
-    fill="none"
-    stroke="currentColor"
-    stroke-width="2.5"
-    stroke-linecap="round"
-    stroke-linejoin="round"
-    aria-hidden="true"
->
-    <path d="M3 8.5l3 3 7-7" />
-</svg>`;
-
 // How long the typed letters of a typeahead search are kept, in ms.
 const TYPEAHEAD_MS = 500;
-// How many options PageUp and PageDown move by.
-const PAGE = 10;
 
 /**
  * Single-select dropdown: a trigger that shows the chosen option, and a list in
@@ -141,6 +134,7 @@ const PAGE = 10;
  * @csspart option - One option's row.
  * @csspart check - The leading column of a row, which holds the chosen option's check mark.
  * @csspart icon - An option's icon.
+ * @csspart option-label - An option's label in the list.
  * @csspart label - The label.
  * @csspart hint - The hint text.
  * @csspart error - The error message.
@@ -152,7 +146,7 @@ const PAGE = 10;
  */
 @customElement('hmi-select')
 export class HmiSelect extends HmiFormField {
-    static override styles = [baseStyles, formStyles, styles];
+    static override styles = [baseStyles, formStyles, listboxStyles, styles];
 
     protected readonly formKind: FormKind = 'text';
 
@@ -336,9 +330,7 @@ export class HmiSelect extends HmiFormField {
 
     // The indexes of the options that can be chosen.
     #enabled(): number[] {
-        return this.options.flatMap((option, index) =>
-            option.disabled ? [] : [index],
-        );
+        return enabledIndexes(this.options);
     }
 
     // Scrolls the list, once it is placed, so the highlighted option shows.
@@ -346,16 +338,8 @@ export class HmiSelect extends HmiFormField {
         const block = this.#reveal;
         this.#reveal = undefined;
         await this.list?.updateComplete;
-        const row = this.renderRoot.querySelector<HTMLElement>(
-            `#option-${this.active}`,
-        );
-        if (!row || !this.open) return;
-        // `container` keeps the page where it is, where the browser has it.
-        row.scrollIntoView({
-            block,
-            inline: 'nearest',
-            container: 'nearest',
-        } as ScrollIntoViewOptions);
+        if (block && this.open)
+            revealOption(this.renderRoot, this.active, block);
     }
 
     // A change the user made: it is told to the consumer. Nothing is told for a
@@ -417,7 +401,6 @@ export class HmiSelect extends HmiFormField {
         if (event.ctrlKey || event.metaKey || event.isComposing) return;
         const { key } = event;
         const enabled = this.#enabled();
-        const at = enabled.indexOf(this.active);
         const printable = key.length === 1 && key !== ' ' && !event.altKey;
         if (event.altKey) {
             if (key === 'ArrowDown' && !this.open) {
@@ -456,26 +439,16 @@ export class HmiSelect extends HmiFormField {
             return;
         }
         if (event.shiftKey && !printable) return;
-        let next: number | undefined;
-        if (key === 'ArrowDown')
-            next = enabled[Math.min(at + 1, enabled.length - 1)];
-        else if (key === 'ArrowUp') next = enabled[Math.max(at - 1, 0)];
-        else if (key === 'Home') next = enabled[0];
-        else if (key === 'End') next = enabled.at(-1);
-        else if (key === 'PageDown')
-            next = enabled[Math.min(at + PAGE, enabled.length - 1)];
-        else if (key === 'PageUp') next = enabled[Math.max(at - PAGE, 0)];
-        else if (key === 'Enter' || key === ' ') {
+        if (key === 'Enter' || key === ' ') {
             event.preventDefault();
             this.#pick(this.active);
             this.#setOpen(false);
             return;
-        } else if (printable) {
-            next = this.#typeahead(key.toLowerCase());
-            if (next === undefined) return;
-        } else {
-            return;
         }
+        const next = printable
+            ? this.#typeahead(key.toLowerCase())
+            : moveHighlight(key, enabled, this.active);
+        if (next === undefined) return;
         event.preventDefault();
         this.#highlight(next, true);
     }
@@ -495,18 +468,15 @@ export class HmiSelect extends HmiFormField {
 
     // The pointer moves the highlight, but a row that scrolls under a still
     // pointer doesn't take it.
-    #onPointerMove(event: PointerEvent, index: number): void {
-        if (event.pointerType === 'touch') return;
-        if (this.options[index]?.disabled || this.active === index) return;
+    #onHover = (index: number): void => {
         this.active = index;
         this.byKeyboard = false;
-    }
+    };
 
-    #onOptionClick(index: number): void {
-        if (this.options[index]?.disabled) return;
+    #onPick = (index: number): void => {
         this.#pick(index);
         this.#setOpen(false);
-    }
+    };
 
     // A click on the select's own label focuses the trigger, as a native
     // select's label does, without opening the list.
@@ -534,31 +504,15 @@ export class HmiSelect extends HmiFormField {
     }
 
     #renderOption(option: SelectOption, index: number): TemplateResult {
-        const chosen = option.value === this.value;
-        const classes = ['option'];
-        if (index === this.active && this.open) {
-            classes.push(this.byKeyboard ? 'active ring' : 'active');
-        }
-        return html`<div
-            id=${`option-${index}`}
-            part="option"
-            class=${classes.join(' ')}
-            role="option"
-            aria-selected=${chosen ? 'true' : 'false'}
-            aria-disabled=${ifDefined(option.disabled ? 'true' : undefined)}
-            @pointermove=${(e: PointerEvent) => this.#onPointerMove(e, index)}
-            @click=${() => this.#onOptionClick(index)}
-            ><span part="check" class="check" aria-hidden="true"
-                >${chosen ? checkMark : nothing}</span
-            ><span part="icon" class="icon" hidden
-                ><slot
-                    name=${`icon-${option.value}`}
-                    @slotchange=${(e: Event) => toggleEmpty(e, false)}
-                ></slot></span
-            ><span class="text"
-                ><slot name=${`label-${option.value}`}>${option.label}</slot></span
-            ></div
-        >`;
+        return renderListboxOption(option, {
+            index,
+            chosen: option.value === this.value,
+            active: index === this.active && this.open,
+            ring: this.byKeyboard,
+            described: false,
+            onHover: this.#onHover,
+            onPick: this.#onPick,
+        });
     }
 
     /* A hydrated root fires no slotchange for the slots the server filled. */
