@@ -19,6 +19,9 @@ type Args = Pick<
     | 'placeholder'
     | 'filter'
     | 'emptyMessage'
+    | 'loading'
+    | 'loadingMessage'
+    | 'autoSelect'
     | 'open'
     | 'required'
     | 'requiredMessage'
@@ -49,6 +52,9 @@ const meta = {
         placeholder: 'Search cities…',
         filter: 'includes',
         emptyMessage: 'No matches',
+        loading: false,
+        loadingMessage: 'Searching…',
+        autoSelect: false,
         open: false,
         required: false,
         requiredMessage: 'Please select an option.',
@@ -66,6 +72,9 @@ const meta = {
             options: ['includes', 'startsWith', 'none'],
         },
         emptyMessage: { control: 'text' },
+        loading: { control: 'boolean' },
+        loadingMessage: { control: 'text' },
+        autoSelect: { control: 'boolean' },
         open: { control: 'boolean' },
         required: { control: 'boolean' },
         requiredMessage: { control: 'text' },
@@ -84,8 +93,11 @@ const meta = {
                     typeof args.filter === 'string' ? args.filter : undefined,
                 )}
                 empty-message=${ifDefined(args.emptyMessage)}
+                loading-message=${ifDefined(args.loadingMessage)}
                 required-message=${ifDefined(args.requiredMessage)}
                 .options=${args.options}
+                ?loading=${args.loading}
+                ?auto-select=${args.autoSelect}
                 ?open=${args.open}
                 ?required=${args.required}
                 ?disabled=${args.disabled}
@@ -95,7 +107,7 @@ const meta = {
         docs: {
             description: {
                 component:
-                    'React: `import { Combobox } from \'@ninoverse/hmi-components/react/combobox\'` — `<Combobox options={cities} label="City" onChange={(e) => setCity(e.detail.value)} />`. The combobox owns its value (`\'\'` for none, where v5 passed `null`): set `value` back from `onChange` to veto a choice. `onInput` receives the text on every keystroke, for searching a server. An option\'s rich label or description is a child with `slot="label-<value>"` or `slot="description-<value>"`.',
+                    'React: `import { Combobox } from \'@ninoverse/hmi-components/react/combobox\'` — `<Combobox options={cities} label="City" onChange={(e) => setCity(e.detail.value)} />`. The combobox owns its value (`\'\'` for none, where v5 passed `null`): set `value` back from `onChange` to veto a choice. `onInput` receives the text on every keystroke, for searching a server, and `loading` marks the search busy. The list opens on typing, the arrow keys or a click, not on focus. Leaving the field chooses the option whose label is typed exactly; `autoSelect` makes Tab choose the highlighted option too. An option\'s rich label, description or icon is a child with `slot="label-<value>"`, `slot="description-<value>"` or `slot="icon-<value>"`.',
             },
         },
     },
@@ -110,6 +122,32 @@ export const WithValue: Story = { args: { value: 'paris' } };
 
 /** The list is open from the start, as set from code. */
 export const Open: Story = { args: { open: true } };
+
+/** A long list is capped in height and scrolls inside; it opens with the chosen option in its middle. */
+export const LongList: Story = {
+    args: {
+        value: 'city-30',
+        options: Array.from({ length: 60 }, (_, i) => ({
+            value: `city-${i + 1}`,
+            label: `City ${i + 1}`,
+        })),
+    },
+};
+
+/** With `auto-select`, Tab chooses the highlighted option: type "par" and press Tab. Without it, Tab chooses only a label typed in full. */
+export const AutoSelect: Story = { args: { autoSelect: true } };
+
+/** Named without a visible label: the host's `aria-label` (or `aria-labelledby`, or a `<label>` on the page). The placeholder never names it. */
+export const AriaLabel: Story = {
+    render: (args) =>
+        html`<div style="width: 360px; padding-bottom: 320px">
+            <hmi-combobox
+                aria-label="City"
+                placeholder="Search cities…"
+                .options=${args.options}
+            ></hmi-combobox>
+        </div>`,
+};
 
 export const WithHint: Story = {
     args: { hint: 'Start typing to filter the list.' },
@@ -151,7 +189,7 @@ export const RichOptions: Story = {
         </div>`,
 };
 
-/** `hmi-input` reports the text, so a consumer can search a server: it sets `options` in response, and `filter="none"` stops the element filtering them again. */
+/** `hmi-input` reports the text, so a consumer can search a server: it sets `loading` and then `options` in response, and `filter="none"` stops the element filtering them again. While `loading` is set the list is busy and the status reads `loading-message`. */
 export const ServerSearch: Story = {
     render: (args) =>
         html`<div style="width: 360px; padding-bottom: 320px">
@@ -163,13 +201,15 @@ export const ServerSearch: Story = {
                 @hmi-input=${(e: CustomEvent<ComboboxInputDetail>) => {
                     const combobox = e.currentTarget as HmiCombobox;
                     const text = e.detail.value.toLowerCase();
+                    combobox.loading = true;
                     window.setTimeout(() => {
+                        combobox.loading = false;
                         combobox.options = text
                             ? (args.options ?? []).filter((option) =>
                                   option.label.toLowerCase().includes(text),
                               )
                             : [];
-                    }, 150);
+                    }, 600);
                 }}
             ></hmi-combobox>
         </div>`,

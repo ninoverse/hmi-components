@@ -8,11 +8,25 @@ import {
 import { customElement, property, query, state } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { live } from 'lit/directives/live.js';
+import { HostAriaController } from '../shared/aria.js';
 import { baseStyles } from '../shared/base.styles.js';
-import { readSlots, supportsPopover, toggleEmpty } from '../shared/dom.js';
+import { readSlots, supportsPopover } from '../shared/dom.js';
 import { emit } from '../shared/events.js';
-import { type FormKind, HmiFormField } from '../shared/form.js';
+import {
+    type FormKind,
+    HmiFormField,
+    PageLabelController,
+    submitOnEnter,
+    UserInvalidController,
+} from '../shared/form.js';
 import { formStyles } from '../shared/form.styles.js';
+import {
+    enabledIndexes,
+    moveHighlight,
+    renderListboxOption,
+    revealOption,
+} from '../shared/listbox.js';
+import { listboxStyles } from '../shared/listbox.styles.js';
 import { renderLiquidFilter } from '../shared/panel.js';
 import { PositionController } from '../shared/positioning.js';
 import { styles } from './combobox.styles.js';
@@ -84,57 +98,80 @@ const chevron = html`<svg
 
 const keepFocus = (event: Event) => event.preventDefault();
 
+/* Text as it is compared: without case and accents, so "zurich" finds
+   "Zürich". */
+const fold = (text: string) =>
+    text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
+
 /**
  * Editable single-select: a text field that filters a list of options as you type,
- * and a list under it that opens on focus, typing and the arrow keys. The list is
- * a `popover="manual"` panel in the top layer, so no overflowing ancestor clips it,
- * placed under the field and as wide as it. Focus stays in the field: the field is
- * the `combobox`, and the highlighted option is its `aria-activedescendant`. For a
- * short list without typing, use `hmi-select`.
+ * and a list under it. The list is a `popover="manual"` panel in the top layer, so
+ * no overflowing ancestor clips it, placed under the field, or above it where there
+ * is more room, as wide as it, and no taller than the screen has room for. Focus
+ * stays in the field: the field is the `combobox`, and the highlighted option is
+ * its `aria-activedescendant`. The list's rows are the select's: the chosen option
+ * carries a check mark. For a short list without typing, use `hmi-select`.
  *
  * A native form control: it submits `name=value` for the chosen option (nothing
  * while none is chosen), `form.reset()` restores `default-value`, and `required`
  * makes an empty choice invalid, with `required-message` as the text. A non-empty
- * `error` makes it invalid with that message. Typing text that is not chosen does
- * not set the value.
+ * `error` makes it invalid with that message. After a failed submit or
+ * `reportValidity()` it draws and reads invalid, and matches
+ * `:state(user-invalid)`, until the user chooses. Enter on the closed combobox
+ * submits its form, as a native text field does.
  *
  * The element owns `value`: choosing a different option, or clearing the field,
  * sets it and fires `hmi-change` with `{ value }`, `''` for none; to veto a change,
  * set `value` back from a listener. The text in the field follows the value: it is
- * the chosen option's label, and it is put back there when the list closes without
- * a choice (Escape, an outside press or leaving the field), so the field never
- * shows text the value does not match. It also follows a `value` set from code, and
- * `options` that arrive after it.
+ * the chosen option's label. Leaving the field, by Tab or a press elsewhere, with
+ * text that is exactly one option's label, ignoring case and accents, chooses that
+ * option; any other text goes back to the chosen label, as it does on Escape, so
+ * the field never shows text the value does not match. With `auto-select`, Tab
+ * also chooses the highlighted option. The text also follows a `value` set from
+ * code, and `options` that arrive after it.
  *
  * `hmi-input` fires with `{ value }` for every keystroke and for the clear button,
  * and `query` is the text, so a consumer can search a server and set `options` in
- * response (with `filter="none"`, so the element does not filter again). A choice
- * or a close that puts the label back into the field changes `query` without
- * firing `hmi-input`.
+ * response (with `filter="none"`, so the element does not filter again), and set
+ * `loading` while it searches: the list then shows `loading-message` instead of
+ * `empty-message`, and is busy. A choice or a close that puts the label back into
+ * the field changes `query` without firing `hmi-input`.
  *
- * The element owns `open`, which follows the user: focus, typing and the arrow keys
- * open the list; a choice, Escape, an outside press and leaving the field close it;
- * each fires `hmi-open-change`. Setting `open` from code opens or closes it and
- * fires nothing. ArrowDown and ArrowUp move the highlight over the options that are
- * not disabled, stopping at the first and last, Home and End jump to them while the
- * list is open, and Enter chooses the highlighted option.
+ * The element owns `open`, which follows the user: typing, ArrowDown, ArrowUp,
+ * Alt+ArrowDown and a press on the field open the list, and a press on the arrow
+ * opens or closes it; focus alone doesn't, so a click on the label only focuses
+ * it. A choice, Escape, Alt+ArrowUp, an outside press and leaving the field close
+ * it; each fires `hmi-open-change`. Setting `open` from code opens or closes it and
+ * fires nothing. The list opens on the chosen option, in its middle. The arrows,
+ * PageUp and PageDown move the highlight over the options that are not disabled,
+ * without wrapping, and the pointer moves it too; Home and End move the caret in
+ * the text. Enter chooses the highlighted option, but not while an input method
+ * is composing.
  *
- * `filter` is `includes` (the default: the label contains the text, ignoring case),
- * `startsWith`, `none`, or, set as a property, a function of the option and the text.
- * While the field still shows the chosen option's label, every option is listed, as
- * a list that shrank to the one chosen would feel broken.
+ * `filter` is `includes` (the default: the label contains the text, ignoring case
+ * and accents), `startsWith`, `none`, or, set as a property, a function of the
+ * option and the text. While the field still shows the chosen option's label,
+ * every option is listed, as a list that shrank to the one chosen would feel
+ * broken. When nothing matches, the list shows `empty-message`, read out by a
+ * screen reader.
  *
- * An option's `label` and `description` are text. For richer content, slot an element
- * named `label-<value>` or `description-<value>`; the field shows the label text.
- * The field is named by `label`, else by the host's `aria-label`, else "Combobox".
+ * An option's `label` and `description` are text. For richer content, slot an
+ * element named `label-<value>` or `description-<value>`, and for an icon one
+ * named `icon-<value>`; the field shows the label text.
+ *
+ * It is named by `label`, else by an `aria-label` or `aria-labelledby` on the
+ * host, else by a `<label>` on the page, as a native field is; the hint, the
+ * error and the host's `aria-describedby` or `aria-description` describe it.
  *
  * Inside an ink or accent card its edge takes the card's `--on-panel-outline`,
  * as a switch's off track does, so it reads against the card.
  *
  * @tag hmi-combobox
  * @slot empty - Rich content shown when no option matches. Defaults to `empty-message`.
+ * @slot loading - Rich content shown while `loading`. Defaults to `loading-message`.
  * @slot label-<value> - Rich label for the option with that value, in the list.
  * @slot description-<value> - Rich description for the option with that value, in the list.
+ * @slot icon-<value> - Icon for the option with that value, in the list.
  * @fires {CustomEvent<ComboboxChangeDetail>} hmi-change - The user chose a different option, or cleared the field.
  * @fires {CustomEvent<ComboboxInputDetail>} hmi-input - The text in the field changed by typing or by the clear button.
  * @fires {CustomEvent<ComboboxOpenChangeDetail>} hmi-open-change - The user opened or closed the list. Not cancelable, and not fired when `open` is set from code.
@@ -144,9 +181,11 @@ const keepFocus = (event: Event) => event.preventDefault();
  * @csspart chevron - The arrow in the field.
  * @csspart panel - The floating list.
  * @csspart option - One option's row.
+ * @csspart check - The leading column of a row, which holds the chosen option's check mark.
+ * @csspart icon - An option's icon.
  * @csspart option-label - An option's label.
  * @csspart description - An option's description.
- * @csspart empty - The message shown when nothing matches.
+ * @csspart empty - The message shown when no option matches, or while loading.
  * @csspart label - The label.
  * @csspart hint - The hint text.
  * @csspart error - The error message.
@@ -158,7 +197,9 @@ const keepFocus = (event: Event) => event.preventDefault();
  */
 @customElement('hmi-combobox')
 export class HmiCombobox extends HmiFormField {
-    static override styles = [baseStyles, formStyles, styles];
+    static override styles = [baseStyles, formStyles, listboxStyles, styles];
+
+    protected static override readonly textField = true;
 
     protected readonly formKind: FormKind = 'text';
 
@@ -187,6 +228,17 @@ export class HmiCombobox extends HmiFormField {
     @property({ attribute: 'empty-message' }) accessor emptyMessage =
         'No matches';
 
+    /** The options are on their way, such as from a server: the list shows `loading-message` and is busy. @default false */
+    @property({ type: Boolean }) accessor loading = false;
+
+    /** Text shown while `loading`, or the `loading` slot. @default 'Searching…' */
+    @property({ attribute: 'loading-message' }) accessor loadingMessage =
+        'Searching…';
+
+    /** Tab chooses the highlighted option, as a select does, besides an exact label. @default false */
+    @property({ type: Boolean, attribute: 'auto-select' }) accessor autoSelect =
+        false;
+
     /** Accessible name of the clear button. @default 'Clear' */
     @property({ attribute: 'clear-label' }) accessor clearLabel = 'Clear';
 
@@ -200,10 +252,13 @@ export class HmiCombobox extends HmiFormField {
     // The highlighted position in the listed options, or -1 for "not chosen yet":
     // the chosen option then, else the first one that is not disabled.
     @state() private accessor highlight = -1;
+    // Whether the keyboard moved the highlight last, which draws the ring.
+    @state() private accessor byKeyboard = false;
 
     @query('.base') private accessor field!: HTMLElement;
     @query('.input') private accessor input!: HTMLInputElement;
     @query('.panel') private accessor panel!: HTMLElement;
+    @query('.listbox') private accessor listbox!: HTMLElement;
 
     readonly #position = new PositionController(this, {
         anchor: () => this.field,
@@ -212,6 +267,29 @@ export class HmiCombobox extends HmiFormField {
         matchWidth: true,
     });
 
+    readonly #pageLabel = new PageLabelController(this, () => this.pageLabels);
+
+    readonly #aria = new HostAriaController(
+        this,
+        () => this.input,
+        () => ({
+            // Without the host's own, the field names the list by id: `updated`.
+            'aria-controls':
+                this.listbox && this.hasAttribute('aria-controls')
+                    ? [this.listbox]
+                    : [],
+            'aria-describedby': this.describedByElements,
+            'aria-labelledby': this.#ownLabels,
+        }),
+    );
+
+    readonly #userInvalid = new UserInvalidController(
+        this,
+        this.internals,
+        () => this.internals,
+        () => Boolean(this.invalid),
+    );
+
     #initialValue = '';
     // The label last put in the field by the value: a field that still shows it is
     // not being edited, so `options` arriving later may change it.
@@ -219,6 +297,26 @@ export class HmiCombobox extends HmiFormField {
     // The document listeners that close the list on an outside press and Escape;
     // they live while it is open.
     #listeners: AbortController | undefined;
+    // How the highlight is scrolled into view after the next update: to the
+    // middle of the list as it opens, else only as far as it takes.
+    #reveal: 'center' | 'nearest' | undefined;
+    /* Whether the last render drew the field invalid. */
+    #drawnInvalid: 'true' | undefined;
+
+    /* The visible label names the field, unless the host's own ARIA does;
+       without one, a <label> on the page. On the server, which has no
+       element references, the label names it by its id. */
+    get #ownLabels(): Element[] {
+        if (
+            this.hasAttribute('aria-label') ||
+            this.hasAttribute('aria-labelledby')
+        )
+            return [];
+        const label = this.label
+            ? this.renderRoot?.querySelector('#label')
+            : null;
+        return label ? [label] : this.#pageLabel.references;
+    }
 
     override connectedCallback(): void {
         super.connectedCallback();
@@ -233,6 +331,10 @@ export class HmiCombobox extends HmiFormField {
         this.#listeners = undefined;
     }
 
+    protected override get invalid(): 'true' | undefined {
+        return this.hasError || this.#userInvalid.failing ? 'true' : undefined;
+    }
+
     protected get formValue(): string | null {
         return this.value || null;
     }
@@ -245,6 +347,7 @@ export class HmiCombobox extends HmiFormField {
     protected resetFormValue(): void {
         this.value = this.defaultValue ?? this.#initialValue;
         this.#resync();
+        this.#userInvalid.reset();
     }
 
     protected override restoreFormValue(
@@ -307,15 +410,22 @@ export class HmiCombobox extends HmiFormField {
         if (typeof filter === 'function') {
             return this.options.filter((option) => filter(option, text));
         }
-        const needle = text.toLowerCase();
-        const label = (option: ComboboxOption) => option.label.toLowerCase();
+        const needle = fold(text);
+        const label = (option: ComboboxOption) => fold(option.label);
         return filter === 'startsWith'
             ? this.options.filter((option) => label(option).startsWith(needle))
             : this.options.filter((option) => label(option).includes(needle));
     }
 
-    #firstEnabled(listed: readonly ComboboxOption[]): number {
-        return listed.findIndex((option) => !option.disabled);
+    // The one option whose label is the text, ignoring case and accents.
+    #exactMatch(text: string): ComboboxOption | undefined {
+        const needle = fold(text.trim());
+        if (!needle) return undefined;
+        const matches = this.options.filter(
+            (option) => fold(option.label.trim()) === needle,
+        );
+        const [match] = matches;
+        return matches.length === 1 && !match?.disabled ? match : undefined;
     }
 
     // The highlighted position: the one the user moved to, else the chosen option's,
@@ -328,7 +438,7 @@ export class HmiCombobox extends HmiFormField {
                   (option) => option.value === this.value && !option.disabled,
               )
             : -1;
-        return chosen >= 0 ? chosen : this.#firstEnabled(listed);
+        return chosen >= 0 ? chosen : (enabledIndexes(listed)[0] ?? -1);
     }
 
     override willUpdate(changed: PropertyValues<this>): void {
@@ -349,17 +459,45 @@ export class HmiCombobox extends HmiFormField {
         // `disabled` itself is read here: `isDisabled` still says disabled for one
         // update after it is set to false.
         if (this.disabled && this.open) this.open = false;
+        // However it closes, it opens next on the chosen option, in the middle,
+        // unless typing opened it on the first match.
+        if (changed.has('open') && !this.open) {
+            this.highlight = -1;
+            this.#reveal = undefined;
+        } else if (changed.has('open')) {
+            this.#reveal ??= 'center';
+        }
         super.willUpdate(changed);
     }
 
     override updated(changed: PropertyValues): void {
         super.updated(changed);
         if (isServer) return;
+        // The list is named as the field is.
+        const input = this.input as HTMLInputElement & {
+            ariaLabelledByElements?: readonly Element[] | null;
+        };
+        const listbox = this.listbox as HTMLElement & {
+            ariaLabelledByElements?: readonly Element[] | null;
+        };
+        if (input && listbox) {
+            listbox.ariaLabelledByElements =
+                input.ariaLabelledByElements ?? null;
+            // The field controls the list by its id, so checkers that read the
+            // attribute, such as axe, see the scrolling list as its popup. The
+            // host's own `aria-controls` reaches the field as elements instead.
+            if (!this.hasAttribute('aria-controls')) {
+                input.setAttribute('aria-controls', 'listbox');
+            }
+        }
+        // A choice that makes the combobox valid draws it valid again.
+        if (this.invalid !== this.#drawnInvalid) this.requestUpdate();
         if (changed.has('open')) this.#sync();
-        if (this.open && (changed.has('open') || changed.has('highlight'))) {
-            this.renderRoot
-                .querySelector(`#option-${this.#active(this.#listed())}`)
-                ?.scrollIntoView({ block: 'nearest' });
+        // Once placed, the highlight is scrolled into view.
+        const block = this.#reveal;
+        this.#reveal = undefined;
+        if (block && this.open) {
+            revealOption(this.renderRoot, this.#active(this.#listed()), block);
         }
     }
 
@@ -388,7 +526,7 @@ export class HmiCombobox extends HmiFormField {
         document.addEventListener(
             'pointerdown',
             (event) => {
-                if (!event.composedPath().includes(this)) this.#dismiss();
+                if (!event.composedPath().includes(this)) this.#leave();
             },
             { capture: true, signal },
         );
@@ -408,7 +546,6 @@ export class HmiCombobox extends HmiFormField {
     #setOpen(open: boolean): void {
         if (this.open === open) return;
         this.open = open;
-        if (!open) this.highlight = -1;
         emit<ComboboxOpenChangeDetail>(this, 'hmi-open-change', { open });
     }
 
@@ -418,10 +555,21 @@ export class HmiCombobox extends HmiFormField {
         this.#resync();
     }
 
+    // The user leaves the field: text that is one option's label chooses it.
+    #leave(): void {
+        const match =
+            this.query !== this.#synced
+                ? this.#exactMatch(this.query)
+                : undefined;
+        if (match) this.#commit(match);
+        else this.#dismiss();
+    }
+
     #commit(option: ComboboxOption): void {
         if (option.disabled) return;
         if (option.value !== this.value) {
             this.value = option.value;
+            this.#userInvalid.commit();
             emit<ComboboxChangeDetail>(this, 'hmi-change', {
                 value: this.value,
             });
@@ -438,6 +586,7 @@ export class HmiCombobox extends HmiFormField {
         emit<ComboboxInputDetail>(this, 'hmi-input', { value: '' });
         if (this.value !== '') {
             this.value = '';
+            this.#userInvalid.commit();
             emit<ComboboxChangeDetail>(this, 'hmi-change', { value: '' });
         }
         this.input?.focus();
@@ -449,108 +598,171 @@ export class HmiCombobox extends HmiFormField {
         emit<ComboboxInputDetail>(this, 'hmi-input', { value: text });
         if (text === '' && this.value !== '') {
             this.value = '';
+            this.#userInvalid.commit();
             emit<ComboboxChangeDetail>(this, 'hmi-change', { value: '' });
         }
-        this.highlight = this.#firstEnabled(this.#listed());
         this.#setOpen(true);
+        this.highlight = enabledIndexes(this.#listed())[0] ?? -1;
+        this.byKeyboard = true;
+        this.#reveal = 'nearest';
     }
 
-    // Leaving the field closes the list and puts the label back. A press on the
-    // list or the clear button never gets here: it does not take focus.
+    // Leaving the field closes the list. A press on the list or the clear button
+    // never gets here: it does not take focus.
     #onBlur(): void {
-        this.#dismiss();
+        this.#leave();
     }
 
     #onKeydown(event: KeyboardEvent): void {
-        if (event.altKey || event.ctrlKey || event.metaKey) return;
-        const listed = this.#listed();
-        const enabled = listed.flatMap((option, index) =>
-            option.disabled ? [] : [index],
-        );
-        const move = (target: number | undefined) => {
-            event.preventDefault();
-            if (target !== undefined) this.highlight = target;
-        };
-        const at = enabled.indexOf(this.#active(listed));
-        if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-            if (!this.open) {
+        if (event.ctrlKey || event.metaKey || event.isComposing) return;
+        const { key } = event;
+        if (event.altKey) {
+            if (key === 'ArrowDown' && !this.open) {
                 event.preventDefault();
+                this.byKeyboard = true;
                 this.#setOpen(true);
-            } else if (event.key === 'ArrowDown') {
-                move(enabled[Math.min(at + 1, enabled.length - 1)]);
-            } else {
-                move(enabled[Math.max(at - 1, 0)]);
+            } else if (key === 'ArrowUp' && this.open) {
+                event.preventDefault();
+                this.#dismiss();
             }
-        } else if (event.key === 'Home' && this.open) {
-            move(enabled[0]);
-        } else if (event.key === 'End' && this.open) {
-            move(enabled[enabled.length - 1]);
-        } else if (event.key === 'Enter' && this.open) {
-            const option = listed[this.#active(listed)];
+            return;
+        }
+        if (!this.open) {
+            if (key === 'ArrowDown' || key === 'ArrowUp') {
+                event.preventDefault();
+                this.byKeyboard = true;
+                this.#setOpen(true);
+            } else {
+                submitOnEnter(this, event);
+            }
+            return;
+        }
+        const listed = this.#listed();
+        const active = this.#active(listed);
+        const option = listed[active];
+        if (key === 'Enter') {
             if (option) {
                 event.preventDefault();
                 this.#commit(option);
             }
+            return;
+        }
+        if (key === 'Tab') {
+            // Focus moves on; with `auto-select` it takes the highlighted option.
+            // The list is hidden now, before the browser moves focus: a list
+            // that scrolls can take focus, and would close under it.
+            if (this.autoSelect && option) this.#commit(option);
+            else this.#leave();
+            this.#sync();
+            return;
+        }
+        // Home and End stay with the text, to move the caret.
+        if (key === 'Home' || key === 'End') return;
+        const next = moveHighlight(key, enabledIndexes(listed), active);
+        if (next === undefined) return;
+        event.preventDefault();
+        this.highlight = next;
+        this.byKeyboard = true;
+        this.#reveal = 'nearest';
+    }
+
+    // A press on the field's padding or the arrow keeps focus in the text.
+    #onFieldMouseDown(event: MouseEvent): void {
+        const target = event.composedPath()[0];
+        if (target === this.input || this.isDisabled) return;
+        event.preventDefault();
+        this.input?.focus();
+    }
+
+    // A press on the field opens the list; one on the arrow opens or closes it.
+    #onFieldClick(event: MouseEvent): void {
+        if (this.isDisabled) return;
+        const path = event.composedPath();
+        if (path.some((node) => (node as Element).classList?.contains('clear')))
+            return;
+        const onArrow = path.some((node) =>
+            (node as Element).classList?.contains('chevron'),
+        );
+        if (onArrow && this.open) {
+            this.#dismiss();
+        } else if (!this.open) {
+            this.byKeyboard = false;
+            this.#setOpen(true);
         }
     }
 
-    #renderOption(
-        option: ComboboxOption,
-        index: number,
-        active: number,
-    ): TemplateResult {
-        return html`<div
-            id=${`option-${index}`}
-            part="option"
-            class="option"
-            role="option"
-            aria-selected=${this.value === option.value ? 'true' : 'false'}
-            aria-disabled=${ifDefined(option.disabled ? 'true' : undefined)}
-            data-highlighted=${index === active ? 'true' : 'false'}
-            ?data-disabled=${option.disabled}
-            @mouseenter=${() => {
-                if (!option.disabled) this.highlight = index;
-            }}
-            @mousedown=${(event: MouseEvent) => {
-                event.preventDefault();
-                this.#commit(option);
-            }}
-        >
-            <div part="option-label" class="option-label"
-                ><slot name=${`label-${option.value}`}>${option.label}</slot></div
-            >
-            <div
-                part="description"
-                class="description"
-                ?hidden=${option.description == null}
-                ><slot
-                    name=${`description-${option.value}`}
-                    @slotchange=${(e: Event) =>
-                        toggleEmpty(e, option.description != null)}
-                    >${option.description}</slot
-                ></div
-            >
-        </div>`;
+    // A click on the combobox's own label focuses the field, as a native
+    // field's label does, without opening the list.
+    #onLabelClick(event: MouseEvent): void {
+        event.preventDefault();
+        if (!this.isDisabled) this.input?.focus();
     }
+
+    /** The label names the field by reference. */
+    protected override renderLabel(): TemplateResult | typeof nothing {
+        return this.label
+            ? html`<label
+                  id="label"
+                  part="label"
+                  class="label"
+                  for="control"
+                  @click=${this.#onLabelClick}
+                  >${this.label}${
+                      this.required && this.marksRequired
+                          ? html`<span class="required" aria-hidden="true">*</span>`
+                          : nothing
+}</label
+              >`
+            : nothing;
+    }
+
+    #onHover = (index: number): void => {
+        this.highlight = index;
+        this.byKeyboard = false;
+    };
+
+    #onPick = (index: number): void => {
+        const option = this.#listed()[index];
+        if (option) this.#commit(option);
+    };
 
     /* A hydrated root fires no slotchange for the slots the server filled. */
     protected override firstUpdated(): void {
         readSlots(this.renderRoot);
     }
 
+    #renderMessage(listed: readonly ComboboxOption[]): TemplateResult {
+        const message = this.loading
+            ? html`<slot name="loading">${this.loadingMessage}</slot>`
+            : listed.length === 0
+              ? html`<slot name="empty">${this.emptyMessage}</slot>`
+              : nothing;
+        return html`<div
+            part="empty"
+            class=${message === nothing ? 'empty idle' : 'empty'}
+            role="status"
+        >
+            ${message}
+        </div>`;
+    }
+
     override render() {
+        this.#drawnInvalid = this.invalid;
         const listed = this.#listed();
         const active = this.#active(listed);
         const showing = this.open && !this.isDisabled;
-        const name = this.label
-            ? undefined
-            : (this.getAttribute('aria-label') ?? 'Combobox');
+        const label = this.#pageLabel.text ?? this.#aria.aria('aria-label');
         const classes = ['base'];
-        if (this.hasError) classes.push('invalid');
+        if (this.invalid) classes.push('invalid');
         if (this.isDisabled) classes.push('disabled');
         return html`
             ${this.renderLabel()}
-            <div part="base" class=${classes.join(' ')}>
+            <div
+                part="base"
+                class=${classes.join(' ')}
+                @mousedown=${this.#onFieldMouseDown}
+                @click=${this.#onFieldClick}
+            >
                 <input
                     id="control"
                     part="input"
@@ -558,21 +770,22 @@ export class HmiCombobox extends HmiFormField {
                     type="text"
                     role="combobox"
                     autocomplete="off"
-                    aria-label=${ifDefined(name)}
+                    aria-label=${label}
+                    aria-description=${this.#aria.aria('aria-description')}
+                    aria-labelledby=${ifDefined(isServer && this.label ? 'label' : undefined)}
+                    aria-describedby=${ifDefined(isServer ? this.describedBy : undefined)}
+                    aria-controls=${ifDefined(isServer ? 'listbox' : undefined)}
                     aria-expanded=${showing ? 'true' : 'false'}
                     aria-autocomplete="list"
-                    aria-controls="listbox"
                     aria-activedescendant=${ifDefined(
                         showing && active >= 0 ? `option-${active}` : undefined,
                     )}
                     aria-invalid=${ifDefined(this.invalid)}
-                    aria-describedby=${ifDefined(this.describedBy)}
                     aria-required=${ifDefined(this.required ? 'true' : undefined)}
                     .value=${live(this.query)}
                     placeholder=${this.placeholder}
                     ?disabled=${this.isDisabled}
                     @input=${this.#onInput}
-                    @focus=${() => this.#setOpen(true)}
                     @blur=${this.#onBlur}
                     @keydown=${this.#onKeydown}
                 />
@@ -593,24 +806,34 @@ export class HmiCombobox extends HmiFormField {
                 <span part="chevron" class="chevron">${chevron}</span>
             </div>
             <div
-                id="listbox"
                 part="panel"
                 class="panel"
                 popover="manual"
-                role="listbox"
-                aria-label=${ifDefined(name ?? this.label)}
                 @mousedown=${keepFocus}
             >
                 ${renderLiquidFilter()}
-                ${
-                    listed.length === 0
-                        ? html`<div part="empty" class="empty"
-                              ><slot name="empty">${this.emptyMessage}</slot></div
-                          >`
-                        : listed.map((option, index) =>
-                              this.#renderOption(option, index, active),
-                          )
-                }
+                <div
+                    id="listbox"
+                    class="listbox"
+                    role="listbox"
+                    aria-labelledby=${ifDefined(isServer && this.label ? 'label' : undefined)}
+                    aria-label=${label}
+                    aria-busy=${ifDefined(this.loading ? 'true' : undefined)}
+                    ?hidden=${listed.length === 0}
+                >
+                    ${listed.map((option, index) =>
+                        renderListboxOption(option, {
+                            index,
+                            chosen: option.value === this.value,
+                            active: showing && index === active,
+                            ring: this.byKeyboard,
+                            described: true,
+                            onHover: this.#onHover,
+                            onPick: this.#onPick,
+                        }),
+                    )}
+                </div>
+                ${this.#renderMessage(listed)}
             </div>
             ${this.renderMessage()}
         `;

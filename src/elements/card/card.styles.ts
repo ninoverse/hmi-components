@@ -97,15 +97,14 @@ export const styles = css`
     /* A panel-like element inside an ink card, such as a stat, paints from
        the --panel-in-ink-* tokens: the panel tokens by default, the solid
        surface under glass and liquid, whose see-through panel can't lift
-       text off the ink. The combobox list, drawer and command palette, which
-       paint from hooks of their own, take --listbox-in-ink-bg,
-       --drawer-in-ink-bg and --palette-in-ink-bg the same way. */
+       text off the ink. The drawer and command palette, which paint from hooks
+       of their own, take --drawer-in-ink-bg and --palette-in-ink-bg the same
+       way. */
     :host([variant='ink']) slot {
         --panel-bg: var(--panel-in-ink-bg);
         --panel-bg-strong: var(--panel-in-ink-bg-strong);
         --panel-border: var(--panel-in-ink-border);
         --panel-filter: var(--panel-in-ink-filter);
-        --listbox-bg: var(--listbox-in-ink-bg);
         --drawer-bg: var(--drawer-in-ink-bg);
         --palette-bg: var(--palette-in-ink-bg);
     }

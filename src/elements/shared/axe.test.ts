@@ -1109,6 +1109,56 @@ const cases: ReadonlyArray<{
             ></hmi-select>`,
     },
     {
+        name: 'hmi-combobox with a label, a hint, a value, a long list of rich options and a disabled one, open',
+        template: html`<hmi-combobox
+            open
+            label="City"
+            hint="Where you live."
+            value="c20"
+            .options=${[
+                ...Array.from({ length: 30 }, (_, i) => ({
+                    value: `c${i}`,
+                    label: `City ${i + 1}`,
+                    description: i % 3 === 0 ? 'A capital' : undefined,
+                })),
+                { value: 'closed', label: 'Closed city', disabled: true },
+            ]}
+            ><svg slot="icon-c0" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5" /></svg
+            ><b slot="label-c1">City 2 <small>(old town)</small></b></hmi-combobox
+        >`,
+    },
+    {
+        name: 'hmi-combobox open with no match, and open while loading',
+        template: html`<hmi-combobox
+                open
+                label="Empty"
+                filter="none"
+                .options=${[]}
+            ></hmi-combobox
+            ><hmi-combobox
+                open
+                loading
+                aria-label="Server search"
+                .options=${[]}
+            ></hmi-combobox>`,
+    },
+    {
+        name: 'hmi-combobox required with an error, named by a page label, and disabled, closed',
+        template: html`<label for="axe-combobox">Region</label
+            ><hmi-combobox
+                id="axe-combobox"
+                required
+                error="Choose a region."
+                .options=${[{ value: 'eu', label: 'Europe' }]}
+            ></hmi-combobox
+            ><hmi-combobox
+                label="Locked"
+                disabled
+                value="eu"
+                .options=${[{ value: 'eu', label: 'Europe' }]}
+            ></hmi-combobox>`,
+    },
+    {
         name: 'hmi-context-menu open, a focusable row with a menu of a group, a checkbox, a link and a disabled item',
         template: html`<hmi-context-menu open
             ><div slot="trigger" tabindex="0">report-q3.pdf</div

@@ -69,7 +69,6 @@
     /* Panel tokens consumed by the elements (see constants.css) */
     --panel-bg: var(--liquid-sheen), var(--liquid-surface);
     --panel-bg-strong: var(--liquid-sheen), var(--liquid-surface-strong);
-    --listbox-bg: var(--liquid-sheen), var(--liquid-surface-strong);
     --palette-bg: var(--liquid-sheen), var(--liquid-surface-strong);
     /* Deeper than the other liquid surfaces: under the sheen, a thinner ink
        turns mid grey on a light page, where neither its text nor the page's
@@ -88,7 +87,6 @@
     --panel-in-ink-bg-strong: var(--surface-container-low);
     --panel-in-ink-border: var(--outline-variant);
     --panel-in-ink-filter: none;
-    --listbox-in-ink-bg: var(--surface-container-lowest);
     --drawer-in-ink-bg: var(--surface-container-low);
     --palette-in-ink-bg: var(--surface-container-lowest);
     /* Under the sheen and over the page, the plain inverse primary falls

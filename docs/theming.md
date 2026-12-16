@@ -518,11 +518,10 @@ do **not** cross the boundary, which changes how themes may be written:
     and `--panel-in-ink-filter`, what a panel inside the card, such as a stat,
     paints from: the panel tokens by default, the solid surface under `glass`
     and `liquid`, since a see-through panel can't lift text off the ink;
-  - `--listbox-in-ink-bg`, `--drawer-in-ink-bg` and `--palette-in-ink-bg`,
-    the same for the combobox list, the drawer and the command palette opened
-    from the card, which paint from hooks of their own: `--listbox-bg`,
-    `--drawer-bg` and `--palette-bg` by default, the solid surfaces under
-    `glass` and `liquid`, so every panel opened from an ink card is solid
+  - `--drawer-in-ink-bg` and `--palette-in-ink-bg`, the same for the drawer
+    and the command palette opened from the card, which paint from hooks of
+    their own: `--drawer-bg` and `--palette-bg` by default, the solid surfaces
+    under `glass` and `liquid`, so every panel opened from an ink card is solid
     there;
   - `--panel-ink-outline`, the edges of the controls in the card: the card's
     mix of its text by default, 80% of it under `liquid`, whose sheen and
@@ -623,10 +622,10 @@ do **not** cross the boundary, which changes how themes may be written:
   srgb, var(--on-surface) 6%, var(--surface-container-highest))`, 1.26:1 to
   1.38:1 against the container. The cap's arrows and key symbols
   come from `hmi-key-symbols`, an `@font-face` in `base.css` limited to those
-  glyphs and drawn from the system's own symbol font. `--listbox-bg` and `--palette-bg` are the
-  combobox listbox's and the command palette's surfaces: the lowest
+  glyphs and drawn from the system's own symbol font. `--palette-bg` is the
+  command palette's surface: the lowest
   surface under the solid material, as in v5, and the strong panel surface under
-  `glass` and `liquid`. `--drawer-bg`, the drawer's, defaults to
+  `glass` and `liquid`. The combobox list is a panel, as the select's is. `--drawer-bg`, the drawer's, defaults to
   `--panel-bg-strong`, as the modal's surface, and its edges facing the page
   are drawn in `--panel-border`.
 - **Sizing base.** The elements never use `rem`. They size from `--hmi-base`

@@ -348,12 +348,12 @@ describe('hmi-card', () => {
         expect(getComputedStyle(panel).borderTopColor).toBe('rgb(0, 0, 200)');
     });
 
-    /* The combobox list, drawer and command palette paint from hooks of
-       their own, which an ink card maps the same way. */
-    it('gives a list, drawer and palette inside an ink card their --*-in-ink-bg surface', async () => {
+    /* The drawer and command palette paint from hooks of their own, which an
+       ink card maps the same way; the combobox list is a panel. */
+    it('gives a list, drawer and palette inside an ink card their in-ink surface', async () => {
         const el = await fixture(html`
             <div
-                style="--listbox-in-ink-bg: rgb(0, 200, 0); --drawer-in-ink-bg: rgb(0, 0, 200); --palette-in-ink-bg: rgb(200, 0, 200); --listbox-bg: rgb(200, 0, 0); --drawer-bg: rgb(200, 0, 0); --palette-bg: rgb(200, 0, 0)"
+                style="--panel-in-ink-bg: rgb(0, 200, 0); --drawer-in-ink-bg: rgb(0, 0, 200); --palette-in-ink-bg: rgb(200, 0, 200); --panel-bg: rgb(200, 0, 0); --drawer-bg: rgb(200, 0, 0); --palette-bg: rgb(200, 0, 0)"
             >
                 <hmi-card variant="ink">
                     <hmi-combobox></hmi-combobox>
