@@ -1077,6 +1077,38 @@ const cases: ReadonlyArray<{
         >`,
     },
     {
+        name: 'hmi-select with a label, a hint, a value, rich options and a disabled option, open',
+        template: html`<hmi-select
+            open
+            label="Plan"
+            hint="You can change it later."
+            value="pro"
+            .options=${[
+                { value: 'free', label: 'Free' },
+                { value: 'pro', label: 'Pro' },
+                { value: 'team', label: 'Team' },
+                { value: 'enterprise', label: 'Enterprise', disabled: true },
+            ]}
+            ><svg slot="icon-free" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="5" /></svg
+            ><b slot="label-team">Team <small>(5+ seats)</small></b></hmi-select
+        >`,
+    },
+    {
+        name: 'hmi-select required with an error, named by the host aria-label, and disabled, closed',
+        template: html`<hmi-select
+                aria-label="Region"
+                required
+                error="Choose a region."
+                .options=${[{ value: 'eu', label: 'Europe' }]}
+            ></hmi-select
+            ><hmi-select
+                label="Locked"
+                disabled
+                value="eu"
+                .options=${[{ value: 'eu', label: 'Europe' }]}
+            ></hmi-select>`,
+    },
+    {
         name: 'hmi-context-menu open, a focusable row with a menu of a group, a checkbox, a link and a disabled item',
         template: html`<hmi-context-menu open
             ><div slot="trigger" tabindex="0">report-q3.pdf</div

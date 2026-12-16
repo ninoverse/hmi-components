@@ -283,6 +283,23 @@ describe('PositionController', () => {
         el.position.stop();
     });
 
+    it('keeps the scroll position of a panel that scrolls inside', async () => {
+        const el = await fixture();
+        const list = panel(el);
+        list.style.overflow = 'auto';
+        list.style.maxHeight = 'var(--_max-height)';
+        list.innerHTML = '<div style="height: 4000px">tall</div>';
+        el.position.start();
+        list.scrollTop = 300;
+        el.position.update();
+        expect(list.scrollTop).toBe(300);
+        // The first resize observation, which arrives just after start.
+        await frame();
+        await frame();
+        expect(list.scrollTop).toBe(300);
+        el.position.stop();
+    });
+
     it('stops following on stop, and on disconnect', async () => {
         const el = await fixture();
         el.position.start();

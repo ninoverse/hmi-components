@@ -3,7 +3,6 @@ import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
-import type { HmiMenuItem } from '../menu-item/menu-item.js';
 import type { HmiPopover } from '../popover/popover.js';
 import './select.js';
 import type {
@@ -59,8 +58,17 @@ const panel = (el: HmiSelect) =>
     popover(el).shadowRoot?.querySelector('.panel') as HTMLElement;
 const items = (el: HmiSelect) =>
     Array.from(
-        el.shadowRoot?.querySelectorAll<HmiMenuItem>('hmi-menu-item') ?? [],
+        el.shadowRoot?.querySelectorAll<HTMLElement>('[role="option"]') ?? [],
     );
+const listbox = (el: HmiSelect) =>
+    el.shadowRoot?.querySelector('[role="listbox"]') as HTMLElement;
+/** The highlighted option: the trigger's active descendant. */
+const active = (el: HmiSelect) => {
+    const id = trigger(el).getAttribute('aria-activedescendant');
+    return id ? el.shadowRoot?.getElementById(id) : null;
+};
+const selected = (el: HmiSelect) =>
+    items(el).map((item) => item.getAttribute('aria-selected') === 'true');
 const isShown = (el: HmiSelect) => panel(el).matches(':popover-open');
 const focused = (el: HmiSelect) => el.shadowRoot?.activeElement;
 const part = (el: HmiSelect, name: string) =>
@@ -174,7 +182,7 @@ describe('hmi-select', () => {
     });
 
     describe('the list', () => {
-        it('has a row per option, in order, and the chosen one is checked with a check mark', async () => {
+        it('has a row per option, in order, and the chosen one is selected with a check mark', async () => {
             const el = await fixture(
                 html`<hmi-select value="pro" .options=${OPTIONS}></hmi-select>`,
             );
@@ -184,98 +192,55 @@ describe('hmi-select', () => {
                 'Beta',
                 'Team',
             ]);
-            expect(items(el).map((item) => item.checked)).toEqual([
-                false,
-                true,
-                false,
-                false,
-            ]);
-            expect(
-                items(el).map((item) => item.hasAttribute('part')),
-            ).not.toContain(false);
-            // Each option is a radio item, which paints the chosen one's mark
-            // and exports it as the select's check part.
-            expect(items(el).map((item) => item.type)).toEqual([
-                'radio',
-                'radio',
-                'radio',
-                'radio',
+            expect(selected(el)).toEqual([false, true, false, false]);
+            expect(items(el).map((item) => item.getAttribute('part'))).toEqual([
+                'option',
+                'option',
+                'option',
+                'option',
             ]);
             expect(
                 items(el).map(
-                    (item) =>
-                        !!item.shadowRoot?.querySelector('[part="check"] svg'),
+                    (item) => !!item.querySelector('[part="check"] svg'),
                 ),
             ).toEqual([false, true, false, false]);
-            expect(items(el)[1]?.getAttribute('exportparts')).toBe('check');
         });
 
-        it('keeps its options’ own hmi-change inside: it fires one hmi-change with the value', async () => {
-            const el = await fixture(
-                html`<hmi-select value="free" .options=${OPTIONS}></hmi-select>`,
-            );
-            const details: unknown[] = [];
-            const listen = (e: Event) =>
-                details.push((e as CustomEvent).detail);
-            document.addEventListener('hmi-change', listen);
-            el.open = true;
-            await el.updateComplete;
-            (items(el)[1] as HTMLElement).click();
-            await el.updateComplete;
-            document.removeEventListener('hmi-change', listen);
-            expect(details).toEqual([{ value: 'pro' }]);
-            expect(items(el).map((item) => item.checked)).toEqual([
-                false,
-                true,
-                false,
-                false,
-            ]);
-        });
-
-        it('is a menu named by label, and every option a menuitemradio', async () => {
+        it('is a listbox named by label, and every option an option', async () => {
             const el = await fixture(
                 html`<hmi-select label="Plan" value="pro" .options=${OPTIONS}></hmi-select>`,
             );
-            const menu = el.shadowRoot?.querySelector('hmi-menu');
-            expect(
-                menu?.shadowRoot?.querySelector('[role="menu"]'),
-            ).not.toBeNull();
-            expect(
-                menu?.shadowRoot
-                    ?.querySelector('[role="menu"]')
-                    ?.getAttribute('aria-label'),
-            ).toBe('Plan');
-            const roles = items(el).map((item) =>
-                item.shadowRoot?.querySelector('button')?.getAttribute('role'),
-            );
-            expect(roles).toEqual([
-                'menuitemradio',
-                'menuitemradio',
-                'menuitemradio',
-                'menuitemradio',
+            const list = listbox(el) as HTMLElement & {
+                ariaLabelledByElements: Element[] | null;
+            };
+            expect(list.id).toBe('listbox');
+            expect(list.ariaLabelledByElements).toEqual([part(el, 'label')]);
+            expect(items(el).map((item) => item.id)).toEqual([
+                'option-0',
+                'option-1',
+                'option-2',
+                'option-3',
             ]);
             expect(
-                items(el).map((item) =>
-                    item.shadowRoot
-                        ?.querySelector('button')
-                        ?.getAttribute('aria-checked'),
-                ),
+                items(el).map((item) => item.getAttribute('aria-selected')),
             ).toEqual(['false', 'true', 'false', 'false']);
         });
 
-        it('keeps the options out of the Tab order', async () => {
+        it('keeps the options out of the Tab order: focus stays on the trigger', async () => {
             const el = await plain();
+            el.open = true;
+            await settle(el);
             expect(items(el).every((item) => item.tabIndex === -1)).toBe(true);
+            expect(
+                el.shadowRoot?.querySelectorAll('[role="listbox"] [tabindex]'),
+            ).toHaveLength(0);
         });
 
         it('disables a disabled option', async () => {
             const el = await plain();
-            expect(items(el).map((item) => item.disabled)).toEqual([
-                false,
-                false,
-                true,
-                false,
-            ]);
+            expect(
+                items(el).map((item) => item.getAttribute('aria-disabled')),
+            ).toEqual([null, null, 'true', null]);
         });
 
         it('projects label-<value> and icon-<value> slots, and hides the icon box of an option without one', async () => {
@@ -380,7 +345,7 @@ describe('hmi-select', () => {
             expect(event.cancelable).toBe(false);
         });
 
-        it('leaves focus on the trigger when a pointer opens the list, and an arrow key moves it in', async () => {
+        it('keeps focus on the trigger when a pointer opens the list, with the chosen option highlighted, and the arrows move the highlight', async () => {
             const el = await fixture(
                 html`<hmi-select value="pro" .options=${OPTIONS}></hmi-select>`,
             );
@@ -388,18 +353,41 @@ describe('hmi-select', () => {
             await settle(el);
             expect(el.open).toBe(true);
             expect(focused(el)).toBe(trigger(el));
+            expect(active(el)).toBe(items(el)[1]);
             await userEvent.keyboard('{ArrowDown}');
             await settle(el);
             expect(el.open).toBe(true);
-            expect(focused(el)).toBe(items(el)[1]);
+            expect(focused(el)).toBe(trigger(el));
+            // The disabled option is skipped.
+            expect(active(el)).toBe(items(el)[3]);
         });
 
-        it('gives focus to the first enabled option when nothing is chosen', async () => {
+        it('highlights the first enabled option when nothing is chosen', async () => {
             const el = await plain();
             trigger(el).focus();
             await userEvent.keyboard('{Enter}');
             await settle(el);
-            expect(focused(el)).toBe(items(el)[0]);
+            expect(focused(el)).toBe(trigger(el));
+            expect(active(el)).toBe(items(el)[0]);
+        });
+
+        it('moves the highlight with the pointer, and Enter chooses the option under it', async () => {
+            const el = await fixture(
+                html`<hmi-select value="free" .options=${OPTIONS}></hmi-select>`,
+            );
+            await userEvent.click(trigger(el));
+            await settle(el);
+            await userEvent.hover(items(el)[1] as HTMLElement);
+            await settle(el);
+            expect(active(el)).toBe(items(el)[1]);
+            // A disabled option doesn't take the highlight.
+            await userEvent.hover(items(el)[2] as HTMLElement);
+            await settle(el);
+            expect(active(el)).toBe(items(el)[1]);
+            await userEvent.keyboard('{Enter}');
+            await settle(el);
+            expect(el.value).toBe('pro');
+            expect(el.open).toBe(false);
         });
 
         it('chooses an option on click: value, hmi-change, closed, focus back on the trigger', async () => {
@@ -416,12 +404,7 @@ describe('hmi-select', () => {
             expect(el.open).toBe(false);
             expect(isShown(el)).toBe(false);
             expect(text(part(el, 'value'))).toBe('Pro');
-            expect(items(el).map((item) => item.checked)).toEqual([
-                false,
-                true,
-                false,
-                false,
-            ]);
+            expect(selected(el)).toEqual([false, true, false, false]);
             expect(focused(el)).toBe(trigger(el));
         });
 
@@ -546,8 +529,14 @@ describe('hmi-select', () => {
     });
 
     describe('from the keyboard', () => {
-        for (const key of ['{Enter}', ' ', '{ArrowDown}', '{ArrowUp}']) {
-            it(`opens on ${key.trim() || 'Space'} and moves focus to the chosen option`, async () => {
+        for (const key of [
+            '{Enter}',
+            ' ',
+            '{ArrowDown}',
+            '{ArrowUp}',
+            '{Alt>}{ArrowDown}{/Alt}',
+        ]) {
+            it(`opens on ${key.trim() || 'Space'} and highlights the chosen option`, async () => {
                 const el = await fixture(
                     html`<hmi-select value="team" .options=${OPTIONS}></hmi-select>`,
                 );
@@ -556,32 +545,63 @@ describe('hmi-select', () => {
                 await settle(el);
                 expect(el.open).toBe(true);
                 expect(isShown(el)).toBe(true);
-                expect(focused(el)).toBe(items(el)[3]);
+                expect(focused(el)).toBe(trigger(el));
+                expect(active(el)).toBe(items(el)[3]);
+                expect(active(el)?.classList.contains('ring')).toBe(true);
             });
         }
 
-        it('moves between the enabled options with the arrow keys, Home and End, wrapping', async () => {
+        it('opens on Home and End at the first and last enabled option', async () => {
+            const el = await fixture(
+                html`<hmi-select value="pro" .options=${[...OPTIONS, { value: 'x', label: 'X', disabled: true }]}></hmi-select>`,
+            );
+            trigger(el).focus();
+            await userEvent.keyboard('{End}');
+            await settle(el);
+            expect(el.open).toBe(true);
+            expect(active(el)).toBe(items(el)[3]);
+            await userEvent.keyboard('{Escape}');
+            await settle(el);
+            await userEvent.keyboard('{Home}');
+            await settle(el);
+            expect(active(el)).toBe(items(el)[0]);
+        });
+
+        it('moves the highlight over the enabled options with the arrows, Home, End, PageUp and PageDown, without wrapping', async () => {
             const el = await plain();
             trigger(el).focus();
             await userEvent.keyboard('{ArrowDown}');
             await settle(el);
-            expect(focused(el)).toBe(items(el)[0]);
+            expect(active(el)).toBe(items(el)[0]);
+            await userEvent.keyboard('{ArrowUp}');
+            await settle(el);
+            expect(active(el)).toBe(items(el)[0]);
             await userEvent.keyboard('{ArrowDown}');
-            expect(focused(el)).toBe(items(el)[1]);
-            // The disabled option takes focus, as the menu pattern advises.
+            await settle(el);
+            expect(active(el)).toBe(items(el)[1]);
+            // The disabled option is skipped.
             await userEvent.keyboard('{ArrowDown}');
-            expect(focused(el)).toBe(items(el)[2]);
+            await settle(el);
+            expect(active(el)).toBe(items(el)[3]);
             await userEvent.keyboard('{ArrowDown}');
-            expect(focused(el)).toBe(items(el)[3]);
-            await userEvent.keyboard('{ArrowDown}');
-            expect(focused(el)).toBe(items(el)[0]);
-            await userEvent.keyboard('{End}');
-            expect(focused(el)).toBe(items(el)[3]);
+            await settle(el);
+            expect(active(el)).toBe(items(el)[3]);
             await userEvent.keyboard('{Home}');
-            expect(focused(el)).toBe(items(el)[0]);
+            await settle(el);
+            expect(active(el)).toBe(items(el)[0]);
+            await userEvent.keyboard('{End}');
+            await settle(el);
+            expect(active(el)).toBe(items(el)[3]);
+            await userEvent.keyboard('{PageUp}');
+            await settle(el);
+            expect(active(el)).toBe(items(el)[0]);
+            await userEvent.keyboard('{PageDown}');
+            await settle(el);
+            expect(active(el)).toBe(items(el)[3]);
+            expect(focused(el)).toBe(trigger(el));
         });
 
-        it('chooses the focused option on Enter and on Space, and gives focus back', async () => {
+        it('chooses the highlighted option on Enter, Space and Alt+ArrowUp, and keeps focus on the trigger', async () => {
             const el = await plain();
             const changes = listen<SelectChangeDetail>(el, 'hmi-change');
             trigger(el).focus();
@@ -596,17 +616,51 @@ describe('hmi-select', () => {
             await userEvent.keyboard(' ');
             await settle(el);
             expect(el.open).toBe(true);
-            // The disabled option takes focus, but choosing it does nothing.
-            await userEvent.keyboard('{ArrowDown}');
-            await userEvent.keyboard(' ');
-            await settle(el);
-            expect(el.value).toBe('pro');
-            expect(el.open).toBe(true);
             await userEvent.keyboard('{ArrowDown}');
             await userEvent.keyboard(' ');
             await settle(el);
             expect(el.value).toBe('team');
-            expect(changes.map((e) => e.detail.value)).toEqual(['pro', 'team']);
+            expect(el.open).toBe(false);
+            await userEvent.keyboard('{ArrowUp}');
+            await settle(el);
+            await userEvent.keyboard('{ArrowUp}');
+            await userEvent.keyboard('{Alt>}{ArrowUp}{/Alt}');
+            await settle(el);
+            expect(el.value).toBe('pro');
+            expect(el.open).toBe(false);
+            expect(changes.map((e) => e.detail.value)).toEqual([
+                'pro',
+                'team',
+                'pro',
+            ]);
+            expect(focused(el)).toBe(trigger(el));
+        });
+
+        it('opens on a typed letter at the first option it starts, and moves to the next match in the open list', async () => {
+            const el = await fixture(
+                html`<hmi-select value="free" .options=${[
+                    { value: 'eu', label: 'Europe' },
+                    { value: 'us', label: 'United States' },
+                    { value: 'uk', label: 'United Kingdom' },
+                    { value: 'ap', label: 'Asia Pacific' },
+                ]}></hmi-select>`,
+            );
+            const changes = listen<SelectChangeDetail>(el, 'hmi-change');
+            trigger(el).focus();
+            await userEvent.keyboard('u');
+            await settle(el);
+            expect(el.open).toBe(true);
+            expect(text(active(el))).toBe('United States');
+            await new Promise((resolve) => setTimeout(resolve, 600));
+            await userEvent.keyboard('u');
+            await settle(el);
+            expect(text(active(el))).toBe('United Kingdom');
+            await new Promise((resolve) => setTimeout(resolve, 600));
+            await userEvent.keyboard('as');
+            await settle(el);
+            expect(text(active(el))).toBe('Asia Pacific');
+            // Typing only moves the highlight.
+            expect(changes).toHaveLength(0);
         });
 
         it('closes on Escape, tells the consumer, and gives focus back to the trigger', async () => {
@@ -624,15 +678,18 @@ describe('hmi-select', () => {
             expect(el.value).toBe('');
         });
 
-        it('closes on Tab and moves on to the next control, past the options', async () => {
+        it('chooses the highlighted option on Tab, closes and moves on to the next control', async () => {
             const el = await plain();
             trigger(el).focus();
+            await userEvent.keyboard('{ArrowDown}');
+            await settle(el);
             await userEvent.keyboard('{ArrowDown}');
             await settle(el);
             const opens = listen<SelectOpenChangeDetail>(el, 'hmi-open-change');
             await userEvent.tab();
             await settle(el);
             expect(el.open).toBe(false);
+            expect(el.value).toBe('pro');
             expect(opens.map((e) => e.detail.open)).toEqual([false]);
             expect(document.activeElement).toBe(nextButton());
         });
@@ -647,6 +704,43 @@ describe('hmi-select', () => {
             expect(el.open).toBe(false);
             expect(isShown(el)).toBe(false);
             expect(focused(el)).toBeNull();
+        });
+
+        it('scrolls a long list to the chosen option as it opens, and keeps the highlight in view, without scrolling the page', async () => {
+            await page.viewport(1000, 400);
+            const many = Array.from({ length: 40 }, (_, i) => ({
+                value: `c${i}`,
+                label: `Country ${i + 1}`,
+            }));
+            const el = await fixture(
+                html`<hmi-select value="c20" .options=${many}></hmi-select>`,
+            );
+            const before = window.scrollY;
+            trigger(el).focus();
+            await userEvent.keyboard('{Enter}');
+            await settle(el);
+            await new Promise((resolve) => requestAnimationFrame(resolve));
+            await new Promise((resolve) => requestAnimationFrame(resolve));
+            const inView = (row: Element | null | undefined) => {
+                const box = row?.getBoundingClientRect();
+                const list = panel(el).getBoundingClientRect();
+                return (
+                    !!box && box.top >= list.top && box.bottom <= list.bottom
+                );
+            };
+            expect(panel(el).scrollHeight).toBeGreaterThan(
+                panel(el).clientHeight,
+            );
+            expect(panel(el).scrollTop).toBeGreaterThan(0);
+            expect(inView(active(el))).toBe(true);
+            await userEvent.keyboard('{End}');
+            await settle(el);
+            expect(text(active(el))).toBe('Country 40');
+            expect(inView(active(el))).toBe(true);
+            await userEvent.keyboard('{Home}');
+            await settle(el);
+            expect(inView(active(el))).toBe(true);
+            expect(window.scrollY).toBe(before);
         });
 
         it('does not open on an arrow key with a modifier', async () => {
@@ -701,29 +795,96 @@ describe('hmi-select', () => {
                     .options=${OPTIONS}
                 ></hmi-select>`,
             );
-            const base = trigger(el);
-            expect(base.getAttribute('aria-haspopup')).toBe('menu');
+            const base = trigger(el) as HTMLButtonElement & {
+                ariaLabelledByElements: Element[] | null;
+                ariaDescribedByElements: Element[] | null;
+                ariaControlsElements: Element[] | null;
+            };
+            expect(base.getAttribute('role')).toBe('combobox');
+            expect(base.hasAttribute('aria-haspopup')).toBe(false);
             expect(base.getAttribute('aria-expanded')).toBe('false');
-            expect(base.getAttribute('aria-labelledby')).toBe('label value');
-            expect(base.getAttribute('aria-describedby')).toBe('hint');
+            expect(base.hasAttribute('aria-activedescendant')).toBe(false);
+            // Named by the label alone: the chosen option is its value, its text.
+            expect(base.ariaLabelledByElements).toEqual([part(el, 'label')]);
+            expect(base.ariaDescribedByElements).toEqual([part(el, 'hint')]);
+            expect(base.ariaControlsElements).toEqual([listbox(el)]);
             expect(base.hasAttribute('aria-invalid')).toBe(false);
+            expect(base.hasAttribute('aria-required')).toBe(false);
+            expect(text(base)).toBe('Pro');
             const label = part(el, 'label') as HTMLLabelElement;
             expect(label.id).toBe('label');
-            expect(label.htmlFor).toBe('control');
             expect(base.id).toBe('control');
-            expect(
-                el.shadowRoot?.querySelector('#value')?.textContent?.trim(),
-            ).toBe('Pro');
+            el.open = true;
+            await settle(el);
+            expect(base.getAttribute('aria-expanded')).toBe('true');
+            expect(base.getAttribute('aria-activedescendant')).toBe('option-1');
+        });
+
+        it('is named by the host’s aria-label, a <label for> or a <label> around it, as a native select', async () => {
+            const host = document.createElement('div');
+            document.body.append(host);
+            render(
+                html`<hmi-select id="a" aria-label="Region" value="eu" .options=${[{ value: 'eu', label: 'Europe' }]}></hmi-select>
+                    <label for="b">Billing region</label
+                    ><hmi-select id="b" value="eu" .options=${[{ value: 'eu', label: 'Europe' }]}></hmi-select>
+                    <label>Shipping region <hmi-select id="c" value="eu" .options=${[{ value: 'eu', label: 'Europe' }]}></hmi-select></label>`,
+                host,
+            );
+            const get = (id: string) =>
+                host.querySelector(`#${id}`) as HmiSelect;
+            for (const id of ['a', 'b', 'c']) await get(id).updateComplete;
+            await get('a').updateComplete;
+            const a = trigger(get('a'));
+            const b = trigger(get('b')) as HTMLElement & {
+                ariaLabelledByElements: Element[] | null;
+            };
+            const c = trigger(get('c'));
+            expect(a.getAttribute('aria-label')).toBe('Region');
+            expect(listbox(get('a')).getAttribute('aria-label')).toBe('Region');
+            expect(b.ariaLabelledByElements).toEqual([
+                host.querySelector('label[for="b"]'),
+            ]);
+            expect(c.getAttribute('aria-label')).toBe('Shipping region');
+        });
+
+        it('focuses the trigger on a click on its own label, without opening the list', async () => {
+            const el = await fixture(
+                html`<hmi-select label="Plan" .options=${OPTIONS}></hmi-select>`,
+            );
+            await userEvent.click(part(el, 'label') as HTMLElement);
+            await settle(el);
+            expect(focused(el)).toBe(trigger(el));
+            expect(el.open).toBe(false);
+        });
+
+        it('lines the value up with the start of the trigger in right-to-left text', async () => {
+            const el = await fixture(
+                html`<div dir="rtl"><hmi-select value="pro" .options=${OPTIONS}></hmi-select></div>`,
+            );
+            const base = trigger(el).getBoundingClientRect();
+            const value = (
+                part(el, 'value') as HTMLElement
+            ).getBoundingClientRect();
+            const range = document.createRange();
+            range.selectNodeContents(part(el, 'value') as HTMLElement);
+            const glyphs = range.getBoundingClientRect();
+            expect(getComputedStyle(trigger(el)).textAlign).toBe('start');
+            // The text sits at the trigger's right, its start, away from the chevron.
+            expect(Math.round(glyphs.right)).toBe(Math.round(value.right));
+            expect(glyphs.left).toBeGreaterThan(base.left + base.width / 2);
         });
 
         it('has no labelledby without a label, and marks an error', async () => {
             const el = await fixture(
                 html`<hmi-select error="Required" .options=${OPTIONS}></hmi-select>`,
             );
-            const base = trigger(el);
-            expect(base.hasAttribute('aria-labelledby')).toBe(false);
+            const base = trigger(el) as HTMLButtonElement & {
+                ariaLabelledByElements: Element[] | null;
+                ariaDescribedByElements: Element[] | null;
+            };
+            expect(base.ariaLabelledByElements).toBeNull();
             expect(base.getAttribute('aria-invalid')).toBe('true');
-            expect(base.getAttribute('aria-describedby')).toBe('error');
+            expect(base.ariaDescribedByElements).toEqual([part(el, 'error')]);
             expect(part(el, 'error')?.getAttribute('role')).toBe('alert');
         });
 
@@ -735,6 +896,7 @@ describe('hmi-select', () => {
                 part(el, 'label')?.querySelector('.required'),
             ).not.toBeNull();
             expect(el.required).toBe(true);
+            expect(trigger(el).getAttribute('aria-required')).toBe('true');
         });
     });
 
@@ -816,6 +978,31 @@ describe('hmi-select', () => {
             );
             el.reportValidity();
             expect(focused(el)).toBe(trigger(el));
+        });
+
+        it('draws and reads invalid after a failed submit, until the user chooses, and not again after a reset', async () => {
+            const { form, el } = await inForm(
+                html`<hmi-select name="plan" required .options=${OPTIONS}></hmi-select>`,
+            );
+            expect(el.matches(':state(user-invalid)')).toBe(false);
+            expect(trigger(el).hasAttribute('aria-invalid')).toBe(false);
+            expect(trigger(el).classList.contains('invalid')).toBe(false);
+            form.requestSubmit();
+            await settle(el);
+            expect(el.matches(':state(user-invalid)')).toBe(true);
+            expect(trigger(el).getAttribute('aria-invalid')).toBe('true');
+            expect(trigger(el).classList.contains('invalid')).toBe(true);
+            await userEvent.click(trigger(el));
+            await settle(el);
+            await userEvent.click(items(el)[1] as HTMLElement);
+            await settle(el);
+            expect(el.matches(':state(user-invalid)')).toBe(false);
+            expect(trigger(el).hasAttribute('aria-invalid')).toBe(false);
+            // A reset leaves it empty, and not drawn invalid.
+            form.reset();
+            await settle(el);
+            expect(el.value).toBe('');
+            expect(el.matches(':state(user-invalid)')).toBe(false);
         });
 
         it('is invalid with the message of a non-empty error', async () => {
