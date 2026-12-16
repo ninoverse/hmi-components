@@ -1,6 +1,6 @@
 import { html, LitElement, render } from 'lit';
 import { customElement } from 'lit/decorators.js';
-import { afterEach, describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
     type PlacementAlign,
     type PlacementSide,
@@ -179,12 +179,15 @@ describe('placement', () => {
 class PositionHost extends LitElement {
     align: PlacementAlign = 'start';
     gap = 4;
+    // What onAnchorHidden reported, in order.
+    readonly reports: boolean[] = [];
     readonly position = new PositionController(this, {
         anchor: () => this.renderRoot.querySelector('.anchor'),
         panel: () => this.renderRoot.querySelector<HTMLElement>('.panel'),
         align: () => this.align,
         offset: () => this.gap,
         matchWidth: true,
+        onAnchorHidden: (hidden) => this.reports.push(hidden),
     });
 
     override render() {
@@ -193,10 +196,16 @@ class PositionHost extends LitElement {
     }
 }
 
-async function fixture() {
+async function fixture(inBox = false) {
     const host = document.createElement('div');
     document.body.append(host);
-    render(html`<x-position-host></x-position-host>`, host);
+    render(
+        inBox
+            ? html`<div class="box" style="height: 100px; overflow: auto"><x-position-host></x-position-host><div style="height: 1000px"></div></div>
+                  <div style="height: 3000px"></div>`
+            : html`<x-position-host></x-position-host>`,
+        host,
+    );
     const el = host.querySelector('x-position-host') as PositionHost;
     await el.updateComplete;
     return el;
@@ -210,7 +219,15 @@ const anchor = (el: PositionHost) =>
 
 afterEach(() => {
     document.body.replaceChildren();
+    window.scrollTo(0, 0);
 });
+
+// Time for an IntersectionObserver report that should not come.
+const settle = async () => {
+    await frame();
+    await frame();
+    await frame();
+};
 
 describe('PositionController', () => {
     it('places the panel against the anchor on start, and writes the anchor’s width and middle', async () => {
@@ -315,6 +332,43 @@ describe('PositionController', () => {
         // Disconnected: the controller let go of the window.
         window.dispatchEvent(new Event('resize'));
         await frame();
+    });
+
+    it('tells the host when a scroller hides the anchor entirely, and when it is back', async () => {
+        const el = await fixture(true);
+        const box = document.querySelector('.box') as HTMLElement;
+        el.position.start();
+        await settle();
+        expect(el.reports).toEqual([]);
+        // The anchor is 50 to 80px down the box: at 60px a part still shows.
+        box.scrollTop = 60;
+        await settle();
+        expect(el.reports).toEqual([]);
+        box.scrollTop = 100;
+        await vi.waitFor(() => expect(el.reports).toEqual([true]));
+        box.scrollTop = 0;
+        await vi.waitFor(() => expect(el.reports).toEqual([true, false]));
+        el.position.stop();
+    });
+
+    it('tells the host when the anchor is scrolled off the screen', async () => {
+        const el = await fixture(true);
+        el.position.start();
+        window.scrollTo(0, 2000);
+        await vi.waitFor(() => expect(el.reports).toEqual([true]));
+        el.position.stop();
+    });
+
+    it('tells the host on start when the anchor is already hidden, and nothing after stop', async () => {
+        const el = await fixture(true);
+        const box = document.querySelector('.box') as HTMLElement;
+        box.scrollTop = 200;
+        el.position.start();
+        await vi.waitFor(() => expect(el.reports).toEqual([true]));
+        el.position.stop();
+        box.scrollTop = 0;
+        await settle();
+        expect(el.reports).toEqual([true]);
     });
 
     it('does nothing without an anchor or a panel', async () => {

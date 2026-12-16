@@ -1068,3 +1068,24 @@ describe('Select (React wrapper)', () => {
         await act(async () => root.unmount());
     });
 });
+
+describe('hmi-select, its trigger scrolled out of view', () => {
+    it('closes the list as the user', async () => {
+        const host = document.createElement('div');
+        document.body.append(host);
+        render(
+            html`<div id="box" style="height: 120px; overflow: auto"><hmi-select label="Plan" .options=${OPTIONS}></hmi-select><div style="height: 800px"></div></div>`,
+            host,
+        );
+        const el = host.querySelector('hmi-select') as HmiSelect;
+        await el.updateComplete;
+        const events = listen<SelectOpenChangeDetail>(el, 'hmi-open-change');
+        await userEvent.click(trigger(el));
+        await el.updateComplete;
+        expect(isShown(el)).toBe(true);
+        (document.getElementById('box') as HTMLElement).scrollTop = 500;
+        await vi.waitFor(() => expect(el.open).toBe(false));
+        await vi.waitFor(() => expect(isShown(el)).toBe(false));
+        expect(events.map((e) => e.detail.open)).toEqual([true, false]);
+    });
+});

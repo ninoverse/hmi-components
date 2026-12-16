@@ -1,7 +1,7 @@
 import { html, render } from 'lit';
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
 import '../menu/menu.js';
 import '../menu-item/menu-item.js';
@@ -758,5 +758,53 @@ describe('Popover (React wrapper)', () => {
         expect(changes).toEqual([true]);
         expect(isShown(el)).toBe(true);
         await act(async () => root.unmount());
+    });
+});
+
+describe('hmi-popover, its trigger scrolled out of view', () => {
+    it('closes as the user, and gives focus back without scrolling the trigger into view', async () => {
+        const host = document.createElement('div');
+        document.body.append(host);
+        render(
+            html`<div id="box" style="height: 120px; overflow: auto"><hmi-popover>
+                    <button slot="trigger" style="display: block; width: 120px; height: 32px">Open</button>
+                    <button id="inside" autofocus>Inside</button>
+                </hmi-popover><div style="height: 800px"></div></div>`,
+            host,
+        );
+        const el = host.querySelector('hmi-popover') as HmiPopover;
+        await el.updateComplete;
+        const events = listen(el);
+        await userEvent.click(trigger(el));
+        await el.updateComplete;
+        expect(document.activeElement?.id).toBe('inside');
+        const box = document.getElementById('box') as HTMLElement;
+        box.scrollTop = 500;
+        await vi.waitFor(() => expect(el.open).toBe(false));
+        await vi.waitFor(() => expect(isShown(el)).toBe(false));
+        expect(events.map((e) => e.detail.open)).toEqual([true, false]);
+        expect(document.activeElement).toBe(trigger(el));
+        expect(box.scrollTop).toBe(500);
+    });
+
+    it('stays open while a part of the trigger shows', async () => {
+        const host = document.createElement('div');
+        document.body.append(host);
+        render(
+            html`<div id="box" style="height: 120px; overflow: auto"><hmi-popover>
+                    <button slot="trigger" style="display: block; width: 120px; height: 32px">Open</button>
+                    Content
+                </hmi-popover><div style="height: 800px"></div></div>`,
+            host,
+        );
+        const el = host.querySelector('hmi-popover') as HmiPopover;
+        await el.updateComplete;
+        await userEvent.click(trigger(el));
+        (document.getElementById('box') as HTMLElement).scrollTop = 20;
+        await frame();
+        await frame();
+        await frame();
+        expect(el.open).toBe(true);
+        expect(isShown(el)).toBe(true);
     });
 });

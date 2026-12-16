@@ -140,9 +140,10 @@ const fold = (text: string) =>
  * The element owns `open`, which follows the user: typing, ArrowDown, ArrowUp,
  * Alt+ArrowDown and a press on the field open the list, and a press on the arrow
  * opens or closes it; focus alone doesn't, so a click on the label only focuses
- * it. A choice, Escape, Alt+ArrowUp, an outside press and leaving the field close
- * it; each fires `hmi-open-change`. Setting `open` from code opens or closes it and
- * fires nothing. The list opens on the chosen option, in its middle. The arrows,
+ * it. A choice, Escape, Alt+ArrowUp, an outside press, leaving the field and the
+ * field scrolled out of view close it; each fires `hmi-open-change`. Setting
+ * `open` from code opens or closes it and fires nothing. The list opens on the
+ * chosen option, in its middle. The arrows,
  * PageUp and PageDown move the highlight over the options that are not disabled,
  * without wrapping, and the pointer moves it too; Home and End move the caret in
  * the text. Enter chooses the highlighted option, but not while an input method
@@ -265,6 +266,10 @@ export class HmiCombobox extends HmiFormField {
         panel: () => this.panel,
         offset: 6,
         matchWidth: true,
+        // The list closes, and the field keeps what was typed.
+        onAnchorHidden: (hidden) => {
+            if (hidden) this.#setOpen(false);
+        },
     });
 
     readonly #pageLabel = new PageLabelController(this, () => this.pageLabels);
