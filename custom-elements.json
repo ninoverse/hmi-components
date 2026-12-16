@@ -9018,7 +9018,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Context menu: a card of menu items that opens at the pointer when the trigger\nis right-clicked, kept inside the screen. The card is a `popover=\"manual\"`\nelement in the top layer, so no overflowing ancestor clips it. The element closes\nit itself on an outside press, on Escape, on scroll and resize (it does not\nfollow the trigger) and when an item is activated; a click on its padding or a\ngroup's heading leaves it open. It is not `popover=\"auto\"`: macOS and Linux fire\n`contextmenu` when the button goes down, and the light dismiss of an auto popover\nwould close the card as that same press is released.\n\nThe trigger is the `trigger` slot, and the card's content is the `menu` slot:\nan `hmi-menu` of `hmi-menu-item`, `hmi-menu-group` and `hmi-menu-separator`.\nThe native context menu is prevented on the trigger.\n\nThe element owns `open`. A right-click, an outside press, Escape, a scroll and an\nactivated item change it and fire `hmi-open-change` with the new state; setting\n`open` yourself opens or closes it and fires nothing. Opened from code it sits at\nthe trigger's top-left corner. A right-click on the trigger while it is open moves\nit to the new point; a press anywhere else outside the card closes it.\n\n`focus-on-open` decides when the first enabled item takes focus as the menu\nopens, so the arrow keys work at once: `keyboard` (the default) when the\n`contextmenu` event is not a right-button press, such as the Menu key and\nShift+F10; `always`; or `never`, as the React menu did, when Tab from the trigger\nstill reaches the card. As the menu closes, focus goes back to where it was if\nit was in the menu or lost; the browser does not do that for slotted content.\n\nWhere the browser has no Popover API, the same card is a fixed-position element\nthat the element shows and hides.",
+          "description": "Context menu: a card of menu items that opens at the pointer when the trigger\nis right-clicked, or pressed and held on a touch screen. The card is a\n`popover=\"manual\"` element in the top layer, so no overflowing ancestor clips\nit. It is not `popover=\"auto\"`: macOS and Linux fire `contextmenu` when the\nbutton goes down, and the light dismiss of an auto popover would close the\ncard as that same press is released, so the element closes it itself.\n\nThe trigger is the `trigger` slot, and the card's content is the `menu` slot:\nan `hmi-menu` of `hmi-menu-item`, `hmi-menu-group` and `hmi-menu-separator`.\nThe browser's own context menu is prevented on the trigger and on the card. A\ncontext menu inside another one's trigger, such as a row's menu in a list\nthat has one too, takes the right-click on its own trigger, and the outer one\nstays shut.\n\nThe keyboard opens it with the Menu key or Shift+F10, from an element inside\nthe trigger that has focus, so the trigger must be focusable, such as with\n`tabindex=\"0\"`. A context menu is a shortcut: offer its actions another way\ntoo, since some keyboards have neither key. Safari on iPhone and iPad fires\nno `contextmenu`, so a touch held for half a second opens it at the finger;\n`user-select: none` on the trigger keeps the press from selecting text.\n\nThe card opens below and after the point, to its right in left-to-right text\nand its left in right-to-left text, and grows from the corner at the point.\nWhere it does not fit on one side of the point it opens on the other, and\nonly then is pushed back inside the screen, 8px from its edges. A menu taller\nthan the screen scrolls inside the card. Opened from code it sits at the\ntrigger's top-left corner, or top-right in right-to-left text.\n\nThe element owns `open`. A right-click, a long press, an outside press, focus\nmoving out, Escape, the trigger moving as the page scrolls, a resize and a\nchosen item, the menu's `hmi-action`, change it and fire `hmi-open-change`\nwith the new state; setting `open` yourself opens or closes it and fires\nnothing. A right-click on the trigger while it is open moves it to the new\npoint; a press anywhere else outside the card closes it, and a click on its\npadding or a group's heading leaves it open. Escape closes the last context\nmenu opened and goes no further, so a dialog it sits in stays open.\n\nAs the user opens it, focus moves to the menu's first item, so the arrow keys\nand the pointer work at once; after a press no ring shows until a key is\nused. As the menu closes, focus goes back to where it was if it was in the\nmenu or lost; the browser does not do that for slotted content.\n\nWhere the browser has no Popover API, the same card is a fixed-position element\nthat the element shows and hides.",
           "name": "HmiContextMenu",
           "cssParts": [
             {
@@ -9036,7 +9036,7 @@
           ],
           "slots": [
             {
-              "description": "The element that opens the menu when right-clicked: anything inside it counts.",
+              "description": "The element that opens the menu when right-clicked: anything inside it counts. Make it focusable so the keyboard reaches it.",
               "name": "trigger"
             },
             {
@@ -9055,16 +9055,6 @@
               "description": "Whether the context menu is open.",
               "attribute": "open",
               "reflects": true
-            },
-            {
-              "kind": "field",
-              "name": "focusOnOpen",
-              "type": {
-                "text": "ContextMenuFocusOnOpen"
-              },
-              "default": "'keyboard'",
-              "description": "When the first enabled item takes focus as the menu opens: for a `contextmenu` that is not a right-button press, always, or never.",
-              "attribute": "focus-on-open"
             },
             {
               "kind": "field",
@@ -9100,12 +9090,11 @@
             },
             {
               "kind": "field",
-              "name": "#keyboard",
+              "name": "#anchorAt",
               "privacy": "private",
               "type": {
-                "text": "boolean"
-              },
-              "default": "false"
+                "text": "{ x: number; y: number } | undefined"
+              }
             },
             {
               "kind": "field",
@@ -9123,6 +9112,14 @@
                 "text": "HTMLElement | null"
               },
               "default": "null"
+            },
+            {
+              "kind": "field",
+              "name": "#longPress",
+              "privacy": "private",
+              "type": {
+                "text": "| {\n              id: number;\n              x: number;\n              y: number;\n              timer: ReturnType<typeof setTimeout>;\n          }\n        | undefined"
+              }
             },
             {
               "kind": "method",
@@ -9156,6 +9153,46 @@
             },
             {
               "kind": "method",
+              "name": "#stopListening",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#anchorCorner",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "{ x: number; y: number } | undefined"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#anchorMoved",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#rtl",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              }
+            },
+            {
+              "kind": "method",
               "name": "#place",
               "privacy": "private",
               "return": {
@@ -9166,17 +9203,7 @@
             },
             {
               "kind": "method",
-              "name": "#triggerCorner",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "{ x: number; y: number }"
-                }
-              }
-            },
-            {
-              "kind": "method",
-              "name": "#focusFirstItem",
+              "name": "#focusMenu",
               "privacy": "private",
               "return": {
                 "type": {
@@ -9204,6 +9231,30 @@
             },
             {
               "kind": "method",
+              "name": "#openAt",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "x",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "y",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
               "name": "#onContextMenu",
               "privacy": "private",
               "return": {
@@ -9222,7 +9273,7 @@
             },
             {
               "kind": "method",
-              "name": "#onClick",
+              "name": "#onPanelContextMenu",
               "privacy": "private",
               "return": {
                 "type": {
@@ -9237,6 +9288,70 @@
                   }
                 }
               ]
+            },
+            {
+              "kind": "method",
+              "name": "#onPointerDown",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "PointerEvent"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#onPointerMove",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "PointerEvent"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#cancelLongPress",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#onAction",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "Event"
+                  }
+                }
+              ]
             }
           ],
           "events": [
@@ -9244,7 +9359,7 @@
               "type": {
                 "text": "CustomEvent<ContextMenuOpenChangeDetail>"
               },
-              "description": "The user opened or closed the menu: a right-click, an outside press, Escape, a scroll or an activated item. Not cancelable, and not fired when `open` is set from code.",
+              "description": "The user opened or closed the menu: a right-click, a long press, an outside press, focus moving out, Escape, the trigger scrolling away, a resize or a chosen item. Not cancelable, and not fired when `open` is set from code.",
               "name": "hmi-open-change"
             }
           ],
@@ -9257,15 +9372,6 @@
               "default": "false",
               "description": "Whether the context menu is open.",
               "fieldName": "open"
-            },
-            {
-              "name": "focus-on-open",
-              "type": {
-                "text": "ContextMenuFocusOnOpen"
-              },
-              "default": "'keyboard'",
-              "description": "When the first enabled item takes focus as the menu opens: for a `contextmenu` that is not a right-button press, always, or never.",
-              "fieldName": "focusOnOpen"
             }
           ],
           "superclass": {

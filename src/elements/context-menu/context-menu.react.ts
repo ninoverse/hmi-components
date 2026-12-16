@@ -5,10 +5,7 @@ import {
     HmiContextMenu,
 } from './context-menu.js';
 
-export type {
-    ContextMenuFocusOnOpen,
-    ContextMenuOpenChangeDetail,
-} from './context-menu.js';
+export type { ContextMenuOpenChangeDetail } from './context-menu.js';
 
 /**
  * React wrapper for `<hmi-context-menu>`.
@@ -16,12 +13,12 @@ export type {
  * The trigger (`children` in v5) is now a child with `slot="trigger"`, and the
  * `menu` prop is a child with `slot="menu"`, a `Menu`. `onOpenChange` is new, and
  * receives the event, so read `event.detail.open`; it fires when the user opens or
- * closes the menu, not when you set `open`. `focusOnOpen` decides when the first
- * item takes focus.
+ * closes the menu, not when you set `open`. Give the trigger `tabIndex={0}` so
+ * the keyboard reaches it.
  *
  * @example
  * <ContextMenu>
- *   <div slot="trigger">Right-click me</div>
+ *   <div slot="trigger" tabIndex={0}>Right-click me</div>
  *   <Menu slot="menu" label="Edit"><MenuItem>Copy</MenuItem></Menu>
  * </ContextMenu>
  */

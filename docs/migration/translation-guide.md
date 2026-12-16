@@ -653,18 +653,29 @@ doesn't draw as `N⌘` in right-to-left text.
 
 `hmi-context-menu` is `popover="manual"`: macOS and Linux fire `contextmenu` when the
 button goes down, so the light dismiss of an auto popover would close it as that
-press is released, and the element closes it on an outside press (not a right-click
-on the trigger, which moves it), Escape, scroll and an activated item. It places
-itself at the pointer: a point has
+press is released, and the element closes it itself: on an outside press (not a
+right-click on the trigger, which moves it), focus moving out, Escape, a scroll that
+moves the trigger, a resize and the menu's `hmi-action`, as `hmi-popover` does. A
+scroll is measured, not counted: v5 closed on any `scroll` event, so a scroll made
+just before the right-click, whose event lands a frame later, a scroll box elsewhere
+on the page, or the card itself scrolling closed it. Escape is taken on the window,
+capture phase, by the last context menu opened, and stopped there, so a dialog
+around it stays open. It places itself at the pointer: a point has
 no box for `PositionController` to measure, so the element sets `left` and `top`
-from the `contextmenu` event's `clientX` and `clientY`, clamped to the screen by the
-card's layout size (not its bounding box: the entry animation scales that). The
-trigger slot's wrapper listens for `contextmenu`, which bubbles from anything in the
-trigger. A `contextmenu` whose `button` is not 2 came from the keyboard (the Menu
-key and Shift+F10 report -1 in Chromium), which `focus-on-open="keyboard"` uses to
-move focus to the first enabled item. The browser gives focus back on close only
-to what had it when that was inside the popover in the node tree, and the menu is
-slotted, so the element restores it.
+from the `contextmenu` event's `clientX` and `clientY`. The card opens below and
+after the point (left of it in right-to-left text), flips to the other side along
+an axis where it doesn't fit and that side has more room, is then pushed 8px inside
+the screen, all by the card's layout size (not its bounding box: the entry animation
+scales that), and grows from the corner at the point; v5 only clamped, so near the
+edges the card slid under the pointer. A card taller than the screen scrolls inside.
+The trigger slot's wrapper listens for `contextmenu`, which bubbles from anything in
+the trigger; a context menu inside another one's trigger marks the event it took, so
+the outer one stays shut. A touch held 500 ms on the trigger opens it too, since
+Safari on iPhone and iPad fires no `contextmenu`. Every open the user makes moves
+focus to the menu's first item through `focusItem()`; after a press Chromium draws
+no ring there. The browser gives focus back on close only to what had it when that
+was inside the popover in the node tree, and the menu is slotted, so the element
+restores it.
 
 `hmi-select` composes `hmi-popover`, `hmi-menu` and `hmi-menu-item` in its own root, and
 extends `HmiFormField`. The trigger is a native `<button slot="trigger">` in that root, so

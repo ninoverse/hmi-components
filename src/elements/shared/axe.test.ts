@@ -1077,6 +1077,22 @@ const cases: ReadonlyArray<{
         >`,
     },
     {
+        name: 'hmi-context-menu open, a focusable row with a menu of a group, a checkbox, a link and a disabled item',
+        template: html`<hmi-context-menu open
+            ><div slot="trigger" tabindex="0">report-q3.pdf</div
+            ><hmi-menu slot="menu" label="File actions"
+                ><hmi-menu-group label="Edit"
+                    ><hmi-menu-item value="copy" shortcut="⌘C">Copy</hmi-menu-item
+                    ><hmi-menu-item value="rename">Rename</hmi-menu-item></hmi-menu-group
+                ><hmi-menu-item value="pin" type="checkbox" checked>Pinned</hmi-menu-item
+                ><hmi-menu-separator></hmi-menu-separator
+                ><hmi-menu-item value="docs" href="#docs">Help</hmi-menu-item
+                ><hmi-menu-item value="share" disabled>Share</hmi-menu-item
+                ><hmi-menu-item value="delete" danger>Delete</hmi-menu-item></hmi-menu
+            ></hmi-context-menu
+        >`,
+    },
+    {
         name: 'hmi-hover-card open, a profile behind a link',
         template: html`<hmi-hover-card open align="start"
             ><hmi-link slot="trigger" href="#ada">@ada</hmi-link
