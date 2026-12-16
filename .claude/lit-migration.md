@@ -175,11 +175,10 @@ stem (`AreaChart`), the tag is `hmi-<kebab>`, the class is `Hmi<Pascal>`,
   cap's font, has no default: the element falls back to `--font-display`, and
   `journal` and `pixel` set it to `--font-default`. `--card-flat-border`, a flat card's edge, defaults
   in `constants.css` to a mix of `--outline` and `--outline-variant`; `glass` and
-  `liquid` set their stroke. The combobox
-  listbox's surface, `--listbox-bg`, and the command palette's, `--palette-bg`,
-  are hooks of a different kind: their default in
+  `liquid` set their stroke. The command palette's surface, `--palette-bg`,
+  is a hook of a different kind: its default in
   `constants.css` is the lowest surface v5 painted, and `glass` and `liquid`
-  override them with their strong surface. The drawer's, `--drawer-bg`, defaults
+  override it with their strong surface. The drawer's, `--drawer-bg`, defaults
   to `--panel-bg-strong`, as the modal's surface.
 - **Panel-like elements** (card, stat, navbar, sidebar, popover, hover-card,
   context-menu, toast, modal, drawer, command-palette, combobox listbox,
@@ -279,7 +278,8 @@ stem (`AreaChart`), the tag is `hmi-<kebab>`, the class is `Hmi<Pascal>`,
   it: it paints nothing and is the content of a popover or a context menu. The
   select is a select-only combobox: its trigger keeps focus, and its own
   `listbox`, in an `hmi-popover`, has the highlighted option as the trigger's
-  active descendant. A popover that holds an `hmi-menu` is a menu button: Enter, Space and
+  active descendant. The combobox's list is the same listbox (its rows, keys
+  and styles are `src/elements/shared/listbox.ts`) in a panel of its own. A popover that holds an `hmi-menu` is a menu button: Enter, Space and
   ArrowDown on the trigger open it on the first item, ArrowUp on the last, and
   the menu's `hmi-action` closes it. A surface a menu sits in passes its padding
   down as `--_panel-padding`, which the first and last item's corners subtract. Toast uses `popover="manual"`. The tooltip and hover-card are `popover="hint"`: a

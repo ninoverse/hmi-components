@@ -704,23 +704,31 @@ a native field is: by `label`, the host's `aria-label` or `aria-labelledby`, or 
 
 `hmi-combobox` is not built on `hmi-popover`: its field is the trigger, and `hmi-popover`
 toggles on a click on its trigger and light-dismisses on a press there, while the combobox
-keeps its list open on a click in the field and keeps focus in it. The list is its own
-`popover="manual"` panel, placed under the bordered field by `PositionController` (6px
-below, `matchWidth`) and closed by the element: on an outside press (a `pointerdown` on the
-document, checked with `composedPath()`, listening only while open), on Escape, on a choice
-and when the field loses focus. The field is a native `<input role="combobox">` in the
-combobox's own root, not an `hmi-input`: `aria-controls` and `aria-activedescendant` cannot
-cross a shadow boundary into the list. The highlighted option is the active descendant and
-`aria-selected` marks the chosen one (v5 put it on the highlighted one). A `mousedown` on an
-option, on the list and on the clear button is prevented, so the field never loses focus to
-them and a blur always means the user left. `query` is the text in the field, and it follows
-`value`: v5's `useState(selected?.label)` ran once, so a `value` set from outside left the
-field stale. `willUpdate` puts the chosen label into the field when `value` changes, and
-when `options` change while the field still shows the label it last put there (`#synced`),
-so options that arrive after the value fill the field in, and options replaced by a server
-search never overwrite text the user is typing. A close without a choice puts the label back.
-`--listbox-bg` is the list's surface: the lowest surface under the solid material, as v5
-painted it, and the strong panel surface under glass and liquid, as `--palette-bg` is.
+keeps focus in the field. The list is its own `popover="manual"` panel, placed under the
+bordered field by `PositionController` (6px below, `matchWidth`) and closed by the element:
+on an outside press (a `pointerdown` on the document, checked with `composedPath()`,
+listening only while open), on Escape, on a choice and when the field loses focus. The
+field is a native `<input role="combobox">` in the combobox's own root, not an `hmi-input`:
+`aria-controls` and `aria-activedescendant` cannot cross a shadow boundary into the list.
+Inside the panel is the select's listbox: `shared/listbox.ts` holds the rows (check mark,
+`icon-<value>` slot, label and description), the arrow, Home, End, PageUp and PageDown
+moves without wrapping, and their styles, and the panel takes the panel surface. The
+highlighted option is the active descendant and `aria-selected` marks the chosen one (v5
+put it on the highlighted one). The list opens on typing, ArrowDown or ArrowUp,
+Alt+ArrowDown and a click on the field, not on focus (v5 opened it on focus, so Tab
+through a form opened every list), and the arrow toggles it; Home and End move the caret.
+Leaving the field, by Tab or a press outside, chooses the option whose label is typed
+exactly, accents and case aside, and otherwise puts the chosen label back; `auto-select`
+makes Tab choose the highlighted option too. A `mousedown` on an option, on the list and
+on the clear button is prevented, so the field never loses focus to them and a blur always
+means the user left. `query` is the text in the field, and it follows `value`: v5's
+`useState(selected?.label)` ran once, so a `value` set from outside left the field stale.
+`willUpdate` puts the chosen label into the field when `value` changes, and when `options`
+change while the field still shows the label it last put there (`#synced`), so options
+that arrive after the value fill the field in, and options replaced by a server search
+never overwrite text the user is typing. `loading` marks such a search busy; the empty
+and loading messages are a `role="status"` beside the list, so they are announced and the
+listbox is never empty.
 
 `hmi-date-picker` is built on `hmi-popover`, as the select is: the trigger is a slotted `<button>`, the
 calendar is the popover's content, and the picker stops the popover's `hmi-open-change` and emits its own.

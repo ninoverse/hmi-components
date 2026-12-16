@@ -35,7 +35,6 @@
     /* Panel tokens consumed by the elements (see constants.css) */
     --panel-bg: var(--glass-surface);
     --panel-bg-strong: var(--glass-surface-strong);
-    --listbox-bg: var(--glass-surface-strong);
     --palette-bg: var(--glass-surface-strong);
     /* Deeper than the other glass surfaces, as liquid's ink is: a thinner ink
        turns mid grey on a light page, and its text, muted text and error tone
@@ -52,7 +51,6 @@
     --panel-in-ink-bg-strong: var(--surface-container-low);
     --panel-in-ink-border: var(--outline-variant);
     --panel-in-ink-filter: none;
-    --listbox-in-ink-bg: var(--surface-container-lowest);
     --drawer-in-ink-bg: var(--surface-container-low);
     --palette-in-ink-bg: var(--surface-container-lowest);
 }

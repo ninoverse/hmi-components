@@ -200,7 +200,7 @@ const fixture = html`
         <hmi-text tone="error" data-t="page hmi-text error">Error hmi-text</hmi-text>
     </div>
     <div class="row">
-        ${['--panel-bg', '--panel-bg-strong', '--drawer-bg', '--listbox-bg', '--palette-bg'].map(panel)}
+        ${['--panel-bg', '--panel-bg-strong', '--drawer-bg', '--palette-bg'].map(panel)}
     </div>
     <div class="row">${['default', 'flat', 'active', 'ink', 'accent'].map(card)}</div>
     <div class="row">${['default', 'flat', 'ink', 'accent'].map(formCard)}</div>
@@ -736,7 +736,7 @@ describe('focus rings reach 3:1 in every look', () => {
         <div
             class="where listbox"
             data-where="listbox panel"
-            style="background: var(--listbox-bg); backdrop-filter: var(--panel-filter)"
+            style="background: var(--panel-bg); backdrop-filter: var(--panel-filter)"
         >
             ${targets('listbox panel')}
         </div>

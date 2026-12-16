@@ -8,8 +8,7 @@ import { resetPanelColours } from '../shared/panel.styles.js';
    `::backdrop`, the box is the `<dialog>`, pinned 12vh from the top with an
    auto margin instead of flex alignment, and the blur comes from a token (R4). The
    surface is --palette-bg, which is the lowest surface under the solid material
-   (what v5 painted) and the material's strong surface under glass and liquid, as
-   --listbox-bg is. */
+   (what v5 painted) and the material's strong surface under glass and liquid. */
 export const styles = css`
     :host {
         display: contents;

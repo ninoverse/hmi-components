@@ -3,12 +3,12 @@ import { resetPanelColours } from '../shared/panel.styles.js';
 
 /* Combobox — the bordered field matches Input's shape and chrome, so a row of
    mixed fields lines up; the list is a manual popover in the top layer, placed
-   under the field by PositionController and as wide as it. The label, hint and
-   error around them come from the shared form styles. Ported from
+   under the field by PositionController, as wide as it and no taller than the
+   room it measures (--_max-height). The panel is the select's, hmi-popover's,
+   and its rows the shared listbox's. The label, hint and error around them come
+   from the shared form styles. Ported from
    src/components/styled/combobox.styled.css: the portal and its inline width are
-   the popover, and the list's surface and blur come from tokens (R4). The surface
-   is --listbox-bg, which is the lowest surface under the solid material (what v5
-   painted) and the material's strong surface under glass and liquid. */
+   the popover, and the list's surface and blur come from tokens (R4). */
 export const styles = css`
     .base {
         position: relative;
@@ -101,41 +101,95 @@ export const styles = css`
         height: calc(var(--_base) * 1);
     }
 
+    /* The arrow opens and closes the list. It turns while the list is open. */
     .chevron {
         display: inline-flex;
         align-items: center;
         justify-content: center;
+        flex: none;
         color: var(--on-surface-variant);
-        pointer-events: none;
+        cursor: default;
+        transition: transform var(--duration-short-3) var(--easing-standard);
     }
 
     .chevron svg {
-        width: calc(var(--_base) * 1.5);
-        height: calc(var(--_base) * 1.5);
+        width: calc(var(--_base) * 1.75);
+        height: calc(var(--_base) * 1.75);
     }
 
+    .input[aria-expanded='true'] ~ .chevron {
+        transform: rotate(180deg);
+    }
+
+    .disabled .chevron {
+        cursor: not-allowed;
+    }
+
+    /* The select's panel: hmi-popover's surface, edge, corners and motion. */
     .panel {
         /* Its own colours, not those of an ink or accent card around it. */
         ${resetPanelColours}
         position: fixed;
+        box-sizing: border-box;
         inset: auto;
         margin: 0;
         width: var(--_anchor-width, auto);
-        max-height: calc(var(--_base) * 28);
-        overflow-y: auto;
-        padding: var(--space-2);
-        background: var(--listbox-bg);
-        color: var(--on-surface);
+        max-height: min(calc(var(--_base) * 28), var(--_max-height, 100vh));
+        padding: 0;
+        /* What the rows inset their corners by: the list's padding. */
+        --_panel-padding: var(--space-4);
+        overflow: hidden;
+        background: var(--panel-bg);
+        color: var(--on-background);
         border: calc(var(--_base) * 0.125) solid var(--panel-border);
         border-start-start-radius: var(--corner-tl);
         border-start-end-radius: var(--corner-tr);
         border-end-end-radius: var(--corner-br);
         border-end-start-radius: var(--corner-bl);
-        box-shadow: var(--elevation-2);
+        box-shadow: var(--elevation-3);
         -webkit-backdrop-filter: var(--panel-filter);
         backdrop-filter: var(--panel-filter);
         font-family: var(--font-default);
         text-align: start;
+        outline: none;
+        transform-origin: var(--_origin, top);
+        opacity: 0;
+        transform: scale(0.94);
+        transition:
+            opacity var(--duration-short-2) var(--easing-standard-accelerate),
+            transform var(--duration-short-2)
+                var(--easing-standard-accelerate),
+            overlay var(--duration-short-2) allow-discrete,
+            display var(--duration-short-2) allow-discrete;
+    }
+
+    .panel:popover-open {
+        opacity: 1;
+        transform: none;
+        transition-duration: var(--duration-short-4);
+        transition-timing-function: var(--easing-spring);
+    }
+
+    @starting-style {
+        .panel:popover-open {
+            opacity: 0;
+            transform: scale(0.94);
+        }
+    }
+
+    .panel:popover-open {
+        display: flex;
+        flex-direction: column;
+    }
+
+    /* The list scrolls inside the panel, not the panel: a combobox's list is
+       scrolled through the field's active descendant. */
+    .listbox {
+        flex: 1 1 auto;
+        min-height: 0;
+        padding: var(--_panel-padding);
+        overflow: auto;
+        overscroll-behavior: contain;
     }
 
     /* Without the Popover API the panel is a plain fixed element: the element
@@ -144,69 +198,35 @@ export const styles = css`
         .panel {
             display: none;
             z-index: 1000;
+            opacity: 1;
+            transform: none;
         }
 
         :host([open]) .panel {
-            display: block;
+            display: flex;
+            flex-direction: column;
         }
     }
 
-    .option {
-        display: flex;
-        flex-direction: column;
-        gap: calc(var(--_base) * 0.125);
-        padding: var(--space-4) var(--space-6);
-        border-radius: var(--corner-extra-small);
-        cursor: pointer;
-        color: var(--on-surface);
-        transition: background var(--duration-short-1) var(--easing-standard);
-    }
-
-    .option:first-of-type {
-        border-start-start-radius: var(--corner-tl);
-        border-start-end-radius: var(--corner-tr);
-    }
-
-    .option:last-of-type {
-        border-end-end-radius: var(--corner-br);
-        border-end-start-radius: var(--corner-bl);
-    }
-
-    .option[data-highlighted='true'] {
-        background: var(--primary-container);
-        color: var(--on-primary-container);
-    }
-
-    .option[data-disabled] {
-        opacity: var(--state-disabled-opacity);
-        cursor: not-allowed;
-    }
-
-    .option-label {
-        font-size: calc(var(--_base) * 1.75);
-        font-weight: 500;
-    }
-
-    .description {
-        font-size: calc(var(--_base) * 1.5);
-        color: var(--on-surface-variant);
-    }
-
-    .description[hidden] {
-        display: none;
-    }
-
+    /* What the list says when no option matches, or while it loads: beside the
+       list, not in it, and read out as it changes. */
     .empty {
-        padding: var(--space-6);
+        padding: var(--space-5);
         color: var(--on-surface-variant);
         font-size: calc(var(--_base) * 1.625);
         text-align: center;
     }
 
+    .empty.idle {
+        padding: 0;
+    }
+
     @media (prefers-reduced-motion: reduce) {
         .base,
         .clear,
-        .option {
+        .chevron,
+        .panel,
+        .panel:popover-open {
             transition-duration: 0ms;
         }
     }
