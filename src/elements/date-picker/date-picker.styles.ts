@@ -165,7 +165,12 @@ export const styles = css`
         box-sizing: border-box;
         inset: auto;
         margin: 0;
-        width: min(calc(var(--_base) * 44), calc(100vw - var(--_base) * 2));
+        /* As wide as the field, as the combobox's list is, but never so narrow
+           that a day is hard to hit, nor wider than the screen. */
+        width: min(
+            max(var(--_anchor-width, 0px), calc(var(--_base) * 35)),
+            calc(100vw - var(--_base) * 2)
+        );
         max-height: var(--_max-height, 100vh);
         padding: 0;
         overflow: auto;
@@ -374,8 +379,10 @@ export const styles = css`
         user-select: none;
     }
 
+    /* A fixed height, so a wide field gives wider days, not a taller
+       calendar. */
     .day {
-        aspect-ratio: 1;
+        height: calc(var(--_base) * 5);
     }
 
     .cell {
@@ -392,6 +399,12 @@ export const styles = css`
         z-index: -1;
         border-radius: var(--corner-extra-small);
         transition: background var(--duration-short-1) var(--easing-standard);
+    }
+
+    /* A day's fill stays square, centred in a wide day; the band runs on
+       between. */
+    .day::before {
+        inset-inline: max(0px, calc((100% - var(--_base) * 5) / 2));
     }
 
     .day:hover:not([data-selected], [data-disabled])::before,

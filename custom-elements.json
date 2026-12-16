@@ -10085,7 +10085,7 @@
               "name": "#position",
               "privacy": "private",
               "readonly": true,
-              "default": "new PositionController(this, { anchor: () => this.field, panel: () => this.panel, offset: 6, onAnchorHidden: (hidden) => { if (hidden) this.#setOpen(false); }, })"
+              "default": "new PositionController(this, { anchor: () => this.field, panel: () => this.panel, offset: 6, matchWidth: true, onAnchorHidden: (hidden) => { if (hidden) this.#setOpen(false); }, })"
             },
             {
               "kind": "field",

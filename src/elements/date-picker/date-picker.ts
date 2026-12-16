@@ -484,6 +484,7 @@ export class HmiDatePicker extends HmiFormField {
         anchor: () => this.field,
         panel: () => this.panel,
         offset: 6,
+        matchWidth: true,
         onAnchorHidden: (hidden) => {
             if (hidden) this.#setOpen(false);
         },

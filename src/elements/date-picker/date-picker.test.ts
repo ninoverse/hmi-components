@@ -1422,6 +1422,35 @@ describe('hmi-date-picker', () => {
             expect(await paint('ink')).toEqual(page);
         });
 
+        it('makes the calendar as wide as the field, but no narrower than 35 base units', async () => {
+            const wide = await fixture(
+                html`<hmi-date-picker
+                    aria-label="x"
+                    value="2026-05-15"
+                    style="display: block; width: 320px"
+                ></hmi-date-picker>`,
+            );
+            await open(wide);
+            const field = (
+                part(wide, 'base') as HTMLElement
+            ).getBoundingClientRect();
+            const box = panel(wide).getBoundingClientRect();
+            expect(Math.round(box.width)).toBe(Math.round(field.width));
+            expect(Math.round(box.left)).toBe(Math.round(field.left));
+            // A wide field gives wide days, not a taller calendar.
+            expect(day(wide, 16).getBoundingClientRect().height).toBe(40);
+            document.body.replaceChildren();
+            const narrow = await fixture(
+                html`<hmi-date-picker
+                    aria-label="x"
+                    value="2026-05-15"
+                    style="display: block; width: 200px"
+                ></hmi-date-picker>`,
+            );
+            await open(narrow);
+            expect(panel(narrow).getBoundingClientRect().width).toBe(280);
+        });
+
         it('fits the calendar on a narrow screen', async () => {
             const [width, height] = [innerWidth, innerHeight];
             await page.viewport(320, 640);
