@@ -6514,7 +6514,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Editable single-select: a text field that filters a list of options as you type,\nand a list under it that opens on focus, typing and the arrow keys. The list is\na `popover=\"manual\"` panel in the top layer, so no overflowing ancestor clips it,\nplaced under the field and as wide as it. Focus stays in the field: the field is\nthe `combobox`, and the highlighted option is its `aria-activedescendant`. For a\nshort list without typing, use `hmi-select`.\n\nA native form control: it submits `name=value` for the chosen option (nothing\nwhile none is chosen), `form.reset()` restores `default-value`, and `required`\nmakes an empty choice invalid, with `required-message` as the text. A non-empty\n`error` makes it invalid with that message. Typing text that is not chosen does\nnot set the value.\n\nThe element owns `value`: choosing a different option, or clearing the field,\nsets it and fires `hmi-change` with `{ value }`, `''` for none; to veto a change,\nset `value` back from a listener. The text in the field follows the value: it is\nthe chosen option's label, and it is put back there when the list closes without\na choice (Escape, an outside press or leaving the field), so the field never\nshows text the value does not match. It also follows a `value` set from code, and\n`options` that arrive after it.\n\n`hmi-input` fires with `{ value }` for every keystroke and for the clear button,\nand `query` is the text, so a consumer can search a server and set `options` in\nresponse (with `filter=\"none\"`, so the element does not filter again). A choice\nor a close that puts the label back into the field changes `query` without\nfiring `hmi-input`.\n\nThe element owns `open`, which follows the user: focus, typing and the arrow keys\nopen the list; a choice, Escape, an outside press, leaving the field and the\nfield scrolled out of view close it; each fires `hmi-open-change`. Setting `open` from code opens or closes it and\nfires nothing. ArrowDown and ArrowUp move the highlight over the options that are\nnot disabled, stopping at the first and last, Home and End jump to them while the\nlist is open, and Enter chooses the highlighted option.\n\n`filter` is `includes` (the default: the label contains the text, ignoring case),\n`startsWith`, `none`, or, set as a property, a function of the option and the text.\nWhile the field still shows the chosen option's label, every option is listed, as\na list that shrank to the one chosen would feel broken.\n\nAn option's `label` and `description` are text. For richer content, slot an element\nnamed `label-<value>` or `description-<value>`; the field shows the label text.\nThe field is named by `label`, else by the host's `aria-label`, else \"Combobox\".\n\nInside an ink or accent card its edge takes the card's `--on-panel-outline`,\nas a switch's off track does, so it reads against the card.",
+          "description": "Editable single-select: a text field that filters a list of options as you type,\nand a list under it. The list is a `popover=\"manual\"` panel in the top layer, so\nno overflowing ancestor clips it, placed under the field, or above it where there\nis more room, as wide as it, and no taller than the screen has room for. Focus\nstays in the field: the field is the `combobox`, and the highlighted option is\nits `aria-activedescendant`. The list's rows are the select's: the chosen option\ncarries a check mark. For a short list without typing, use `hmi-select`.\n\nA native form control: it submits `name=value` for the chosen option (nothing\nwhile none is chosen), `form.reset()` restores `default-value`, and `required`\nmakes an empty choice invalid, with `required-message` as the text. A non-empty\n`error` makes it invalid with that message. After a failed submit or\n`reportValidity()` it draws and reads invalid, and matches\n`:state(user-invalid)`, until the user chooses. Enter on the closed combobox\nsubmits its form, as a native text field does.\n\nThe element owns `value`: choosing a different option, or clearing the field,\nsets it and fires `hmi-change` with `{ value }`, `''` for none; to veto a change,\nset `value` back from a listener. The text in the field follows the value: it is\nthe chosen option's label. Leaving the field, by Tab or a press elsewhere, with\ntext that is exactly one option's label, ignoring case and accents, chooses that\noption; any other text goes back to the chosen label, as it does on Escape, so\nthe field never shows text the value does not match. With `auto-select`, Tab\nalso chooses the highlighted option. The text also follows a `value` set from\ncode, and `options` that arrive after it.\n\n`hmi-input` fires with `{ value }` for every keystroke and for the clear button,\nand `query` is the text, so a consumer can search a server and set `options` in\nresponse (with `filter=\"none\"`, so the element does not filter again), and set\n`loading` while it searches: the list then shows `loading-message` instead of\n`empty-message`, and is busy. A choice or a close that puts the label back into\nthe field changes `query` without firing `hmi-input`.\n\nThe element owns `open`, which follows the user: typing, ArrowDown, ArrowUp,\nAlt+ArrowDown and a press on the field open the list, and a press on the arrow\nopens or closes it; focus alone doesn't, so a click on the label only focuses\nit. A choice, Escape, Alt+ArrowUp, an outside press, leaving the field and the\nfield scrolled out of view close it; each fires `hmi-open-change`. Setting\n`open` from code opens or closes it and fires nothing. The list opens on the\nchosen option, in its middle. The arrows,\nPageUp and PageDown move the highlight over the options that are not disabled,\nwithout wrapping, and the pointer moves it too; Home and End move the caret in\nthe text. Enter chooses the highlighted option, but not while an input method\nis composing.\n\n`filter` is `includes` (the default: the label contains the text, ignoring case\nand accents), `startsWith`, `none`, or, set as a property, a function of the\noption and the text. While the field still shows the chosen option's label,\nevery option is listed, as a list that shrank to the one chosen would feel\nbroken. When nothing matches, the list shows `empty-message`, read out by a\nscreen reader.\n\nAn option's `label` and `description` are text. For richer content, slot an\nelement named `label-<value>` or `description-<value>`, and for an icon one\nnamed `icon-<value>`; the field shows the label text.\n\nIt is named by `label`, else by an `aria-label` or `aria-labelledby` on the\nhost, else by a `<label>` on the page, as a native field is; the hint, the\nerror and the host's `aria-describedby` or `aria-description` describe it.\n\nInside an ink or accent card its edge takes the card's `--on-panel-outline`,\nas a switch's off track does, so it reads against the card.",
           "name": "HmiCombobox",
           "cssParts": [
             {
@@ -6542,6 +6542,14 @@
               "name": "option"
             },
             {
+              "description": "The leading column of a row, which holds the chosen option's check mark.",
+              "name": "check"
+            },
+            {
+              "description": "An option's icon.",
+              "name": "icon"
+            },
+            {
               "description": "An option's label.",
               "name": "option-label"
             },
@@ -6550,7 +6558,7 @@
               "name": "description"
             },
             {
-              "description": "The message shown when nothing matches.",
+              "description": "The message shown when no option matches, or while loading.",
               "name": "empty"
             },
             {
@@ -6572,15 +6580,39 @@
               "name": "empty"
             },
             {
+              "description": "Rich content shown while `loading`. Defaults to `loading-message`.",
+              "name": "loading"
+            },
+            {
               "description": "Rich label for the option with that value, in the list.",
               "name": "label-<value>"
             },
             {
               "description": "Rich description for the option with that value, in the list.",
               "name": "description-<value>"
+            },
+            {
+              "description": "Icon for the option with that value, in the list.",
+              "name": "icon-<value>"
             }
           ],
           "members": [
+            {
+              "kind": "field",
+              "name": "textField",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "static": true,
+              "readonly": true,
+              "default": "true",
+              "description": "Whether the element is a text field, for a form's implicit submission.",
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
             {
               "kind": "field",
               "name": "formKind",
@@ -6666,6 +6698,36 @@
             },
             {
               "kind": "field",
+              "name": "loading",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "The options are on their way, such as from a server: the list shows `loading-message` and is busy.",
+              "attribute": "loading"
+            },
+            {
+              "kind": "field",
+              "name": "loadingMessage",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Searching…'",
+              "description": "Text shown while `loading`, or the `loading` slot.",
+              "attribute": "loading-message"
+            },
+            {
+              "kind": "field",
+              "name": "autoSelect",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Tab chooses the highlighted option, as a select does, besides an exact label.",
+              "attribute": "auto-select"
+            },
+            {
+              "kind": "field",
               "name": "clearLabel",
               "type": {
                 "text": "string"
@@ -6706,6 +6768,15 @@
             },
             {
               "kind": "field",
+              "name": "byKeyboard",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false"
+            },
+            {
+              "kind": "field",
               "name": "field",
               "type": {
                 "text": "HTMLElement"
@@ -6730,10 +6801,39 @@
             },
             {
               "kind": "field",
+              "name": "listbox",
+              "type": {
+                "text": "HTMLElement"
+              },
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
               "name": "#position",
               "privacy": "private",
               "readonly": true,
               "default": "new PositionController(this, { anchor: () => this.field, panel: () => this.panel, offset: 6, matchWidth: true, // The list closes, and the field keeps what was typed. onAnchorHidden: (hidden) => { if (hidden) this.#setOpen(false); }, })"
+            },
+            {
+              "kind": "field",
+              "name": "#pageLabel",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new PageLabelController(this, () => this.pageLabels)"
+            },
+            {
+              "kind": "field",
+              "name": "#aria",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new HostAriaController( this, () => this.input, () => ({ // Without the host's own, the field names the list by id: `updated`. 'aria-controls': this.listbox && this.hasAttribute('aria-controls') ? [this.listbox] : [], 'aria-describedby': this.describedByElements, 'aria-labelledby': this.#ownLabels, }), )"
+            },
+            {
+              "kind": "field",
+              "name": "#userInvalid",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new UserInvalidController( this, this.internals, () => this.internals, () => Boolean(this.invalid), )"
             },
             {
               "kind": "field",
@@ -6759,6 +6859,45 @@
               "privacy": "private",
               "type": {
                 "text": "AbortController | undefined"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#reveal",
+              "privacy": "private",
+              "type": {
+                "text": "'center' | 'nearest' | undefined"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#drawnInvalid",
+              "privacy": "private",
+              "type": {
+                "text": "'true' | undefined"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#ownLabels",
+              "privacy": "private",
+              "type": {
+                "text": "Element[]"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "invalid",
+              "type": {
+                "text": "'true' | undefined"
+              },
+              "privacy": "protected",
+              "description": "`aria-invalid` for the control.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
               }
             },
             {
@@ -6904,18 +7043,18 @@
             },
             {
               "kind": "method",
-              "name": "#firstEnabled",
+              "name": "#exactMatch",
               "privacy": "private",
               "return": {
                 "type": {
-                  "text": "number"
+                  "text": "ComboboxOption | undefined"
                 }
               },
               "parameters": [
                 {
-                  "name": "listed",
+                  "name": "text",
                   "type": {
-                    "text": "readonly ComboboxOption[]"
+                    "text": "string"
                   }
                 }
               ]
@@ -6979,6 +7118,16 @@
             {
               "kind": "method",
               "name": "#dismiss",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#leave",
               "privacy": "private",
               "return": {
                 "type": {
@@ -7062,7 +7211,86 @@
             },
             {
               "kind": "method",
-              "name": "#renderOption",
+              "name": "#onFieldMouseDown",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "MouseEvent"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#onFieldClick",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "MouseEvent"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#onLabelClick",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "MouseEvent"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "renderLabel",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "TemplateResult | typeof nothing"
+                }
+              },
+              "description": "The label names the field by reference.",
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#onHover",
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "#onPick",
+              "privacy": "private"
+            },
+            {
+              "kind": "method",
+              "name": "#renderMessage",
               "privacy": "private",
               "return": {
                 "type": {
@@ -7071,21 +7299,9 @@
               },
               "parameters": [
                 {
-                  "name": "option",
+                  "name": "listed",
                   "type": {
-                    "text": "ComboboxOption"
-                  }
-                },
-                {
-                  "name": "index",
-                  "type": {
-                    "text": "number"
-                  }
-                },
-                {
-                  "name": "active",
-                  "type": {
-                    "text": "number"
+                    "text": "readonly ComboboxOption[]"
                   }
                 }
               ]
@@ -7111,22 +7327,6 @@
               },
               "static": true,
               "default": "{ ...LitElement.shadowRootOptions, delegatesFocus: true, }",
-              "inheritedFrom": {
-                "name": "HmiFormField",
-                "module": "src/elements/shared/form.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "textField",
-              "type": {
-                "text": "boolean"
-              },
-              "privacy": "protected",
-              "static": true,
-              "readonly": true,
-              "default": "false",
-              "description": "Whether the element is a text field, for a form's implicit submission.",
               "inheritedFrom": {
                 "name": "HmiFormField",
                 "module": "src/elements/shared/form.ts"
@@ -7348,20 +7548,6 @@
             },
             {
               "kind": "field",
-              "name": "invalid",
-              "type": {
-                "text": "'true' | undefined"
-              },
-              "privacy": "protected",
-              "description": "`aria-invalid` for the control.",
-              "readonly": true,
-              "inheritedFrom": {
-                "name": "HmiFormField",
-                "module": "src/elements/shared/form.ts"
-              }
-            },
-            {
-              "kind": "field",
               "name": "form",
               "type": {
                 "text": "HTMLFormElement | null"
@@ -7455,21 +7641,6 @@
               "privacy": "protected",
               "description": "Whether a required control draws the `*` after its label. A slider, which always has a value, doesn't.",
               "readonly": true,
-              "inheritedFrom": {
-                "name": "HmiFormField",
-                "module": "src/elements/shared/form.ts"
-              }
-            },
-            {
-              "kind": "method",
-              "name": "renderLabel",
-              "privacy": "protected",
-              "return": {
-                "type": {
-                  "text": "TemplateResult | typeof nothing"
-                }
-              },
-              "description": "The `<label>` tied to the control, with a required marker.",
               "inheritedFrom": {
                 "name": "HmiFormField",
                 "module": "src/elements/shared/form.ts"
@@ -7576,6 +7747,33 @@
               "default": "'No matches'",
               "description": "Text shown when no option matches, or the `empty` slot.",
               "fieldName": "emptyMessage"
+            },
+            {
+              "name": "loading",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "The options are on their way, such as from a server: the list shows `loading-message` and is busy.",
+              "fieldName": "loading"
+            },
+            {
+              "name": "loading-message",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Searching…'",
+              "description": "Text shown while `loading`, or the `loading` slot.",
+              "fieldName": "loadingMessage"
+            },
+            {
+              "name": "auto-select",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Tab chooses the highlighted option, as a select does, besides an exact label.",
+              "fieldName": "autoSelect"
             },
             {
               "name": "clear-label",
@@ -30482,6 +30680,10 @@
               "name": "icon"
             },
             {
+              "description": "An option's label in the list.",
+              "name": "option-label"
+            },
+            {
               "description": "The label.",
               "name": "label"
             },
@@ -30987,46 +31189,14 @@
               ]
             },
             {
-              "kind": "method",
-              "name": "#onPointerMove",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "event",
-                  "type": {
-                    "text": "PointerEvent"
-                  }
-                },
-                {
-                  "name": "index",
-                  "type": {
-                    "text": "number"
-                  }
-                }
-              ]
+              "kind": "field",
+              "name": "#onHover",
+              "privacy": "private"
             },
             {
-              "kind": "method",
-              "name": "#onOptionClick",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "index",
-                  "type": {
-                    "text": "number"
-                  }
-                }
-              ]
+              "kind": "field",
+              "name": "#onPick",
+              "privacy": "private"
             },
             {
               "kind": "method",

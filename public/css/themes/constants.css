@@ -96,13 +96,6 @@
        --panel-in-ink-bg. */
     --drawer-in-ink-bg: var(--drawer-bg);
 
-    /* The combobox listbox's surface: v5 painted it with the lowest surface too.
-       The materials override it with their strong surface. */
-    --listbox-bg: var(--surface-container-lowest);
-    /* Inside an ink card: the same, unless a material sets it, as
-       --panel-in-ink-bg. */
-    --listbox-in-ink-bg: var(--listbox-bg);
-
     /* The command palette's surface: v5 painted it with the lowest surface too.
        The materials override it with their strong surface. */
     --palette-bg: var(--surface-container-lowest);

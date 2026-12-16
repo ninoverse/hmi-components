@@ -63,6 +63,8 @@ const field = (el: HmiCombobox) =>
     el.shadowRoot?.querySelector('[part="base"]') as HTMLElement;
 const panel = (el: HmiCombobox) =>
     el.shadowRoot?.querySelector('[part="panel"]') as HTMLElement;
+const listbox = (el: HmiCombobox) =>
+    el.shadowRoot?.querySelector('[role="listbox"]') as HTMLElement;
 const options = (el: HmiCombobox) =>
     Array.from(
         el.shadowRoot?.querySelectorAll<HTMLElement>('[part="option"]') ?? [],
@@ -76,7 +78,7 @@ const labels = (el: HmiCombobox) =>
         text(option.querySelector('[part="option-label"]')),
     );
 const highlighted = (el: HmiCombobox) =>
-    options(el).findIndex((option) => option.dataset.highlighted === 'true');
+    options(el).findIndex((option) => option.classList.contains('active'));
 const focused = (el: HmiCombobox) => el.shadowRoot?.activeElement;
 const outside = () => document.getElementById('outside') as HTMLElement;
 const elsewhere = () => document.getElementById('elsewhere') as HTMLElement;
@@ -208,13 +210,25 @@ describe('hmi-combobox', () => {
     });
 
     describe('opening and closing', () => {
-        it('opens on focus and tells the consumer, once', async () => {
+        it('stays closed on focus, so Tab, a label or a form focusing it opens nothing', async () => {
             const el = await plain();
             const events = listen<ComboboxOpenChangeDetail>(
                 el,
                 'hmi-open-change',
             );
             input(el).focus();
+            await settle(el);
+            expect(el.open).toBe(false);
+            expect(events).toHaveLength(0);
+        });
+
+        it('opens on a press on the field and tells the consumer, once', async () => {
+            const el = await plain();
+            const events = listen<ComboboxOpenChangeDetail>(
+                el,
+                'hmi-open-change',
+            );
+            await userEvent.click(input(el));
             await settle(el);
             expect(el.open).toBe(true);
             expect(el.hasAttribute('open')).toBe(true);
@@ -227,7 +241,7 @@ describe('hmi-combobox', () => {
             const el = await plain();
             const listener = vi.fn();
             document.addEventListener('hmi-open-change', listener);
-            input(el).focus();
+            await userEvent.click(input(el));
             await settle(el);
             document.removeEventListener('hmi-open-change', listener);
             expect(listener).toHaveBeenCalledOnce();
@@ -241,7 +255,7 @@ describe('hmi-combobox', () => {
 
         it('opens on typing and on ArrowDown and ArrowUp, once closed with Escape', async () => {
             const el = await plain();
-            input(el).focus();
+            await userEvent.click(input(el));
             await settle(el);
             await userEvent.keyboard('{Escape}');
             await settle(el);
@@ -341,11 +355,100 @@ describe('hmi-combobox', () => {
 
         it('stays open on a press in the field', async () => {
             const el = await plain();
-            input(el).focus();
+            await userEvent.click(input(el));
             await settle(el);
             await userEvent.click(input(el));
             await settle(el);
             expect(el.open).toBe(true);
+        });
+
+        it('opens again on a press in the field, once closed with focus in it', async () => {
+            const el = await plain();
+            await userEvent.click(input(el));
+            await userEvent.keyboard('{Escape}');
+            await settle(el);
+            expect(el.open).toBe(false);
+            await userEvent.click(input(el));
+            await settle(el);
+            expect(el.open).toBe(true);
+        });
+
+        it('opens and closes on a press on the arrow, keeping focus in the field', async () => {
+            const el = await plain();
+            const events = listen<ComboboxOpenChangeDetail>(
+                el,
+                'hmi-open-change',
+            );
+            await userEvent.click(part(el, 'chevron') as HTMLElement);
+            await settle(el);
+            expect(el.open).toBe(true);
+            expect(focused(el)).toBe(input(el));
+            await userEvent.click(part(el, 'chevron') as HTMLElement);
+            await settle(el);
+            expect(el.open).toBe(false);
+            expect(focused(el)).toBe(input(el));
+            expect(events.map((e) => e.detail.open)).toEqual([true, false]);
+        });
+
+        it('turns the arrow while the list is open', async () => {
+            const el = await plain();
+            const turned = () =>
+                getComputedStyle(part(el, 'chevron') as HTMLElement).transform;
+            expect(turned()).toBe('none');
+            el.open = true;
+            await settle(el);
+            expect(turned()).not.toBe('none');
+        });
+
+        it('opens on Alt+ArrowDown and closes on Alt+ArrowUp, putting the label back', async () => {
+            const el = await fixture(
+                html`<hmi-combobox value="paris" .options=${CITIES}></hmi-combobox>`,
+            );
+            input(el).focus();
+            await userEvent.keyboard('{Alt>}{ArrowDown}{/Alt}');
+            await settle(el);
+            expect(el.open).toBe(true);
+            expect(labels(el)[highlighted(el)]).toBe('Paris');
+            await userEvent.keyboard('{Alt>}{ArrowUp}{/Alt}');
+            await settle(el);
+            expect(el.open).toBe(false);
+            expect(el.value).toBe('paris');
+            expect(input(el).value).toBe('Paris');
+        });
+
+        it('opens on the chosen option after open was set to false from code', async () => {
+            const el = await fixture(
+                html`<hmi-combobox value="paris" .options=${CITIES}></hmi-combobox>`,
+            );
+            input(el).focus();
+            await userEvent.keyboard('{ArrowDown}{ArrowDown}');
+            await settle(el);
+            expect(labels(el)[highlighted(el)]).toBe('Parma');
+            el.open = false;
+            await settle(el);
+            await userEvent.keyboard('{ArrowDown}');
+            await settle(el);
+            expect(labels(el)[highlighted(el)]).toBe('Paris');
+        });
+
+        it('loses no focus when Tab leaves it with a long list open', async () => {
+            const many = Array.from({ length: 40 }, (_, i) => ({
+                value: `v${i}`,
+                label: `Option ${i}`,
+            }));
+            const el = await fixture(
+                html`<hmi-combobox .options=${many}></hmi-combobox>`,
+            );
+            input(el).focus();
+            await userEvent.keyboard('{ArrowDown}');
+            await settle(el);
+            expect(listbox(el).scrollHeight).toBeGreaterThan(
+                listbox(el).clientHeight,
+            );
+            await userEvent.tab();
+            await settle(el);
+            expect(el.open).toBe(false);
+            expect(document.activeElement).toBe(elsewhere());
         });
 
         it('tells nothing when open is set from code', async () => {
@@ -418,9 +521,9 @@ describe('hmi-combobox', () => {
             );
             el.open = true;
             await settle(el);
-            expect(panel(el).getAttribute('role')).toBe('listbox');
-            expect(panel(el).id).toBe('listbox');
-            expect(panel(el).getAttribute('aria-label')).toBe('City');
+            expect(listbox(el).id).toBe('listbox');
+            expect(listbox(el).getAttribute('aria-label')).toBe('City');
+            expect(input(el).getAttribute('aria-controls')).toBe('listbox');
             expect(
                 options(el).every((o) => o.getAttribute('role') === 'option'),
             ).toBe(true);
@@ -430,6 +533,10 @@ describe('hmi-combobox', () => {
             expect(
                 options(el).map((o) => o.getAttribute('aria-disabled')),
             ).toEqual([null, null, 'true', null, null, null]);
+            // The chosen option carries a check mark.
+            expect(
+                options(el).map((o) => !!o.querySelector('[part="check"] svg')),
+            ).toEqual([false, false, false, true, false, false]);
         });
 
         it('opens under the field, 6px below it and as wide as it', async () => {
@@ -443,12 +550,12 @@ describe('hmi-combobox', () => {
             expect(Math.round(list.width)).toBe(Math.round(box.width));
         });
 
-        it('paints its surface from the listbox token', async () => {
+        it('paints its surface from the panel token, as the select', async () => {
             const el = await fixture(
                 html`<hmi-combobox
                     open
                     .options=${CITIES}
-                    style="--listbox-bg: rgb(1, 2, 3)"
+                    style="--panel-bg: rgb(1, 2, 3)"
                 ></hmi-combobox>`,
             );
             await settle(el);
@@ -480,18 +587,79 @@ describe('hmi-combobox', () => {
                 html`<hmi-combobox .options=${many}></hmi-combobox>`,
             );
             input(el).focus();
+            await userEvent.keyboard('{ArrowDown}');
             await settle(el);
-            expect(panel(el).scrollHeight).toBeGreaterThan(
-                panel(el).clientHeight,
+            expect(listbox(el).scrollHeight).toBeGreaterThan(
+                listbox(el).clientHeight,
             );
-            await userEvent.keyboard('{End}');
+            await userEvent.keyboard(
+                '{PageDown}{PageDown}{PageDown}{PageDown}',
+            );
             await settle(el);
+            expect(labels(el)[highlighted(el)]).toBe('Option 39');
             const row = options(el).at(-1) as HTMLElement;
-            const list = panel(el).getBoundingClientRect();
+            const list = listbox(el).getBoundingClientRect();
             const box = row.getBoundingClientRect();
             expect(box.bottom).toBeLessThanOrEqual(list.bottom + 1);
             expect(box.top).toBeGreaterThanOrEqual(list.top - 1);
-            expect(panel(el).scrollTop).toBeGreaterThan(0);
+            expect(listbox(el).scrollTop).toBeGreaterThan(0);
+        });
+
+        it('opens a long list with the chosen option in its middle', async () => {
+            const many = Array.from({ length: 40 }, (_, i) => ({
+                value: `v${i}`,
+                label: `Option ${i}`,
+            }));
+            const el = await fixture(
+                html`<hmi-combobox value="v20" .options=${many}></hmi-combobox>`,
+            );
+            input(el).focus();
+            await userEvent.keyboard('{ArrowDown}');
+            await settle(el);
+            const row = options(el)[20] as HTMLElement;
+            const list = listbox(el).getBoundingClientRect();
+            const box = row.getBoundingClientRect();
+            const middle = (list.top + list.bottom) / 2;
+            expect(Math.abs((box.top + box.bottom) / 2 - middle)).toBeLessThan(
+                box.height,
+            );
+        });
+
+        it('is no taller than the room under or over the field', async () => {
+            await page.viewport(1000, 300);
+            const many = Array.from({ length: 40 }, (_, i) => ({
+                value: `v${i}`,
+                label: `Option ${i}`,
+            }));
+            const el = await fixture(
+                html`<hmi-combobox .options=${many}></hmi-combobox>`,
+            );
+            el.open = true;
+            await settle(el);
+            const list = panel(el).getBoundingClientRect();
+            expect(list.top).toBeGreaterThanOrEqual(0);
+            expect(list.bottom).toBeLessThanOrEqual(300);
+        });
+
+        it('keeps the highlight where the keys put it while the rows scroll under a still pointer', async () => {
+            const many = Array.from({ length: 40 }, (_, i) => ({
+                value: `v${i}`,
+                label: `Option ${i}`,
+            }));
+            const el = await fixture(
+                html`<hmi-combobox .options=${many}></hmi-combobox>`,
+            );
+            input(el).focus();
+            await userEvent.keyboard('{ArrowDown}');
+            await settle(el);
+            await userEvent.hover(options(el)[3] as HTMLElement);
+            await settle(el);
+            expect(highlighted(el)).toBe(3);
+            for (let i = 0; i < 10; i++) {
+                await userEvent.keyboard('{ArrowDown}');
+                await settle(el);
+            }
+            expect(highlighted(el)).toBe(13);
         });
 
         it('projects label-<value>, description-<value> and empty slots', async () => {
@@ -605,7 +773,7 @@ describe('hmi-combobox', () => {
             const el = await fixture(
                 html`<hmi-combobox value="paris" .options=${CITIES}></hmi-combobox>`,
             );
-            input(el).focus();
+            await userEvent.click(input(el));
             await settle(el);
             expect(options(el)).toHaveLength(6);
             await userEvent.type(input(el), 's');
@@ -655,7 +823,7 @@ describe('hmi-combobox', () => {
             const el = await plain();
             const listener = vi.fn();
             document.addEventListener('hmi-change', listener, { once: true });
-            input(el).focus();
+            await userEvent.click(input(el));
             await settle(el);
             await userEvent.click(options(el)[0] as HTMLElement);
             expect(listener).toHaveBeenCalledOnce();
@@ -685,15 +853,10 @@ describe('hmi-combobox', () => {
         it('does not choose a disabled option, and stays open', async () => {
             const el = await plain();
             const changes = listen<ComboboxChangeDetail>(el, 'hmi-change');
-            input(el).focus();
+            await userEvent.click(input(el));
             await settle(el);
-            // Playwright will not click an aria-disabled row: press it directly.
-            (options(el)[2] as HTMLElement).dispatchEvent(
-                new MouseEvent('mousedown', {
-                    bubbles: true,
-                    cancelable: true,
-                }),
-            );
+            // Playwright will not click an aria-disabled row: click it directly.
+            (options(el)[2] as HTMLElement).click();
             await settle(el);
             expect(changes).toHaveLength(0);
             expect(el.value).toBe('');
@@ -707,7 +870,7 @@ describe('hmi-combobox', () => {
             el.addEventListener('hmi-change', () => {
                 el.value = 'paris';
             });
-            input(el).focus();
+            await userEvent.click(input(el));
             await settle(el);
             await userEvent.click(options(el)[5] as HTMLElement);
             await settle(el);
@@ -717,7 +880,7 @@ describe('hmi-combobox', () => {
 
         it('highlights the row under the pointer, except a disabled one', async () => {
             const el = await plain();
-            input(el).focus();
+            await userEvent.click(input(el));
             await settle(el);
             await userEvent.hover(options(el)[4] as HTMLElement);
             await settle(el);
@@ -729,7 +892,7 @@ describe('hmi-combobox', () => {
 
         it('keeps focus in the field on a press anywhere in the list', async () => {
             const el = await plain();
-            input(el).focus();
+            await userEvent.click(input(el));
             await settle(el);
             const press = new MouseEvent('mousedown', {
                 bubbles: true,
@@ -744,16 +907,17 @@ describe('hmi-combobox', () => {
     describe('from the keyboard', () => {
         it('highlights the first enabled option when nothing is chosen, and the chosen one otherwise', async () => {
             const el = await plain();
-            input(el).focus();
+            await userEvent.click(input(el));
             await settle(el);
             expect(highlighted(el)).toBe(0);
             expect(input(el).getAttribute('aria-activedescendant')).toBe(
                 'option-0',
             );
+            await userEvent.keyboard('{Escape}');
             const chosen = await fixture(
                 html`<hmi-combobox value="paris" .options=${CITIES}></hmi-combobox>`,
             );
-            input(chosen).focus();
+            await userEvent.click(input(chosen));
             await settle(chosen);
             expect(highlighted(chosen)).toBe(3);
             expect(input(chosen).getAttribute('aria-activedescendant')).toBe(
@@ -761,9 +925,9 @@ describe('hmi-combobox', () => {
             );
         });
 
-        it('moves over the enabled options with the arrow keys, Home and End, and stops at the ends', async () => {
+        it('moves over the enabled options with the arrows, PageUp and PageDown, and stops at the ends', async () => {
             const el = await plain();
-            input(el).focus();
+            await userEvent.click(input(el));
             await settle(el);
             await userEvent.keyboard('{ArrowDown}');
             expect(highlighted(el)).toBe(1);
@@ -775,11 +939,11 @@ describe('hmi-combobox', () => {
             await userEvent.keyboard('{ArrowUp}');
             await userEvent.keyboard('{ArrowUp}');
             expect(highlighted(el)).toBe(0);
-            await userEvent.keyboard('{End}');
+            await userEvent.keyboard('{PageDown}');
             expect(highlighted(el)).toBe(5);
             await userEvent.keyboard('{ArrowDown}');
             expect(highlighted(el)).toBe(5);
-            await userEvent.keyboard('{Home}');
+            await userEvent.keyboard('{PageUp}');
             expect(highlighted(el)).toBe(0);
             expect(input(el).getAttribute('aria-activedescendant')).toBe(
                 'option-0',
@@ -789,7 +953,7 @@ describe('hmi-combobox', () => {
         it('chooses the highlighted option on Enter', async () => {
             const el = await plain();
             const changes = listen<ComboboxChangeDetail>(el, 'hmi-change');
-            input(el).focus();
+            await userEvent.click(input(el));
             await settle(el);
             await userEvent.keyboard('{ArrowDown}{ArrowDown}{Enter}');
             await settle(el);
@@ -811,7 +975,7 @@ describe('hmi-combobox', () => {
 
         it('leaves Enter alone while the list is closed', async () => {
             const el = await plain();
-            input(el).focus();
+            await userEvent.click(input(el));
             await settle(el);
             await userEvent.keyboard('{Escape}');
             await settle(el);
@@ -826,9 +990,42 @@ describe('hmi-combobox', () => {
             expect(el.value).toBe('');
         });
 
+        it('leaves Home and End to the text, to move the caret', async () => {
+            const el = await fixture(
+                html`<hmi-combobox value="paris" .options=${CITIES}></hmi-combobox>`,
+            );
+            await userEvent.click(input(el));
+            await settle(el);
+            await userEvent.keyboard('{Home}');
+            await settle(el);
+            expect(input(el).selectionStart).toBe(0);
+            expect(highlighted(el)).toBe(3);
+            await userEvent.keyboard('{End}');
+            await settle(el);
+            expect(input(el).selectionStart).toBe(5);
+            expect(highlighted(el)).toBe(3);
+        });
+
+        it('chooses nothing on Enter while an input method is composing', async () => {
+            const el = await plain();
+            await userEvent.click(input(el));
+            await settle(el);
+            const enter = new KeyboardEvent('keydown', {
+                key: 'Enter',
+                isComposing: true,
+                bubbles: true,
+                cancelable: true,
+            });
+            input(el).dispatchEvent(enter);
+            await settle(el);
+            expect(enter.defaultPrevented).toBe(false);
+            expect(el.value).toBe('');
+            expect(el.open).toBe(true);
+        });
+
         it('opens on ArrowDown without moving past the first option', async () => {
             const el = await plain();
-            input(el).focus();
+            await userEvent.click(input(el));
             await settle(el);
             await userEvent.keyboard('{Escape}');
             await settle(el);
@@ -937,22 +1134,72 @@ describe('hmi-combobox', () => {
                 ></hmi-combobox>`,
             );
             const label = part(el, 'label') as HTMLLabelElement;
+            const field = input(el) as HTMLInputElement & {
+                ariaLabelledByElements: Element[] | null;
+                ariaDescribedByElements: Element[] | null;
+            };
             expect(label.htmlFor).toBe('control');
-            expect(input(el).id).toBe('control');
-            expect(input(el).hasAttribute('aria-label')).toBe(false);
-            expect(input(el).getAttribute('aria-expanded')).toBe('false');
-            expect(input(el).getAttribute('aria-describedby')).toBe('hint');
-            expect(input(el).hasAttribute('aria-activedescendant')).toBe(false);
-            expect(input(el).hasAttribute('aria-invalid')).toBe(false);
+            expect(label.id).toBe('label');
+            expect(field.id).toBe('control');
+            expect(field.hasAttribute('aria-label')).toBe(false);
+            expect(field.ariaLabelledByElements).toEqual([label]);
+            expect(field.getAttribute('aria-expanded')).toBe('false');
+            expect(field.ariaDescribedByElements).toEqual([part(el, 'hint')]);
+            expect(field.getAttribute('aria-controls')).toBe('listbox');
+            expect(field.hasAttribute('aria-activedescendant')).toBe(false);
+            expect(field.hasAttribute('aria-invalid')).toBe(false);
+            const list = listbox(el) as HTMLElement & {
+                ariaLabelledByElements: Element[] | null;
+            };
+            expect(list.ariaLabelledByElements).toEqual([label]);
         });
 
-        it('is named by label, else the host aria-label, else Combobox', async () => {
+        it('is named by the host’s aria-label or aria-labelledby, a <label for> or a <label> around it, as a native field', async () => {
+            const host = document.createElement('div');
+            document.body.append(host);
+            render(
+                html`<hmi-combobox id="a" aria-label="Region" .options=${CITIES}></hmi-combobox>
+                    <span id="named">Delivery region</span
+                    ><hmi-combobox id="d" aria-labelledby="named" .options=${CITIES}></hmi-combobox>
+                    <label for="b">Billing region</label
+                    ><hmi-combobox id="b" .options=${CITIES}></hmi-combobox>
+                    <label>Shipping region <hmi-combobox id="c" .options=${CITIES}></hmi-combobox></label>`,
+                host,
+            );
+            const get = (id: string) =>
+                host.querySelector(`#${id}`) as HmiCombobox;
+            for (const id of ['a', 'b', 'c', 'd']) await get(id).updateComplete;
+            await get('a').updateComplete;
+            type Named = HTMLElement & {
+                ariaLabelledByElements: Element[] | null;
+            };
+            const a = input(get('a'));
+            expect(a.getAttribute('aria-label')).toBe('Region');
+            expect(listbox(get('a')).getAttribute('aria-label')).toBe('Region');
+            expect((input(get('b')) as Named).ariaLabelledByElements).toEqual([
+                host.querySelector('label[for="b"]'),
+            ]);
+            expect(input(get('c')).getAttribute('aria-label')).toBe(
+                'Shipping region',
+            );
+            expect((input(get('d')) as Named).ariaLabelledByElements).toEqual([
+                host.querySelector('#named'),
+            ]);
+            // No made-up name: without any, the field has none of its own.
             const bare = await fixture(
                 html`<hmi-combobox .options=${CITIES}></hmi-combobox>`,
             );
-            expect(input(bare).getAttribute('aria-label')).toBe('Combobox');
-            const named = await plain();
-            expect(input(named).getAttribute('aria-label')).toBe('City');
+            expect(input(bare).hasAttribute('aria-label')).toBe(false);
+        });
+
+        it('focuses the field on a click on its own label, without opening the list', async () => {
+            const el = await fixture(
+                html`<hmi-combobox label="City" .options=${CITIES}></hmi-combobox>`,
+            );
+            await userEvent.click(part(el, 'label') as HTMLElement);
+            await settle(el);
+            expect(focused(el)).toBe(input(el));
+            expect(el.open).toBe(false);
         });
 
         it('marks an error and a required field', async () => {
@@ -965,7 +1212,13 @@ describe('hmi-combobox', () => {
                 ></hmi-combobox>`,
             );
             expect(input(el).getAttribute('aria-invalid')).toBe('true');
-            expect(input(el).getAttribute('aria-describedby')).toBe('error');
+            expect(
+                (
+                    input(el) as HTMLInputElement & {
+                        ariaDescribedByElements: Element[] | null;
+                    }
+                ).ariaDescribedByElements,
+            ).toEqual([part(el, 'error')]);
             expect(input(el).getAttribute('aria-required')).toBe('true');
             expect(part(el, 'error')?.getAttribute('role')).toBe('alert');
             expect(
@@ -1074,6 +1327,233 @@ describe('hmi-combobox', () => {
         });
     });
 
+    describe('leaving the field', () => {
+        const ACCENTED: ComboboxOption[] = [
+            ...CITIES,
+            { value: 'zurich', label: 'Zürich' },
+        ];
+
+        it('chooses the option whose label is the text, ignoring case and accents, on Tab', async () => {
+            const el = await fixture(
+                html`<hmi-combobox .options=${ACCENTED}></hmi-combobox>`,
+            );
+            const changes = listen<ComboboxChangeDetail>(el, 'hmi-change');
+            await userEvent.type(input(el), 'ZURICH');
+            await userEvent.tab();
+            await settle(el);
+            expect(el.value).toBe('zurich');
+            expect(input(el).value).toBe('Zürich');
+            expect(changes.map((e) => e.detail)).toEqual([{ value: 'zurich' }]);
+            expect(el.open).toBe(false);
+        });
+
+        it('chooses the option whose label is the text on an outside press', async () => {
+            const el = await fixture(
+                html`<hmi-combobox value="paris" .options=${CITIES}></hmi-combobox>`,
+            );
+            await userEvent.clear(input(el));
+            await userEvent.type(input(el), 'rome');
+            await userEvent.click(outside());
+            await settle(el);
+            expect(el.value).toBe('rome');
+            expect(input(el).value).toBe('Rome');
+        });
+
+        it('puts the chosen label back for other text, or a disabled option’s label', async () => {
+            const el = await fixture(
+                html`<hmi-combobox value="paris" .options=${CITIES}></hmi-combobox>`,
+            );
+            const changes = listen<ComboboxChangeDetail>(el, 'hmi-change');
+            await userEvent.click(input(el));
+            await userEvent.keyboard('{End}x');
+            await userEvent.tab();
+            await settle(el);
+            expect(el.value).toBe('paris');
+            expect(input(el).value).toBe('Paris');
+            input(el).select();
+            await userEvent.keyboard('Lisbon');
+            await userEvent.tab({ shift: true });
+            await settle(el);
+            expect(el.value).toBe('paris');
+            expect(input(el).value).toBe('Paris');
+            expect(changes).toHaveLength(0);
+        });
+
+        it('takes only text the user typed in full: Tab after part of a label chooses nothing', async () => {
+            const el = await plain();
+            await userEvent.type(input(el), 'par');
+            await userEvent.tab();
+            await settle(el);
+            expect(el.value).toBe('');
+            expect(input(el).value).toBe('');
+        });
+
+        it('chooses the highlighted option on Tab with auto-select', async () => {
+            const el = await fixture(
+                html`<hmi-combobox auto-select .options=${CITIES}></hmi-combobox>`,
+            );
+            expect(el.autoSelect).toBe(true);
+            const changes = listen<ComboboxChangeDetail>(el, 'hmi-change');
+            await userEvent.type(input(el), 'par');
+            await userEvent.keyboard('{ArrowDown}');
+            await userEvent.tab();
+            await settle(el);
+            expect(el.value).toBe('parma');
+            expect(input(el).value).toBe('Parma');
+            expect(changes.map((e) => e.detail)).toEqual([{ value: 'parma' }]);
+            expect(focused(el)).toBe(part(el, 'clear'));
+        });
+
+        it('chooses nothing on an outside press with auto-select, but part of a label', async () => {
+            const el = await fixture(
+                html`<hmi-combobox auto-select .options=${CITIES}></hmi-combobox>`,
+            );
+            await userEvent.type(input(el), 'par');
+            await userEvent.click(outside());
+            await settle(el);
+            expect(el.value).toBe('');
+            expect(input(el).value).toBe('');
+        });
+    });
+
+    describe('filtering without accents', () => {
+        it('finds a label with accents from text without them, and the other way round', async () => {
+            const el = await fixture(
+                html`<hmi-combobox
+                    .options=${[
+                        { value: 'zurich', label: 'Zürich' },
+                        { value: 'sao', label: 'São Paulo' },
+                        { value: 'oslo', label: 'Oslo' },
+                    ]}
+                ></hmi-combobox>`,
+            );
+            await userEvent.type(input(el), 'zuri');
+            await settle(el);
+            expect(labels(el)).toEqual(['Zürich']);
+            await userEvent.clear(input(el));
+            await userEvent.type(input(el), 'SAO');
+            await settle(el);
+            expect(labels(el)).toEqual(['São Paulo']);
+            el.filter = 'startsWith';
+            await userEvent.clear(input(el));
+            await userEvent.type(input(el), 'ösl');
+            await settle(el);
+            expect(labels(el)).toEqual(['Oslo']);
+        });
+    });
+
+    describe('the message', () => {
+        it('says No matches beside the list, not in it, and reads it out', async () => {
+            const el = await plain();
+            await userEvent.type(input(el), 'zzz');
+            await settle(el);
+            const message = part(el, 'empty') as HTMLElement;
+            expect(message.getAttribute('role')).toBe('status');
+            expect(listbox(el).contains(message)).toBe(false);
+            expect(listbox(el).hidden).toBe(true);
+            expect(text(message)).toBe('No matches');
+            await userEvent.clear(input(el));
+            await settle(el);
+            expect(listbox(el).hidden).toBe(false);
+            expect(text(part(el, 'empty'))).toBe('');
+        });
+
+        it('says loading-message while loading, Searching… by default, and is busy', async () => {
+            const el = await fixture(
+                html`<hmi-combobox loading .options=${[]}></hmi-combobox>`,
+            );
+            expect(el.loading).toBe(true);
+            el.open = true;
+            await settle(el);
+            expect(text(part(el, 'empty'))).toBe('Searching…');
+            expect(listbox(el).getAttribute('aria-busy')).toBe('true');
+            el.loadingMessage = 'Looking…';
+            await settle(el);
+            expect(text(part(el, 'empty'))).toBe('Looking…');
+            el.loading = false;
+            await settle(el);
+            expect(text(part(el, 'empty'))).toBe('No matches');
+            expect(listbox(el).hasAttribute('aria-busy')).toBe(false);
+            const attr = await fixture(
+                html`<hmi-combobox loading loading-message="Bezig" open .options=${[]}></hmi-combobox>`,
+            );
+            await settle(attr);
+            expect(text(part(attr, 'empty'))).toBe('Bezig');
+        });
+
+        it('projects the loading and icon-<value> slots', async () => {
+            const el = await fixture(
+                html`<hmi-combobox loading .options=${CITIES}
+                    ><i slot="loading">Asking the server</i
+                    ><svg slot="icon-rome" viewBox="0 0 16 16"></svg
+                ></hmi-combobox>`,
+            );
+            el.open = true;
+            await settle(el);
+            const slot = (name: string) =>
+                el.shadowRoot?.querySelector<HTMLSlotElement>(
+                    `slot[name="${name}"]`,
+                );
+            expect(slot('loading')?.assignedElements()).toHaveLength(1);
+            expect(slot('icon-rome')?.assignedElements()).toHaveLength(1);
+            const icon = options(el)[5]?.querySelector(
+                '[part="icon"]',
+            ) as HTMLElement;
+            expect(icon.hidden).toBe(false);
+        });
+    });
+
+    describe('in a form', () => {
+        it('draws and reads invalid after a failed submit, until the user chooses', async () => {
+            const form = document.createElement('form');
+            document.body.append(form);
+            render(
+                html`<hmi-combobox name="city" required .options=${CITIES}></hmi-combobox
+                    ><button type="submit">Send</button>`,
+                form,
+            );
+            form.addEventListener('submit', (e) => e.preventDefault());
+            const el = form.querySelector('hmi-combobox') as HmiCombobox;
+            await el.updateComplete;
+            expect(el.matches(':state(user-invalid)')).toBe(false);
+            expect(input(el).hasAttribute('aria-invalid')).toBe(false);
+            form.requestSubmit();
+            await settle(el);
+            expect(el.matches(':state(user-invalid)')).toBe(true);
+            expect(input(el).getAttribute('aria-invalid')).toBe('true');
+            expect(field(el).classList.contains('invalid')).toBe(true);
+            // Focus moved there by the browser opens nothing over the error.
+            expect(el.open).toBe(false);
+            await userEvent.click(input(el));
+            await userEvent.click(options(el)[0] as HTMLElement);
+            await settle(el);
+            expect(el.matches(':state(user-invalid)')).toBe(false);
+            expect(input(el).hasAttribute('aria-invalid')).toBe(false);
+        });
+
+        it('submits its form on Enter while the list is closed', async () => {
+            const form = document.createElement('form');
+            document.body.append(form);
+            const submit = vi.fn((e: Event) => e.preventDefault());
+            form.addEventListener('submit', submit);
+            render(
+                html`<hmi-combobox name="city" value="paris" .options=${CITIES}></hmi-combobox
+                    ><button type="submit">Send</button>`,
+                form,
+            );
+            const el = form.querySelector('hmi-combobox') as HmiCombobox;
+            await el.updateComplete;
+            input(el).focus();
+            await userEvent.keyboard('{Enter}');
+            expect(submit).toHaveBeenCalledOnce();
+            await userEvent.keyboard('{ArrowDown}');
+            await settle(el);
+            await userEvent.keyboard('{Enter}');
+            // Enter in the open list chooses, and doesn't submit.
+            expect(submit).toHaveBeenCalledOnce();
+        });
+    });
+
     describe('where the browser has no Popover API', () => {
         it('opens and closes without showing a popover, and still places the list', async () => {
             const proto = HTMLElement.prototype;
@@ -1084,7 +1564,7 @@ describe('hmi-combobox', () => {
             Reflect.deleteProperty(proto, 'popover');
             try {
                 const el = await plain();
-                input(el).focus();
+                await userEvent.click(input(el));
                 await settle(el);
                 expect(el.open).toBe(true);
                 expect(isShown(el)).toBe(false);
@@ -1133,7 +1613,7 @@ describe('Combobox (React wrapper)', () => {
         expect(el.emptyMessage).toBe('Niets');
         expect(el.required).toBe(true);
         expect(input(el).value).toBe('Paris');
-        input(el).focus();
+        await userEvent.click(input(el));
         await settle(el);
         expect(onOpenChange).toHaveBeenCalledOnce();
         expect(onOpenChange.mock.calls[0]?.[0].detail).toEqual({ open: true });
