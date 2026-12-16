@@ -730,22 +730,29 @@ never overwrite text the user is typing. `loading` marks such a search busy; the
 and loading messages are a `role="status"` beside the list, so they are announced and the
 listbox is never empty.
 
-`hmi-date-picker` is built on `hmi-popover`, as the select is: the trigger is a slotted `<button>`, the
-calendar is the popover's content, and the picker stops the popover's `hmi-open-change` and emits its own.
-The calendar is rendered only while the picker is open, because it needs today and `render()` may not call
-`new Date()` (SSR and hydration would disagree); `willUpdate` reads the clock as `open` turns on, and builds
-the view on the month of the value, else today, every time. Dates are days, not instants: `shared/dates.ts`
-does the calendar maths on year, month and day at local midnight, so no daylight-saving change or time zone
-moves a date. v5 reported `toISOString()` of local midnight, whose date part is the day before in every zone
-east of UTC; the element reports `YYYY-MM-DD`, as `<input type="date">` does, and reads a `Date` or an ISO
-date-time (a v5 value) as its local day. The days are `role="gridcell"` cells of a `role="grid"` that take
+`hmi-date-picker` is a field, as `<input type="date">` is: day, month and year are `role="spinbutton"`
+segments in a named `role="group"`, typed digit by digit (each moves on when no further digit could
+follow), stepped with the arrows, and cleared with Backspace, in the order, digits and separator of the
+locale. A button beside them opens the calendar, a `popover="manual"` panel in the picker's own root placed
+by `PositionController`, as the combobox's list is; the picker closes it on an outside press, focus leaving
+and Escape. The calendar is rendered only while the picker is open, because it needs today and `render()`
+may not call `new Date()` (SSR and hydration would disagree); `willUpdate` reads the clock as `open` turns
+on, and builds the view on the month of the value, else today, within `min` and `max`, every time. Dates
+are days, not instants: `shared/dates.ts` does the calendar maths on year, month and day at local midnight,
+so no daylight-saving change or time zone moves a date. v5 reported `toISOString()` of local midnight,
+whose date part is the day before in every zone east of UTC; the element reports `YYYY-MM-DD`, as
+`<input type="date">` does, and reads a `Date` or an ISO date-time (a v5 value) as its local day. The
+calendar is a modal `dialog` (Tab wraps inside it) holding a `role="grid"` whose days are cells that take
 real focus, one in the Tab order (v5 kept focus on the grid and drew a ring on a virtual day), so the arrow
-keys, Home, End, PageUp and PageDown move the focus itself and a screen reader reads the day. A day out of
-`min`/`max` is `aria-disabled` and still focusable, so the arrows cross the bound. A range's partial state
-is the value: the first pick fires `hmi-change` with `end: null` and keeps the calendar open, the second
-closes it, and `required` counts a range as chosen only with both ends.
+keys, Home, End, PageUp and PageDown move the focus itself and a screen reader reads the day; its title
+opens a grid of years, then of months. A day out of `min`/`max` is `aria-disabled` and still focusable, so
+the arrows cross the bound, and a typed date out of them is `rangeUnderflow` or `rangeOverflow`. In a range
+the first day pressed waits in the calendar, and the value changes, with one `hmi-change`, once the second
+is chosen; closing the calendar drops a lone start. The locale is the page's `lang` (the nearest one), and
+its week info the first day of the week; `locale`, `week-start`, `numbering-system` and `date-order`
+override them.
 
-`hmi-color-picker` is built on `hmi-popover` as the select and the date-picker are: the trigger is a slotted
+`hmi-color-picker` is built on `hmi-popover` as the select is: the trigger is a slotted
 `<button>` showing a colour box and the hex text, and the panel (a `dialog`) holds the swatches, a hex field and the
 browser's `<input type="color">`, the last two plain inputs in the picker's own root (an `hmi-input`'s label cannot sit
 beside a field, and neither needs form association of its own). A colour is `#rrggbb` in lower case: `normalizeHex`

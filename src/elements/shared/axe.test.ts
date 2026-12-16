@@ -1159,6 +1159,50 @@ const cases: ReadonlyArray<{
             ></hmi-combobox>`,
     },
     {
+        name: 'hmi-date-picker with a label, a hint and a value, its calendar open',
+        template: html`<hmi-date-picker
+            open
+            label="Start"
+            hint="The first day of the trip."
+            value="2026-05-15"
+            min="2026-05-04"
+        ></hmi-date-picker>`,
+    },
+    {
+        name: 'hmi-date-picker range, its calendar open',
+        template: html`<hmi-date-picker
+            open
+            mode="range"
+            label="Stay"
+            .value=${{ start: '2026-05-12', end: '2026-05-18' }}
+        ></hmi-date-picker>`,
+    },
+    {
+        name: 'hmi-date-picker in Arabic, right to left, its calendar open',
+        template: html`<hmi-date-picker
+            open
+            dir="rtl"
+            lang="ar-EG"
+            label="التاريخ"
+            value="2026-05-15"
+        ></hmi-date-picker>`,
+    },
+    {
+        name: 'hmi-date-picker required with an error, named by a page label, by aria-label, and disabled, closed',
+        template: html`<label for="axe-date">Due</label
+            ><hmi-date-picker
+                id="axe-date"
+                required
+                error="Pick a date."
+            ></hmi-date-picker
+            ><hmi-date-picker aria-label="Due (aria-label)" value="2026-05-15"></hmi-date-picker
+            ><hmi-date-picker
+                label="Locked"
+                disabled
+                value="2026-05-15"
+            ></hmi-date-picker>`,
+    },
+    {
         name: 'hmi-context-menu open, a focusable row with a menu of a group, a checkbox, a link and a disabled item',
         template: html`<hmi-context-menu open
             ><div slot="trigger" tabindex="0">report-q3.pdf</div

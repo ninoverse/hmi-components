@@ -2,8 +2,8 @@ import { html, render } from 'lit';
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { userEvent } from 'vitest/browser';
-import type { HmiPopover } from '../popover/popover.js';
+import { page, userEvent } from 'vitest/browser';
+import '../card/card.js';
 import './date-picker.js';
 import type {
     DatePickerChangeDetail,
@@ -57,11 +57,9 @@ const plain = async (attrs = ''): Promise<HmiDatePicker> => {
 };
 
 const trigger = (el: HmiDatePicker) =>
-    el.shadowRoot?.querySelector('[part="base"]') as HTMLButtonElement;
-const popover = (el: HmiDatePicker) =>
-    el.shadowRoot?.querySelector('hmi-popover') as HmiPopover;
+    el.shadowRoot?.querySelector('[part~="trigger"]') as HTMLButtonElement;
 const panel = (el: HmiDatePicker) =>
-    popover(el).shadowRoot?.querySelector('.panel') as HTMLElement;
+    el.shadowRoot?.querySelector('[part~="panel"]') as HTMLElement;
 const isShown = (el: HmiDatePicker) => panel(el).matches(':popover-open');
 const calendar = (el: HmiDatePicker) =>
     el.shadowRoot?.querySelector<HTMLElement>('.calendar') ?? null;
@@ -76,6 +74,11 @@ const parts = (el: HmiDatePicker, name: string) =>
         el.shadowRoot?.querySelectorAll<HTMLElement>(`[part~="${name}"]`) ?? [],
     );
 const focused = (el: HmiDatePicker) => el.shadowRoot?.activeElement;
+const EMPTY = '––/––/––––';
+const segments = (el: HmiDatePicker) => parts(el, 'segment');
+/** What the field shows, its segments and separators, without spaces. */
+const shown = (el: HmiDatePicker) =>
+    el.shadowRoot?.querySelector('.dates')?.textContent?.replace(/\s+/g, '');
 const text = (node: Element | null | undefined) => node?.textContent?.trim();
 const outside = () => document.getElementById('outside') as HTMLElement;
 
@@ -84,6 +87,9 @@ const day = (el: HmiDatePicker, n: number) =>
     days(el).find(
         (cell) => !cell.hasAttribute('data-outside') && text(cell) === `${n}`,
     ) as HTMLElement;
+/** The month or year cell that shows this text. */
+const cell = (el: HmiDatePicker, label: string) =>
+    parts(el, 'cell').find((c) => text(c) === label) as HTMLElement;
 /** The day cells that carry a data attribute, as their numbers. */
 const marked = (el: HmiDatePicker, attr: string) =>
     days(el)
@@ -103,10 +109,9 @@ const full = (year: number, month: number, date: number) =>
         new Date(year, month, date),
     );
 
-/** Lets the picker render, its popover show or hide, and a queued toggle event arrive. */
+/** Lets the picker render, its panel show or hide, and focus move. */
 async function settle(el: HmiDatePicker) {
     await el.updateComplete;
-    await popover(el).updateComplete;
     await new Promise((resolve) => setTimeout(resolve, 0));
     await el.updateComplete;
 }
@@ -123,6 +128,8 @@ const listen = <T>(el: HmiDatePicker, type: string) => {
 };
 
 beforeEach(() => {
+    // The page's language is the picker's locale.
+    document.documentElement.lang = 'en-GB';
     // Only the clock: timers and animation frames stay real.
     vi.useFakeTimers({ toFake: ['Date'] });
     vi.setSystemTime(TODAY);
@@ -132,6 +139,7 @@ beforeEach(() => {
 // where the next test puts its picker.
 afterEach(async () => {
     vi.useRealTimers();
+    document.documentElement.removeAttribute('lang');
     document.body.replaceChildren();
     const park = document.createElement('div');
     park.style.cssText =
@@ -156,67 +164,86 @@ describe('hmi-date-picker', () => {
         expect(isShown(el)).toBe(false);
     });
 
-    describe('the trigger', () => {
-        it('shows the placeholder, Pick a date by default, while nothing is chosen', async () => {
+    describe('the field', () => {
+        it('shows empty segments, day, month and year in the locale order, while nothing is chosen', async () => {
             const el = await plain();
-            expect(part(el, 'value')).toBeNull();
-            expect(text(part(el, 'placeholder'))).toBe('Pick a date');
-            el.placeholder = 'When?';
-            await el.updateComplete;
-            expect(text(part(el, 'placeholder'))).toBe('When?');
+            expect(shown(el)).toBe('––/––/––––');
+            expect(
+                segments(el).map((s) => s.getAttribute('aria-label')),
+            ).toEqual(['Day', 'Month', 'Year']);
+            expect(
+                segments(el).map((s) => s.getAttribute('aria-valuetext')),
+            ).toEqual(['Empty', 'Empty', 'Empty']);
         });
 
-        it('shows the chosen day as day, month and year', async () => {
+        it('shows the chosen day in its segments, as spin buttons', async () => {
             const el = await plain('value="2026-05-15"');
-            expect(text(part(el, 'value'))).toBe('15 May 2026');
-            expect(part(el, 'placeholder')).toBeNull();
+            expect(shown(el)).toBe('15/05/2026');
+            const [d, m, y] = segments(el);
+            expect(d?.getAttribute('role')).toBe('spinbutton');
+            expect(d?.getAttribute('aria-valuenow')).toBe('15');
+            expect(d?.getAttribute('aria-valuemax')).toBe('31');
+            expect(m?.getAttribute('aria-valuetext')).toBe('May');
+            expect(y?.getAttribute('aria-valuenow')).toBe('2026');
         });
 
-        it('shows a range as its two ends, and a half-chosen one as its start', async () => {
+        it('shows a range as its two ends, each a named group', async () => {
             const el = await fixture(
                 html`<hmi-date-picker
                     mode="range"
                     .value=${{ start: '2026-05-15', end: '2026-05-20' }}
                 ></hmi-date-picker>`,
             );
-            expect(text(part(el, 'value'))).toBe('15 May 2026 – 20 May 2026');
+            expect(shown(el)).toBe('15/05/2026–20/05/2026');
+            expect(
+                Array.from(el.shadowRoot?.querySelectorAll('.date') ?? []).map(
+                    (g) => g.getAttribute('aria-label'),
+                ),
+            ).toEqual(['Start date', 'End date']);
             el.value = { start: '2026-05-15', end: null };
             await el.updateComplete;
-            expect(text(part(el, 'value'))).toBe('15 May 2026');
+            expect(shown(el)).toBe(`15/05/2026–${EMPTY}`);
             el.value = { start: '2026-05-20', end: '2026-05-15' };
             await el.updateComplete;
-            expect(text(part(el, 'value'))).toBe('15 May 2026 – 20 May 2026');
+            expect(shown(el)).toBe('15/05/2026–20/05/2026');
             el.value = null;
             await el.updateComplete;
-            expect(text(part(el, 'placeholder'))).toBe('Pick a date');
+            expect(shown(el)).toBe(`${EMPTY}–${EMPTY}`);
         });
 
         it('reads a Date, and a v5 ISO date-time, as its local day', async () => {
             const el = await plain();
             el.value = new Date(2026, 4, 15, 23, 59);
             await el.updateComplete;
-            expect(text(part(el, 'value'))).toBe('15 May 2026');
+            expect(shown(el)).toBe('15/05/2026');
             el.value = new Date(2026, 4, 16).toISOString();
             await el.updateComplete;
-            expect(text(part(el, 'value'))).toBe('16 May 2026');
+            expect(shown(el)).toBe('16/05/2026');
         });
 
-        it('shows the placeholder for text that is not a date', async () => {
+        it('shows empty segments for text that is not a date', async () => {
             const el = await plain();
             for (const value of ['yesterday', '2026-02-30', '15/05/2026']) {
                 el.value = value;
                 await el.updateComplete;
-                expect(part(el, 'value')).toBeNull();
+                expect(shown(el)).toBe('––/––/––––');
             }
         });
 
-        it('writes the day in the locale', async () => {
-            const el = await plain('locale="it-IT" value="2026-05-15"');
-            expect(text(part(el, 'value'))).toBe('15 mag 2026');
+        it('orders and writes the segments in the locale', async () => {
+            const us = await plain('locale="en-US" value="2026-05-15"');
+            expect(shown(us)).toBe('05/15/2026');
+            const de = await plain('locale="de-DE" value="2026-05-15"');
+            expect(shown(de)).toBe('15.05.2026');
+            const ar = await plain('locale="ar-EG" value="2026-05-15"');
+            // Arabic marks each separator right to left.
+            expect(shown(ar)).toBe('١٥\u200f/٠٥\u200f/٢٠٢٦');
         });
 
-        it('has the calendar icon', async () => {
+        it('has the calendar button, with its icon', async () => {
             const el = await plain();
+            expect(trigger(el).getAttribute('aria-label')).toBe('Choose date');
+            expect(trigger(el).getAttribute('aria-haspopup')).toBe('dialog');
             const svg = part(el, 'icon')?.querySelector('svg');
             expect(svg?.getBoundingClientRect().width).toBeGreaterThan(0);
         });
@@ -265,9 +292,9 @@ describe('hmi-date-picker', () => {
         it('builds it again on every open, from the value then', async () => {
             const el = await plain('value="2026-05-15"');
             await open(el);
-            await userEvent.click(button(el, 'Next year'));
+            await userEvent.click(button(el, 'Next month'));
             await settle(el);
-            expect(title(el)).toBe('May 2027');
+            expect(title(el)).toBe('June 2026');
             await userEvent.keyboard('{Escape}');
             await settle(el);
             expect(calendar(el)).toBeNull();
@@ -384,15 +411,20 @@ describe('hmi-date-picker', () => {
             const el = await plain('value="2026-05-15"');
             await open(el);
             expect(calendar(el)?.getAttribute('role')).toBe('dialog');
+            expect(calendar(el)?.getAttribute('aria-modal')).toBe('true');
             expect(title(el)).toBe('May 2026');
+            expect(part(el, 'title')?.tagName).toBe('BUTTON');
             expect(part(el, 'title')?.getAttribute('aria-live')).toBe('polite');
+            expect(part(el, 'title')?.getAttribute('aria-expanded')).toBe(
+                'false',
+            );
             const grid = part(el, 'grid') as HTMLElement;
             expect(grid.getAttribute('role')).toBe('grid');
             expect(grid.getAttribute('aria-labelledby')).toBe('title');
             expect(days(el)).toHaveLength(42);
             expect(grid.querySelectorAll('[role="row"]')).toHaveLength(7);
             expect(parts(el, 'weekday')).toHaveLength(7);
-            expect(parts(el, 'nav')).toHaveLength(4);
+            expect(parts(el, 'nav')).toHaveLength(2);
             expect(parts(el, 'action').map(text)).toEqual(['Today', 'Clear']);
             expect(part(el, 'header')).not.toBeNull();
             expect(part(el, 'footer')).not.toBeNull();
@@ -518,8 +550,16 @@ describe('hmi-date-picker', () => {
             await open(el);
             expect(
                 parts(el, 'nav').map((nav) => nav.getAttribute('aria-label')),
-            ).toEqual(['Anno prima', 'Mese prima', 'Mese dopo', 'Anno dopo']);
+            ).toEqual(['Mese prima', 'Mese dopo']);
             expect(parts(el, 'action').map(text)).toEqual(['Oggi', 'Cancella']);
+            // The month view steps by years.
+            await userEvent.click(part(el, 'title') as HTMLElement);
+            await settle(el);
+            await userEvent.click(cell(el, '2026'));
+            await settle(el);
+            expect(
+                parts(el, 'nav').map((nav) => nav.getAttribute('aria-label')),
+            ).toEqual(['Anno prima', 'Anno dopo']);
         });
 
         it('reads the names from their attributes', async () => {
@@ -529,7 +569,7 @@ describe('hmi-date-picker', () => {
             await open(el);
             expect(
                 parts(el, 'nav').map((nav) => nav.getAttribute('aria-label')),
-            ).toEqual(['A', 'B', 'C', 'D']);
+            ).toEqual(['B', 'C']);
             expect(parts(el, 'action').map(text)).toEqual(['E', 'F']);
         });
     });
@@ -547,13 +587,22 @@ describe('hmi-date-picker', () => {
             await userEvent.click(button(el, 'Previous month'));
             await settle(el);
             expect(title(el)).toBe('April 2026');
-            await userEvent.click(button(el, 'Next year'));
+        });
+
+        it('stop at the months of min and max', async () => {
+            const el = await plain(
+                'value="2026-05-15" min="2026-04-10" max="2026-06-20"',
+            );
+            await open(el);
+            await userEvent.click(button(el, 'Previous month'));
             await settle(el);
-            expect(title(el)).toBe('April 2027');
-            await userEvent.click(button(el, 'Previous year'));
-            await userEvent.click(button(el, 'Previous year'));
+            expect(title(el)).toBe('April 2026');
+            expect(button(el, 'Previous month').disabled).toBe(true);
+            await userEvent.click(button(el, 'Next month'));
+            await userEvent.click(button(el, 'Next month'));
             await settle(el);
-            expect(title(el)).toBe('April 2025');
+            expect(title(el)).toBe('June 2026');
+            expect(button(el, 'Next month').disabled).toBe(true);
         });
 
         it('choose nothing, and leave the picker open', async () => {
@@ -675,7 +724,7 @@ describe('hmi-date-picker', () => {
             ]);
             expect(el.open).toBe(false);
             expect(calendar(el)).toBeNull();
-            expect(text(part(el, 'value'))).toBe('20 May 2026');
+            expect(shown(el)).toBe('20/05/2026');
             expect(focused(el)).toBe(trigger(el));
         });
 
@@ -740,7 +789,7 @@ describe('hmi-date-picker', () => {
             await userEvent.click(day(el, 20));
             await settle(el);
             expect(el.value).toBe('2026-05-15');
-            expect(text(part(el, 'value'))).toBe('15 May 2026');
+            expect(shown(el)).toBe('15/05/2026');
         });
 
         it('chooses today with the Today button, on a calendar that shows another month', async () => {
@@ -765,17 +814,21 @@ describe('hmi-date-picker', () => {
             expect(el.value).toBe('');
             expect(changes.map((e) => e.detail)).toEqual([{ value: '' }]);
             expect(el.open).toBe(true);
-            expect(text(part(el, 'placeholder'))).toBe('Pick a date');
+            expect(shown(el)).toBe('––/––/––––');
             expect(marked(el, 'data-selected')).toEqual([]);
+            expect(button(el, 'Clear').disabled).toBe(true);
         });
 
-        it('tells nothing when Clear has nothing to clear', async () => {
+        it('disables Clear while nothing is chosen, and Today while today is out of bounds', async () => {
             const el = await plain();
-            const changes = listen(el, 'hmi-change');
             await open(el);
-            await userEvent.click(button(el, 'Clear'));
-            await settle(el);
-            expect(changes).toHaveLength(0);
+            expect(button(el, 'Clear').disabled).toBe(true);
+            expect(button(el, 'Today').disabled).toBe(false);
+            document.body.replaceChildren();
+            const bounded = await plain('min="2026-06-01"');
+            await open(bounded);
+            expect(button(bounded, 'Today').disabled).toBe(true);
+            expect(title(bounded)).toBe('June 2026');
         });
     });
 
@@ -795,7 +848,10 @@ describe('hmi-date-picker', () => {
             await open(el);
             await userEvent.click(day(el, 12));
             await settle(el);
-            expect(el.value).toEqual({ start: '2026-05-12', end: null });
+            // The start waits for its end: the value does not change yet.
+            expect(el.value).toBeNull();
+            expect(changes).toHaveLength(0);
+            expect(marked(el, 'data-selected')).toEqual([12]);
             expect(el.open).toBe(true);
             await userEvent.click(day(el, 18));
             await settle(el);
@@ -805,10 +861,9 @@ describe('hmi-date-picker', () => {
             });
             expect(el.open).toBe(false);
             expect(changes.map((e) => e.detail)).toEqual([
-                { value: { start: '2026-05-12', end: null } },
                 { value: { start: '2026-05-12', end: '2026-05-18' } },
             ]);
-            expect(text(part(el, 'value'))).toBe('12 May 2026 – 18 May 2026');
+            expect(shown(el)).toBe('12/05/2026–18/05/2026');
         });
 
         it('makes the earlier of the two dates the start', async () => {
@@ -823,7 +878,7 @@ describe('hmi-date-picker', () => {
             });
         });
 
-        it('starts a new range on a third date', async () => {
+        it('keeps the chosen range while a new one has only its start', async () => {
             const el = await rangePicker({
                 start: '2026-05-12',
                 end: '2026-05-18',
@@ -831,8 +886,31 @@ describe('hmi-date-picker', () => {
             await open(el);
             await userEvent.click(day(el, 3));
             await settle(el);
-            expect(el.value).toEqual({ start: '2026-05-03', end: null });
+            expect(el.value).toEqual({
+                start: '2026-05-12',
+                end: '2026-05-18',
+            });
+            expect(marked(el, 'data-selected')).toEqual([3]);
             expect(el.open).toBe(true);
+        });
+
+        it('drops a start without an end when the calendar closes', async () => {
+            const el = await rangePicker({
+                start: '2026-05-12',
+                end: '2026-05-18',
+            });
+            const changes = listen(el, 'hmi-change');
+            await open(el);
+            await userEvent.click(day(el, 3));
+            await userEvent.keyboard('{Escape}');
+            await settle(el);
+            expect(el.value).toEqual({
+                start: '2026-05-12',
+                end: '2026-05-18',
+            });
+            expect(changes).toHaveLength(0);
+            await open(el);
+            expect(marked(el, 'data-selected')).toEqual([12, 18]);
         });
 
         it('chooses a one-day range with the same date twice', async () => {
@@ -861,18 +939,33 @@ describe('hmi-date-picker', () => {
         });
 
         it('previews the range to the day under the pointer while only the start is chosen', async () => {
-            const el = await rangePicker({ start: '2026-05-12', end: null });
+            const el = await rangePicker();
             await open(el);
-            expect(marked(el, 'data-in-range')).toEqual([]);
+            await userEvent.click(day(el, 12));
+            await settle(el);
             await userEvent.hover(day(el, 16));
             await el.updateComplete;
             expect(marked(el, 'data-in-range')).toEqual([12, 13, 14, 15, 16]);
             await userEvent.hover(day(el, 10));
             await el.updateComplete;
-            expect(marked(el, 'data-in-range')).toEqual([]);
-            await userEvent.hover(part(el, 'footer') as HTMLElement);
-            await el.updateComplete;
-            expect(marked(el, 'data-in-range')).toEqual([]);
+            expect(marked(el, 'data-in-range')).toEqual([10, 11, 12]);
+        });
+
+        it('previews the range to the focused day, from the keyboard', async () => {
+            const el = await rangePicker();
+            await open(el);
+            // Today, 15 May, has focus.
+            await userEvent.keyboard('{Enter}');
+            await settle(el);
+            await userEvent.keyboard('{ArrowRight}{ArrowRight}');
+            await settle(el);
+            expect(marked(el, 'data-in-range')).toEqual([15, 16, 17]);
+            await userEvent.keyboard('{Enter}');
+            await settle(el);
+            expect(el.value).toEqual({
+                start: '2026-05-15',
+                end: '2026-05-17',
+            });
         });
 
         it('clears to null', async () => {
@@ -893,7 +986,8 @@ describe('hmi-date-picker', () => {
             await open(el);
             await userEvent.click(button(el, 'Today'));
             await settle(el);
-            expect(el.value).toEqual({ start: '2026-05-15', end: null });
+            expect(el.value).toBeNull();
+            expect(marked(el, 'data-selected')).toEqual([15]);
             expect(el.open).toBe(true);
         });
 
@@ -902,7 +996,7 @@ describe('hmi-date-picker', () => {
                 start: new Date(2026, 4, 12, 9),
                 end: new Date(2026, 4, 16, 22),
             });
-            expect(text(part(el, 'value'))).toBe('12 May 2026 – 16 May 2026');
+            expect(shown(el)).toBe('12/05/2026–16/05/2026');
             const changes = listen<DatePickerChangeDetail>(el, 'hmi-change');
             await open(el);
             await userEvent.click(button(el, 'Clear'));
@@ -912,11 +1006,434 @@ describe('hmi-date-picker', () => {
 
         it('shows no choice for a text value in range mode, and for a range in single mode', async () => {
             const el = await rangePicker('2026-05-15');
-            expect(part(el, 'value')).toBeNull();
+            expect(shown(el)).toBe(`${EMPTY}–${EMPTY}`);
             const single = await plain();
             single.value = { start: '2026-05-15', end: null };
             await single.updateComplete;
-            expect(part(single, 'value')).toBeNull();
+            expect(shown(single)).toBe('––/––/––––');
+        });
+    });
+
+    describe('typing a date', () => {
+        const typeIn = async (el: HmiDatePicker, keys: string, at = 0) => {
+            (segments(el)[at] as HTMLElement).focus();
+            await userEvent.keyboard(keys);
+            await settle(el);
+        };
+
+        it('takes day, month and year from the keyboard, moving on by itself', async () => {
+            const el = await plain();
+            const changes = listen<DatePickerChangeDetail>(el, 'hmi-change');
+            await typeIn(el, '15052026');
+            expect(el.value).toBe('2026-05-15');
+            expect(shown(el)).toBe('15/05/2026');
+            expect(changes.map((e) => e.detail)).toEqual([
+                { value: '2026-05-15' },
+            ]);
+            expect(focused(el)).toBe(segments(el)[2]);
+        });
+
+        it('moves on after one digit that no second digit could follow', async () => {
+            const el = await plain();
+            await typeIn(el, '492026');
+            expect(el.value).toBe('2026-09-04');
+        });
+
+        it('steps a segment with the arrows, wrapping, and starts an empty one from today', async () => {
+            const el = await plain('value="2026-05-01"');
+            await typeIn(el, '{ArrowDown}');
+            expect(el.value).toBe('2026-05-31');
+            await typeIn(el, '{ArrowUp}');
+            expect(el.value).toBe('2026-05-01');
+            const empty = await plain();
+            await typeIn(empty, '{ArrowUp}', 1);
+            expect(segments(empty)[1]?.getAttribute('aria-valuetext')).toBe(
+                'May',
+            );
+            expect(empty.value).toBe('');
+        });
+
+        it('clears a segment with Backspace: no value, and an incomplete date', async () => {
+            const el = await plain('value="2026-05-15"');
+            const changes = listen<DatePickerChangeDetail>(el, 'hmi-change');
+            await typeIn(el, '{Backspace}');
+            expect(el.value).toBe('');
+            expect(shown(el)).toBe('––/05/2026');
+            expect(changes.map((e) => e.detail)).toEqual([{ value: '' }]);
+            expect(el.validity.badInput).toBe(true);
+            expect(el.validationMessage).toBe('Please enter a complete date.');
+        });
+
+        it('keeps a day the month does not have out of the value', async () => {
+            const el = await plain();
+            await typeIn(el, '31022026');
+            expect(el.value).toBe('');
+            expect(el.validity.badInput).toBe(true);
+            await typeIn(el, '03', 1);
+            expect(el.value).toBe('2026-03-31');
+        });
+
+        it('moves between segments with the arrows and a separator', async () => {
+            const el = await plain('value="2026-05-15"');
+            await typeIn(el, '{ArrowRight}');
+            expect(focused(el)).toBe(segments(el)[1]);
+            await userEvent.keyboard('{ArrowLeft}');
+            expect(focused(el)).toBe(segments(el)[0]);
+            await userEvent.keyboard('/');
+            expect(focused(el)).toBe(segments(el)[1]);
+        });
+
+        it('takes a pasted date', async () => {
+            const el = await plain();
+            const data = new DataTransfer();
+            data.setData('text/plain', '2026-05-15');
+            (segments(el)[0] as HTMLElement).focus();
+            segments(el)[0]?.dispatchEvent(
+                new ClipboardEvent('paste', {
+                    clipboardData: data,
+                    bubbles: true,
+                    cancelable: true,
+                    composed: true,
+                }),
+            );
+            await settle(el);
+            expect(el.value).toBe('2026-05-15');
+        });
+
+        it('opens the calendar with Alt+ArrowDown, and the button with Enter', async () => {
+            const el = await plain('value="2026-05-15"');
+            await typeIn(el, '{Alt>}{ArrowDown}{/Alt}');
+            expect(el.open).toBe(true);
+            expect(focused(el)).toBe(day(el, 15));
+        });
+
+        it('fills a range end by end, and changes the value once both are whole', async () => {
+            const el = await fixture(
+                html`<hmi-date-picker mode="range"></hmi-date-picker>`,
+            );
+            const changes = listen<DatePickerChangeDetail>(el, 'hmi-change');
+            await typeIn(el, '12052026');
+            expect(el.value).toBeNull();
+            await typeIn(el, '18052026', 3);
+            expect(el.value).toEqual({
+                start: '2026-05-12',
+                end: '2026-05-18',
+            });
+            expect(changes).toHaveLength(1);
+        });
+
+        it('turns the segments off while disabled', async () => {
+            const el = await plain('disabled value="2026-05-15"');
+            for (const segment of segments(el)) {
+                expect(segment.getAttribute('contenteditable')).toBe('false');
+                expect(segment.tabIndex).toBe(-1);
+            }
+        });
+    });
+
+    describe('the year and month view', () => {
+        it('opens from the title, on the year in view, and leads back to the days by month', async () => {
+            const el = await plain('value="2026-05-15"');
+            await open(el);
+            await userEvent.click(part(el, 'title') as HTMLElement);
+            await settle(el);
+            expect(calendar(el)?.dataset.view).toBe('years');
+            expect(part(el, 'title')?.getAttribute('aria-expanded')).toBe(
+                'true',
+            );
+            expect(focused(el)).toBe(cell(el, '2026'));
+            expect(cell(el, '2026').getAttribute('aria-selected')).toBe('true');
+            await userEvent.click(cell(el, '2028'));
+            await settle(el);
+            expect(calendar(el)?.dataset.view).toBe('months');
+            expect(title(el)).toBe('2028');
+            expect(parts(el, 'cell')).toHaveLength(12);
+            await userEvent.click(cell(el, 'March'));
+            await settle(el);
+            expect(calendar(el)?.dataset.view).toBe('days');
+            expect(title(el)).toBe('March 2028');
+            expect(el.value).toBe('2026-05-15');
+            expect(el.open).toBe(true);
+        });
+
+        it('moves through the years from the keyboard', async () => {
+            const el = await plain('value="2026-05-15"');
+            await open(el);
+            await userEvent.click(part(el, 'title') as HTMLElement);
+            await settle(el);
+            await userEvent.keyboard('{ArrowRight}{ArrowDown}');
+            await settle(el);
+            expect(focused(el)).toBe(cell(el, '2031'));
+            await userEvent.keyboard('{Enter}');
+            await settle(el);
+            expect(title(el)).toBe('2031');
+            expect(focused(el)).toBe(cell(el, 'May'));
+            // Three months to a row.
+            await userEvent.keyboard('{ArrowDown}');
+            await settle(el);
+            expect(focused(el)).toBe(cell(el, 'August'));
+        });
+
+        it('offers only the years and months between min and max', async () => {
+            const el = await plain(
+                'value="2026-05-15" min="2025-03-01" max="2027-08-31"',
+            );
+            await open(el);
+            await userEvent.click(part(el, 'title') as HTMLElement);
+            await settle(el);
+            expect(parts(el, 'cell').map(text)).toEqual([
+                '2025',
+                '2026',
+                '2027',
+            ]);
+            await userEvent.click(cell(el, '2025'));
+            await settle(el);
+            expect(cell(el, 'February').getAttribute('aria-disabled')).toBe(
+                'true',
+            );
+            expect(cell(el, 'March').hasAttribute('aria-disabled')).toBe(false);
+        });
+    });
+
+    describe('keeping focus in the calendar', () => {
+        it('wraps Tab and Shift+Tab inside it, as a modal dialog', async () => {
+            const el = await plain('value="2026-05-15"');
+            await open(el);
+            const clear = button(el, 'Clear');
+            clear.focus();
+            await userEvent.keyboard('{Tab}');
+            await settle(el);
+            expect(focused(el)).toBe(button(el, 'Previous month'));
+            await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
+            await settle(el);
+            expect(focused(el)).toBe(clear);
+            expect(el.open).toBe(true);
+        });
+    });
+
+    describe('locale', () => {
+        const inLang = async (lang: string, attrs = '') => {
+            const host = document.createElement('div');
+            host.lang = lang;
+            host.innerHTML = `<hmi-date-picker aria-label="x" value="2026-05-15" ${attrs}></hmi-date-picker>`;
+            document.body.append(host);
+            const el = host.querySelector('hmi-date-picker') as HmiDatePicker;
+            await el.updateComplete;
+            return el;
+        };
+
+        it('takes the language of the page, and its first day of the week', async () => {
+            const de = await inLang('de-DE');
+            expect(shown(de)).toBe('15.05.2026');
+            await open(de);
+            expect(title(de)).toBe('Mai 2026');
+            expect(parts(de, 'weekday')[0]?.getAttribute('aria-label')).toBe(
+                'Montag',
+            );
+            document.body.replaceChildren();
+            const us = await inLang('en-US');
+            expect(shown(us)).toBe('05/15/2026');
+            await open(us);
+            expect(parts(us, 'weekday')[0]?.getAttribute('aria-label')).toBe(
+                'Sunday',
+            );
+        });
+
+        it('lets locale override the page', async () => {
+            const el = await inLang('de-DE', 'locale="en-US"');
+            expect(shown(el)).toBe('05/15/2026');
+        });
+
+        it('lets week-start override the locale’s first day', async () => {
+            const el = await inLang('en-US', 'week-start="1"');
+            await open(el);
+            expect(parts(el, 'weekday')[0]?.getAttribute('aria-label')).toBe(
+                'Monday',
+            );
+        });
+
+        it('writes the digits of the locale’s numbering system, and lets numbering-system change it', async () => {
+            const ar = await inLang('ar-EG');
+            await open(ar);
+            expect(
+                text(days(ar).find((c) => c.hasAttribute('data-focus'))),
+            ).toBe('١٥');
+            document.body.replaceChildren();
+            const latn = await inLang('ar-EG', 'numbering-system="latn"');
+            expect(shown(latn)).toBe('15‏/05‏/2026');
+            await open(latn);
+            expect(
+                text(days(latn).find((c) => c.hasAttribute('data-focus'))),
+            ).toBe('15');
+            document.body.replaceChildren();
+            const thai = await inLang('en-GB', 'numbering-system="thai"');
+            expect(shown(thai)).toBe('๑๕/๐๕/๒๐๒๖');
+        });
+
+        it('lets date-order change the order of the segments', async () => {
+            const mdy = await inLang('en-GB', 'date-order="mdy"');
+            expect(shown(mdy)).toBe('05/15/2026');
+            expect(segments(mdy)[0]?.getAttribute('aria-label')).toBe('Month');
+            document.body.replaceChildren();
+            const ymd = await inLang('en-GB', 'date-order="ymd"');
+            expect(shown(ymd)).toBe('2026-05-15');
+            expect(segments(ymd)[0]?.getAttribute('aria-label')).toBe('Year');
+        });
+    });
+
+    describe('right to left', () => {
+        const rtl = async () => {
+            const host = document.createElement('div');
+            host.dir = 'rtl';
+            host.innerHTML =
+                '<hmi-date-picker aria-label="x" value="2026-05-15"></hmi-date-picker>';
+            document.body.append(host);
+            const el = host.querySelector('hmi-date-picker') as HmiDatePicker;
+            await el.updateComplete;
+            return el;
+        };
+
+        it('moves to the next day with ArrowLeft, as the screen reads', async () => {
+            const el = await rtl();
+            await open(el);
+            await userEvent.keyboard('{ArrowLeft}');
+            await settle(el);
+            expect(focused(el)).toBe(day(el, 16));
+            await userEvent.keyboard('{ArrowRight}{ArrowRight}');
+            await settle(el);
+            expect(focused(el)).toBe(day(el, 14));
+        });
+
+        it('moves to the next segment with ArrowLeft', async () => {
+            const el = await rtl();
+            (segments(el)[0] as HTMLElement).focus();
+            await userEvent.keyboard('{ArrowLeft}');
+            expect(focused(el)).toBe(segments(el)[1]);
+        });
+
+        it('mirrors the month chevrons', async () => {
+            const el = await rtl();
+            await open(el);
+            const prev = button(el, 'Previous month').querySelector(
+                'svg',
+            ) as SVGElement;
+            const next = button(el, 'Next month').querySelector(
+                'svg',
+            ) as SVGElement;
+            expect(getComputedStyle(prev).transform).toBe(
+                'matrix(-1, 0, 0, 1, 0, 0)',
+            );
+            expect(getComputedStyle(next).transform).toBe('none');
+        });
+    });
+
+    describe('drawing', () => {
+        const forcedRules = (el: HmiDatePicker) =>
+            (el.shadowRoot?.adoptedStyleSheets ?? [])
+                .flatMap((s) => Array.from(s.cssRules))
+                .filter(
+                    (r): r is CSSMediaRule =>
+                        r instanceof CSSMediaRule &&
+                        r.conditionText.includes('forced-colors'),
+                )
+                .flatMap((r) => Array.from(r.cssRules) as CSSStyleRule[]);
+
+        it('rings the focused day with the shared outline', async () => {
+            const el = await plain('value="2026-05-15"');
+            // No theme is loaded here: the ring's colour comes from this.
+            el.style.setProperty('--focus-ring', 'red');
+            await open(el);
+            day(el, 16).focus({ focusVisible: true } as FocusOptions);
+            expect(getComputedStyle(day(el, 16)).outlineStyle).toBe('solid');
+        });
+
+        it('draws the chosen days in system colours under forced colours', async () => {
+            const el = await plain();
+            const selected = forcedRules(el).find((r) =>
+                r.selectorText.includes('.day[data-selected]::before'),
+            );
+            expect(selected?.style.backgroundColor).toBe('highlight');
+            const chosen = forcedRules(el).find((r) =>
+                r.selectorText.includes('.segment:focus'),
+            );
+            expect(chosen?.style.color).toBe('highlighttext');
+            expect(
+                forcedRules(el).some(
+                    (r) =>
+                        r.selectorText.includes('data-in-range') &&
+                        /solid highlight/i.test(r.style.cssText),
+                ),
+            ).toBe(true);
+        });
+
+        it('joins a range into one band', async () => {
+            const el = await fixture(
+                html`<hmi-date-picker
+                    mode="range"
+                    .value=${{ start: '2026-05-12', end: '2026-05-14' }}
+                ></hmi-date-picker>`,
+            );
+            await open(el);
+            const a = day(el, 12).getBoundingClientRect();
+            const b = day(el, 13).getBoundingClientRect();
+            expect(Math.round(b.left - a.right)).toBe(0);
+            expect(day(el, 12).hasAttribute('data-range-start')).toBe(true);
+            expect(day(el, 14).hasAttribute('data-range-end')).toBe(true);
+        });
+
+        it('paints the calendar in the page’s colours inside an ink card', async () => {
+            const roles =
+                '--on-surface: rgb(2, 0, 0); --on-surface-variant: rgb(3, 0, 0); --focus-ring: rgb(4, 0, 0); --inverse-on-surface: rgb(0, 2, 0); --inverse-primary: rgb(0, 3, 0)';
+            const host = document.createElement('div');
+            host.style.cssText = roles;
+            document.body.append(host);
+            render(
+                html`<hmi-date-picker id="page" aria-label="x" value="2026-05-15"></hmi-date-picker>
+                    <hmi-card variant="ink"
+                        ><hmi-date-picker id="ink" aria-label="y" value="2026-05-15"></hmi-date-picker
+                    ></hmi-card>`,
+                host,
+            );
+            const paint = async (id: string) => {
+                const el = host.querySelector(`#${id}`) as HmiDatePicker;
+                await el.updateComplete;
+                el.open = true;
+                await settle(el);
+                const cell = day(el, 16);
+                cell.focus({ focusVisible: true } as FocusOptions);
+                const colours = [
+                    getComputedStyle(part(el, 'title') as HTMLElement).color,
+                    getComputedStyle(cell).color,
+                    getComputedStyle(cell).outlineColor,
+                    getComputedStyle(parts(el, 'weekday')[0] as HTMLElement)
+                        .color,
+                ];
+                el.open = false;
+                await settle(el);
+                return colours;
+            };
+            const page = await paint('page');
+            expect(page).toEqual([
+                'rgb(2, 0, 0)',
+                'rgb(2, 0, 0)',
+                'rgb(4, 0, 0)',
+                'rgb(3, 0, 0)',
+            ]);
+            expect(await paint('ink')).toEqual(page);
+        });
+
+        it('fits the calendar on a narrow screen', async () => {
+            const [width, height] = [innerWidth, innerHeight];
+            await page.viewport(320, 640);
+            try {
+                const el = await plain('value="2026-05-15"');
+                await open(el);
+                const box = panel(el).getBoundingClientRect();
+                expect(box.left).toBeGreaterThanOrEqual(0);
+                expect(box.right).toBeLessThanOrEqual(320);
+            } finally {
+                await page.viewport(width, height);
+            }
         });
     });
 
@@ -947,7 +1464,14 @@ describe('hmi-date-picker', () => {
     });
 
     describe('roles', () => {
-        it('names the trigger by the label together with the chosen date', async () => {
+        type Labelled = HTMLElement & {
+            ariaLabelledByElements: Element[] | null;
+            ariaDescribedByElements: Element[] | null;
+        };
+        const group = (el: HmiDatePicker) =>
+            el.shadowRoot?.querySelector('.dates') as Labelled;
+
+        it('names the field, a group of segments, by the label, and the button by what it does', async () => {
             const el = await fixture(
                 html`<hmi-date-picker
                     label="Start"
@@ -955,34 +1479,78 @@ describe('hmi-date-picker', () => {
                     value="2026-05-15"
                 ></hmi-date-picker>`,
             );
-            const base = trigger(el);
-            expect(base.getAttribute('aria-haspopup')).toBe('dialog');
-            expect(base.getAttribute('aria-expanded')).toBe('false');
-            expect(base.getAttribute('aria-labelledby')).toBe('label value');
-            expect(base.hasAttribute('aria-label')).toBe(false);
-            expect(base.getAttribute('aria-describedby')).toBe('hint');
-            expect(base.hasAttribute('aria-invalid')).toBe(false);
-            const label = part(el, 'label') as HTMLLabelElement;
-            expect(label.id).toBe('label');
-            expect(label.htmlFor).toBe('control');
-            expect(base.id).toBe('control');
-            expect(
-                el.shadowRoot?.querySelector('#value')?.textContent?.trim(),
-            ).toBe('15 May 2026');
+            const dates = group(el);
+            expect(dates.getAttribute('role')).toBe('group');
+            expect(dates.id).toBe('control');
+            expect(dates.ariaLabelledByElements).toEqual([part(el, 'label')]);
+            expect(dates.ariaDescribedByElements).toEqual([part(el, 'hint')]);
+            expect(trigger(el).getAttribute('aria-label')).toBe('Choose date');
+            expect(trigger(el).getAttribute('aria-expanded')).toBe('false');
+            for (const segment of segments(el)) {
+                expect(segment.hasAttribute('aria-invalid')).toBe(false);
+                expect(segment.hasAttribute('aria-required')).toBe(false);
+            }
         });
 
-        it('without a label, is named by aria-label, Date picker by default, and describes itself by the chosen date', async () => {
-            const el = await fixture(
-                html`<hmi-date-picker value="2026-05-15"></hmi-date-picker>`,
+        it('is named by the host’s aria-label, a <label for>, a <label> around it, or aria-labelledby', async () => {
+            const host = document.createElement('div');
+            document.body.append(host);
+            render(
+                html`<hmi-date-picker id="a" aria-label="Due"></hmi-date-picker>
+                    <label for="b">Due (for)</label><hmi-date-picker id="b"></hmi-date-picker>
+                    <label>Due (around) <hmi-date-picker id="c"></hmi-date-picker></label>
+                    <span id="lb">Due (labelledby)</span
+                    ><hmi-date-picker id="d" aria-labelledby="lb"></hmi-date-picker>`,
+                host,
             );
-            expect(trigger(el).getAttribute('aria-label')).toBe('Date picker');
-            expect(trigger(el).hasAttribute('aria-labelledby')).toBe(false);
-            expect(trigger(el).getAttribute('aria-describedby')).toBe('value');
-            const named = await plain();
-            expect(trigger(named).getAttribute('aria-label')).toBe('x');
+            const get = (id: string) =>
+                host.querySelector(`#${id}`) as HmiDatePicker;
+            for (const id of ['a', 'b', 'c', 'd']) await get(id).updateComplete;
+            await new Promise((resolve) => setTimeout(resolve, 0));
+            for (const id of ['a', 'b', 'c', 'd']) await get(id).updateComplete;
+            expect(group(get('a')).getAttribute('aria-label')).toBe('Due');
+            expect(group(get('b')).ariaLabelledByElements).toEqual([
+                host.querySelector('label[for="b"]'),
+            ]);
+            expect(group(get('c')).getAttribute('aria-label')).toBe(
+                'Due (around)',
+            );
+            expect(group(get('d')).ariaLabelledByElements).toEqual([
+                host.querySelector('#lb'),
+            ]);
+            // No made-up name: without any, the field has none of its own.
+            const bare = await fixture(
+                html`<hmi-date-picker></hmi-date-picker>`,
+            );
+            expect(group(bare).hasAttribute('aria-label')).toBe(false);
         });
 
-        it('names the calendar by what names the trigger', async () => {
+        it('focuses the first segment on a click on its label, without opening the calendar', async () => {
+            const el = await fixture(
+                html`<hmi-date-picker label="Start"></hmi-date-picker>`,
+            );
+            await userEvent.click(part(el, 'label') as HTMLElement);
+            await settle(el);
+            expect(focused(el)).toBe(segments(el)[0]);
+            expect(el.open).toBe(false);
+            document.body.replaceChildren();
+            const host = document.createElement('div');
+            document.body.append(host);
+            render(
+                html`<label for="p">Due</label><hmi-date-picker id="p"></hmi-date-picker>`,
+                host,
+            );
+            const paged = host.querySelector(
+                'hmi-date-picker',
+            ) as HmiDatePicker;
+            await paged.updateComplete;
+            await userEvent.click(host.querySelector('label') as HTMLElement);
+            await settle(paged);
+            expect(focused(paged)).toBe(segments(paged)[0]);
+            expect(paged.open).toBe(false);
+        });
+
+        it('names the calendar by what names the field', async () => {
             const labelled = await fixture(
                 html`<hmi-date-picker label="Start"></hmi-date-picker>`,
             );
@@ -994,27 +1562,40 @@ describe('hmi-date-picker', () => {
             const bare = await plain();
             await open(bare);
             expect(calendar(bare)?.getAttribute('aria-label')).toBe('x');
+            document.body.replaceChildren();
+            const unnamed = await fixture(
+                html`<hmi-date-picker></hmi-date-picker>`,
+            );
+            await open(unnamed);
+            expect(calendar(unnamed)?.getAttribute('aria-label')).toBe(
+                'Choose date',
+            );
         });
 
-        it('marks an error on the trigger, as an alert', async () => {
+        it('marks an error on the segments, as an alert', async () => {
             const el = await fixture(
                 html`<hmi-date-picker error="Required"></hmi-date-picker>`,
             );
-            expect(trigger(el).getAttribute('aria-invalid')).toBe('true');
-            expect(trigger(el).getAttribute('aria-describedby')).toBe(
-                'error value',
-            );
+            for (const segment of segments(el)) {
+                expect(segment.getAttribute('aria-invalid')).toBe('true');
+            }
+            expect(group(el).ariaDescribedByElements).toEqual([
+                part(el, 'error'),
+            ]);
             expect(part(el, 'error')?.getAttribute('role')).toBe('alert');
-            expect(trigger(el).classList.contains('invalid')).toBe(true);
+            expect(part(el, 'base')?.classList.contains('invalid')).toBe(true);
         });
 
-        it('shows the required marker on the label', async () => {
+        it('shows the required marker on the label, and marks the segments required', async () => {
             const el = await fixture(
                 html`<hmi-date-picker label="Start" required></hmi-date-picker>`,
             );
             expect(
                 part(el, 'label')?.querySelector('.required'),
             ).not.toBeNull();
+            for (const segment of segments(el)) {
+                expect(segment.getAttribute('aria-required')).toBe('true');
+            }
         });
     });
 
@@ -1082,7 +1663,7 @@ describe('hmi-date-picker', () => {
             form.reset();
             await el.updateComplete;
             expect(el.value).toBe('2026-05-15');
-            expect(text(part(el, 'value'))).toBe('15 May 2026');
+            expect(shown(el)).toBe('15/05/2026');
         });
 
         it('restores default-value on reset, and starts from it', async () => {
@@ -1165,20 +1746,86 @@ describe('hmi-date-picker', () => {
                 html`<hmi-date-picker name="stay" mode="range" required></hmi-date-picker>`,
             );
             expect(el.validity.valueMissing).toBe(true);
+            // Half a range is an incomplete date, as a half-typed one.
             el.value = { start: '2026-05-12', end: null };
             await el.updateComplete;
-            expect(el.validity.valueMissing).toBe(true);
+            expect(el.validity.badInput).toBe(true);
+            expect(el.validationMessage).toBe('Please enter a complete date.');
             el.value = { start: '2026-05-12', end: '2026-05-18' };
             await el.updateComplete;
             expect(el.validity.valid).toBe(true);
         });
 
-        it('reports a required miss on the trigger', async () => {
+        it('reports a required miss on the first segment', async () => {
             const { el } = await inForm(
                 html`<hmi-date-picker name="start" required></hmi-date-picker>`,
             );
             el.reportValidity();
-            expect(focused(el)).toBe(trigger(el));
+            expect(focused(el)).toBe(segments(el)[0]);
+        });
+
+        it('is out of range before min and after max, with their messages', async () => {
+            const { el } = await inForm(
+                html`<hmi-date-picker
+                    name="start"
+                    min="2026-05-10"
+                    max="2026-05-20"
+                    value="2026-05-09"
+                ></hmi-date-picker>`,
+            );
+            expect(el.validity.rangeUnderflow).toBe(true);
+            expect(el.validationMessage).toBe(
+                `Please pick ${full(2026, 4, 10)} or later.`,
+            );
+            el.value = '2026-05-21';
+            await el.updateComplete;
+            expect(el.validity.rangeOverflow).toBe(true);
+            expect(el.validationMessage).toBe(
+                `Please pick ${full(2026, 4, 20)} or earlier.`,
+            );
+            el.maxMessage = 'Too late: {date}.';
+            await el.updateComplete;
+            expect(el.validationMessage).toBe(
+                `Too late: ${full(2026, 4, 20)}.`,
+            );
+            el.value = '2026-05-20';
+            await el.updateComplete;
+            expect(el.validity.valid).toBe(true);
+        });
+
+        it('checks both ends of a range against min and max', async () => {
+            const { el } = await inForm(
+                html`<hmi-date-picker
+                    name="stay"
+                    mode="range"
+                    min="2026-05-10"
+                    max="2026-05-20"
+                    .value=${{ start: '2026-05-12', end: '2026-05-22' }}
+                ></hmi-date-picker>`,
+            );
+            expect(el.validity.rangeOverflow).toBe(true);
+            el.value = { start: '2026-05-08', end: '2026-05-12' };
+            await el.updateComplete;
+            expect(el.validity.rangeUnderflow).toBe(true);
+        });
+
+        it('shows itself invalid once the user tried to submit, as a native field', async () => {
+            const { form, el } = await inForm(
+                html`<hmi-date-picker name="start" required></hmi-date-picker>`,
+            );
+            expect(el.matches(':state(user-invalid)')).toBe(false);
+            expect(part(el, 'base')?.classList.contains('invalid')).toBe(false);
+            form.requestSubmit();
+            await settle(el);
+            expect(el.matches(':state(user-invalid)')).toBe(true);
+            expect(part(el, 'base')?.classList.contains('invalid')).toBe(true);
+            expect(segments(el)[0]?.getAttribute('aria-invalid')).toBe('true');
+            el.value = '2026-05-15';
+            await settle(el);
+            expect(el.matches(':state(user-invalid)')).toBe(false);
+            form.reset();
+            await settle(el);
+            expect(el.matches(':state(user-invalid)')).toBe(false);
         });
 
         it('is invalid with the message of a non-empty error', async () => {
@@ -1204,6 +1851,9 @@ describe('hmi-date-picker', () => {
             await el.updateComplete;
             await el.updateComplete;
             expect(trigger(el).disabled).toBe(true);
+            expect(segments(el)[0]?.getAttribute('contenteditable')).toBe(
+                'false',
+            );
         });
 
         it('closes when a fieldset disables it', async () => {
@@ -1247,7 +1897,7 @@ describe('DatePicker (React wrapper)', () => {
         expect(el.value).toBe('2026-05-15');
         expect(el.name).toBe('start');
         expect(el.required).toBe(true);
-        expect(text(part(el, 'value'))).toBe('15 May 2026');
+        expect(shown(el)).toBe('15/05/2026');
         await open(el);
         expect(onOpenChange).toHaveBeenCalledOnce();
         expect(onOpenChange.mock.calls[0]?.[0].detail).toEqual({ open: true });
@@ -1276,7 +1926,7 @@ describe('DatePicker (React wrapper)', () => {
         const el = host.querySelector('hmi-date-picker') as HmiDatePicker;
         await el.updateComplete;
         expect(el.mode).toBe('range');
-        expect(text(part(el, 'value'))).toBe('12 May 2026 – 18 May 2026');
+        expect(shown(el)).toBe('12/05/2026–18/05/2026');
         await act(async () => root.unmount());
     });
 });

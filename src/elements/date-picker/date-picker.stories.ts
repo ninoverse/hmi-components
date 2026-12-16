@@ -5,6 +5,7 @@ import '../button/button.js';
 import './date-picker.js';
 import type {
     DatePickerChangeDetail,
+    DatePickerDateOrder,
     DatePickerMode,
     HmiDatePicker,
 } from './date-picker.js';
@@ -18,9 +19,10 @@ type Args = Pick<
     | 'value'
     | 'min'
     | 'max'
-    | 'placeholder'
     | 'locale'
     | 'weekStart'
+    | 'numberingSystem'
+    | 'dateOrder'
     | 'open'
     | 'required'
     | 'requiredMessage'
@@ -35,9 +37,7 @@ const meta = {
         label: 'Date',
         mode: 'single',
         value: '',
-        placeholder: 'Pick a date',
-        locale: 'en-GB',
-        weekStart: 1,
+        locale: '',
         open: false,
         required: false,
         requiredMessage: 'Please pick a date.',
@@ -51,9 +51,13 @@ const meta = {
         value: { control: 'text' },
         min: { control: 'text' },
         max: { control: 'text' },
-        placeholder: { control: 'text' },
         locale: { control: 'text' },
         weekStart: { control: { type: 'number', min: 0, max: 6 } },
+        numberingSystem: { control: 'text' },
+        dateOrder: {
+            control: 'inline-radio',
+            options: [undefined, 'dmy', 'mdy', 'ymd'],
+        },
         open: { control: 'boolean' },
         required: { control: 'boolean' },
         requiredMessage: { control: 'text' },
@@ -70,9 +74,10 @@ const meta = {
                 value=${ifDefined(args.value as string)}
                 min=${ifDefined(args.min as string | undefined)}
                 max=${ifDefined(args.max as string | undefined)}
-                placeholder=${ifDefined(args.placeholder)}
-                locale=${ifDefined(args.locale)}
-                week-start=${ifDefined(args.weekStart)}
+                locale=${ifDefined(args.locale || undefined)}
+                week-start=${ifDefined(args.weekStart ?? undefined)}
+                numbering-system=${ifDefined(args.numberingSystem)}
+                date-order=${ifDefined(args.dateOrder as DatePickerDateOrder | undefined)}
                 required-message=${ifDefined(args.requiredMessage)}
                 ?open=${args.open}
                 ?required=${args.required}
@@ -85,7 +90,7 @@ const meta = {
         docs: {
             description: {
                 component:
-                    'React: `import { DatePicker } from \'@ninoverse/hmi-components/react/date-picker\'` — `<DatePicker label="Date" value={date} onChange={(e) => setDate(e.detail.value)} />`. A date is the plain `YYYY-MM-DD` text of its day, so it does not move with a time zone; `mode="range"` takes and reports a `{ start, end }` property. The picker owns its value: set `value` back from `onChange` to veto a choice.',
+                    'React: `import { DatePicker } from \'@ninoverse/hmi-components/react/date-picker\'` — `<DatePicker label="Date" value={date} onChange={(e) => setDate(e.detail.value)} />`. The date is typed in its segments, day, month and year, or chosen in the calendar the button opens; its title opens a year and a month view. A date is the plain `YYYY-MM-DD` text of its day, so it does not move with a time zone; `mode="range"` takes and reports a `{ start, end }` property. The order of the segments, the names, the digits and the first day of the week come from the page\'s `lang`, and `locale`, `date-order`, `numbering-system` and `week-start` override them. The picker owns its value: set `value` back from `onChange` to veto a choice.',
             },
         },
     },
@@ -101,23 +106,22 @@ export const WithValue: Story = { args: { value: '2026-05-15' } };
 /** The calendar is open from the start, as set from code. */
 export const Open: Story = { args: { open: true, value: '2026-05-15' } };
 
-/** `mode="range"`: `value` is a `{ start, end }` property, set here from code. */
+/** `mode="range"`: `value` is a `{ start, end }` property, set here from code. The first day pressed waits for the second; the value changes once both are chosen. */
 export const Range: Story = {
-    args: { mode: 'range', placeholder: 'Pick a range', label: 'Stay' },
+    args: { mode: 'range', label: 'Stay' },
     render: (args) =>
         html`<div style="width: 400px; padding-bottom: 440px">
             <hmi-date-picker
                 name="stay"
                 mode="range"
                 label=${ifDefined(args.label)}
-                placeholder=${ifDefined(args.placeholder)}
                 .value=${{ start: '2026-05-15', end: '2026-05-20' }}
                 ?open=${args.open}
             ></hmi-date-picker>
         </div>`,
 };
 
-/** A day before `min` or after `max` shows, takes focus, and cannot be chosen. */
+/** A day before `min` or after `max` shows, takes focus, and cannot be chosen; the month buttons stop at their months, and a typed date out of bounds is invalid. */
 export const WithMinMax: Story = {
     args: {
         value: '2026-05-15',
@@ -127,13 +131,40 @@ export const WithMinMax: Story = {
     },
 };
 
-/** `locale` sets the month and weekday names; `week-start` the first day of the week (0 is Sunday). */
+/** `locale` sets the order of the segments, the month and weekday names and the first day of the week, which otherwise come from the page's `lang`. */
 export const Locale: Story = {
     args: { locale: 'it-IT', value: '2026-05-15', open: true },
 };
 
-export const SundayFirst: Story = {
-    args: { locale: 'en-US', weekStart: 0, value: '2026-05-15', open: true },
+/** `week-start` overrides the locale's first day of the week (0 is Sunday). */
+export const WeekStart: Story = {
+    args: { locale: 'en-GB', weekStart: 0, value: '2026-05-15', open: true },
+};
+
+/** `date-order` overrides the order of the segments: `dmy`, `mdy` or `ymd`. */
+export const DateOrder: Story = {
+    args: { locale: 'en-GB', dateOrder: 'ymd', value: '2026-05-15' },
+};
+
+/** `numbering-system` overrides the locale's digits, here Latin digits for Arabic. Right to left, the arrows follow the screen. */
+export const RightToLeft: Story = {
+    args: {
+        label: 'التاريخ',
+        locale: 'ar-EG',
+        numberingSystem: 'latn',
+        value: '2026-05-15',
+        open: true,
+    },
+    render: (args) =>
+        html`<div dir="rtl" style="width: 320px; padding-bottom: 440px">
+            <hmi-date-picker
+                label=${ifDefined(args.label)}
+                locale=${ifDefined(args.locale)}
+                numbering-system=${ifDefined(args.numberingSystem)}
+                value=${ifDefined(args.value as string)}
+                ?open=${args.open}
+            ></hmi-date-picker>
+        </div>`,
 };
 
 export const WithHint: Story = {

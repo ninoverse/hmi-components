@@ -549,8 +549,9 @@ do **not** cross the boundary, which changes how themes may be written:
   readable on the card's surface. A default card sets them back, and so does
   every element that paints its own surface over them: a box with a
   background, and each floating panel (popover, hover card, context menu, the
-  combobox list, toast, modal, drawer, confirm dialog, command palette; the
-  select, date picker and colour picker through their popover). They reset
+  combobox list, the date picker's calendar, toast, modal, drawer, confirm
+  dialog, command palette; the select and colour picker through their
+  popover). They reset
   every `--on-panel*` token with `resetPanelColours` from
   `src/elements/shared/panel.styles.ts`, so what they hold reads the surface
   roles, as on the page, wherever they are declared.

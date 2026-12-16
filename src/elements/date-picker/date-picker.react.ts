@@ -9,6 +9,7 @@ import {
 export type {
     DateInput,
     DatePickerChangeDetail,
+    DatePickerDateOrder,
     DatePickerMode,
     DatePickerOpenChangeDetail,
     DatePickerRange,
@@ -27,6 +28,8 @@ export type {
  * `Date` or a v5 ISO date-time is still accepted as `value`, `defaultValue`, `min`
  * and `max`, each read as its local day. `label`, `hint` and `error` replace the
  * `FormControl` around the v5 picker, and `name` and `required` make it a form field.
+ * The date is typed in segments or chosen in the calendar, in the page's language
+ * unless `locale` says otherwise.
  *
  * @example
  * <DatePicker
