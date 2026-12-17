@@ -1599,9 +1599,9 @@ export function Example() {
                  the calendar in another language with a Sunday-first week. -->
             <div style="display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start; padding-bottom: 400px; width: 100%">
                 <hmi-date-picker id="date-single" label="Single date" value="2026-05-15" style="width: 256px"></hmi-date-picker>
-                <hmi-date-picker id="date-range" label="Date range" mode="range" placeholder="Pick a range" style="width: 320px"></hmi-date-picker>
+                <hmi-date-picker id="date-range" label="Date range" mode="range" style="width: 320px"></hmi-date-picker>
                 <hmi-date-picker id="date-bounded" label="Only 10–25 May" hint="Other days cannot be chosen." value="2026-05-15" min="2026-05-10" max="2026-05-25" style="width: 256px"></hmi-date-picker>
-                <hmi-date-picker id="date-it" label="Italiano" locale="it-IT" week-start="0" today-label="Oggi" clear-label="Cancella" prev-year-label="Anno precedente" prev-month-label="Mese precedente" next-month-label="Mese successivo" next-year-label="Anno successivo" placeholder="Scegli una data" style="width: 256px"></hmi-date-picker>
+                <hmi-date-picker id="date-it" label="Italiano" locale="it-IT" week-start="0" today-label="Oggi" clear-label="Cancella" prev-year-label="Anno precedente" prev-month-label="Mese precedente" next-month-label="Mese successivo" next-year-label="Anno successivo" day-label="Giorno" month-label="Mese" year-label="Anno" empty-label="Vuoto" calendar-label="Scegli una data" view-label="Scegli mese e anno" style="width: 256px"></hmi-date-picker>
                 <hmi-date-picker id="date-locked" label="Disabled" disabled value="2026-05-15" style="width: 256px"></hmi-date-picker>
                 <p style="margin: 0; font-size: 13px; color: var(--on-surface-variant); width: 100%">Single: <strong id="date-single-value">2026-05-15</strong> · Range: <strong id="date-range-value">none</strong></p>
             </div>

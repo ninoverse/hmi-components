@@ -104,3 +104,19 @@ export function monthGrid(month: Date, weekStart: number): Date[] {
     const first = startOfWeek(startOfMonth(month), weekStart);
     return Array.from({ length: 42 }, (_, index) => addDays(first, index));
 }
+
+/** The number of days in a month, `month` from 0 (January) to 11. */
+export function daysInMonth(year: number, month: number): number {
+    return make(year, month + 1, 0).getDate();
+}
+
+/** The day `year`-`month`-`day` (`month` from 1 to 12), or `null` when there is no such day. */
+export function fromParts(
+    year: number,
+    month: number,
+    day: number,
+): Date | null {
+    if (year < 1 || month < 1 || month > 12 || day < 1) return null;
+    if (day > daysInMonth(year, month - 1)) return null;
+    return make(year, month - 1, day);
+}
