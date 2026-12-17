@@ -5399,24 +5399,44 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Colour picker: a trigger that shows the colour as a swatch and its hex text, and\na panel in a popover with preset swatches, a hex field and the browser's own\ncolour sampler. It is built from `hmi-popover`, so the panel is in the top layer\nand the page's overflow cannot clip it.\n\nA colour is `#rrggbb`: `value` is read from any 3- or 6-digit hex (`#abc`,\n`#E87A5D`), and what the user chooses is reported in the one form the native\ncolour input and a form submit, lower case and shorthand expanded. The picker\nalways holds a colour, so `required` has no effect.\n\nA native form control: it submits `name=value`, and `form.reset()` restores\n`default-value`. A non-empty `error` makes it invalid with that message.\n\nThe element owns `value`. Like a native input it fires two events, both with\n`{ value }`: `hmi-input` for each change as it happens (a swatch, a valid\n6-digit hex typed, each move of the sampler) and `hmi-change` when a colour is\ncommitted (a swatch, Enter or leaving the hex field, the sampler's own commit),\nonly when it differs from the last one committed. A 3-digit hex such as `#abc` is\ntaken on Enter or when the field is left, so typing `#e87a5d` never passes\nthrough `#e87`. To veto a choice, set `value` back from a listener. The hex\nfield puts back the colour when it is left with text that is not one. It owns\n`open` too, which follows the user; setting it from code opens or closes the\npanel and fires nothing.\n\nThe swatches are a `radiogroup`: one Tab stop, and the arrow keys, Home and End\nmove to a swatch and choose it, as a native radio group does. `swatches` takes hex\ncolours; anything else in it is skipped. From the keyboard, Enter and Space on\nthe trigger open the panel and move focus to the chosen swatch, else the first;\na panel a pointer opens leaves focus on the trigger. Escape closes it and gives\nfocus back to the trigger, as does scrolling the trigger out of view, without\nscrolling it back. The picker is named by `label`, else by the host's\n`aria-label`, else `Choose color`.\n\nInside an ink or accent card its edge takes the card's `--on-panel-outline`,\nas a switch's off track does, so it reads against the card.",
+          "description": "Colour picker: a field that holds a colour, typed as text, with a swatch\nbutton at its start that opens a panel to choose one: a colour area for\nsaturation and brightness, a hue slider, an opacity slider with `alpha`, an\neyedropper where the browser has one, preset swatches and Clear.\n\nThe field reads any colour the browser parses: hex with or without `#`\n(`e87a5d`, `#abc`), a name (`teal`), `rgb()`, `hsl()` or `oklch()`. What the\npicker holds and reports is `#rrggbb` in lower case, clipped to sRGB, or\n`#rrggbbaa` with `alpha` when the colour isn't opaque; a `value` set from\ncode is read the same way and written back in that form. `''` is no colour,\nthe default: the field is empty and its swatch is crossed out. While typing\nonly a full hex is taken; anything else is taken on Enter or when the field\nis left. Text that is no colour stays in the field as invalid (`badInput`)\nuntil it is fixed, and is put back when the field is left.\n\nA native form control: it submits `name=value`, nothing for no colour, and\n`form.reset()` restores `default-value`. `required` reports `valueMissing`\nwhile it holds none; a non-empty `error` makes it invalid with that message.\nAfter a failed submit or a committed value that breaks a rule, it matches\n`:state(user-invalid)`.\n\nThe element owns `value`. Like a native input it fires two events, both with\n`{ value }`: `hmi-input` for each change as it happens (a swatch, a full hex\ntyped, each move on the area or a slider) and `hmi-change` when a colour is\ncommitted (a swatch, Enter or leaving the field, a slider let go or moved by\na key, the eyedropper, Clear), only when it differs from the last one\ncommitted. To veto a choice, set `value` back from a listener. It owns\n`open` too, which follows the user; setting it from code opens or closes the\npanel and fires nothing.\n\nThe panel is a modal dialog: opening it moves focus to the colour area (to\nthe chosen swatch with `swatches-only`), Tab and Shift+Tab go round it, and\nEscape, a press outside or the field scrolling out of view close it, giving\nfocus back to the swatch button. The colour area is a 2D slider: Left and\nRight move saturation, Up and Down brightness, Shift or PageUp and PageDown\nby ten, Home and End to the ends; the sliders take the arrows, PageUp,\nPageDown, Home and End; each reads its colour out, such as \"dark orange,\nsaturation 60%, brightness 40%\". The swatches are a `radiogroup` whose\narrows follow the grid: Left and Right one swatch, Up and Down a row. In\nright to left the area and sliders mirror, and the arrows with them.\n\nThe field is named by `label`, or as a native field is: by `aria-label` or\n`aria-labelledby` on the host, which win over `label`, or by a `<label for>`\nor a `<label>` around it. A press on the label focuses the field.\n\nInside an ink or accent card its edge takes the card's `--on-panel-outline`,\nas the other fields do.",
           "name": "HmiColorPicker",
           "cssParts": [
             {
-              "description": "The trigger `<button>`.",
+              "description": "The bordered field.",
               "name": "base"
             },
             {
-              "description": "The colour box in the trigger.",
+              "description": "The swatch button that opens the panel.",
+              "name": "trigger"
+            },
+            {
+              "description": "The colour in the swatch button.",
               "name": "preview"
             },
             {
-              "description": "The hex text in the trigger.",
-              "name": "value"
+              "description": "The text field.",
+              "name": "control"
             },
             {
               "description": "The floating panel.",
               "name": "panel"
+            },
+            {
+              "description": "The colour area: saturation across, brightness up.",
+              "name": "area"
+            },
+            {
+              "description": "The hue slider.",
+              "name": "hue"
+            },
+            {
+              "description": "The opacity slider, with `alpha`.",
+              "name": "alpha"
+            },
+            {
+              "description": "The handle of the area and of each slider.",
+              "name": "thumb"
             },
             {
               "description": "The group of preset swatches.",
@@ -5427,16 +5447,16 @@
               "name": "swatch"
             },
             {
-              "description": "The row of the hex field and the sampler.",
-              "name": "inputs"
+              "description": "The row of the eyedropper and Clear.",
+              "name": "footer"
             },
             {
-              "description": "The hex text field.",
-              "name": "hex"
+              "description": "The eyedropper button, where the browser has one.",
+              "name": "eyedropper"
             },
             {
-              "description": "The native colour sampler.",
-              "name": "sample"
+              "description": "The Clear button.",
+              "name": "action"
             },
             {
               "description": "The label.",
@@ -5452,6 +5472,22 @@
             }
           ],
           "members": [
+            {
+              "kind": "field",
+              "name": "textField",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "static": true,
+              "readonly": true,
+              "default": "true",
+              "description": "Whether the element is a text field, for a form's implicit submission.",
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
             {
               "kind": "field",
               "name": "formKind",
@@ -5470,12 +5506,12 @@
             {
               "kind": "field",
               "name": "value",
-              "default": "'#e87a5d'",
-              "description": "The colour: a 3- or 6-digit hex such as `#e87a5d`. The attribute is the initial value.",
-              "attribute": "value",
               "type": {
                 "text": "string"
-              }
+              },
+              "default": "''",
+              "description": "The colour: any colour the browser parses, held as `#rrggbb` (`#rrggbbaa` with `alpha`); `''` for none.",
+              "attribute": "value"
             },
             {
               "kind": "field",
@@ -5483,28 +5519,37 @@
               "type": {
                 "text": "| string\n        | undefined"
               },
-              "description": "Initial value, and what `form.reset()` restores. Applies when `value` is left at its default.",
+              "description": "Initial value, and what `form.reset()` restores. Applies when `value` is left empty.",
               "attribute": "default-value"
             },
             {
               "kind": "field",
               "name": "swatches",
               "type": {
-                "text": "readonly string[]"
+                "text": "readonly (string | ColorPickerSwatch)[]"
               },
-              "default": "[ '#e87a5d', '#d49a3f', '#5c9a6a', '#6b86b3', '#c0524c', '#7a6f64', '#2b2520', '#ffffff', ]",
-              "description": "The preset swatches: hex colours, in order. Set it as a property."
+              "default": "[ { value: '#e87a5d', label: 'Coral' }, { value: '#d49a3f', label: 'Ochre' }, { value: '#5c9a6a', label: 'Sage' }, { value: '#6b86b3', label: 'Slate blue' }, { value: '#c0524c', label: 'Brick red' }, { value: '#7a6f64', label: 'Taupe' }, { value: '#2b2520', label: 'Espresso' }, { value: '#ffffff', label: 'White' }, ]",
+              "description": "The preset swatches, in order: colours, or `{ value, label }` to name one. Set it as a property."
             },
             {
               "kind": "field",
-              "name": "hideInput",
+              "name": "swatchesOnly",
               "type": {
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Hides the hex field and the sampler, leaving only the swatches.",
-              "attribute": "hide-input",
-              "reflects": true
+              "description": "Leaves only the swatches in the panel: no colour area, sliders or eyedropper.",
+              "attribute": "swatches-only"
+            },
+            {
+              "kind": "field",
+              "name": "alpha",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Takes transparency: an opacity slider, and `#rrggbbaa` when the colour isn't opaque.",
+              "attribute": "alpha"
             },
             {
               "kind": "field",
@@ -5519,23 +5564,93 @@
             },
             {
               "kind": "field",
-              "name": "hexLabel",
+              "name": "requiredMessage",
               "type": {
                 "text": "string"
               },
-              "default": "'Hex color value'",
-              "description": "Accessible name of the hex field.",
-              "attribute": "hex-label"
+              "default": "'Please pick a color.'",
+              "description": "Text of the error a `required` picker reports while it holds no colour.",
+              "attribute": "required-message"
             },
             {
               "kind": "field",
-              "name": "sampleLabel",
+              "name": "invalidMessage",
               "type": {
                 "text": "string"
               },
-              "default": "'Color sample'",
-              "description": "Accessible name of the colour sampler.",
-              "attribute": "sample-label"
+              "default": "'Please enter a color, such as #e87a5d.'",
+              "description": "Text of the error while the field holds text that is no colour.",
+              "attribute": "invalid-message"
+            },
+            {
+              "kind": "field",
+              "name": "pickerLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Choose color'",
+              "description": "Accessible name of the swatch button that opens the panel, and of the panel without a label.",
+              "attribute": "picker-label"
+            },
+            {
+              "kind": "field",
+              "name": "areaLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Saturation and brightness'",
+              "description": "Accessible name of the colour area.",
+              "attribute": "area-label"
+            },
+            {
+              "kind": "field",
+              "name": "hueLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Hue'",
+              "description": "Accessible name of the hue slider.",
+              "attribute": "hue-label"
+            },
+            {
+              "kind": "field",
+              "name": "alphaLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Opacity'",
+              "description": "Accessible name of the opacity slider.",
+              "attribute": "alpha-label"
+            },
+            {
+              "kind": "field",
+              "name": "swatchesLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Swatches'",
+              "description": "Accessible name of the group of swatches.",
+              "attribute": "swatches-label"
+            },
+            {
+              "kind": "field",
+              "name": "eyedropperLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Pick a color from the screen'",
+              "description": "Accessible name of the eyedropper button.",
+              "attribute": "eyedropper-label"
+            },
+            {
+              "kind": "field",
+              "name": "clearLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Clear'",
+              "description": "Text of the button that clears the colour.",
+              "attribute": "clear-label"
             },
             {
               "kind": "field",
@@ -5548,6 +5663,41 @@
             },
             {
               "kind": "field",
+              "name": "hsv",
+              "type": {
+                "text": "Hsv"
+              },
+              "privacy": "private",
+              "default": "{ h: 0, s: 0, v: 0 }"
+            },
+            {
+              "kind": "field",
+              "name": "opacity",
+              "type": {
+                "text": "number"
+              },
+              "privacy": "private",
+              "default": "1"
+            },
+            {
+              "kind": "field",
+              "name": "hasEyeDropper",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "field",
+              "type": {
+                "text": "HTMLElement"
+              },
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
               "name": "trigger",
               "type": {
                 "text": "HTMLButtonElement"
@@ -5556,24 +5706,60 @@
             },
             {
               "kind": "field",
-              "name": "list",
+              "name": "input",
               "type": {
-                "text": "HmiPopover"
+                "text": "HTMLInputElement"
               },
               "privacy": "private"
             },
             {
               "kind": "field",
-              "name": "#initialValue",
-              "privacy": "private",
-              "default": "'#e87a5d'",
+              "name": "panel",
               "type": {
-                "text": "string"
-              }
+                "text": "HTMLElement"
+              },
+              "privacy": "private"
             },
             {
               "kind": "field",
-              "name": "#lastSet",
+              "name": "#position",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new PositionController(this, { anchor: () => this.field, panel: () => this.panel, offset: 6, matchWidth: true, onAnchorHidden: (hidden) => { if (hidden) this.#setOpen(false); }, })"
+            },
+            {
+              "kind": "field",
+              "name": "#pageLabel",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new PageLabelController(this, () => this.pageLabels)"
+            },
+            {
+              "kind": "field",
+              "name": "#aria",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new HostAriaController( this, () => this.input, () => ({ 'aria-describedby': this.describedByElements, 'aria-labelledby': this.#pageLabel.references, }), )"
+            },
+            {
+              "kind": "field",
+              "name": "#userInvalid",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new UserInvalidController( this, this.internals, () => this.internals, () => Boolean(this.invalid), )"
+            },
+            {
+              "kind": "field",
+              "name": "#initialValue",
+              "privacy": "private",
+              "type": {
+                "text": "string"
+              },
+              "default": "''"
+            },
+            {
+              "kind": "field",
+              "name": "#written",
               "privacy": "private",
               "type": {
                 "text": "string | undefined"
@@ -5584,18 +5770,65 @@
               "name": "#committed",
               "privacy": "private",
               "type": {
-                "text": "string | null"
+                "text": "string"
               },
-              "default": "null"
+              "default": "''"
             },
             {
               "kind": "field",
-              "name": "#byPointer",
+              "name": "#drag",
+              "privacy": "private",
+              "type": {
+                "text": "Slider | undefined"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#listeners",
+              "privacy": "private",
+              "type": {
+                "text": "AbortController | undefined"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#restoreFocus",
               "privacy": "private",
               "type": {
                 "text": "boolean"
               },
               "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "#focusPanel",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "#drawnInvalid",
+              "privacy": "private",
+              "type": {
+                "text": "'true' | undefined"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "invalid",
+              "type": {
+                "text": "'true' | undefined"
+              },
+              "privacy": "protected",
+              "description": "`aria-invalid` for the control.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
             },
             {
               "kind": "field",
@@ -5665,6 +5898,16 @@
             },
             {
               "kind": "method",
+              "name": "#failure",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "[ValidityStateFlags, string] | undefined"
+                }
+              }
+            },
+            {
+              "kind": "method",
               "name": "syncForm",
               "privacy": "protected",
               "return": {
@@ -5672,7 +5915,7 @@
                   "text": "void"
                 }
               },
-              "description": "Reports the colour, and an error anchored on the trigger.",
+              "description": "Reports the colour, and text that is no colour, a missing one or an error, anchored on the field.",
               "inheritedFrom": {
                 "name": "HmiFormField",
                 "module": "src/elements/shared/form.ts"
@@ -5702,47 +5945,33 @@
             },
             {
               "kind": "method",
-              "name": "#display",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "string"
-                }
-              }
-            },
-            {
-              "kind": "method",
-              "name": "#swatches",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "string[]"
-                }
-              }
-            },
-            {
-              "kind": "method",
-              "name": "#apply",
+              "name": "#sync",
               "privacy": "private",
               "return": {
                 "type": {
                   "text": "void"
                 }
-              },
-              "parameters": [
-                {
-                  "name": "hex",
-                  "type": {
-                    "text": "string"
-                  }
-                },
-                {
-                  "name": "commit",
-                  "type": {
-                    "text": "boolean"
-                  }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#listen",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
                 }
-              ]
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#focusInPanel",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              }
             },
             {
               "kind": "method",
@@ -5764,11 +5993,396 @@
             },
             {
               "kind": "method",
-              "name": "#focusPanel",
+              "name": "#color",
               "privacy": "private",
               "return": {
                 "type": {
-                  "text": "Promise<void>"
+                  "text": "string"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#readColor",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "color",
+                  "type": {
+                    "text": "Rgba"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#panelColor",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "Rgba"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#apply",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "color",
+                  "type": {
+                    "text": "Rgba | null"
+                  }
+                },
+                {
+                  "name": "commit",
+                  "type": {
+                    "text": "boolean"
+                  }
+                },
+                {
+                  "name": "hsv",
+                  "optional": true,
+                  "type": {
+                    "text": "Hsv"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#commit",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#onInput",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "Event"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#commitDraft",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "leaving",
+                  "type": {
+                    "text": "boolean"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#onKeydown",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "KeyboardEvent"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#onFieldFocusout",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "FocusEvent"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#onTriggerClick",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#rtl",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#stops",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "HTMLElement[]"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#firstStop",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "HTMLElement | undefined"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#onDialogKeydown",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "KeyboardEvent"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#moveTo",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "slider",
+                  "type": {
+                    "text": "Slider"
+                  }
+                },
+                {
+                  "name": "x",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "y",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "commit",
+                  "type": {
+                    "text": "boolean"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#set",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "hsv",
+                  "type": {
+                    "text": "Hsv"
+                  }
+                },
+                {
+                  "name": "opacity",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "commit",
+                  "type": {
+                    "text": "boolean"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#onPointerDown",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "PointerEvent"
+                  }
+                },
+                {
+                  "name": "slider",
+                  "type": {
+                    "text": "Slider"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#onPointerMove",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "PointerEvent"
+                  }
+                },
+                {
+                  "name": "slider",
+                  "type": {
+                    "text": "Slider"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#onPointerUp",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "slider",
+                  "type": {
+                    "text": "Slider"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#onSliderKeydown",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "KeyboardEvent"
+                  }
+                },
+                {
+                  "name": "slider",
+                  "type": {
+                    "text": "Slider"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#pickFromScreen",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#clear",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#swatchList",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "{ value: string; label: string; light: boolean }[]"
                 }
               }
             },
@@ -5784,17 +6398,7 @@
             },
             {
               "kind": "method",
-              "name": "#restoreFocus",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              }
-            },
-            {
-              "kind": "method",
-              "name": "#onPopoverOpenChange",
+              "name": "#chooseSwatch",
               "privacy": "private",
               "return": {
                 "type": {
@@ -5803,9 +6407,9 @@
               },
               "parameters": [
                 {
-                  "name": "event",
+                  "name": "value",
                   "type": {
-                    "text": "CustomEvent<PopoverOpenChangeDetail>"
+                    "text": "string"
                   }
                 }
               ]
@@ -5830,22 +6434,28 @@
             },
             {
               "kind": "method",
-              "name": "#onSample",
+              "name": "#rowAway",
               "privacy": "private",
               "return": {
                 "type": {
-                  "text": "void"
+                  "text": "number"
                 }
               },
               "parameters": [
                 {
-                  "name": "event",
+                  "name": "radios",
                   "type": {
-                    "text": "Event"
+                    "text": "HTMLElement[]"
                   }
                 },
                 {
-                  "name": "commit",
+                  "name": "from",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "down",
                   "type": {
                     "text": "boolean"
                   }
@@ -5854,58 +6464,7 @@
             },
             {
               "kind": "method",
-              "name": "#onHexInput",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "event",
-                  "type": {
-                    "text": "Event"
-                  }
-                }
-              ]
-            },
-            {
-              "kind": "method",
-              "name": "#onHexChange",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "event",
-                  "type": {
-                    "text": "Event"
-                  }
-                }
-              ]
-            },
-            {
-              "kind": "method",
-              "name": "renderLabel",
-              "privacy": "protected",
-              "return": {
-                "type": {
-                  "text": "TemplateResult | typeof nothing"
-                }
-              },
-              "description": "The label names the trigger together with the colour.",
-              "inheritedFrom": {
-                "name": "HmiFormField",
-                "module": "src/elements/shared/form.ts"
-              }
-            },
-            {
-              "kind": "method",
-              "name": "#renderSwatch",
+              "name": "#renderThumb",
               "privacy": "private",
               "return": {
                 "type": {
@@ -5914,21 +6473,77 @@
               },
               "parameters": [
                 {
-                  "name": "hex",
+                  "name": "slider",
+                  "type": {
+                    "text": "Slider"
+                  }
+                },
+                {
+                  "name": "label",
                   "type": {
                     "text": "string"
                   }
                 },
                 {
-                  "name": "chosen",
+                  "name": "now",
                   "type": {
-                    "text": "string | null"
+                    "text": "number"
                   }
                 },
                 {
-                  "name": "tabbable",
+                  "name": "max",
                   "type": {
-                    "text": "boolean"
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "text",
+                  "type": {
+                    "text": "string"
+                  }
+                },
+                {
+                  "name": "position",
+                  "type": {
+                    "text": "Record<string, string>"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#renderSliders",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "TemplateResult"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#renderSwatches",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "TemplateResult | typeof nothing"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#renderPanel",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "TemplateResult"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "name",
+                  "type": {
+                    "text": "string"
                   }
                 }
               ]
@@ -5954,22 +6569,6 @@
               },
               "static": true,
               "default": "{ ...LitElement.shadowRootOptions, delegatesFocus: true, }",
-              "inheritedFrom": {
-                "name": "HmiFormField",
-                "module": "src/elements/shared/form.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "textField",
-              "type": {
-                "text": "boolean"
-              },
-              "privacy": "protected",
-              "static": true,
-              "readonly": true,
-              "default": "false",
-              "description": "Whether the element is a text field, for a form's implicit submission.",
               "inheritedFrom": {
                 "name": "HmiFormField",
                 "module": "src/elements/shared/form.ts"
@@ -6191,20 +6790,6 @@
             },
             {
               "kind": "field",
-              "name": "invalid",
-              "type": {
-                "text": "'true' | undefined"
-              },
-              "privacy": "protected",
-              "description": "`aria-invalid` for the control.",
-              "readonly": true,
-              "inheritedFrom": {
-                "name": "HmiFormField",
-                "module": "src/elements/shared/form.ts"
-              }
-            },
-            {
-              "kind": "field",
               "name": "form",
               "type": {
                 "text": "HTMLFormElement | null"
@@ -6305,6 +6890,21 @@
             },
             {
               "kind": "method",
+              "name": "renderLabel",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "TemplateResult | typeof nothing"
+                }
+              },
+              "description": "The `<label>` tied to the control, with a required marker.",
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "method",
               "name": "renderMessage",
               "privacy": "protected",
               "return": {
@@ -6354,8 +6954,11 @@
           "attributes": [
             {
               "name": "value",
-              "default": "DEFAULT_COLOR",
-              "description": "The colour: a 3- or 6-digit hex such as `#e87a5d`. The attribute is the initial value.",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "The colour: any colour the browser parses, held as `#rrggbb` (`#rrggbbaa` with `alpha`); `''` for none.",
               "fieldName": "value"
             },
             {
@@ -6363,17 +6966,26 @@
               "type": {
                 "text": "| string\n        | undefined"
               },
-              "description": "Initial value, and what `form.reset()` restores. Applies when `value` is left at its default.",
+              "description": "Initial value, and what `form.reset()` restores. Applies when `value` is left empty.",
               "fieldName": "defaultValue"
             },
             {
-              "name": "hide-input",
+              "name": "swatches-only",
               "type": {
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Hides the hex field and the sampler, leaving only the swatches.",
-              "fieldName": "hideInput"
+              "description": "Leaves only the swatches in the panel: no colour area, sliders or eyedropper.",
+              "fieldName": "swatchesOnly"
+            },
+            {
+              "name": "alpha",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Takes transparency: an opacity slider, and `#rrggbbaa` when the colour isn't opaque.",
+              "fieldName": "alpha"
             },
             {
               "name": "open",
@@ -6385,22 +6997,85 @@
               "fieldName": "open"
             },
             {
-              "name": "hex-label",
+              "name": "required-message",
               "type": {
                 "text": "string"
               },
-              "default": "'Hex color value'",
-              "description": "Accessible name of the hex field.",
-              "fieldName": "hexLabel"
+              "default": "'Please pick a color.'",
+              "description": "Text of the error a `required` picker reports while it holds no colour.",
+              "fieldName": "requiredMessage"
             },
             {
-              "name": "sample-label",
+              "name": "invalid-message",
               "type": {
                 "text": "string"
               },
-              "default": "'Color sample'",
-              "description": "Accessible name of the colour sampler.",
-              "fieldName": "sampleLabel"
+              "default": "'Please enter a color, such as #e87a5d.'",
+              "description": "Text of the error while the field holds text that is no colour.",
+              "fieldName": "invalidMessage"
+            },
+            {
+              "name": "picker-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Choose color'",
+              "description": "Accessible name of the swatch button that opens the panel, and of the panel without a label.",
+              "fieldName": "pickerLabel"
+            },
+            {
+              "name": "area-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Saturation and brightness'",
+              "description": "Accessible name of the colour area.",
+              "fieldName": "areaLabel"
+            },
+            {
+              "name": "hue-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Hue'",
+              "description": "Accessible name of the hue slider.",
+              "fieldName": "hueLabel"
+            },
+            {
+              "name": "alpha-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Opacity'",
+              "description": "Accessible name of the opacity slider.",
+              "fieldName": "alphaLabel"
+            },
+            {
+              "name": "swatches-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Swatches'",
+              "description": "Accessible name of the group of swatches.",
+              "fieldName": "swatchesLabel"
+            },
+            {
+              "name": "eyedropper-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Pick a color from the screen'",
+              "description": "Accessible name of the eyedropper button.",
+              "fieldName": "eyedropperLabel"
+            },
+            {
+              "name": "clear-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Clear'",
+              "description": "Text of the button that clears the colour.",
+              "fieldName": "clearLabel"
             },
             {
               "name": "name",

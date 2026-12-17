@@ -1203,6 +1203,48 @@ const cases: ReadonlyArray<{
             ></hmi-date-picker>`,
     },
     {
+        name: 'hmi-color-picker with a label, a hint and a value, its panel open',
+        template: html`<hmi-color-picker
+            open
+            label="Accent"
+            hint="Used for links."
+            value="#6b86b3"
+        ></hmi-color-picker>`,
+    },
+    {
+        name: 'hmi-color-picker with alpha, in right to left, its panel open',
+        template: html`<hmi-color-picker
+            open
+            alpha
+            dir="rtl"
+            label="اللون"
+            value="#c0524c80"
+        ></hmi-color-picker>`,
+    },
+    {
+        name: 'hmi-color-picker swatches only, no colour, its panel open',
+        template: html`<hmi-color-picker
+            open
+            swatches-only
+            label="Tag"
+        ></hmi-color-picker>`,
+    },
+    {
+        name: 'hmi-color-picker required with an error, named by a page label, by aria-label, and disabled, closed',
+        template: html`<label for="axe-colour">Brand</label
+            ><hmi-color-picker
+                id="axe-colour"
+                required
+                error="Pick a colour."
+            ></hmi-color-picker
+            ><hmi-color-picker aria-label="Text colour" value="#5c9a6a"></hmi-color-picker
+            ><hmi-color-picker
+                label="Locked"
+                disabled
+                value="#5c9a6a"
+            ></hmi-color-picker>`,
+    },
+    {
         name: 'hmi-context-menu open, a focusable row with a menu of a group, a checkbox, a link and a disabled item',
         template: html`<hmi-context-menu open
             ><div slot="trigger" tabindex="0">report-q3.pdf</div
