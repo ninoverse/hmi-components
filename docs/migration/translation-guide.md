@@ -752,23 +752,24 @@ is chosen; closing the calendar drops a lone start. The locale is the page's `la
 its week info the first day of the week; `locale`, `week-start`, `numbering-system` and `date-order`
 override them.
 
-`hmi-color-picker` is built on `hmi-popover` as the select is: the trigger is a slotted
-`<button>` showing a colour box and the hex text, and the panel (a `dialog`) holds the swatches, a hex field and the
-browser's `<input type="color">`, the last two plain inputs in the picker's own root (an `hmi-input`'s label cannot sit
-beside a field, and neither needs form association of its own). A colour is `#rrggbb` in lower case: `normalizeHex`
-reads a 3- or 6-digit hex and expands a shorthand, because `<input type="color">` takes only the long form (v5 passed
-`#abc` to it and the sampler turned black) and a swatch has to match however the value was spelled; what the user
-chooses is reported normalised, and text that is not a hex (a `value` of `red`) is shown, painted and submitted as it is.
-The picker reports the native pair: `hmi-input` for every change as it happens and `hmi-change` when a colour is
-committed (a swatch, Enter or blur on the hex field, the sampler's own `change`) and differs from the last committed one,
-kept as `#committed` and reset when `value` is set from outside. v5's single `onChange` fired for every valid hex
-keystroke, so typing `#e87a5d` went through `#e87` and the colour flashed; here only a 6-digit hex is taken while typing
-and a 3-digit one on Enter or blur. The hex field's text is the `draft` state: it follows `value` when that is set
-from outside (v5's `useState` synced it on open only), and an invalid draft is put back on blur and when the panel
-closes. The swatches are a `radiogroup` with one Tab stop; an arrow key moves to a swatch and chooses it, as a native
-radio group does. A keyboard open moves focus to the chosen swatch (as the select's list does) and a pointer open leaves it
-on the trigger. The native colour chooser is a window outside the page: only its `input` and `change` events reach
-the picker, which is how the tests drive it.
+`hmi-color-picker` is a field, as the date picker is: a text field that takes a colour as typed, with a swatch
+button at its start that opens a `popover="manual"` panel placed by `PositionController`. The panel draws its own
+colour area (saturation across, brightness up) and hue slider, an opacity slider with `alpha`, the browser's
+`EyeDropper` where it exists, the swatches and Clear; v5's `<input type="color">` opened a chooser outside the page
+that no test, theme or screen reader could reach. The colour maths and parsing are in `src/elements/shared/color.ts`:
+`parseColor` reads hex with or without `#` and, in the browser, any CSS colour, by painting it on a 1px canvas,
+so `teal`, `rgb()`, `hsl()` and `oklch()` work and a wide-gamut colour is clipped to sRGB. The picker holds
+`#rrggbb` in lower case (`#rrggbbaa` with `alpha` when not opaque), writes a `value` set from code back in that form,
+and keeps the hue in an `hsv` state of its own, since a grey or black has none and the hue slider must not jump.
+`''` is no colour and the default: v5 always held one, so `required` meant nothing. While typing only a full hex is
+taken; anything else on Enter or when the field is left, and text that is no colour stays as `badInput` until the
+field is left. The picker reports the native pair: `hmi-input` for every change as it happens and `hmi-change` when
+a colour is committed and differs from the last committed one, kept as `#committed`. A drag fires `hmi-input` and
+commits on release; a key press on a slider commits, as a native range does. The panel is a modal dialog: Tab wraps
+inside it, and Escape, a press outside and the field scrolling away close it and give focus back to the swatch
+button. The swatches are a `radiogroup` whose Up and Down keys move a row, measured from the layout, and each is
+named: by its `label`, or by `colorName`, which describes a colour in words ("dark greyish blue"), since a hex code
+means nothing read aloud.
 
 The modal's machinery is the `HmiDialogBase` class in `src/elements/shared/dialog.ts` (the `<dialog>`, `open`, the scroll lock, focus restore, Escape and the backdrop press), and `HmiDialog` adds a title, a description and footer actions to it; the dialog group (modal, drawer) extends `HmiDialog`, and the command palette and the confirm dialog, which have none of those, extend the base and render their own content through `renderDialog()`. A dialog built this way asks first (R2 in `.claude/lit-migration.md`):
 `requestClose()` emits the cancelable `hmi-close` while the dialog is open and

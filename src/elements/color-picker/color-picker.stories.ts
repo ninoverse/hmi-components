@@ -16,7 +16,9 @@ type Args = Pick<
     | 'error'
     | 'value'
     | 'swatches'
-    | 'hideInput'
+    | 'swatchesOnly'
+    | 'alpha'
+    | 'required'
     | 'open'
     | 'disabled'
 >;
@@ -28,7 +30,9 @@ const meta = {
     args: {
         label: 'Brand color',
         value: '#e87a5d',
-        hideInput: false,
+        swatchesOnly: false,
+        alpha: false,
+        required: false,
         open: false,
         disabled: false,
     },
@@ -36,14 +40,16 @@ const meta = {
         label: { control: 'text' },
         hint: { control: 'text' },
         error: { control: 'text' },
-        value: { control: 'color' },
+        value: { control: 'text' },
         swatches: { control: 'object' },
-        hideInput: { control: 'boolean' },
+        swatchesOnly: { control: 'boolean' },
+        alpha: { control: 'boolean' },
+        required: { control: 'boolean' },
         open: { control: 'boolean' },
         disabled: { control: 'boolean' },
     },
     render: (args) =>
-        html`<div style="padding-bottom: 360px">
+        html`<div style="padding-bottom: 420px; width: min(320px, 100%)">
             <hmi-color-picker
                 name="color"
                 label=${ifDefined(args.label)}
@@ -51,7 +57,9 @@ const meta = {
                 error=${ifDefined(args.error)}
                 value=${ifDefined(args.value)}
                 .swatches=${args.swatches ?? undefined}
-                ?hide-input=${args.hideInput}
+                ?swatches-only=${args.swatchesOnly}
+                ?alpha=${args.alpha}
+                ?required=${args.required}
                 ?open=${args.open}
                 ?disabled=${args.disabled}
                 @hmi-input=${(e: CustomEvent<ColorPickerInputDetail>) =>
@@ -64,7 +72,7 @@ const meta = {
         docs: {
             description: {
                 component:
-                    'React: `import { ColorPicker } from \'@ninoverse/hmi-components/react/color-picker\'` — `<ColorPicker label="Brand color" value={color} onChange={(e) => setColor(e.detail.value)} />`. A colour is `#rrggbb` in lower case; `onInput` fires as it changes and `onChange` when it is committed. The picker owns its value: set `value` back from the listener to veto a choice.',
+                    "React: `import { ColorPicker } from '@ninoverse/hmi-components/react/color-picker'` — `<ColorPicker label=\"Brand color\" value={color} onChange={(e) => setColor(e.detail.value)} />`. The field reads any CSS colour (`teal`, `rgb()`, `oklch()`, hex with or without `#`); the picker holds `#rrggbb` in lower case, `#rrggbbaa` with `alpha`, or `''` for no colour, the default. `onInput` fires as it changes and `onChange` when it is committed. The picker owns its value: set `value` back from the listener to veto a choice.",
             },
         },
     },
@@ -75,26 +83,35 @@ type Story = StoryObj<Args>;
 
 export const Default: Story = {};
 
-/** The panel is open from the start, as set from code. */
+/** No colour, the default: the field is empty and its swatch crossed out. */
+export const NoColor: Story = { args: { value: '' } };
+
+/** The panel open from the start, as set from code: the colour area, the hue slider, the swatches and Clear. */
 export const Open: Story = { args: { open: true } };
 
-/** `hide-input` reduces the panel to the preset swatches. */
-export const SwatchesOnly: Story = {
-    args: { value: '#5c9a6a', hideInput: true, open: true },
+/** `alpha` adds an opacity slider, and the colour is `#rrggbbaa` when it isn't opaque. */
+export const WithAlpha: Story = {
+    args: { alpha: true, value: '#6b86b3b3', open: true },
 };
 
-/** `swatches` is a property of hex colours; anything else in it is skipped. */
+/** `swatches-only` reduces the panel to the preset swatches. */
+export const SwatchesOnly: Story = {
+    args: { value: '#5c9a6a', swatchesOnly: true, open: true },
+};
+
+/** `swatches` takes colours, or `{ value, label }` to name one; a swatch without a name is described by its colour. */
 export const CustomSwatches: Story = {
     args: {
         value: '#0ea5e9',
         swatches: [
-            '#0ea5e9',
-            '#22c55e',
+            { value: '#0ea5e9', label: 'Sky' },
+            { value: '#22c55e', label: 'Grass' },
             '#eab308',
             '#f97316',
-            '#ef4444',
-            '#a855f7',
+            'tomato',
+            'oklch(0.6 0.2 300)',
         ],
+        swatchesOnly: true,
         open: true,
     },
 };
@@ -109,11 +126,29 @@ export const WithError: Story = {
 
 export const Disabled: Story = { args: { disabled: true, value: '#6b86b3' } };
 
-/** A form field: it submits `name=value`, and `form.reset()` restores `default-value`. */
+/** Named by the host's `aria-label`, or by a `<label for>` on the page, as a native field is. */
+export const NamedByThePage: Story = {
+    render: () =>
+        html`<div style="display: flex; flex-direction: column; gap: 16px; width: min(320px, 100%)">
+            <hmi-color-picker aria-label="Text colour" value="#2b2520"></hmi-color-picker>
+            <label for="story-bg">Background</label>
+            <hmi-color-picker id="story-bg" value="#ffffff"></hmi-color-picker>
+        </div>`,
+};
+
+/** In right to left the field's swatch and the panel mirror; the hex reads left to right. */
+export const RightToLeft: Story = {
+    render: () =>
+        html`<div dir="rtl" lang="ar" style="padding-bottom: 420px; width: min(320px, 100%)">
+            <hmi-color-picker label="اللون" value="#c0524c" open></hmi-color-picker>
+        </div>`,
+};
+
+/** A form field: it submits `name=value`, `required` asks for a colour, and `form.reset()` restores `default-value`. */
 export const InAForm: Story = {
     render: () =>
         html`<form
-            style="padding-bottom: 360px; display: flex; flex-direction: column; gap: 16px; align-items: flex-start"
+            style="padding-bottom: 420px; display: flex; flex-direction: column; gap: 16px; width: min(320px, 100%)"
             @submit=${(e: SubmitEvent) => {
                 e.preventDefault();
                 console.log(
@@ -128,6 +163,11 @@ export const InAForm: Story = {
                 name="brand"
                 label="Brand color"
                 default-value="#5c9a6a"
+            ></hmi-color-picker>
+            <hmi-color-picker
+                name="accent"
+                label="Accent color"
+                required
             ></hmi-color-picker>
             <div style="display: flex; gap: 8px">
                 <hmi-button type="submit">Submit</hmi-button>

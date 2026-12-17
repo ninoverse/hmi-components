@@ -79,6 +79,7 @@ export {
     type ColorPickerChangeDetail,
     type ColorPickerInputDetail,
     type ColorPickerOpenChangeDetail,
+    type ColorPickerSwatch,
 } from '../elements/color-picker/color-picker.react.js';
 export {
     Combobox,

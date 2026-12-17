@@ -11,17 +11,20 @@ export type {
     ColorPickerChangeDetail,
     ColorPickerInputDetail,
     ColorPickerOpenChangeDetail,
+    ColorPickerSwatch,
 } from './color-picker.js';
 
 /**
  * React wrapper for `<hmi-color-picker>`.
  *
- * The picker owns its value, so `defaultValue` and `value` both start it.
- * `onInput` receives each change as it happens, `onChange` the committed colour, and
- * both the event: read `event.detail.value`, which is always `#rrggbb` in lower case.
- * Set `value` back to veto a choice. `swatches` is a property of hex colours,
- * `hideInput` replaces `showInput={false}`, and `label`, `hint` and `error` replace
- * the `FormControl` around the v5 picker; `name` makes it a form field.
+ * The picker owns its value, so `defaultValue` and `value` both start it; `''`
+ * is no colour, the default. `onInput` receives each change as it happens,
+ * `onChange` the committed colour, and both the event: read
+ * `event.detail.value`, which is `#rrggbb` in lower case (`#rrggbbaa` with
+ * `alpha`), or `''`. Set `value` back to veto a choice. `value` and the field
+ * read any CSS colour. `swatches` takes colours or `{ value, label }`,
+ * `swatchesOnly` replaces `showInput={false}`, and `label`, `hint` and `error`
+ * replace the `FormControl` around the v5 picker; `name` makes it a form field.
  *
  * @example
  * <ColorPicker
