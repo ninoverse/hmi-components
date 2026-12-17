@@ -568,6 +568,43 @@ describe('hmi-color-picker', () => {
                 'EyeDropper' in window,
             );
         });
+
+        it('takes the colour the eyedropper picks, and nothing when it is cancelled', async () => {
+            let pick = Promise.resolve({ sRGBHex: '#123456' });
+            vi.stubGlobal(
+                'EyeDropper',
+                class {
+                    open() {
+                        return pick;
+                    }
+                },
+            );
+            try {
+                const el = await plain('value="#6b86b3"');
+                const events = log(el);
+                await open(el);
+                const button = part(el, 'eyedropper') as HTMLButtonElement;
+                expect(button.getAttribute('aria-label')).toBe(
+                    'Pick a color from the screen',
+                );
+                button.click();
+                await pick;
+                await el.updateComplete;
+                expect(el.value).toBe('#123456');
+                expect(events).toEqual([
+                    'hmi-input #123456',
+                    'hmi-change #123456',
+                ]);
+                pick = Promise.reject(new DOMException('', 'AbortError'));
+                button.click();
+                await pick.catch(() => undefined);
+                await el.updateComplete;
+                expect(el.value).toBe('#123456');
+                expect(events).toHaveLength(2);
+            } finally {
+                vi.unstubAllGlobals();
+            }
+        });
     });
 
     describe('the colour area and sliders', () => {
