@@ -1630,14 +1630,16 @@ export function Example() {
         <section>
             <h2>CommandPalette</h2>
             <!-- The commands are the React demo's. commands is a property; the palette is
-                 controlled, so the page sets open to false from hmi-close, which fires for
-                 Escape, a press outside it and a chosen command (reason: select).
-                 hmi-action carries the chosen command's value, and hmi-input the text. -->
+                 controlled, so the page sets open to true from hmi-open, which fires for its
+                 hotkey (Ctrl+K, or ⌘K on Apple systems), and to false from hmi-close, which
+                 fires for Escape, a press outside it, the hotkey and a chosen command (reason:
+                 select). hmi-action carries the chosen command's value, and hmi-input the text.
+                 Typing is fuzzy: "gtst" finds Go to settings. -->
             <div style="display: flex; gap: 2rem; align-items: center; flex-wrap: wrap">
-                <hmi-button id="palette-open">Open command palette</hmi-button>
+                <hmi-button id="palette-open">Open command palette (Ctrl+K)</hmi-button>
                 <p style="margin: 0; font-size: 13px; color: var(--on-surface-variant)">Last action: <strong id="palette-result">none</strong></p>
             </div>
-            <hmi-command-palette id="palette-demo"></hmi-command-palette>
+            <hmi-command-palette id="palette-demo" hotkey="mod+k"></hmi-command-palette>
         </section>
 
         <section>
@@ -2319,7 +2321,8 @@ export function Example() {
                 { value: 'new-doc', label: 'New document', description: 'Start a blank page', group: 'Create', keywords: ['create', 'blank'] },
                 { value: 'new-folder', label: 'New folder', group: 'Create', keywords: ['directory'] },
                 { value: 'open-recent', label: 'Open recent', description: 'Browse the last 20 files', group: 'Navigation' },
-                { value: 'go-settings', label: 'Go to settings', group: 'Navigation' },
+                { value: 'go-settings', label: 'Go to settings', group: 'Navigation', shortcut: '⌘,' },
+                { value: 'go-archive', label: 'Go to the archive', description: 'Only for administrators', group: 'Navigation', disabled: true },
                 { value: 'cycle-theme', label: 'Cycle color theme', description: 'Palette — now: default', group: 'Preferences' },
                 { value: 'cycle-structure', label: 'Cycle structure', description: 'Shape · type · motion — now: default', group: 'Preferences' },
                 { value: 'sign-out', label: 'Sign out', group: 'Account', keywords: ['logout', 'leave'] },
@@ -2328,6 +2331,10 @@ export function Example() {
             paletteDemo.addEventListener('hmi-action', (event) => {
                 console.log('command-palette hmi-action', event.detail);
                 document.getElementById('palette-result').textContent = event.detail.value;
+            });
+            paletteDemo.addEventListener('hmi-open', (event) => {
+                console.log('command-palette hmi-open', event.detail);
+                paletteDemo.open = true;
             });
             paletteDemo.addEventListener('hmi-close', (event) => {
                 console.log('command-palette hmi-close', event.detail);

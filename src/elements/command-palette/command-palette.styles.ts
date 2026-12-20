@@ -1,14 +1,29 @@
 import { css } from 'lit';
+import {
+    menuLine,
+    menuLineForced,
+} from '../menu-separator/menu-separator.styles.js';
+import {
+    groupHeading,
+    groupHeadingLine,
+    groupHeadingLineAfter,
+} from '../shared/group.styles.js';
 import { resetPanelColours } from '../shared/panel.styles.js';
 
 /* CommandPalette — a search field over a scrolling list of commands, in a modal
    dialog near the top of the screen. The page behind is inert (`showModal()`) and
    the element stops it scrolling; Escape and a press outside ask to close it.
-   Ported from src/components/styled/commandPalette.styled.css: the scrim `div` is
-   `::backdrop`, the box is the `<dialog>`, pinned 12vh from the top with an
-   auto margin instead of flex alignment, and the blur comes from a token (R4). The
+   The scrim `div` of v5 is `::backdrop`, the box is the `<dialog>`, pinned 12% of
+   the visible screen from the top with an auto margin, in `dvh` so a phone's
+   keyboard doesn't cover its end, and the blur comes from a token (R4). The
    surface is --palette-bg, which is the lowest surface under the solid material
-   (what v5 painted) and the material's strong surface under glass and liquid. */
+   and the material's strong surface under glass and liquid. The rows are the
+   select's and combobox's, from listboxStyles, without the check column. The
+   group headings are the menu group's, from shared/group.styles.ts, and so
+   are its dividers: one above a group when anything comes before it, and one
+   below when commands without a group follow it. With heading-line, a line
+   after each heading takes the place of the divider above. It fades in and
+   out. */
 export const styles = css`
     :host {
         display: contents;
@@ -21,7 +36,9 @@ export const styles = css`
         width: min(calc(var(--_base) * 72), 92vw);
         max-width: none;
         max-height: 76vh;
+        max-height: 76dvh;
         margin: 12vh auto auto;
+        margin: 12dvh auto auto;
         padding: 0;
         border: 0;
         overflow: hidden;
@@ -36,17 +53,33 @@ export const styles = css`
         backdrop-filter: var(--panel-filter);
         font-family: var(--font-default);
         outline: none;
+        /* Closing fades out, the dialog kept in the top layer until it has. */
+        opacity: 0;
+        transition:
+            opacity var(--duration-short-4) var(--easing-standard),
+            overlay var(--duration-short-4) allow-discrete,
+            display var(--duration-short-4) allow-discrete;
     }
 
     /* A closed dialog has display: none; only an open one is a column. */
     .panel[open] {
         display: flex;
         flex-direction: column;
+        opacity: 1;
         animation: palette-pop var(--duration-medium-3) var(--easing-spring) both;
     }
 
     .panel::backdrop {
         background: var(--scrim);
+        opacity: 0;
+        transition:
+            opacity var(--duration-short-4) var(--easing-standard),
+            overlay var(--duration-short-4) allow-discrete,
+            display var(--duration-short-4) allow-discrete;
+    }
+
+    .panel[open]::backdrop {
+        opacity: 1;
         animation: palette-scrim-fade var(--duration-medium-2)
             var(--easing-standard) both;
     }
@@ -89,85 +122,49 @@ export const styles = css`
     }
 
     .list {
+        --_panel-padding: var(--space-3);
         flex: 1;
+        min-height: 0;
         overflow-y: auto;
-        padding: var(--space-3);
+        padding: var(--_panel-padding);
+    }
+
+    .group-box {
+        display: flex;
+        flex-direction: column;
+        gap: calc(var(--_base) * 0.125);
     }
 
     .group {
-        padding: var(--space-4) var(--space-4) var(--space-2);
-        color: var(--on-surface-variant);
-        font-family: var(--font-display);
-        font-size: calc(var(--_base) * 1.25);
-        font-weight: 700;
-        letter-spacing: 0.04em;
-        text-transform: uppercase;
+        ${groupHeading}
     }
 
-    .option {
-        display: flex;
-        align-items: center;
-        gap: var(--space-5);
-        padding: var(--space-4) var(--space-5);
-        border-radius: var(--corner-extra-small);
-        color: var(--on-surface);
-        cursor: pointer;
-        transition:
-            background var(--duration-short-2) var(--easing-standard),
-            color var(--duration-short-2) var(--easing-standard);
+    .group-box:not(:first-child)::before,
+    .group-box:has(+ .option)::after {
+        content: '';
+        display: block;
+        ${menuLine}
     }
 
-    .option[data-highlighted='true'] {
-        background: var(--primary-container);
-        color: var(--on-primary-container);
-    }
-
-    .option-icon {
-        display: inline-flex;
-        flex: none;
-        align-items: center;
-        justify-content: center;
-        width: calc(var(--_base) * 2.5);
-        height: calc(var(--_base) * 2.5);
-        color: var(--on-surface-variant);
-    }
-
-    .option-icon svg,
-    ::slotted(svg[slot^='icon-']) {
-        width: calc(var(--_base) * 2);
-        height: calc(var(--_base) * 2);
-    }
-
-    .option-text {
-        display: flex;
-        flex: 1;
-        flex-direction: column;
-        gap: calc(var(--_base) * 0.125);
-        min-width: 0;
-    }
-
-    .option-label {
-        font-size: calc(var(--_base) * 1.75);
-        font-weight: 500;
-    }
-
-    .option-description {
-        color: var(--on-surface-variant);
-        font-size: calc(var(--_base) * 1.5);
-    }
-
-    .shortcut {
-        display: inline-flex;
-        flex: none;
-        align-items: center;
-        gap: calc(var(--_base) * 0.375);
-        color: var(--on-surface-variant);
-    }
-
-    .option-icon[hidden],
-    .option-description[hidden],
-    .shortcut[hidden] {
+    :host([heading-line]) .group-box:not(:first-child)::before {
         display: none;
+    }
+
+    :host([heading-line]) .group {
+        ${groupHeadingLine}
+    }
+
+    :host([heading-line]) .group::after {
+        ${groupHeadingLineAfter}
+    }
+
+    .match {
+        background: none;
+        color: inherit;
+        font-weight: 700;
+        text-decoration: underline;
+        text-decoration-thickness: calc(var(--_base) * 0.125);
+        text-underline-offset: calc(var(--_base) * 0.25);
     }
 
     .empty {
@@ -175,6 +172,10 @@ export const styles = css`
         color: var(--on-surface-variant);
         font-size: calc(var(--_base) * 1.625);
         text-align: center;
+    }
+
+    .empty.idle {
+        padding: 0;
     }
 
     @keyframes palette-scrim-fade {
@@ -197,14 +198,32 @@ export const styles = css`
         }
     }
 
-    @media (prefers-reduced-motion: reduce) {
-        .panel[open],
-        .panel::backdrop {
-            animation-duration: 1ms;
+    @media (forced-colors: active) {
+        /* The panel's edge, which the system drops with its shadow and fill. */
+        .panel {
+            border: calc(var(--_base) * 0.125) solid CanvasText;
         }
 
-        .option {
+        .match {
+            text-decoration-color: currentColor;
+        }
+
+        .group-box:not(:first-child)::before,
+        .group-box:has(+ .option)::after,
+        :host([heading-line]) .group::after {
+            ${menuLineForced}
+        }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .panel,
+        .panel::backdrop {
             transition-duration: 0ms;
+        }
+
+        .panel[open],
+        .panel[open]::backdrop {
+            animation-duration: 1ms;
         }
     }
 `;

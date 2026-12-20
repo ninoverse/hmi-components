@@ -3,13 +3,20 @@ import {
     menuLine,
     menuLineForced,
 } from '../menu-separator/menu-separator.styles.js';
+import {
+    groupHeading,
+    groupHeadingLine,
+    groupHeadingLineAfter,
+} from '../shared/group.styles.js';
 
 /* Menu group — a set of items with a heading and its own dividers. The heading
-   is v5's menu label, small bold capitals, at 11px, as the sidebar's group
-   heading over rows of the same size, and starts where the item labels start:
-   past the leading column (.lead-column) when the menu's rows keep one. The
-   dividers are hmi-menu-separator's line, which meets the surface's border; the
-   menu tells the group which of them to draw (.before, .after).
+   is the command palette's, from shared/group.styles.ts: small bold capitals
+   in the primary colour, starting where the item labels start: past the
+   leading column (.lead-column) when the menu's rows keep one. The dividers
+   are hmi-menu-separator's line, which meets the surface's border; the menu
+   tells the group which of them to draw (.before, .after). With heading-line,
+   a labelled group draws a line after its heading in place of the divider
+   above it.
    The items inside take the menu's corner radii only where they touch the
    surface: the first item of a first group without a heading, and the last item
    of a last group. */
@@ -40,14 +47,15 @@ export const styles = css`
 
     .label {
         display: block;
-        padding: var(--space-4) var(--space-5) var(--space-2);
-        font-family: var(--font-default);
-        font-size: calc(var(--_base) * 1.375);
-        font-weight: 700;
-        text-transform: uppercase;
-        letter-spacing: 0.08em;
-        overflow-wrap: anywhere;
-        color: var(--on-surface-variant);
+        ${groupHeading}
+    }
+
+    :host([heading-line]) .label:not([hidden]) {
+        ${groupHeadingLine}
+    }
+
+    :host([heading-line]) .label::after {
+        ${groupHeadingLineAfter}
     }
 
     .base.lead-column .label {
@@ -78,7 +86,8 @@ export const styles = css`
     }
 
     @media (forced-colors: active) {
-        .separator {
+        .separator,
+        :host([heading-line]) .label::after {
             ${menuLineForced}
         }
     }

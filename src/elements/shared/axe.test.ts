@@ -1037,6 +1037,55 @@ const cases: ReadonlyArray<{
         >`,
     },
     {
+        name: 'hmi-command-palette open, with groups, descriptions, shortcuts, a disabled command and a slotted icon',
+        template: html`<hmi-command-palette
+            open
+            hotkey="mod+k"
+            .commands=${[
+                {
+                    value: 'new',
+                    label: 'New document',
+                    description: 'Start a blank page',
+                    shortcut: '⌘N',
+                    group: 'Create',
+                },
+                { value: 'folder', label: 'New folder', group: 'Create' },
+                {
+                    value: 'settings',
+                    label: 'Go to settings',
+                    group: 'Navigation',
+                    disabled: true,
+                },
+                { value: 'help', label: 'Help' },
+            ]}
+            ><svg slot="icon-new" aria-hidden="true" width="16" height="16"></svg
+        ></hmi-command-palette>`,
+    },
+    {
+        name: 'hmi-command-palette open, filtered with marked letters, named by the host aria-label, with no placeholder',
+        template: html`<hmi-command-palette
+            open
+            query="nwdoc"
+            placeholder=""
+            aria-label="Go anywhere"
+            .commands=${[
+                { value: 'new', label: 'New document', group: 'Create' },
+                { value: 'folder', label: 'New folder', group: 'Create' },
+            ]}
+        ></hmi-command-palette>`,
+    },
+    {
+        name: 'hmi-command-palette open with no match, and open while loading',
+        template: html`<div>
+            <hmi-command-palette
+                open
+                query="zzz"
+                .commands=${[{ value: 'new', label: 'New document' }]}
+            ></hmi-command-palette
+            ><hmi-command-palette open loading filter="none"></hmi-command-palette>
+        </div>`,
+    },
+    {
         name: 'hmi-confirm-dialog open, danger, with a title, a message and a field to type the name in',
         template: html`<hmi-confirm-dialog
             open

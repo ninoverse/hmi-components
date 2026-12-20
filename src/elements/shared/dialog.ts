@@ -189,10 +189,11 @@ export class HmiDialogBase extends LitElement {
         if (changed.has('open') && !isServer) this.#sync();
     }
 
-    // Brings the `<dialog>` in step with `open`.
+    // Brings the `<dialog>` in step with `open`. A dialog taken out of the
+    // document before its update ran is shown when it comes back.
     #sync(): void {
         const dialog = this.dialog;
-        if (!dialog) return;
+        if (!dialog || !this.isConnected) return;
         if (this.open && !dialog.matches(':modal')) {
             // A dialog taken out of the document keeps its `open` attribute but
             // leaves the top layer: close it before showing it again.

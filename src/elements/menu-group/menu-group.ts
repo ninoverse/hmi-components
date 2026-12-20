@@ -15,7 +15,9 @@ import { styles } from './menu-group.styles.js';
  * Inside a menu, the group sets itself off with its own dividers: one above
  * when anything comes before it, and one below when an item or label follows,
  * never two between adjacent groups, and none beside an `hmi-menu-separator`.
- * `hide-separators` turns them off.
+ * `hide-separators` turns them off. `heading-line` draws a line after the
+ * heading instead of the divider above the group, as the command palette's
+ * `heading-line` does; a group without a `label` keeps its divider.
  *
  * Radio items are one choice per group: choosing one unchecks the other radio
  * items of its group only, so a menu can hold several sets. The menu's arrow
@@ -45,6 +47,10 @@ export class HmiMenuGroup extends LitElement {
     @property({ type: Boolean, reflect: true, attribute: 'hide-separators' })
     accessor hideSeparators = false;
 
+    /** Draws a line after the heading instead of the divider above the group. @default false */
+    @property({ type: Boolean, reflect: true, attribute: 'heading-line' })
+    accessor headingLine = false;
+
     /** Whether something comes before the group in its menu. The menu sets it. @internal */
     @property({ type: Boolean, attribute: false }) accessor separatorBefore =
         false;
@@ -68,7 +74,9 @@ export class HmiMenuGroup extends LitElement {
         if (!base) return;
         base.classList.toggle(
             'before',
-            this.separatorBefore && !this.hideSeparators,
+            this.separatorBefore &&
+                !this.hideSeparators &&
+                !(this.headingLine && this.label),
         );
         base.classList.toggle(
             'after',
