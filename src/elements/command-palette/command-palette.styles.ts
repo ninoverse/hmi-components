@@ -1,4 +1,13 @@
 import { css } from 'lit';
+import {
+    menuLine,
+    menuLineForced,
+} from '../menu-separator/menu-separator.styles.js';
+import {
+    groupHeading,
+    groupHeadingLine,
+    groupHeadingLineAfter,
+} from '../shared/group.styles.js';
 import { resetPanelColours } from '../shared/panel.styles.js';
 
 /* CommandPalette — a search field over a scrolling list of commands, in a modal
@@ -9,8 +18,12 @@ import { resetPanelColours } from '../shared/panel.styles.js';
    keyboard doesn't cover its end, and the blur comes from a token (R4). The
    surface is --palette-bg, which is the lowest surface under the solid material
    and the material's strong surface under glass and liquid. The rows are the
-   select's and combobox's, from listboxStyles, without the check column; the
-   group headings are the menu group's. It fades in and out. */
+   select's and combobox's, from listboxStyles, without the check column. The
+   group headings are the menu group's, from shared/group.styles.ts, and so
+   are its dividers: one above a group when anything comes before it, and one
+   below when commands without a group follow it. With heading-line, a line
+   after each heading takes the place of the divider above. It fades in and
+   out. */
 export const styles = css`
     :host {
         display: contents;
@@ -122,16 +135,27 @@ export const styles = css`
         gap: calc(var(--_base) * 0.125);
     }
 
-    /* The menu group's heading: small bold capitals, where the labels start. */
     .group {
-        padding: var(--space-4) var(--space-5) var(--space-2);
-        color: var(--on-surface-variant);
-        font-family: var(--font-default);
-        font-size: calc(var(--_base) * 1.375);
-        font-weight: 700;
-        letter-spacing: 0.08em;
-        text-transform: uppercase;
-        overflow-wrap: anywhere;
+        ${groupHeading}
+    }
+
+    .group-box:not(:first-child)::before,
+    .group-box:has(+ .option)::after {
+        content: '';
+        display: block;
+        ${menuLine}
+    }
+
+    :host([heading-line]) .group-box:not(:first-child)::before {
+        display: none;
+    }
+
+    :host([heading-line]) .group {
+        ${groupHeadingLine}
+    }
+
+    :host([heading-line]) .group::after {
+        ${groupHeadingLineAfter}
     }
 
     .match {
@@ -182,6 +206,12 @@ export const styles = css`
 
         .match {
             text-decoration-color: currentColor;
+        }
+
+        .group-box:not(:first-child)::before,
+        .group-box:has(+ .option)::after,
+        :host([heading-line]) .group::after {
+            ${menuLineForced}
         }
     }
 

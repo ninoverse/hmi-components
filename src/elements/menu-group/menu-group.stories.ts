@@ -6,21 +6,26 @@ import '../menu-separator/menu-separator.js';
 import './menu-group.js';
 import type { HmiMenuGroup } from './menu-group.js';
 
-type Args = Pick<HmiMenuGroup, 'label' | 'hideSeparators'>;
+type Args = Pick<HmiMenuGroup, 'label' | 'hideSeparators' | 'headingLine'>;
 
 const meta = {
     title: 'Components/Overlays/MenuGroup',
     component: 'hmi-menu-group',
     tags: ['autodocs'],
-    args: { label: 'Sort by', hideSeparators: false },
+    args: { label: 'Sort by', hideSeparators: false, headingLine: false },
     argTypes: {
         label: { control: 'text' },
         hideSeparators: { control: 'boolean' },
+        headingLine: { control: 'boolean' },
     },
     render: (args) =>
         html`<hmi-menu label="View" style="width: 260px">
                 <hmi-menu-item shortcut="⌘R">Refresh</hmi-menu-item>
-                <hmi-menu-group label=${args.label} ?hide-separators=${args.hideSeparators}>
+                <hmi-menu-group
+                    label=${args.label}
+                    ?hide-separators=${args.hideSeparators}
+                    ?heading-line=${args.headingLine}
+                >
                     <hmi-menu-item type="radio" checked>Name</hmi-menu-item>
                     <hmi-menu-item type="radio">Date modified</hmi-menu-item>
                     <hmi-menu-item type="radio">Size</hmi-menu-item>
@@ -45,6 +50,9 @@ export const Default: Story = {};
 
 /** `hide-separators` turns the group's dividers off; the heading still sets it apart. */
 export const HideSeparators: Story = { args: { hideSeparators: true } };
+
+/** `heading-line` draws a line after the heading instead of the divider above the group, as the command palette's `heading-line` does. */
+export const HeadingLine: Story = { args: { headingLine: true } };
 
 /** Several sets in one menu: each group keeps its own choice, and adjacent groups share one divider. */
 export const SeveralSets: Story = {

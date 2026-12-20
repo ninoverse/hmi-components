@@ -14,7 +14,7 @@ import type { HmiMenuGroup } from './menu-group.js';
 import { MenuGroup } from './menu-group.react.js';
 
 const TOKENS =
-    '--space-2: 4px; --space-4: 8px; --space-5: 10px; --corner-tl: 11px; --corner-tr: 12px; --corner-br: 13px; --corner-bl: 14px; --corner-extra-small: 3px';
+    '--space-2: 4px; --space-3: 6px; --space-4: 8px; --space-5: 10px; --space-6: 12px; --corner-tl: 11px; --corner-tr: 12px; --corner-br: 13px; --corner-bl: 14px; --corner-extra-small: 3px';
 
 async function menuFixture(template: ReturnType<typeof html>) {
     const host = document.createElement('div');
@@ -147,9 +147,9 @@ describe('hmi-menu-group', () => {
         );
     });
 
-    it('sets its heading in 11px bold capitals, as the sidebar’s group heading', async () => {
+    it('sets its heading in 11px bold capitals in the primary colour', async () => {
         const menu = await menuFixture(
-            html`<hmi-menu style="${TOKENS}; --on-surface-variant: rgb(1, 2, 3)"
+            html`<hmi-menu style="${TOKENS}; --primary: rgb(1, 2, 3)"
                 ><hmi-menu-group label="Sort by"
                     ><hmi-menu-item>Name</hmi-menu-item></hmi-menu-group
                 ></hmi-menu
@@ -255,6 +255,64 @@ describe('hmi-menu-group', () => {
             group.hideSeparators = true;
             await group.updateComplete;
             expect(separators(group)).toEqual([false, false]);
+        });
+    });
+
+    describe('heading-line', () => {
+        const line = (group: HmiMenuGroup) =>
+            getComputedStyle(part(group, 'label'), '::after');
+
+        it('reflects heading-line', async () => {
+            const menu = await menuFixture(
+                html`<hmi-menu
+                    ><hmi-menu-group label="Sort by"
+                        ><hmi-menu-item>Name</hmi-menu-item></hmi-menu-group
+                    ></hmi-menu
+                >`,
+            );
+            const [group] = groups(menu) as [HmiMenuGroup];
+            expect(line(group).content).toBe('none');
+            group.headingLine = true;
+            await group.updateComplete;
+            expect(group.hasAttribute('heading-line')).toBe(true);
+        });
+
+        it('draws a line after the heading, to the end of its row, in place of the divider above', async () => {
+            const menu = await menuFixture(
+                html`<hmi-menu
+                    style="width: 240px; --outline-variant: rgb(4, 5, 6); ${TOKENS}"
+                    ><hmi-menu-item>Open</hmi-menu-item
+                    ><hmi-menu-group label="Sort by" heading-line
+                        ><hmi-menu-item type="radio">Name</hmi-menu-item></hmi-menu-group
+                    ><hmi-menu-item>Refresh</hmi-menu-item></hmi-menu
+                >`,
+            );
+            const [group] = groups(menu) as [HmiMenuGroup];
+            // The line above goes; the one below stays, to set the group off
+            // from the item that follows it.
+            expect(separators(group)).toEqual([false, true]);
+            const heading = part(group, 'label');
+            const after = line(group);
+            expect(after.content).toBe('""');
+            expect(after.height).toBe('1px');
+            expect(after.backgroundColor).toBe('rgb(4, 5, 6)');
+            // It fills the heading's row past the text, which stays one line.
+            expect(Number.parseFloat(after.width)).toBeGreaterThan(100);
+            expect(heading.getBoundingClientRect().height).toBeLessThan(30);
+        });
+
+        it('keeps the divider for a group without a heading', async () => {
+            const menu = await menuFixture(
+                html`<hmi-menu
+                    ><hmi-menu-item>Open</hmi-menu-item
+                    ><hmi-menu-group aria-label="Sort by" heading-line
+                        ><hmi-menu-item type="radio">Name</hmi-menu-item></hmi-menu-group
+                    ></hmi-menu
+                >`,
+            );
+            const [group] = groups(menu) as [HmiMenuGroup];
+            expect(separators(group)).toEqual([true, false]);
+            expect(getComputedStyle(part(group, 'label')).display).toBe('none');
         });
     });
 

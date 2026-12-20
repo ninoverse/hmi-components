@@ -183,8 +183,10 @@ function markLabel(
  * named `label-<value>`, `description-<value>`, `shortcut-<value>` or, for a
  * leading icon, `icon-<value>`. Each group is listed once, under its heading,
  * where its first command is, and is a `group` of the list named by it; commands
- * without a group are listed together where the first of them is. A disabled
- * command is listed, but the arrows skip it and it can't be chosen.
+ * without a group are listed together where the first of them is. Groups are
+ * set off by dividers, as a menu's are; `heading-line` draws a line after each
+ * heading instead, as `hmi-menu-group`'s does. A disabled command is listed,
+ * but the arrows skip it and it can't be chosen.
  *
  * Opening clears the search text and highlights the first command, and focus goes
  * to the field. The field is a combobox: typing filters the commands, the arrows
@@ -270,6 +272,10 @@ export class HmiCommandPalette extends HmiDialogBase {
 
     /** The keys that open and close the palette from anywhere on the page, such as `mod+k` (⌘K on Apple systems, Ctrl+K elsewhere). @default '' */
     @property() accessor hotkey = '';
+
+    /** Draws a line after each group's heading instead of the divider above the group. @default false */
+    @property({ type: Boolean, reflect: true, attribute: 'heading-line' })
+    accessor headingLine = false;
 
     /** The commands are on their way, such as from a server: the list is busy and the status shows `loading-message`. @default false */
     @property({ type: Boolean }) accessor loading = false;

@@ -13,6 +13,7 @@ type Args = Pick<
     | 'commands'
     | 'filter'
     | 'hotkey'
+    | 'headingLine'
     | 'loading'
     | 'placeholder'
     | 'emptyMessage'
@@ -91,6 +92,7 @@ const meta = {
         commands: COMMANDS,
         filter: 'fuzzy',
         hotkey: 'mod+k',
+        headingLine: false,
         loading: false,
         placeholder: 'Type a command or search…',
         emptyMessage: 'No matches',
@@ -101,6 +103,7 @@ const meta = {
         commands: { control: 'object' },
         filter: { control: 'inline-radio', options: ['fuzzy', 'none'] },
         hotkey: { control: 'text' },
+        headingLine: { control: 'boolean' },
         loading: { control: 'boolean' },
         placeholder: { control: 'text' },
         emptyMessage: { control: 'text' },
@@ -112,6 +115,7 @@ const meta = {
             <hmi-command-palette
                 filter=${args.filter as string}
                 hotkey=${args.hotkey}
+                ?heading-line=${args.headingLine}
                 ?loading=${args.loading}
                 placeholder=${args.placeholder}
                 empty-message=${args.emptyMessage}
@@ -136,6 +140,9 @@ export default meta;
 type Story = StoryObj<Args>;
 
 export const Default: Story = {};
+
+/** `heading-line` draws a line after each group's heading instead of the divider above the group, as `hmi-menu-group`'s `heading-line` does. */
+export const HeadingLine: Story = { args: { headingLine: true } };
 
 /** `empty-message` replaces the default "No matches"; the `empty` slot takes richer content. */
 export const CustomEmptyMessage: Story = {

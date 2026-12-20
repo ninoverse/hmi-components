@@ -384,6 +384,106 @@ describe('hmi-command-palette', () => {
         });
     });
 
+    describe('the group headings', () => {
+        const MIXED = [
+            { value: 'a', label: 'A', group: 'One' },
+            { value: 'b', label: 'B' },
+            { value: 'c', label: 'C', group: 'One' },
+            { value: 'd', label: 'D', group: 'Two' },
+        ];
+        const boxes = (el: HmiCommandPalette) =>
+            Array.from(
+                el.shadowRoot?.querySelectorAll<HTMLElement>(
+                    '[role="group"]',
+                ) ?? [],
+            );
+        // Which of each group's dividers show: above it, and below it.
+        const dividers = (el: HmiCommandPalette) =>
+            boxes(el).map((box) =>
+                (['::before', '::after'] as const).map((at) => {
+                    const style = getComputedStyle(box, at);
+                    return style.content !== 'none' && style.display !== 'none';
+                }),
+            );
+        const line = (heading: HTMLElement | undefined) =>
+            getComputedStyle(heading as HTMLElement, '::after');
+
+        it('are set in 11px bold capitals in the primary colour, as the menu group’s', async () => {
+            const el = await fixture(
+                html`<hmi-command-palette
+                    open
+                    style="--primary: rgb(1, 2, 3)"
+                    .commands=${MIXED}
+                ></hmi-command-palette>`,
+            );
+            const style = getComputedStyle(part(el, 'group') as HTMLElement);
+            expect(style.fontSize).toBe('11px');
+            expect(style.fontWeight).toBe('700');
+            expect(style.textTransform).toBe('uppercase');
+            expect(style.color).toBe('rgb(1, 2, 3)');
+        });
+
+        it('set each group off with a divider above when anything comes before it, and below when ungrouped commands follow', async () => {
+            const el = await fixture(
+                html`<hmi-command-palette
+                    open
+                    style="--outline-variant: rgb(4, 5, 6)"
+                    .commands=${MIXED}
+                ></hmi-command-palette>`,
+            );
+            // One, then B, then Two.
+            expect(dividers(el)).toEqual([
+                [false, true],
+                [true, false],
+            ]);
+            const two = boxes(el)[1] as HTMLElement;
+            const above = getComputedStyle(two, '::before');
+            expect(above.height).toBe('1px');
+            expect(above.backgroundColor).toBe('rgb(4, 5, 6)');
+            // The menu's line, out to the panel's edges past the list's padding.
+            const list = part(el, 'list') as HTMLElement;
+            expect(Number.parseFloat(above.width)).toBeCloseTo(
+                list.clientWidth,
+                0,
+            );
+            expect(
+                getComputedStyle(part(el, 'group') as HTMLElement, '::after')
+                    .content,
+            ).toBe('none');
+        });
+
+        it('draw a line after each heading instead of the divider above with heading-line', async () => {
+            const el = await fixture(
+                html`<hmi-command-palette
+                    open
+                    heading-line
+                    style="--outline-variant: rgb(4, 5, 6); --space-3: 6px; --space-6: 12px"
+                    .commands=${MIXED}
+                ></hmi-command-palette>`,
+            );
+            expect(el.headingLine).toBe(true);
+            // The divider below One stays, to set B off from it.
+            expect(dividers(el)).toEqual([
+                [false, true],
+                [false, false],
+            ]);
+            for (const heading of parts(el, 'group')) {
+                const after = line(heading);
+                expect(after.content).toBe('""');
+                expect(after.height).toBe('1px');
+                expect(after.backgroundColor).toBe('rgb(4, 5, 6)');
+                expect(Number.parseFloat(after.width)).toBeGreaterThan(100);
+            }
+        });
+
+        it('reflects heading-line', async () => {
+            const el = await palette();
+            el.headingLine = true;
+            await el.updateComplete;
+            expect(el.hasAttribute('heading-line')).toBe(true);
+        });
+    });
+
     describe('the search field', () => {
         it('is a combobox over the listbox, with the first command as the active descendant', async () => {
             const el = await palette('open');

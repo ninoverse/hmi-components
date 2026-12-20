@@ -8589,7 +8589,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Command palette: a search field over a list of commands, in a modal dialog. It\nis a native `<dialog>` opened with `showModal()`, so the page behind it is inert\nand focus is trapped inside; the page also stops scrolling while it is open, and\nfocus goes back to what had it when it closes.\n\nThe palette owns its closing, as modal and drawer do. Escape, a press outside\nit, choosing a command, the `hotkey` and the invoker command `--close` fire the\ncancelable `hmi-close` with the `reason` (`escape`, `backdrop`, `select`,\n`hotkey` or `command`), then close it; `preventDefault()` keeps it open.\nChoosing a command fires `hmi-action` with its `value`, and then `hmi-close`. A\n`<button commandfor=\"id\" command=\"--open\">` opens it with no script.\n\n`hotkey` opens it from anywhere on the page, and closes it, such as\n`hotkey=\"mod+k\"`, where `mod` is ⌘ on Apple systems and Ctrl elsewhere. Opening\nthat way fires the cancelable `hmi-open` with `reason: 'hotkey'` first, so a page\nthat holds `open` in its own state can follow it, or keep it closed with\n`preventDefault()`. Without `hotkey`, the page listens for its own keys.\n\n`commands` is a property: `{ value, label, description?, shortcut?, group?,\nkeywords?, disabled? }`. Their text is plain; for richer content slot an element\nnamed `label-<value>`, `description-<value>`, `shortcut-<value>` or, for a\nleading icon, `icon-<value>`. Each group is listed once, under its heading,\nwhere its first command is, and is a `group` of the list named by it; commands\nwithout a group are listed together where the first of them is. A disabled\ncommand is listed, but the arrows skip it and it can't be chosen.\n\nOpening clears the search text and highlights the first command, and focus goes\nto the field. The field is a combobox: typing filters the commands, the arrows\nmove the highlight (it stops at the first and the last), PageUp and PageDown\nmove it ten, Home and End jump to the ends, Enter chooses the highlighted one\n(not while an input method is composing), and the pointer highlights what it\nmoves over and chooses on a click. The highlighted command is the active\ndescendant, scrolled into view, and keeps the highlight while it stays listed\nwhen `commands` changes. A command is named by its label and description; its\nshortcut describes it.\n\n`filter` is `fuzzy` by default: each word of the text must appear in a command's\nlabel, keywords or description, letter by letter in order, ignoring case and\naccents, so `nwdoc` finds \"New document\". With text, the commands are ranked,\nbest first: by where the letters fall in the label (its start, the start of a\nword, side by side), then the keywords, then the description, and the groups\nfollow their best command; the letters that matched in the label are marked, as\nthe `match` part. `none` leaves the commands as they are, for a page that\nsearches them itself and sets `commands` in response to `hmi-input`, with\n`loading` while it waits. As a property, `filter` may be a function of the\ncommand and the trimmed text that returns a rank: higher first, `0` or `false`\nleaves the command out.\n\nA polite status says \"No matches\" (`empty-message`) or, while `loading`,\n\"Searching…\" (`loading-message`), and once typing pauses, how many commands are\nlisted (`results-message`). `query` is the text in the field: it fires\n`hmi-input` per keystroke, and setting it from code sets the text without\nfiring. The dialog, the field and the list are named by the host's\n`aria-labelledby`, else its `aria-label`, else `label`.",
+          "description": "Command palette: a search field over a list of commands, in a modal dialog. It\nis a native `<dialog>` opened with `showModal()`, so the page behind it is inert\nand focus is trapped inside; the page also stops scrolling while it is open, and\nfocus goes back to what had it when it closes.\n\nThe palette owns its closing, as modal and drawer do. Escape, a press outside\nit, choosing a command, the `hotkey` and the invoker command `--close` fire the\ncancelable `hmi-close` with the `reason` (`escape`, `backdrop`, `select`,\n`hotkey` or `command`), then close it; `preventDefault()` keeps it open.\nChoosing a command fires `hmi-action` with its `value`, and then `hmi-close`. A\n`<button commandfor=\"id\" command=\"--open\">` opens it with no script.\n\n`hotkey` opens it from anywhere on the page, and closes it, such as\n`hotkey=\"mod+k\"`, where `mod` is ⌘ on Apple systems and Ctrl elsewhere. Opening\nthat way fires the cancelable `hmi-open` with `reason: 'hotkey'` first, so a page\nthat holds `open` in its own state can follow it, or keep it closed with\n`preventDefault()`. Without `hotkey`, the page listens for its own keys.\n\n`commands` is a property: `{ value, label, description?, shortcut?, group?,\nkeywords?, disabled? }`. Their text is plain; for richer content slot an element\nnamed `label-<value>`, `description-<value>`, `shortcut-<value>` or, for a\nleading icon, `icon-<value>`. Each group is listed once, under its heading,\nwhere its first command is, and is a `group` of the list named by it; commands\nwithout a group are listed together where the first of them is. Groups are\nset off by dividers, as a menu's are; `heading-line` draws a line after each\nheading instead, as `hmi-menu-group`'s does. A disabled command is listed,\nbut the arrows skip it and it can't be chosen.\n\nOpening clears the search text and highlights the first command, and focus goes\nto the field. The field is a combobox: typing filters the commands, the arrows\nmove the highlight (it stops at the first and the last), PageUp and PageDown\nmove it ten, Home and End jump to the ends, Enter chooses the highlighted one\n(not while an input method is composing), and the pointer highlights what it\nmoves over and chooses on a click. The highlighted command is the active\ndescendant, scrolled into view, and keeps the highlight while it stays listed\nwhen `commands` changes. A command is named by its label and description; its\nshortcut describes it.\n\n`filter` is `fuzzy` by default: each word of the text must appear in a command's\nlabel, keywords or description, letter by letter in order, ignoring case and\naccents, so `nwdoc` finds \"New document\". With text, the commands are ranked,\nbest first: by where the letters fall in the label (its start, the start of a\nword, side by side), then the keywords, then the description, and the groups\nfollow their best command; the letters that matched in the label are marked, as\nthe `match` part. `none` leaves the commands as they are, for a page that\nsearches them itself and sets `commands` in response to `hmi-input`, with\n`loading` while it waits. As a property, `filter` may be a function of the\ncommand and the trimmed text that returns a rank: higher first, `0` or `false`\nleaves the command out.\n\nA polite status says \"No matches\" (`empty-message`) or, while `loading`,\n\"Searching…\" (`loading-message`), and once typing pauses, how many commands are\nlisted (`results-message`). `query` is the text in the field: it fires\n`hmi-input` per keystroke, and setting it from code sets the text without\nfiring. The dialog, the field and the list are named by the host's\n`aria-labelledby`, else its `aria-label`, else `label`.",
           "name": "HmiCommandPalette",
           "cssParts": [
             {
@@ -8714,6 +8714,17 @@
               "default": "''",
               "description": "The keys that open and close the palette from anywhere on the page, such as `mod+k` (⌘K on Apple systems, Ctrl+K elsewhere).",
               "attribute": "hotkey"
+            },
+            {
+              "kind": "field",
+              "name": "headingLine",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Draws a line after each group's heading instead of the divider above the group.",
+              "attribute": "heading-line",
+              "reflects": true
             },
             {
               "kind": "field",
@@ -9342,6 +9353,15 @@
               "default": "''",
               "description": "The keys that open and close the palette from anywhere on the page, such as `mod+k` (⌘K on Apple systems, Ctrl+K elsewhere).",
               "fieldName": "hotkey"
+            },
+            {
+              "name": "heading-line",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Draws a line after each group's heading instead of the divider above the group.",
+              "fieldName": "headingLine"
             },
             {
               "name": "loading",
@@ -20387,7 +20407,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Menu group: a set of `hmi-menu-item` rows inside an `hmi-menu`, such as the\nchoices of \"Sort by\". It is a `role=\"group\"` named by `label`, which it also\ndraws as the group's heading, lined up with the item labels. An\n`aria-label` or `aria-labelledby` on the host names it too, for a group\nwithout a heading, but `label` keeps the host out of the menu's\naccessibility tree.\n\nInside a menu, the group sets itself off with its own dividers: one above\nwhen anything comes before it, and one below when an item or label follows,\nnever two between adjacent groups, and none beside an `hmi-menu-separator`.\n`hide-separators` turns them off.\n\nRadio items are one choice per group: choosing one unchecks the other radio\nitems of its group only, so a menu can hold several sets. The menu's arrow\nkeys, typeahead and Tab stop go through the group as if its items were the\nmenu's own.",
+          "description": "Menu group: a set of `hmi-menu-item` rows inside an `hmi-menu`, such as the\nchoices of \"Sort by\". It is a `role=\"group\"` named by `label`, which it also\ndraws as the group's heading, lined up with the item labels. An\n`aria-label` or `aria-labelledby` on the host names it too, for a group\nwithout a heading, but `label` keeps the host out of the menu's\naccessibility tree.\n\nInside a menu, the group sets itself off with its own dividers: one above\nwhen anything comes before it, and one below when an item or label follows,\nnever two between adjacent groups, and none beside an `hmi-menu-separator`.\n`hide-separators` turns them off. `heading-line` draws a line after the\nheading instead of the divider above the group, as the command palette's\n`heading-line` does; a group without a `label` keeps its divider.\n\nRadio items are one choice per group: choosing one unchecks the other radio\nitems of its group only, so a menu can hold several sets. The menu's arrow\nkeys, typeahead and Tab stop go through the group as if its items were the\nmenu's own.",
           "name": "HmiMenuGroup",
           "cssParts": [
             {
@@ -20433,6 +20453,17 @@
             },
             {
               "kind": "field",
+              "name": "headingLine",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Draws a line after the heading instead of the divider above the group.",
+              "attribute": "heading-line",
+              "reflects": true
+            },
+            {
+              "kind": "field",
               "name": "base",
               "type": {
                 "text": "HTMLElement | null"
@@ -20465,6 +20496,15 @@
               "default": "false",
               "description": "Turns off the dividers the group draws in a menu.",
               "fieldName": "hideSeparators"
+            },
+            {
+              "name": "heading-line",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Draws a line after the heading instead of the divider above the group.",
+              "fieldName": "headingLine"
             }
           ],
           "superclass": {
