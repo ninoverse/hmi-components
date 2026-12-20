@@ -457,7 +457,7 @@ describe('hmi-command-palette', () => {
                 html`<hmi-command-palette
                     open
                     heading-line
-                    style="--outline-variant: rgb(4, 5, 6); --space-3: 6px; --space-6: 12px"
+                    style="--primary: rgb(4, 5, 6); --space-3: 6px; --space-6: 12px"
                     .commands=${MIXED}
                 ></hmi-command-palette>`,
             );

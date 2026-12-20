@@ -280,7 +280,7 @@ describe('hmi-menu-group', () => {
         it('draws a line after the heading, to the end of its row, in place of the divider above', async () => {
             const menu = await menuFixture(
                 html`<hmi-menu
-                    style="width: 240px; --outline-variant: rgb(4, 5, 6); ${TOKENS}"
+                    style="width: 240px; --primary: rgb(4, 5, 6); ${TOKENS}"
                     ><hmi-menu-item>Open</hmi-menu-item
                     ><hmi-menu-group label="Sort by" heading-line
                         ><hmi-menu-item type="radio">Name</hmi-menu-item></hmi-menu-group

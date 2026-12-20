@@ -16,7 +16,7 @@ export const groupHeading = css`
 
 /* The heading-line style, in place of the dividers between groups: the
    heading is a row, and its ::after, groupHeadingLineAfter, a line from the
-   text to the row's end. */
+   text to the row's end, in the heading's colour. */
 export const groupHeadingLine = css`
     display: flex;
     align-items: center;
@@ -27,5 +27,5 @@ export const groupHeadingLineAfter = css`
     content: '';
     flex: 1 0 var(--space-6);
     height: calc(var(--_base) * 0.125);
-    background: var(--outline-variant);
+    background: var(--primary);
 `;
