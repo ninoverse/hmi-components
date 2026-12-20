@@ -286,18 +286,6 @@ function run(event: CustomEvent<CommandPaletteActionDetail>) {
     else if (kind === 'clear') clearFilters();
 }
 
-// Ctrl+K, or ⌘K on a Mac, from anywhere on the page: the palette's own
-// field included, so the same keys close it.
-document.addEventListener('keydown', (event) => {
-    if (
-        (MAC ? event.metaKey : event.ctrlKey) &&
-        event.key.toLowerCase() === 'k'
-    ) {
-        event.preventDefault();
-        update({ paletteOpen: !state.paletteOpen });
-    }
-});
-
 /* ---- Templates ---- */
 
 /* Each mailbox, with its count read out with words. */
@@ -778,8 +766,10 @@ function page(): TemplateResult {
 
         <hmi-command-palette
             .open=${state.paletteOpen}
+            hotkey="mod+k"
             .commands=${commands()}
             placeholder="Search the messages, or jump to a mailbox…"
+            @hmi-open=${() => update({ paletteOpen: true })}
             @hmi-close=${() => update({ paletteOpen: false })}
             @hmi-action=${run}
         ></hmi-command-palette>

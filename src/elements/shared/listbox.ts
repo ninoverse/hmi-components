@@ -2,10 +2,10 @@ import { html, nothing, type TemplateResult } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { toggleEmpty } from './dom.js';
 
-/* The list of options that hmi-select and hmi-combobox open: a `listbox` of
-   `option` rows the element renders itself, while focus stays on its field,
-   whose `aria-activedescendant` is the highlighted row. The rows are drawn
-   as hmi-menu-item's, from `listboxStyles`. */
+/* The list of options that hmi-select, hmi-combobox and hmi-command-palette
+   open: a `listbox` of `option` rows the element renders itself, while focus
+   stays on its field, whose `aria-activedescendant` is the highlighted row.
+   The rows are drawn as hmi-menu-item's, from `listboxStyles`. */
 
 /** What a row needs of an option. */
 export interface ListboxRowOption {
@@ -31,6 +31,12 @@ export interface ListboxRow {
     onHover: (index: number) => void;
     /** The row was clicked. */
     onPick: (index: number) => void;
+    /** Whether the row keeps the leading column for a check mark: a list where nothing is chosen, such as the command palette's, leaves it out. @default true */
+    check?: boolean;
+    /** The label as drawn, such as with the matched letters marked: the fallback of the `label-<value>` slot. @default the option's `label` */
+    labelContent?: unknown;
+    /** A trailing hint such as a keyboard shortcut, drawn left to right: the fallback of the `shortcut-<value>` slot. It describes the row, as hmi-menu-item's does, out of its name: the label and the description. Without it, the row has no shortcut slot. */
+    shortcut?: string | undefined;
 }
 
 /** How many options PageUp and PageDown move by. */
@@ -106,8 +112,9 @@ export function revealOption(
 /**
  * One row: a leading column with the chosen option's check mark, an
  * `icon-<value>` slot, the label (`label-<value>`) and, when `described`,
- * a description line (`description-<value>`). The pointer highlights it as
- * it moves, so a row that scrolls under a still pointer doesn't take the
+ * a description line (`description-<value>`), and, when the row has a
+ * `shortcut`, a trailing hint (`shortcut-<value>`). The pointer highlights it
+ * as it moves, so a row that scrolls under a still pointer doesn't take the
  * highlight, and a touch doesn't either.
  */
 export function renderListboxOption(
@@ -116,13 +123,16 @@ export function renderListboxOption(
 ): TemplateResult {
     const classes = ['option'];
     if (row.active) classes.push(row.ring ? 'active ring' : 'active');
+    const id = `option-${row.index}`;
+    const shortcut = row.shortcut !== undefined;
     return html`<div
-        id=${`option-${row.index}`}
+        id=${id}
         part="option"
         class=${classes.join(' ')}
         role="option"
         aria-selected=${row.chosen ? 'true' : 'false'}
         aria-disabled=${ifDefined(option.disabled ? 'true' : undefined)}
+        aria-describedby=${ifDefined(shortcut ? `${id}-shortcut` : undefined)}
         @pointermove=${(event: PointerEvent) => {
             if (event.pointerType === 'touch' || option.disabled) return;
             if (!row.active) row.onHover(row.index);
@@ -130,16 +140,22 @@ export function renderListboxOption(
         @click=${() => {
             if (!option.disabled) row.onPick(row.index);
         }}
-        ><span part="check" class="check" aria-hidden="true"
-            >${row.chosen ? checkMark : nothing}</span
-        ><span part="icon" class="icon" hidden
+        >${
+            row.check === false
+                ? nothing
+                : html`<span part="check" class="check" aria-hidden="true"
+                      >${row.chosen ? checkMark : nothing}</span
+                  >`
+        }<span part="icon" class="icon" hidden
             ><slot
                 name=${`icon-${option.value}`}
                 @slotchange=${(e: Event) => toggleEmpty(e, false)}
             ></slot></span
         ><span class="text"
             ><span part="option-label" class="option-label"
-                ><slot name=${`label-${option.value}`}>${option.label}</slot></span
+                ><slot name=${`label-${option.value}`}
+                    >${row.labelContent ?? option.label}</slot
+                ></span
             >${
                 row.described
                     ? html`<span
@@ -155,6 +171,22 @@ export function renderListboxOption(
                       >`
                     : nothing
             }</span
-        ></div
+        >${
+            !shortcut
+                ? nothing
+                : html`<span
+                      id=${`${id}-shortcut`}
+                      part="shortcut"
+                      class="shortcut"
+                      aria-hidden="true"
+                      ?hidden=${!row.shortcut}
+                      ><slot
+                          name=${`shortcut-${option.value}`}
+                          @slotchange=${(e: Event) =>
+                              toggleEmpty(e, !!row.shortcut)}
+                          >${row.shortcut}</slot
+                      ></span
+                  >`
+        }</div
     >`;
 }

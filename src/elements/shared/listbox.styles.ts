@@ -1,7 +1,7 @@
 import { css } from 'lit';
 
-/* The rows of a listbox, from shared/listbox.ts, for hmi-select and
-   hmi-combobox: drawn as hmi-menu-item's, with the same padding, type,
+/* The rows of a listbox, from shared/listbox.ts, for hmi-select,
+   hmi-combobox and hmi-command-palette: drawn as hmi-menu-item's, with the same padding, type,
    highlight and ring inside the row, the leading column that holds the check
    mark, and the first and last row's corners concentric with the panel's,
    which sets --_panel-padding. Focus stays on the element's field, so the
@@ -78,7 +78,7 @@ export const listboxStyles = css`
         cursor: not-allowed;
     }
 
-    .option[aria-disabled='true'] :is(.check, .icon, .text) {
+    .option[aria-disabled='true'] :is(.check, .icon, .text, .shortcut) {
         opacity: var(--state-disabled-opacity);
     }
 
@@ -132,6 +132,22 @@ export const listboxStyles = css`
         display: none;
     }
 
+    /* A trailing hint, such as a shortcut, as hmi-menu-item's: it reads left
+       to right in right-to-left text too, as ⌘N. */
+    .shortcut {
+        flex: none;
+        margin-inline-start: auto;
+        line-height: 1.2;
+        color: var(--on-surface-variant);
+        white-space: nowrap;
+        direction: ltr;
+        unicode-bidi: isolate;
+    }
+
+    .shortcut[hidden] {
+        display: none;
+    }
+
     @media (forced-colors: active) {
         /* Drawn by the row, as native lists draw it, or the text's backplate
            would hide the highlight. */
@@ -143,7 +159,7 @@ export const listboxStyles = css`
         }
 
         .option.active:not([aria-disabled='true'])
-            :is(.check, .icon, .description) {
+            :is(.check, .icon, .description, .shortcut) {
             color: HighlightText;
         }
 
@@ -151,7 +167,7 @@ export const listboxStyles = css`
             color: GrayText;
         }
 
-        .option[aria-disabled='true'] :is(.check, .icon, .text) {
+        .option[aria-disabled='true'] :is(.check, .icon, .text, .shortcut) {
             opacity: 1;
         }
     }

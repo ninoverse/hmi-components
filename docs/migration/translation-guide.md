@@ -322,7 +322,7 @@ Wrapper prop = `on` + PascalCase of the event minus `hmi-`.
 | search-input | none in v5 (new) | `hmi-search` (Enter, changed or not, and clearing) | `{ value: string }` |
 | accordion | `onOpenChange(number[])` | `hmi-open-change` from each `hmi-accordion-item` (cancelable when the user toggled it: `preventDefault()` keeps it as it was; a section closed because another opened fires it too, not cancelable) | `{ open: boolean }` |
 | popover, hover-card, tooltip, context-menu | `onOpenChange(boolean)` | `hmi-open-change` | `{ open: boolean }` |
-| modal, drawer, command-palette | `onClose()` (command-palette: `onOpenChange(false)`) | `hmi-close`, fired while the dialog is still open; it then closes unless cancelled (`preventDefault()` keeps it open) | `{ reason: 'escape' \| 'backdrop' \| 'button' \| 'command' }` (command-palette also `'select'`, after a command is chosen) |
+| modal, drawer, command-palette | `onClose()` (command-palette: `onOpenChange(false)`) | `hmi-close`, fired while the dialog is still open; it then closes unless cancelled (`preventDefault()` keeps it open) | `{ reason: 'escape' \| 'backdrop' \| 'button' \| 'command' }` (command-palette also `'select'`, after a command is chosen, and `'hotkey'`) |
 | chip | `onClose()` / `onSelect()` | `hmi-dismiss` (cancelable, as banner's and toast's: the element hides itself unless cancelled; `hmi-close` is a dialog asking to close) / `hmi-select` (cancelable) | `{}` / `{ selected: boolean }` |
 | modal, drawer, command-palette, table (`actions` cells) | `onAction(string)` (command-palette: also each command's `onSelect()`) | `hmi-action` | `{ value: string, row?: Row }` |
 | menu | each `MenuItem`'s `onClick` (new) | `hmi-action`, from the menu for its chosen item; a popover or context menu around it closes | `{ value: string, item: HmiMenuItem }` |
@@ -332,6 +332,7 @@ Wrapper prop = `on` + PascalCase of the event minus `hmi-`.
 | toast | none in v5 (new) | `hmi-dismiss` (cancelable; the close button only, not the timer or `toast.dismiss()`) | `{ id: number }` |
 | tree | `onSelect(T)` / `onExpandedChange(T[])` | `hmi-select` / `hmi-expanded-change` (both cancelable), `hmi-nav` from a node with `href` | `{ value: T }` / `{ value: T, expanded: boolean }` / `{ value, href }` |
 | command-palette | search text (internal in v5) | `hmi-input` (per keystroke) | `{ value: string }` |
+| command-palette | none in v5 (new: the page listened for its own keys) | `hmi-open`, when its `hotkey` is pressed while it is closed; it then opens unless cancelled (`preventDefault()` keeps it closed) | `{ reason: 'hotkey' }` |
 | navbar, sidebar | `onNav(T)` | `hmi-nav` (cancelable) | `{ value: T, href: string \| undefined }` |
 | breadcrumbs | `items[].onClick()` | `hmi-nav` from each `hmi-breadcrumb-item` (cancelable), a link's or, without `href`, a button's | `{ value: string, href: string \| undefined }` |
 | carousel | `onIndexChange(n)` | `hmi-index-change`, for a button, a dot, a key, a swipe or rotation (cancelable: `preventDefault()` keeps the slide, and a swipe scrolls back) | `{ index: number }` |

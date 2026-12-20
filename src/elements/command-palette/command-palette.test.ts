@@ -85,7 +85,7 @@ const labels = (el: HmiCommandPalette) =>
         text(option.querySelector('[part~="option-label"]')),
     );
 const highlighted = (el: HmiCommandPalette) =>
-    options(el).findIndex((option) => option.dataset.highlighted === 'true');
+    options(el).findIndex((option) => option.classList.contains('active'));
 const listen = <T>(el: HmiCommandPalette, type: string) => {
     const events: CustomEvent<T>[] = [];
     el.addEventListener(type, (e) => events.push(e as CustomEvent<T>));
@@ -243,7 +243,7 @@ describe('hmi-command-palette', () => {
             ]);
             expect(
                 options(el).map((option) =>
-                    text(option.querySelector('[part~="option-description"]')),
+                    text(option.querySelector('[part~="description"]')),
                 ),
             ).toEqual([
                 'Start a blank page',
@@ -284,7 +284,7 @@ describe('hmi-command-palette', () => {
             );
         });
 
-        it('repeat a heading when its group changes between consecutive commands, and list ungrouped ones outside any group', async () => {
+        it('list each group once, where its first command is, and ungrouped ones together outside any group', async () => {
             const el = await fixture(
                 html`<hmi-command-palette
                     open
@@ -292,14 +292,32 @@ describe('hmi-command-palette', () => {
                         { value: 'a', label: 'A', group: 'One' },
                         { value: 'b', label: 'B' },
                         { value: 'c', label: 'C', group: 'One' },
+                        { value: 'd', label: 'D', group: 'Two' },
+                        { value: 'e', label: 'E' },
                     ]}
                 ></hmi-command-palette>`,
             );
-            expect(parts(el, 'group').map(text)).toEqual(['One', 'One']);
-            const loose = el.shadowRoot?.querySelector(
-                '[part="list"] > [role="option"]',
+            expect(parts(el, 'group').map(text)).toEqual(['One', 'Two']);
+            expect(labels(el)).toEqual(['A', 'C', 'B', 'E', 'D']);
+            const loose = Array.from(
+                el.shadowRoot?.querySelectorAll(
+                    '[part="list"] > [role="option"]',
+                ) ?? [],
+            ).map((option) =>
+                text(option.querySelector('[part~="option-label"]')),
             );
-            expect(text(loose)).toBe('B');
+            expect(loose).toEqual(['B', 'E']);
+            // The keyboard follows the order drawn, and the ids too.
+            await userEvent.keyboard('{ArrowDown}');
+            await el.updateComplete;
+            expect(highlighted(el)).toBe(1);
+            expect(options(el).map((option) => option.id)).toEqual([
+                'option-0',
+                'option-1',
+                'option-2',
+                'option-3',
+                'option-4',
+            ]);
         });
 
         it('are options of a listbox', async () => {
@@ -337,25 +355,24 @@ describe('hmi-command-palette', () => {
             expect(slotted(one, 'description-one')).toEqual(['I']);
             expect(slotted(one, 'shortcut-one')).toEqual(['KBD']);
             expect(
-                one.querySelector<HTMLElement>('[part~="option-icon"]')?.hidden,
+                one.querySelector<HTMLElement>('[part~="icon"]')?.hidden,
             ).toBe(false);
             expect(
-                one.querySelector<HTMLElement>('[part~="option-description"]')
-                    ?.hidden,
+                one.querySelector<HTMLElement>('[part~="description"]')?.hidden,
             ).toBe(false);
             expect(
                 one.querySelector<HTMLElement>('[part~="shortcut"]')?.hidden,
             ).toBe(false);
             // Without slotted content the icon box is hidden, and the strings stay.
             expect(
-                two.querySelector<HTMLElement>('[part~="option-icon"]')?.hidden,
+                two.querySelector<HTMLElement>('[part~="icon"]')?.hidden,
             ).toBe(true);
             expect(text(two.querySelector('[part~="option-label"]'))).toBe(
                 'Two',
             );
-            expect(
-                text(two.querySelector('[part~="option-description"]')),
-            ).toBe('Plain');
+            expect(text(two.querySelector('[part~="description"]'))).toBe(
+                'Plain',
+            );
         });
 
         it('are none when the list is empty, and the no-match message shows', async () => {
@@ -503,7 +520,7 @@ describe('hmi-command-palette', () => {
     });
 
     describe('the highlight', () => {
-        it('marks one command with data-highlighted and aria-selected, and the field points at it', async () => {
+        it('marks one command with the active class and aria-selected, and the field points at it', async () => {
             const el = await palette('open');
             await userEvent.keyboard('{ArrowDown}');
             await el.updateComplete;
@@ -512,7 +529,7 @@ describe('hmi-command-palette', () => {
             );
             expect(marked).toHaveLength(1);
             expect(marked[0]).toBe(options(el)[1]);
-            expect(marked[0]?.dataset.highlighted).toBe('true');
+            expect(marked[0]?.classList.contains('active')).toBe(true);
             expect(input(el).getAttribute('aria-activedescendant')).toBe(
                 (options(el)[1] as HTMLElement).id,
             );
@@ -610,7 +627,7 @@ describe('hmi-command-palette', () => {
             expect(events.at(-2)).toBe('hmi-action {"value":"go-settings"}');
         });
 
-        it('on a press, without moving focus off the field', async () => {
+        it('on a click, without moving focus off the field', async () => {
             const el = await palette('open');
             el.addEventListener('hmi-close', (e) => e.preventDefault());
             const events = log(el);
@@ -734,6 +751,439 @@ describe('hmi-command-palette', () => {
             expect(events).toHaveLength(0);
         });
     });
+
+    describe('matching', () => {
+        const type = async (el: HmiCommandPalette, value: string) => {
+            el.query = value;
+            await el.updateComplete;
+            return labels(el);
+        };
+
+        it('finds letters in order, not side by side, ignoring case and accents, and each word in any order', async () => {
+            const el = await fixture(
+                html`<hmi-command-palette
+                    open
+                    .commands=${[
+                        ...COMMANDS,
+                        { value: 'cafe', label: 'Café menu' },
+                    ]}
+                ></hmi-command-palette>`,
+            );
+            expect(await type(el, 'nwdoc')).toEqual(['New document']);
+            expect(await type(el, 'cafe')).toEqual(['Café menu']);
+            expect(await type(el, 'CAFÉ')).toEqual(['Café menu']);
+            expect(await type(el, 'doc new')).toEqual(['New document']);
+            expect(await type(el, 'doc zzz')).toEqual([]);
+        });
+
+        it('ranks the commands, best first, and the groups by their best command', async () => {
+            const el = await fixture(
+                html`<hmi-command-palette
+                    open
+                    .commands=${[
+                        {
+                            value: 'reset',
+                            label: 'Reset layout',
+                            description: 'Settings stay as they are',
+                            group: 'View',
+                        },
+                        {
+                            value: 'theme',
+                            label: 'Change theme',
+                            group: 'Settings',
+                        },
+                        {
+                            value: 'settings',
+                            label: 'Settings',
+                            group: 'Settings',
+                        },
+                        {
+                            value: 'sync',
+                            label: 'Sync settings',
+                            group: 'Settings',
+                        },
+                    ]}
+                ></hmi-command-palette>`,
+            );
+            expect(await type(el, 'settings')).toEqual([
+                'Settings',
+                'Sync settings',
+                'Reset layout',
+            ]);
+            expect(parts(el, 'group').map(text)).toEqual(['Settings', 'View']);
+            expect(highlighted(el)).toBe(0);
+            // With no text, the order is the commands' own.
+            expect(await type(el, '')).toEqual([
+                'Reset layout',
+                'Change theme',
+                'Settings',
+                'Sync settings',
+            ]);
+        });
+
+        it('marks the letters of the label that matched', async () => {
+            const el = await palette('open');
+            await type(el, 'nwdoc');
+            const label = options(el)[0]?.querySelector(
+                '[part~="option-label"]',
+            );
+            expect(
+                Array.from(
+                    label?.querySelectorAll('[part~="match"]') ?? [],
+                ).map(text),
+            ).toEqual(['N', 'w', 'doc']);
+            expect(text(label)).toBe('New document');
+            // A match in the keywords marks nothing.
+            await type(el, 'directory');
+            expect(parts(el, 'match')).toHaveLength(0);
+        });
+
+        it('takes a function that ranks, higher first, leaving out 0 and false', async () => {
+            const el = await palette('open');
+            el.filter = (command) =>
+                command.value === 'export-pdf'
+                    ? 3
+                    : command.value === 'new-doc'
+                      ? true
+                      : 0;
+            expect(await type(el, 'x')).toEqual([
+                'Export as PDF',
+                'New document',
+            ]);
+        });
+    });
+
+    describe('disabled commands', () => {
+        const withDisabled = () =>
+            fixture(
+                html`<hmi-command-palette
+                    open
+                    .commands=${[
+                        { value: 'a', label: 'A', disabled: true },
+                        { value: 'b', label: 'B' },
+                        { value: 'c', label: 'C', disabled: true },
+                        { value: 'd', label: 'D' },
+                    ]}
+                ></hmi-command-palette>`,
+            );
+
+        it('are listed as disabled, and the arrows skip them', async () => {
+            const el = await withDisabled();
+            expect(
+                options(el).map((option) =>
+                    option.getAttribute('aria-disabled'),
+                ),
+            ).toEqual(['true', null, 'true', null]);
+            expect(highlighted(el)).toBe(1);
+            await userEvent.keyboard('{ArrowDown}');
+            await el.updateComplete;
+            expect(highlighted(el)).toBe(3);
+            await userEvent.keyboard('{Home}');
+            await el.updateComplete;
+            expect(highlighted(el)).toBe(1);
+        });
+
+        it('are not chosen by a click', async () => {
+            const el = await withDisabled();
+            const events = log(el);
+            await userEvent.click(options(el)[0] as HTMLElement, {
+                force: true,
+            });
+            expect(events).toEqual([]);
+            expect(el.open).toBe(true);
+        });
+    });
+
+    describe('the keyboard and the pointer', () => {
+        it('move ten with PageUp and PageDown', async () => {
+            const many = Array.from({ length: 25 }, (_, n) => ({
+                value: `c${n}`,
+                label: `Command ${n}`,
+            }));
+            const el = await fixture(
+                html`<hmi-command-palette open .commands=${many}></hmi-command-palette>`,
+            );
+            await userEvent.keyboard('{PageDown}');
+            await el.updateComplete;
+            expect(highlighted(el)).toBe(10);
+            await userEvent.keyboard('{PageDown}{PageDown}');
+            await el.updateComplete;
+            expect(highlighted(el)).toBe(24);
+            await userEvent.keyboard('{PageUp}');
+            await el.updateComplete;
+            expect(highlighted(el)).toBe(14);
+        });
+
+        it('draws the ring when the keyboard moved the highlight, not the pointer', async () => {
+            const el = await palette('open');
+            await userEvent.keyboard('{ArrowDown}');
+            await el.updateComplete;
+            expect(options(el)[1]?.classList.contains('ring')).toBe(true);
+            await userEvent.hover(options(el)[3] as HTMLElement);
+            await el.updateComplete;
+            expect(highlighted(el)).toBe(3);
+            expect(options(el)[3]?.classList.contains('ring')).toBe(false);
+        });
+
+        it('chooses on a click, not on a press alone, nor a right press', async () => {
+            const el = await palette('open');
+            const events = log(el);
+            const row = options(el)[2] as HTMLElement;
+            row.dispatchEvent(
+                new MouseEvent('mousedown', { bubbles: true, composed: true }),
+            );
+            await userEvent.click(row, { button: 'right' });
+            expect(events).toEqual([]);
+            expect(el.open).toBe(true);
+            await userEvent.click(row);
+            expect(events).toEqual([
+                'hmi-action {"value":"open-recent"}',
+                'hmi-close {"reason":"select"}',
+            ]);
+        });
+
+        it('keeps the highlight on its command while it stays listed when the commands change', async () => {
+            const el = await palette('open');
+            await userEvent.keyboard('{ArrowDown}{ArrowDown}{ArrowDown}');
+            await el.updateComplete;
+            expect(labels(el)[highlighted(el)]).toBe('Go to settings');
+            el.commands = [...COMMANDS].reverse();
+            await el.updateComplete;
+            expect(labels(el)[highlighted(el)]).toBe('Go to settings');
+            el.commands = COMMANDS.filter((c) => c.value !== 'go-settings');
+            await el.updateComplete;
+            expect(highlighted(el)).toBe(0);
+        });
+    });
+
+    describe('naming', () => {
+        const names = (el: HmiCommandPalette) => {
+            const list = part(el, 'list') as HTMLElement;
+            return [dialog(el), input(el), list].map((node) =>
+                node.getAttribute('aria-label'),
+            );
+        };
+
+        it('names the dialog, the field and the list by label, even without a placeholder', async () => {
+            const el = await palette('open placeholder="" label="Jump to"');
+            expect(names(el)).toEqual(['Jump to', 'Jump to', 'Jump to']);
+        });
+
+        it('names them by the host’s aria-label before label', async () => {
+            const el = await palette('open aria-label="Go anywhere"');
+            expect(names(el)).toEqual([
+                'Go anywhere',
+                'Go anywhere',
+                'Go anywhere',
+            ]);
+        });
+
+        it('names them by the host’s aria-labelledby', async () => {
+            const host = document.createElement('div');
+            host.innerHTML = `<span id="palette-name">Jump anywhere</span>
+                <hmi-command-palette open aria-labelledby="palette-name"></hmi-command-palette>`;
+            document.body.append(host);
+            const el = host.querySelector(
+                'hmi-command-palette',
+            ) as HmiCommandPalette;
+            el.commands = COMMANDS;
+            await el.updateComplete;
+            await new Promise((resolve) => setTimeout(resolve, 0));
+            await el.updateComplete;
+            const name = document.getElementById('palette-name');
+            type Labelled = Element & {
+                ariaLabelledByElements?: readonly Element[] | null;
+            };
+            for (const node of [dialog(el), input(el), part(el, 'list')]) {
+                expect((node as Labelled).ariaLabelledByElements).toEqual([
+                    name,
+                ]);
+            }
+        });
+
+        it('names a command by its label and description, described by its shortcut, read left to right', async () => {
+            const el = await fixture(
+                html`<div dir="rtl">
+                    <hmi-command-palette
+                        open
+                        .commands=${COMMANDS}
+                    ></hmi-command-palette>
+                </div>`,
+            );
+            const [first, , , fourth] = options(el) as HTMLElement[];
+            const read = (node: HTMLElement | undefined, name: string) =>
+                el.shadowRoot
+                    ?.getElementById(node?.getAttribute(name) ?? '')
+                    ?.textContent?.replace(/\s+/g, ' ')
+                    .trim();
+            expect(read(first, 'aria-describedby')).toBe('');
+            expect(read(fourth, 'aria-describedby')).toBe('⌘,');
+            const shortcut = fourth?.querySelector(
+                '[part~="shortcut"]',
+            ) as HTMLElement;
+            // Out of the name, which the label and description give.
+            expect(shortcut.getAttribute('aria-hidden')).toBe('true');
+            expect(first?.hasAttribute('aria-labelledby')).toBe(false);
+            expect(getComputedStyle(shortcut).direction).toBe('ltr');
+        });
+    });
+
+    describe('the status', () => {
+        afterEach(() => {
+            vi.useRealTimers();
+        });
+
+        it('says No matches outside the list, which is hidden', async () => {
+            const el = await palette('open');
+            el.query = 'zzz';
+            await el.updateComplete;
+            const status = part(el, 'empty') as HTMLElement;
+            const list = part(el, 'list') as HTMLElement;
+            expect(status.getAttribute('role')).toBe('status');
+            expect(list.contains(status)).toBe(false);
+            expect(list.hidden).toBe(true);
+            expect(text(status)).toBe('No matches');
+        });
+
+        it('says how many commands are listed once typing pauses', async () => {
+            const el = await palette('open results-message="{count} found"');
+            vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+            const status = part(el, 'empty') as HTMLElement;
+            el.query = 'n';
+            await el.updateComplete;
+            el.query = 'ne';
+            await el.updateComplete;
+            vi.advanceTimersByTime(400);
+            await el.updateComplete;
+            expect(text(status)).toBe('');
+            vi.advanceTimersByTime(200);
+            await el.updateComplete;
+            expect(text(status)).toBe(`${labels(el).length} found`);
+            // Clearing the text says nothing.
+            el.query = '';
+            await el.updateComplete;
+            vi.advanceTimersByTime(1000);
+            await el.updateComplete;
+            expect(text(status)).toBe('');
+        });
+
+        it('says Searching… while loading, from loading-message or the loading slot, and the list is busy', async () => {
+            const el = await palette('open filter="none" loading');
+            expect(text(part(el, 'empty'))).toBe('Searching…');
+            expect(part(el, 'list')?.getAttribute('aria-busy')).toBe('true');
+            el.loadingMessage = 'Asking the server…';
+            await el.updateComplete;
+            expect(text(part(el, 'empty'))).toBe('Asking the server…');
+            const slotted = await fixture(
+                html`<hmi-command-palette open loading>
+                    <b slot="loading">Wait</b>
+                </hmi-command-palette>`,
+            );
+            const slot = part(slotted, 'empty')?.querySelector('slot');
+            expect(slot?.assignedElements().map((n) => n.tagName)).toEqual([
+                'B',
+            ]);
+            el.loading = false;
+            await el.updateComplete;
+            expect(part(el, 'list')?.hasAttribute('aria-busy')).toBe(false);
+            expect(text(part(el, 'empty'))).toBe('');
+        });
+    });
+
+    describe('the hotkey', () => {
+        const press = (
+            init: KeyboardEventInit,
+            target: EventTarget = document,
+        ) => {
+            const event = new KeyboardEvent('keydown', {
+                bubbles: true,
+                composed: true,
+                cancelable: true,
+                ...init,
+            });
+            target.dispatchEvent(event);
+            return event;
+        };
+
+        it('opens the palette after a cancelable hmi-open, and closes it with hmi-close', async () => {
+            const el = await palette('hotkey="ctrl+k"');
+            const opened = listen(el, 'hmi-open');
+            const closed = listen<CommandPaletteCloseDetail>(el, 'hmi-close');
+            const event = press({ key: 'k', code: 'KeyK', ctrlKey: true });
+            await el.updateComplete;
+            expect(event.defaultPrevented).toBe(true);
+            expect(opened.map((e) => e.detail)).toEqual([{ reason: 'hotkey' }]);
+            expect(opened[0]?.cancelable).toBe(true);
+            expect(opened[0]?.composed).toBe(true);
+            expect(el.open).toBe(true);
+            press({ key: 'k', code: 'KeyK', ctrlKey: true }, input(el));
+            await el.updateComplete;
+            expect(closed.map((e) => e.detail)).toEqual([{ reason: 'hotkey' }]);
+            expect(el.open).toBe(false);
+        });
+
+        it('stays closed when hmi-open is cancelled', async () => {
+            const el = await palette('hotkey="ctrl+k"');
+            el.addEventListener('hmi-open', (e) => e.preventDefault());
+            press({ key: 'k', code: 'KeyK', ctrlKey: true });
+            await el.updateComplete;
+            expect(el.open).toBe(false);
+        });
+
+        it('takes mod as Ctrl off Apple systems, and needs exactly its modifiers', async () => {
+            const el = await palette('hotkey="mod+k"');
+            const opened = listen(el, 'hmi-open');
+            press({ key: 'k', code: 'KeyK', ctrlKey: true, shiftKey: true });
+            press({ key: 'k', code: 'KeyK' });
+            press({ key: 'k', code: 'KeyK', ctrlKey: true, repeat: true });
+            expect(opened).toHaveLength(0);
+            const apple = /mac|iphone|ipad|ipod/i.test(navigator.platform);
+            press({
+                key: 'k',
+                code: 'KeyK',
+                [apple ? 'metaKey' : 'ctrlKey']: true,
+            });
+            expect(opened).toHaveLength(1);
+        });
+
+        it('does nothing without hotkey, or once the page handled the key', async () => {
+            const el = await palette();
+            const opened = listen(el, 'hmi-open');
+            press({ key: 'k', code: 'KeyK', ctrlKey: true });
+            el.hotkey = 'ctrl+k';
+            const handled = new KeyboardEvent('keydown', {
+                key: 'k',
+                code: 'KeyK',
+                ctrlKey: true,
+                bubbles: true,
+                cancelable: true,
+            });
+            handled.preventDefault();
+            document.dispatchEvent(handled);
+            expect(opened).toHaveLength(0);
+            expect(el.open).toBe(false);
+        });
+
+        it('opens without error when removed before it rendered, and shows once back', async () => {
+            const el = await palette('hotkey="ctrl+k"');
+            const parent = el.parentElement as HTMLElement;
+            press({ key: 'k', code: 'KeyK', ctrlKey: true });
+            el.remove();
+            await el.updateComplete;
+            expect(dialog(el).open).toBe(false);
+            parent.append(el);
+            await el.updateComplete;
+            expect(dialog(el).matches(':modal')).toBe(true);
+        });
+
+        it('stops listening once removed', async () => {
+            const el = await palette('hotkey="ctrl+k"');
+            const opened = listen(el, 'hmi-open');
+            el.remove();
+            press({ key: 'k', code: 'KeyK', ctrlKey: true });
+            expect(opened).toHaveLength(0);
+        });
+    });
 });
 
 describe('CommandPalette (React wrapper)', () => {
@@ -774,6 +1224,39 @@ describe('CommandPalette (React wrapper)', () => {
         });
         expect(onClose).toHaveBeenCalledOnce();
         expect(onClose.mock.calls[0]?.[0].detail).toEqual({ reason: 'select' });
+        await act(async () => root.unmount());
+    });
+
+    it('fires onOpen for the hotkey', async () => {
+        const host = document.createElement('div');
+        document.body.append(host);
+        const root = createRoot(host);
+        const onOpen = vi.fn();
+        await act(async () => {
+            root.render(
+                createElement(CommandPalette, {
+                    hotkey: 'ctrl+k',
+                    commands: COMMANDS,
+                    onOpen,
+                }),
+            );
+        });
+        document.dispatchEvent(
+            new KeyboardEvent('keydown', {
+                key: 'k',
+                code: 'KeyK',
+                ctrlKey: true,
+                bubbles: true,
+                cancelable: true,
+            }),
+        );
+        expect(onOpen).toHaveBeenCalledOnce();
+        expect(onOpen.mock.calls[0]?.[0].detail).toEqual({ reason: 'hotkey' });
+        const el = host.querySelector(
+            'hmi-command-palette',
+        ) as HmiCommandPalette;
+        await el.updateComplete;
+        expect(el.open).toBe(true);
         await act(async () => root.unmount());
     });
 });

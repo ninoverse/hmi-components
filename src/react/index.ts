@@ -99,6 +99,7 @@ export {
     type CommandPaletteFilter,
     type CommandPaletteFilterFn,
     type CommandPaletteInputDetail,
+    type CommandPaletteOpenDetail,
 } from '../elements/command-palette/command-palette.react.js';
 export {
     ConfirmDialog,
