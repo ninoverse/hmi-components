@@ -50,8 +50,9 @@ const taken = new WeakSet<Event>();
  * The card opens below and after the point, to its right in left-to-right text
  * and its left in right-to-left text, and grows from the corner at the point.
  * Where it does not fit on one side of the point it opens on the other, and
- * only then is pushed back inside the screen, 8px from its edges. A menu taller
- * than the screen scrolls inside the card. Opened from code it sits at the
+ * only then is pushed back inside the screen, 8px from its edges. It is as wide
+ * as its menu, up to 40 base units, 320px, where a long item wraps. A menu
+ * taller than the screen scrolls inside the card. Opened from code it sits at the
  * trigger's top-left corner, or top-right in right-to-left text.
  *
  * The element owns `open`. A right-click, a long press, an outside press, focus

@@ -1,5 +1,5 @@
 import { html, isServer, LitElement, type PropertyValues } from 'lit';
-import { customElement, property, query } from 'lit/decorators.js';
+import { customElement, property, query, state } from 'lit/decorators.js';
 import type { HmiMenu, MenuFocusTarget } from '../menu/menu.js';
 import { baseStyles } from '../shared/base.styles.js';
 import { supportsPopover, toCssLength } from '../shared/dom.js';
@@ -47,6 +47,10 @@ export interface PopoverOpenChangeDetail {
  * item, the menu's `hmi-action`, closes it. The trigger says it opens a menu
  * with its own `aria-haspopup="menu"`.
  *
+ * Holding an `hmi-menu`, the panel also grows no wider than 40 base units,
+ * 320px, unless the trigger or `width` is wider: a long item wraps rather
+ * than stretching the menu across the page.
+ *
  * Where the browser has no Popover API, the same panel is a fixed-position
  * element that the element shows and hides, and the element closes it on an
  * outside press or Escape itself.
@@ -77,6 +81,9 @@ export class HmiPopover extends LitElement {
 
     /** The panel's minimum width: a number of px, or any CSS length (a plain number in an attribute is px). Defaults to the trigger's width. */
     @property() accessor width: string | number | undefined;
+
+    // Whether the panel holds an `hmi-menu`, which caps its width.
+    @state() private accessor holdsMenu = false;
 
     @query('.panel') private accessor panel!: HTMLElement;
     @query('slot[name="trigger"]')
@@ -344,6 +351,10 @@ export class HmiPopover extends LitElement {
         this.#setOpen(!wasOpen);
     }
 
+    #onContentChange(): void {
+        this.holdsMenu = this.#menu() !== null;
+    }
+
     #onTriggerChange(): void {
         if (isServer) return;
         this.#syncAria();
@@ -365,14 +376,14 @@ export class HmiPopover extends LitElement {
             ></span>
             <div
                 part="base panel"
-                class="panel"
+                class=${this.holdsMenu ? 'panel menu' : 'panel'}
                 popover="auto"
                 @beforetoggle=${this.#onBeforeToggle}
                 @toggle=${this.#onToggle}
                 @hmi-action=${this.#onAction}
             >
                 ${renderLiquidFilter()}
-                <slot></slot>
+                <slot @slotchange=${this.#onContentChange}></slot>
             </div>`;
     }
 }

@@ -149,6 +149,44 @@ describe('hmi-popover', () => {
         expect(getComputedStyle(panel(attr)).minWidth).toBe('250px');
     });
 
+    describe('holding a menu', () => {
+        const menu = (width: number) =>
+            fixture(
+                html`<hmi-popover open>
+                    <button slot="trigger" style="display: block; width: ${width}px; height: 32px">Open</button>
+                    <hmi-menu label="File">
+                        <hmi-menu-item>Rename</hmi-menu-item>
+                        <hmi-menu-item>Move to “Quarterly planning notes for the design system, final, really final (2).md”</hmi-menu-item>
+                    </hmi-menu>
+                </hmi-popover>`,
+            );
+
+        it('grows no wider than 40 base units, a long item wrapping', async () => {
+            const el = await menu(120);
+            await frame();
+            expect(panel(el).getBoundingClientRect().width).toBeCloseTo(320, 0);
+        });
+
+        it('is still as wide as a wider trigger', async () => {
+            const el = await menu(400);
+            await frame();
+            expect(panel(el).getBoundingClientRect().width).toBeCloseTo(400, 0);
+        });
+
+        it('leaves other content to grow, up to the screen', async () => {
+            const el = await fixture(
+                html`<hmi-popover open>
+                    <button slot="trigger" style="display: block; width: 120px; height: 32px">Open</button>
+                    <p style="margin: 0; white-space: nowrap">Move to “Quarterly planning notes for the design system, final, really final (2).md”</p>
+                </hmi-popover>`,
+            );
+            await frame();
+            expect(panel(el).getBoundingClientRect().width).toBeGreaterThan(
+                400,
+            );
+        });
+    });
+
     it('does not let align="end" right-align the text: a browser maps align to text-align', async () => {
         const el = await fixture(
             html`<hmi-popover align="end" open>

@@ -5,7 +5,8 @@ import { resetPanelColours } from '../shared/panel.styles.js';
    the element with fixed left and top, and grows from the corner at the pointer,
    which the element sets as its transform-origin, so it takes no inset of its
    own here, and it is as wide as its content: measured by its layout size, it
-   never shrinks to fit the room beside the pointer. Ported from
+   never shrinks to fit the room beside the pointer. It grows no wider than 40
+   base units, the tooltip's and the hover card's cap, so a long item wraps. Ported from
    src/components/styled/contextMenu.styled.css: the surface, the border and the
    blur are re-based onto the --panel-* tokens so the glass and liquid materials
    reach it (R4); under the solid material they resolve to the values the React
@@ -33,7 +34,7 @@ export const styles = css`
         margin: 0;
         width: max-content;
         min-width: calc(var(--_base) * 18);
-        max-width: calc(100vw - var(--_base) * 2);
+        max-width: min(calc(var(--_base) * 40), calc(100vw - var(--_base) * 2));
         /* A menu taller than the screen scrolls inside the card, and the page
            behind it stays put. */
         max-height: calc(100dvh - var(--_base) * 2);

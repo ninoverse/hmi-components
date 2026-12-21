@@ -107,6 +107,7 @@ const TYPEAHEAD_MS = 500;
  * click chooses the highlighted option and closes the list; Tab chooses it and
  * moves on; Escape and an outside click close the list without choosing. A long
  * list scrolls inside the panel, and opens with the chosen option in its middle.
+ * The list is as wide as the field, and a long option wraps.
  *
  * An option's `label` is text. For richer content, slot an element named
  * `label-<value>`, and for an icon one named `icon-<value>`: both show in the

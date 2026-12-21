@@ -213,6 +213,23 @@ describe('hmi-context-menu', () => {
             );
         });
 
+        it('grows no wider than 40 base units, a long item wrapping', async () => {
+            const el = await fixture(
+                html`<hmi-menu slot="menu" label="File">
+                    <hmi-menu-item id="rename">Rename</hmi-menu-item>
+                    <hmi-menu-item id="move">Move to “Quarterly planning notes for the design system, final, really final (2).md”</hmi-menu-item>
+                </hmi-menu>`,
+            );
+            contextMenu(area(el), 150, 150);
+            await el.updateComplete;
+            expect(panel(el).getBoundingClientRect().width).toBeCloseTo(320, 0);
+            expect(
+                item(el, 'move').getBoundingClientRect().height,
+            ).toBeGreaterThan(
+                item(el, 'rename').getBoundingClientRect().height * 1.5,
+            );
+        });
+
         it('opens before and above the point where it does not fit after and below it, growing from the corner at the point', async () => {
             const el = await fixture();
             contextMenu(area(el), 320, 260);

@@ -3,8 +3,8 @@ import { css } from 'lit';
 /* Select — the trigger button matches Input's shape and chrome, so a row of
    mixed fields lines up. The chevron flips 180deg through the trigger's
    aria-expanded attribute. The label, hint and error around it come from the
-   shared form styles, the list's surface from the popover, and the list's
-   rows from the shared listbox styles. Ported from
+   shared form styles, the list's surface from the popover, as wide as the
+   field, and the list's rows from the shared listbox styles. Ported from
    src/components/styled/select.styled.css. */
 export const styles = css`
     /* A browser maps an \`align\` attribute on any element to \`text-align\`, and
@@ -102,6 +102,16 @@ export const styles = css`
 
     .base[aria-expanded='true'] .chevron {
         transform: rotate(180deg);
+    }
+
+    /* The list is as wide as the field, as the combobox's is: a long option
+       wraps. The popover's panel takes the field's width, --_anchor-width, as
+       its minimum, and this makes it the maximum too. */
+    hmi-popover::part(panel) {
+        max-width: min(
+            var(--_anchor-width, 100vw),
+            calc(100vw - var(--_base) * 2)
+        );
     }
 
     @media (prefers-reduced-motion: reduce) {
