@@ -83,8 +83,11 @@ export const styles = css`
     }
 
     @media (forced-colors: active) {
+        /* The danger row's hover names [danger] too, or its own background,
+           more specific, would win over the highlight. */
         :host(:not([disabled])) .base:hover,
-        :host(:not([disabled])) .base:focus-visible {
+        :host(:not([disabled])) .base:focus-visible,
+        :host([danger]:not([disabled])) .base:hover {
             ${rowHighlightForced}
         }
 
