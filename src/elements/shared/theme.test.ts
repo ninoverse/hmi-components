@@ -7,6 +7,7 @@ import {
     materials,
     registerColorTheme,
     restoreTheme,
+    schemes,
     setTheme,
     structures,
     subscribe,
@@ -14,7 +15,7 @@ import {
 } from './theme.js';
 
 const root = document.documentElement;
-const AXES = ['theme', 'structure', 'material'] as const;
+const AXES = ['theme', 'structure', 'material', 'scheme'] as const;
 
 function clean() {
     for (const axis of AXES) {
@@ -61,6 +62,51 @@ describe('the lists', () => {
         expect(colorThemes).toEqual(['default', 'ocean', 'forest', 'black']);
         expect(structures).toContain('journal');
         expect(materials).toEqual(['solid', 'glass', 'liquid']);
+        expect(schemes).toEqual(['system', 'light', 'dark']);
+    });
+});
+
+describe('the scheme', () => {
+    it('reads light or dark from data-scheme, and anything else as the system', () => {
+        expect(getTheme().scheme).toBe('system');
+        root.setAttribute('data-scheme', 'dark');
+        expect(getTheme().scheme).toBe('dark');
+        root.setAttribute('data-scheme', 'light');
+        expect(getTheme().scheme).toBe('light');
+        root.setAttribute('data-scheme', 'dim');
+        expect(getTheme().scheme).toBe('system');
+    });
+
+    it('is set and saved as hmi-scheme, and back to the system the same way', () => {
+        setTheme({ scheme: 'dark' });
+        expect(root.getAttribute('data-scheme')).toBe('dark');
+        expect(localStorage.getItem('hmi-scheme')).toBe('dark');
+        setTheme({ scheme: 'system' });
+        expect(root.getAttribute('data-scheme')).toBe('system');
+        expect(localStorage.getItem('hmi-scheme')).toBe('system');
+        expect(getTheme().scheme).toBe('system');
+        setTheme({ scheme: 'dim' as never });
+        expect(root.getAttribute('data-scheme')).toBe('system');
+    });
+
+    it('is restored, by restoreTheme and by themeScript', () => {
+        localStorage.setItem('hmi-scheme', 'light');
+        restoreTheme();
+        expect(root.getAttribute('data-scheme')).toBe('light');
+        root.removeAttribute('data-scheme');
+        localStorage.setItem('hmi-scheme', 'dark');
+        new Function(themeScript())();
+        expect(root.getAttribute('data-scheme')).toBe('dark');
+    });
+
+    it('tells a subscriber when it changes', async () => {
+        const listener = vi.fn();
+        listen(listener);
+        root.setAttribute('data-scheme', 'dark');
+        await settle();
+        expect(listener).toHaveBeenLastCalledWith(
+            expect.objectContaining({ scheme: 'dark' }),
+        );
     });
 });
 
@@ -70,6 +116,7 @@ describe('getTheme', () => {
             theme: 'default',
             structure: 'default',
             material: 'solid',
+            scheme: 'system',
         });
         expect(defaultTheme).toEqual(getTheme());
     });
@@ -82,6 +129,7 @@ describe('getTheme', () => {
             theme: 'ocean',
             structure: 'journal',
             material: 'glass',
+            scheme: 'system',
         });
     });
 
@@ -93,6 +141,7 @@ describe('getTheme', () => {
             theme: 'not-registered',
             structure: 'default',
             material: 'solid',
+            scheme: 'system',
         });
         root.setAttribute('data-theme', '');
         expect(getTheme().theme).toBe('default');
@@ -132,6 +181,7 @@ describe('setTheme', () => {
             theme: 'ocean',
             structure: 'sharp',
             material: 'liquid',
+            scheme: 'system',
         });
     });
 
@@ -322,6 +372,7 @@ describe('subscribe', () => {
             theme: 'ocean',
             structure: 'default',
             material: 'solid',
+            scheme: 'system',
         });
         expect(listener.mock.calls[0]?.[0]).toBe(getTheme());
         stop();
@@ -426,6 +477,7 @@ describe("another tab's choice", () => {
             theme: 'forest',
             structure: 'default',
             material: 'liquid',
+            scheme: 'system',
         });
         stop();
     });

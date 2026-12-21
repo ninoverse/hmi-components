@@ -24,16 +24,17 @@ dashboard, and the reference page shows every element at once.
 
 ## Theming
 
-Three axes switch independently from the toolbar above, and they compose.
+Four axes switch independently from the toolbar above, and they compose.
 (Markdown tables need remark-gfm, which is not wired up — hence the list.)
 
-- **Color** — `html[data-theme]` — `default`, `ocean`, `forest`
+- **Color** — `html[data-theme]` — `default`, `ocean`, `forest`, `black`
 - **Structure** — `html[data-structure]` — `default`, `rounded`, `sharp`,
   `pixel`, `journal`
 - **Material** — `html[data-material]` — `solid`, `glass`, `liquid`
+- **Scheme** — `html[data-scheme]` — `system`, `light`, `dark`
 
-Light and dark follow the OS setting via `prefers-color-scheme`. Here, the
-**scheme** toolbar previews either one whatever the OS's.
+Light and dark follow the OS setting via `prefers-color-scheme`, unless
+`data-scheme` chooses one, as the **scheme** toolbar does here.
 
 ## Installation
 
