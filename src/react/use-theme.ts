@@ -11,7 +11,7 @@ import {
 
 export type { ThemeChange, ThemeState };
 
-/** What `useTheme()` returns: the three axes, and `set` to change them. */
+/** What `useTheme()` returns: the four axes, and `set` to change them. */
 export interface UseThemeResult extends ThemeState {
     /** Changes the axes it is given, saves them and re-renders everything that reads the theme. The module's `setTheme`. */
     set: (change: ThemeChange) => void;
@@ -25,13 +25,13 @@ let restored = false;
 const getServerTheme = () => defaultTheme;
 
 /**
- * The theme axes on `<html>` (`theme`, `structure`, `material`) and `set` to
+ * The theme axes on `<html>` (`theme`, `structure`, `material`, `scheme`) and `set` to
  * change them, re-rendering the component when anything changes them, `set` or
  * not. Needs no provider. The first mount in the page applies the choices
  * saved by `set`, after first paint (put the attributes in your HTML shell to
  * avoid a flash: `docs/theming.md`). On the server, and while hydrating, it
  * reports the defaults. For the lists to build a switcher from, import
- * `colorThemes`, `structures` and `materials` from
+ * `colorThemes`, `structures`, `materials` and `schemes` from
  * `@ninoverse/hmi-components/wc/theme`, with `getColorThemes()` for the custom
  * ones you registered.
  *

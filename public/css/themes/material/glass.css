@@ -56,7 +56,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-    [data-material='glass'] {
+    [data-material='glass']:where(:root:not([data-scheme='light']), :root:not([data-scheme='light']) *) {
         --glass-surface: color-mix(
             in srgb,
             var(--surface-container-low) 60%,
@@ -87,4 +87,31 @@
             var(--inverse-surface)
         );
     }
+}
+
+/* The same, where <html data-scheme="dark"> asks for dark whatever the
+   system's. Keep the two in step: scheme.test.ts compares them. */
+[data-material='glass']:where(:root[data-scheme='dark'], :root[data-scheme='dark'] *) {
+    --glass-surface: color-mix(
+        in srgb,
+        var(--surface-container-low) 60%,
+        transparent
+    );
+    --glass-surface-strong: color-mix(
+        in srgb,
+        var(--surface-container-lowest) 70%,
+        transparent
+    );
+    --glass-stroke: color-mix(in srgb, white 14%, transparent);
+    --panel-ink-error: var(--error-container);
+    --panel-ink-link: color-mix(
+        in oklab,
+        var(--inverse-primary) 35%,
+        var(--inverse-on-surface)
+    );
+    --panel-ink-outline: color-mix(
+        in oklab,
+        var(--inverse-on-surface) 75%,
+        var(--inverse-surface)
+    );
 }

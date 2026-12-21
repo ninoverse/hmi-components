@@ -1,6 +1,6 @@
 /* Available theme axes, switched independently at runtime by the ThemeProvider
    (src/theme.tsx). The active color theme drives the html[data-theme] attribute
-   (its light/dark variant is resolved automatically via prefers-color-scheme);
+   (its light/dark variant follows prefers-color-scheme, or html[data-scheme]);
    the active structure drives html[data-structure] (shape, density, motion,
    typography). Token values live in public/css/themes/, but for the colour
    themes', which are generated from the seeds below. */
@@ -36,9 +36,16 @@ export const structures = [
     "liquid glass" — both compose with any color+structure. */
 export const materials = ['solid', 'glass', 'liquid'] as const;
 
+/** Available colour schemes, driving `html[data-scheme]`. `system` follows
+    `prefers-color-scheme`, as a page with no `data-scheme` does; `light` and
+    `dark` draw that scheme whatever the system's. */
+export const schemes = ['system', 'light', 'dark'] as const;
+
 /** Union of color theme names (members of {@link colorThemes}). */
 export type ColorTheme = (typeof colorThemes)[number];
 /** Union of structure theme names (members of {@link structures}). */
 export type Structure = (typeof structures)[number];
 /** Union of material names (members of {@link materials}). */
 export type Material = (typeof materials)[number];
+/** Union of scheme names (members of {@link schemes}). */
+export type Scheme = (typeof schemes)[number];

@@ -115,7 +115,7 @@
 }
 
 @media (prefers-color-scheme: dark) {
-    [data-material='liquid'] {
+    [data-material='liquid']:where(:root:not([data-scheme='light']), :root:not([data-scheme='light']) *) {
         --liquid-surface: color-mix(
             in srgb,
             var(--surface-container-low) 42%,
@@ -156,4 +156,40 @@
             color-mix(in srgb, var(--shadow) 35%, transparent),
             inset 0 0 calc(var(--hmi-base, 8px) * 1.75) color-mix(in srgb, white 6%, transparent);
     }
+}
+
+/* The same, where <html data-scheme="dark"> asks for dark whatever the
+   system's. Keep the two in step: scheme.test.ts compares them. */
+[data-material='liquid']:where(:root[data-scheme='dark'], :root[data-scheme='dark'] *) {
+    --liquid-surface: color-mix(
+        in srgb,
+        var(--surface-container-low) 42%,
+        transparent
+    );
+    --liquid-surface-strong: color-mix(
+        in srgb,
+        var(--surface-container-lowest) 52%,
+        transparent
+    );
+    --liquid-stroke: color-mix(in srgb, white 20%, transparent);
+    --panel-ink-error: var(--error-container);
+    --panel-accent-outline: color-mix(
+        in oklab,
+        var(--on-primary-container) 75%,
+        var(--primary-container)
+    );
+    --liquid-ink-sheen: var(--liquid-sheen);
+    --liquid-sheen: linear-gradient(
+        135deg,
+        color-mix(in srgb, white 14%, transparent),
+        transparent 40%,
+        transparent 60%,
+        color-mix(in srgb, white 5%, transparent)
+    );
+    --liquid-rim:
+        inset 0 calc(var(--hmi-base, 8px) * 0.125) calc(var(--hmi-base, 8px) * 0.0625) calc(var(--hmi-base, 8px) * -0.0625)
+        color-mix(in srgb, white 28%, transparent),
+        inset 0 calc(var(--hmi-base, 8px) * -0.1875) calc(var(--hmi-base, 8px) * 0.375) calc(var(--hmi-base, 8px) * -0.125)
+        color-mix(in srgb, var(--shadow) 35%, transparent),
+        inset 0 0 calc(var(--hmi-base, 8px) * 1.75) color-mix(in srgb, white 6%, transparent);
 }

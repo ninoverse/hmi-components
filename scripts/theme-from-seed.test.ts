@@ -212,7 +212,7 @@ describe('checkContrast', () => {
 });
 
 describe('themeCss', () => {
-    it('writes the light roles under the name, and the dark ones under prefers-color-scheme', () => {
+    it('writes the light roles under the name, and the dark ones under prefers-color-scheme and data-scheme', () => {
         const theme = generateTheme('#3A6EA5');
         const css = themeCss('brand', '#3A6EA5', theme);
         const [light = '', dark = ''] = css.split(
@@ -220,8 +220,15 @@ describe('themeCss', () => {
         );
         expect(light).toContain("[data-theme='brand'] {");
         expect(light).toContain(`--primary: ${theme.light['--primary']};`);
-        expect(dark).toContain("[data-theme='brand'] {");
+        expect(dark).toContain(
+            "[data-theme='brand']:where(:root:not([data-scheme='light']), :root:not([data-scheme='light']) *) {",
+        );
         expect(dark).toContain(`--primary: ${theme.dark['--primary']};`);
+        // And again outside the query, for <html data-scheme="dark">.
+        const [, chosen = ''] = dark.split(
+            "[data-theme='brand']:where(:root[data-scheme='dark'], :root[data-scheme='dark'] *) {",
+        );
+        expect(chosen).toContain(`--primary: ${theme.dark['--primary']};`);
         expect(css).toContain('pnpm generate:theme #3a6ea5 --name brand');
     });
 

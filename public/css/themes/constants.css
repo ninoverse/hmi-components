@@ -122,8 +122,17 @@
        them at 6.0.0. */
     --ring: color-mix(in oklab, var(--primary) 50%, transparent);
 
-    /* Let native UI (form controls, scrollbars) follow the OS color scheme */
+    /* Let native UI (form controls, scrollbars) follow the OS color scheme,
+       or the one <html data-scheme> chooses, below */
     color-scheme: light dark;
+}
+
+:root[data-scheme='light'] {
+    color-scheme: light;
+}
+
+:root[data-scheme='dark'] {
+    color-scheme: dark;
 }
 
 /* Dark elevation — the light shadows, the --shadow role at 6 to 12%, vanish on a
@@ -131,7 +140,7 @@
    that still reads. Structures and materials that set their own elevation,
    such as journal, glass and liquid, load later and win. */
 @media (prefers-color-scheme: dark) {
-    :root {
+    :root:where(:root:not([data-scheme='light']), :root:not([data-scheme='light']) *) {
         --elevation-1:
             0 calc(var(--hmi-base, 8px) * 0.125) calc(var(--hmi-base, 8px) * 0.25) 0 color-mix(in srgb, var(--shadow, #000) 45%, transparent),
             0 calc(var(--hmi-base, 8px) * 0.125) calc(var(--hmi-base, 8px) * 0.375) calc(var(--hmi-base, 8px) * 0.125) color-mix(in srgb, var(--shadow, #000) 30%, transparent);
@@ -148,4 +157,24 @@
             0 calc(var(--hmi-base, 8px) * 0.5) calc(var(--hmi-base, 8px) * 0.5) 0 color-mix(in srgb, var(--shadow, #000) 50%, transparent),
             0 calc(var(--hmi-base, 8px) * 1) calc(var(--hmi-base, 8px) * 1.5) calc(var(--hmi-base, 8px) * 0.75) color-mix(in srgb, var(--shadow, #000) 45%, transparent);
     }
+}
+
+/* The same, where <html data-scheme="dark"> asks for dark whatever the
+   system's. Keep the two in step: scheme.test.ts compares them. */
+:root:where(:root[data-scheme='dark'], :root[data-scheme='dark'] *) {
+    --elevation-1:
+        0 calc(var(--hmi-base, 8px) * 0.125) calc(var(--hmi-base, 8px) * 0.25) 0 color-mix(in srgb, var(--shadow, #000) 45%, transparent),
+        0 calc(var(--hmi-base, 8px) * 0.125) calc(var(--hmi-base, 8px) * 0.375) calc(var(--hmi-base, 8px) * 0.125) color-mix(in srgb, var(--shadow, #000) 30%, transparent);
+    --elevation-2:
+        0 calc(var(--hmi-base, 8px) * 0.125) calc(var(--hmi-base, 8px) * 0.25) 0 color-mix(in srgb, var(--shadow, #000) 45%, transparent),
+        0 calc(var(--hmi-base, 8px) * 0.25) calc(var(--hmi-base, 8px) * 0.75) calc(var(--hmi-base, 8px) * 0.25) color-mix(in srgb, var(--shadow, #000) 35%, transparent);
+    --elevation-3:
+        0 calc(var(--hmi-base, 8px) * 0.125) calc(var(--hmi-base, 8px) * 0.375) 0 color-mix(in srgb, var(--shadow, #000) 50%, transparent),
+        0 calc(var(--hmi-base, 8px) * 0.5) calc(var(--hmi-base, 8px) * 1) calc(var(--hmi-base, 8px) * 0.375) color-mix(in srgb, var(--shadow, #000) 40%, transparent);
+    --elevation-4:
+        0 calc(var(--hmi-base, 8px) * 0.25) calc(var(--hmi-base, 8px) * 0.375) 0 color-mix(in srgb, var(--shadow, #000) 50%, transparent),
+        0 calc(var(--hmi-base, 8px) * 0.75) calc(var(--hmi-base, 8px) * 1.25) calc(var(--hmi-base, 8px) * 0.5) color-mix(in srgb, var(--shadow, #000) 40%, transparent);
+    --elevation-5:
+        0 calc(var(--hmi-base, 8px) * 0.5) calc(var(--hmi-base, 8px) * 0.5) 0 color-mix(in srgb, var(--shadow, #000) 50%, transparent),
+        0 calc(var(--hmi-base, 8px) * 1) calc(var(--hmi-base, 8px) * 1.5) calc(var(--hmi-base, 8px) * 0.75) color-mix(in srgb, var(--shadow, #000) 45%, transparent);
 }

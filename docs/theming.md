@@ -5,28 +5,33 @@ properties (design tokens). Theming means swapping the values behind those token
 no per-component configuration, and the same mechanism works in React, in the Lit
 elements and in plain HTML.
 
-## The three theme axes
+## The four theme axes
 
-Themes are split into three independent axes, each driven by a `data-*` attribute on
-an ancestor element (usually `<html>`):
+Themes are split into four independent axes, each driven by a `data-*` attribute on
+an ancestor element (usually `<html>`; `data-scheme` only on `<html>`):
 
 | Axis | Attribute | What it controls | Values |
 |------|-----------|------------------|--------|
-| **Color** | `html[data-theme]` | Palette / color roles. Light & dark resolve automatically via `prefers-color-scheme`. | `default`, `ocean`, `forest`, `black` |
+| **Color** | `html[data-theme]` | Palette / color roles, each in a light and a dark variant, which the scheme picks. | `default`, `ocean`, `forest`, `black` |
 | **Structure** | `html[data-structure]` | Shape (corner radii), density (spacing), motion (easing/duration) and typography. | `default`, `rounded`, `sharp`, `pixel`, `journal` |
 | **Material** | `html[data-material]` | Surface treatment of panels: flat, frosted glass, or liquid refraction. | `solid`, `glass`, `liquid` |
+| **Scheme** | `html[data-scheme]` | Light or dark. Absent, or `system`, follows `prefers-color-scheme`; `light` and `dark` draw that scheme whatever the system's, native controls and scrollbars included. | `system`, `light`, `dark` |
 
-The axes combine freely (4 × 5 × 3 = 60 looks). The canonical value lists are exported
-from the package so you don't have to hardcode them:
+The axes combine freely (4 × 5 × 3 = 60 looks, each light and dark). The canonical value
+lists are exported from the package so you don't have to hardcode them:
 
 ```ts
 import { colorThemes, materials, structures } from '@ninoverse/hmi-components';
 // colorThemes → ['default', 'ocean', 'forest', 'black']
 // structures  → ['default', 'rounded', 'sharp', 'pixel', 'journal']
 // materials   → ['solid', 'glass', 'liquid']
+import { schemes } from '@ninoverse/hmi-components/wc/theme';
+// schemes     → ['system', 'light', 'dark']
 ```
 
-Persistence keys in `localStorage`: `hmi-theme`, `hmi-structure`, `hmi-material`.
+Persistence keys in `localStorage`: `hmi-theme`, `hmi-structure`, `hmi-material`, and
+`hmi-scheme` for the v6 module. v5's `ThemeProvider` has no scheme: set `data-scheme`
+yourself, or with `setTheme({ scheme })` from the v6 module.
 
 ## React: `ThemeProvider` + `useTheme` (v5)
 
@@ -92,9 +97,9 @@ saves the choice, and importing the module does nothing.
 
 ```ts
 import {
-    colorThemes, // the built-in values: also structures, materials
+    colorThemes, // the built-in values: also structures, materials, schemes
     getColorThemes, // the built-in colour themes, then the registered ones
-    getTheme, // { theme, structure, material }: the same object until an axis changes
+    getTheme, // { theme, structure, material, scheme }: the same object until an axis changes
     registerColorTheme, // registerColorTheme('midnight'): adds a colour theme name
     restoreTheme, // applies the saved choices
     setTheme, // setTheme({ theme: 'ocean', material: 'glass' }): sets the attributes and saves
@@ -104,7 +109,7 @@ import {
 ```
 
 The drop-in bundle has the same functions as `HmiElements.theme`. In React, `useTheme()`
-returns the three axes and `set`, which is `setTheme`, and re-renders when anything
+returns the four axes and `set`, which is `setTheme`, and re-renders when anything
 changes them:
 
 ```tsx
@@ -122,11 +127,14 @@ function ThemeSwitcher() {
 ```
 
 - **Defaults** are the attributes on `<html>` in your HTML shell. With none, the state
-  is `default`, `default` and `solid`. `data-theme` is read as it stands, and a missing,
-  empty or unknown `data-structure` or `data-material` reads as `default` or `solid`.
+  is `default`, `default`, `solid` and `system`. `data-theme` is read as it stands, and
+  a missing, empty or unknown `data-structure`, `data-material` or `data-scheme` reads
+  as `default`, `solid` or `system`.
 - **`setTheme()`** changes the axes it is given and leaves the others. Each axis is
   checked on its own, and one that is not a known value is left alone, with no error:
-  `structure` and `material` must be built in, and `theme` in `getColorThemes()`.
+  `structure`, `material` and `scheme` must be built in, and `theme` in
+  `getColorThemes()`. `setTheme({ scheme: 'system' })` sets `data-scheme="system"`,
+  which follows the system as a missing attribute does, and saves that choice.
 - **Saved choices** are applied by `restoreTheme()`, which you call once at startup, and
   by `useTheme()` on its first mount in the page. A saved value that is not a known one
   is skipped. Register your custom colour themes first, or a saved one is skipped too.
@@ -151,7 +159,8 @@ Moving from v5:
 | v5 | v6 |
 |----|----|
 | `<ThemeProvider defaultTheme="ocean" defaultStructure="rounded">` | `<html data-theme="ocean" data-structure="rounded">` in your shell |
-| `useTheme()` returns `theme`, `setTheme(name)`, `structure`, `setStructure(name)`, `material`, `setMaterial(name)` and the three lists | `{ theme, structure, material, set }`, with `set({ theme: name })`; the lists are imports from `wc/theme` |
+| `useTheme()` returns `theme`, `setTheme(name)`, `structure`, `setStructure(name)`, `material`, `setMaterial(name)` and the three lists | `{ theme, structure, material, scheme, set }`, with `set({ theme: name })`; the lists are imports from `wc/theme` |
+| light or dark from the system only | `set({ scheme: 'dark' })`, or `data-scheme` in your shell |
 | `customThemes={['midnight']}` | `registerColorTheme('midnight')` |
 | throws outside the provider | needs no provider and never throws |
 
@@ -174,7 +183,7 @@ themes.
 </script>
 ```
 
-**React**: `useTheme()` and a switcher for all three axes.
+**React**: `useTheme()` and a switcher for three of the axes; a scheme switcher is the same, with `schemes` and `set({ scheme })`.
 
 ```tsx
 import { useTheme } from '@ninoverse/hmi-components/react';
@@ -434,7 +443,7 @@ export function ThemeCookie() {
 ```tsx
 // app/layout.tsx: a Server Component (Next 15: cookies() is async)
 import { cookies } from 'next/headers';
-import { colorThemes, materials, structures } from '@ninoverse/hmi-components/wc/theme';
+import { colorThemes, materials, schemes, structures } from '@ninoverse/hmi-components/wc/theme';
 import { ThemeCookie } from './theme-cookie';
 
 // Never trust a cookie: only a known value reaches the attribute.
@@ -449,6 +458,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             data-theme={pick(colorThemes, jar.get('hmi-theme')?.value, 'default')}
             data-structure={pick(structures, jar.get('hmi-structure')?.value, 'default')}
             data-material={pick(materials, jar.get('hmi-material')?.value, 'solid')}
+            data-scheme={pick(schemes, jar.get('hmi-scheme')?.value, 'system')}
             suppressHydrationWarning
         >
             <body><ThemeCookie />{children}</body>
@@ -464,7 +474,7 @@ The other server-rendered hosts get the defaults on the server as well, and the 
 ways apply: the inline script goes in the HTML shell, and for the cookie you read the
 request's cookie where the framework gives it to you (Nuxt's `useCookie`, SvelteKit's
 `event.cookies` in `hooks.server.ts` or a layout load, Angular SSR's request) and put the
-three attributes on `<html>`.
+four attributes on `<html>`.
 
 ## Non-React / Web Components: pure CSS
 
@@ -668,8 +678,8 @@ do **not** cross the boundary, which changes how themes may be written:
 ## Token reference
 
 All tokens are CSS custom properties. Reference them in your own CSS with
-`var(--token)`. Light/dark variants of the color roles are selected automatically
-from `prefers-color-scheme`.
+`var(--token)`. Light/dark variants of the color roles follow `prefers-color-scheme`,
+or `html[data-scheme]` where a page chooses one.
 
 ### Color roles
 
@@ -786,7 +796,9 @@ pnpm generate:theme '#3a6ea5' --name brand --out brand.css
 ```
 
 It writes `[data-theme='brand']`, light and dark, with every token a built-in colour
-theme defines, and nothing else. Without `--out` it prints the stylesheet.
+theme defines, and nothing else. The dark tokens apply under a dark system unless
+`<html data-scheme="light">`, and under `<html data-scheme="dark">` whatever the system's,
+so a generated theme follows the scheme axis. Without `--out` it prints the stylesheet.
 
 The four built-in colour themes are made the same way, and kept only as seeds:
 `colorThemeSeeds` in `src/configs/themes.ts` gives `default` coral `#e87a5d`, `ocean`

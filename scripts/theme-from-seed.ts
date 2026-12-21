@@ -346,6 +346,14 @@ export function checkContrast(theme: Theme): ContrastFailure[] {
     );
 }
 
+/* Where the dark roles apply: under a dark system unless <html
+   data-scheme="light">, and always under <html data-scheme="dark">, on <html>
+   and below it. In :where(), so a rule keeps its selector's specificity. */
+const SYSTEM_DARK =
+    ":where(:root:not([data-scheme='light']), :root:not([data-scheme='light']) *)";
+const CHOSEN_DARK =
+    ":where(:root[data-scheme='dark'], :root[data-scheme='dark'] *)";
+
 /* The theme as a stylesheet, light then dark. `root` also applies it where
    no data-theme is set, as the default theme is, and `source` says what wrote
    it, for its header. */
@@ -367,20 +375,27 @@ export function themeCss(
         Object.entries(scheme)
             .map(([token, value]) => `${indent}${token}: ${value};`)
             .join('\n');
-    const selector = (indent: string) =>
-        `${root ? `${indent}:where(:root),\n` : ''}${indent}[data-theme='${name}']`;
+    const selector = (indent: string, when = '') =>
+        [...(root ? [':where(:root)'] : []), `[data-theme='${name}']`]
+            .map((part) => `${indent}${part}${when}`)
+            .join(',\n');
     return `/* The ${name} colour theme, generated from ${seed.toLowerCase()} by ${source}.
    Every text role meets WCAG AA, 4.5:1, on every surface, light and dark.
-   Change the seed rather than a value here. */
+   Dark applies where the system is dark and <html data-scheme> is not light,
+   or where it is dark. Change the seed rather than a value here. */
 
 ${selector('')} {
 ${block(theme.light, '    ')}
 }
 
 @media (prefers-color-scheme: dark) {
-${selector('    ')} {
+${selector('    ', SYSTEM_DARK)} {
 ${block(theme.dark, '        ')}
     }
+}
+
+${selector('', CHOSEN_DARK)} {
+${block(theme.dark, '    ')}
 }
 `;
 }
