@@ -7,9 +7,10 @@ export type { ScatterPlotPoint, ScatterPlotSeries } from './scatter-plot.js';
 /**
  * React wrapper for `<hmi-scatter-plot>`.
  *
- * `series` is a property. `aria-label` is now `label`. The size is `width` and
- * `height` in px: to fit a container, pass the size from `ResponsiveContainer`'s
- * `onResize`.
+ * `series` is a property. `aria-label` is now `label`. Without `width` it
+ * fills the width of its box and follows it; the height is `height` in px,
+ * `width / aspect` with `aspect`, or the height the page gives it with
+ * `fitHeight`.
  *
  * @example
  * <ScatterPlot label="Height versus weight" series={[{ name: 'Group A', data: [{ x: 12, y: 22 }] }]} />

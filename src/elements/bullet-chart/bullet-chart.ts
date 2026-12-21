@@ -1,8 +1,9 @@
-import { html, LitElement, nothing, svg } from 'lit';
+import { html, nothing, svg } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { baseStyles } from '../shared/base.styles.js';
 import { chartStyles } from '../shared/chart.js';
+import { HmiSizedChart, sizedChartStyles } from '../shared/sized-chart.js';
 import { styles } from './bullet-chart.styles.js';
 
 // Range band shades, light to dark, applied behind the measure bar.
@@ -22,8 +23,10 @@ const BAND_SHADES = [
  * dark; a threshold outside `min` to `max` is ignored. `max` defaults to the
  * largest of `value`, `target`, `ranges` and 1. The measure bar and the target
  * tick stop at the ends of the scale. `caption` is visible text to the left of
- * the track; `label` is the accessible name, and falls back to `caption`. The
- * size is the `width` and `height` in px.
+ * the track; `label` is the accessible name, and falls back to `caption`. Without
+ * `width` it fills the width of its box and follows it; the height is `height`
+ * in px, `width / aspect` with `aspect`, or the height the page gives it with
+ * `fit-height`.
  *
  * @tag hmi-bullet-chart
  * @csspart base - The `<svg>`.
@@ -37,8 +40,15 @@ const BAND_SHADES = [
  * bullet.ranges = [50, 75];
  */
 @customElement('hmi-bullet-chart')
-export class HmiBulletChart extends LitElement {
-    static override styles = [baseStyles, chartStyles, styles];
+export class HmiBulletChart extends HmiSizedChart {
+    static override styles = [
+        baseStyles,
+        chartStyles,
+        sizedChartStyles,
+        styles,
+    ];
+
+    static override defaultSize = { width: 360, height: 48 };
 
     /** The measured value, drawn as the bar. @default 0 */
     @property({ type: Number }) accessor value = 0;
@@ -64,14 +74,9 @@ export class HmiBulletChart extends LitElement {
     /** The accessible name of the chart. Falls back to `caption`, then 'Bullet chart'. */
     @property() accessor label = '';
 
-    /** SVG width in px. @default 360 */
-    @property({ type: Number }) accessor width = 360;
-
-    /** SVG height in px. @default 48 */
-    @property({ type: Number }) accessor height = 48;
-
     override render() {
-        const { width, height, min, value, target, caption } = this;
+        const { width, height } = this.drawnSize;
+        const { min, value, target, caption } = this;
         const ranges = this.ranges;
         const captionW = caption ? 96 : 0;
         const padX = 4;

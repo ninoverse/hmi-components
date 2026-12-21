@@ -257,7 +257,7 @@ hmi-segmented-control { "options": OPTIONS_JSON,
 | table | `getRowKey(row)` | `row-key="id"` attribute naming the key field | — | `rowKey` may also be a function (JS only) |
 | list | `renderItem(item, i)` | item fields + `format` | `slot="item-<key>"` | `renderItem` |
 | image | `renderImage(props)` | — | default slot receives a custom `<img>`/`<picture>`; the shell hears its `load` and `error` | — |
-| responsive-container | `children(size)` | `hmi-resize { width, height }` event + the `--container-width`/`--container-height` custom properties on its inner block; you pass `width`/`height` to a chart | default slot | — |
+| responsive-container | `children(size)` | none: a chart without `width` fills the width of its box, with `height`, `aspect` or `fit-height` | — | — |
 | combobox | `filterOption(option, query)` | `filter="includes" \| "startsWith" \| "none"` | — | `filter` may be a predicate (JS only) |
 | slider | `formatValue` | template string `'{value}%'` | — | the same `formatValue`, set as a property |
 
@@ -339,7 +339,6 @@ Wrapper prop = `on` + PascalCase of the event minus `hmi-`.
 | list | `onReorder(items)` | `hmi-reorder` (cancelable: `preventDefault()` keeps the old order) | `{ items: ListItem[] }` |
 | table | (internal sort state) | `hmi-sort` (cancelable: `preventDefault()` keeps the old sort) | `{ key: string \| null, dir: 'asc' \| 'desc' }`, `key` `null` once a third click puts back the order of `rows` |
 | image | `onLoad` / `onError` (and those a `renderImage` was handed) | `hmi-load` / `hmi-error` | `{ src: string }` |
-| responsive-container | `children(size)` | `hmi-resize` | `{ width: number, height: number }` |
 | charts (14) | none | none | — |
 
 Emitting:
@@ -977,11 +976,13 @@ The charts are pure functions of props and port almost verbatim:
   bar, line and scatter call inside their own SVG, with `cartesianGridStyles` for
   the line stroke. The duplicated `AXIS`/`xAt`/`yAt` scale math moves into the
   same module with the first chart that uses it.
-- `ResponsiveContainer` becomes `hmi-responsive-container`: a `ResizeObserver`
-  on its inner block measures the width, and it fires `hmi-resize { width,
-  height }` and sets `--container-width`/`--container-height`. It never touches
-  what is slotted: the consumer passes `width` and `height` to a chart from the
-  event. A React `children(size)` render prop becomes `onResize` plus state.
+- `ResponsiveContainer` has no element: a chart drawn at a size in px (area,
+  bar, bullet, funnel, line, scatter, and `hmi-cartesian-grid`) extends
+  `HmiSizedChart` from `src/elements/shared/sized-chart.ts`. Without `width` it
+  fills the width of its box, through a `ResizeObserver` on the host, and
+  follows it; the height is `height`, `width / aspect` with `aspect`, or the
+  height the page gives it with `fit-height`. A React `children(size)` render
+  prop becomes a chart with no `width`.
 - `Legend` and `ChartTooltip` stay standalone; the tooltip is a panel-like element
   (`--panel-ink-bg`), and its `title` is `heading`, since a `title` property would
   collide with the native `title` attribute.

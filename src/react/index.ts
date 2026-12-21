@@ -268,10 +268,6 @@ export {
     type RadioOption,
 } from '../elements/radio-group/radio-group.react.js';
 export {
-    ResponsiveContainer,
-    type ResponsiveContainerResizeDetail,
-} from '../elements/responsive-container/responsive-container.react.js';
-export {
     ScatterPlot,
     type ScatterPlotPoint,
     type ScatterPlotSeries,

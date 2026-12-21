@@ -8,9 +8,9 @@ export type { LineChartSeries } from './line-chart.js';
  * React wrapper for `<hmi-line-chart>`.
  *
  * `series` and `labels` are properties. `aria-label` is now `label`, and
- * `showDots` is `show-dots` as an attribute. The size is `width` and `height`
- * in px: to fit a container, pass the size from `ResponsiveContainer`'s
- * `onResize`.
+ * `showDots` is `show-dots` as an attribute. Without `width` it fills the width
+ * of its box and follows it; the height is `height` in px, `width / aspect`
+ * with `aspect`, or the height the page gives it with `fitHeight`.
  *
  * @example
  * <LineChart label="Monthly revenue" labels={['Jan', 'Feb']} series={[{ name: 'Revenue', data: [32, 40] }]} showDots />

@@ -283,6 +283,18 @@ const cases: ReadonlyArray<{
         </p>`,
     },
     {
+        name: 'hmi-line-chart filling its width, over a cartesian grid with fit-height',
+        template: html`<div style="display: grid; grid-template-columns: 1fr 1fr">
+            <hmi-line-chart
+                label="Monthly revenue"
+                aspect="2"
+                .labels=${['Jan', 'Feb', 'Mar']}
+                .series=${[{ name: 'Revenue', data: [32, 40, 38] }]}
+            ></hmi-line-chart>
+            <hmi-cartesian-grid fit-height rows="3" cols="3"></hmi-cartesian-grid>
+        </div>`,
+    },
+    {
         name: 'hmi-link',
         template: html`<p>
             Read <hmi-link href="#docs">the docs</hmi-link> or

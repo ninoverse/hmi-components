@@ -1,4 +1,4 @@
-import { html, LitElement, nothing, svg } from 'lit';
+import { html, nothing, svg } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { baseStyles } from '../shared/base.styles.js';
@@ -12,6 +12,7 @@ import {
     renderYAxisLabels,
     tickValues,
 } from '../shared/chart.js';
+import { HmiSizedChart, sizedChartStyles } from '../shared/sized-chart.js';
 import { styles } from './scatter-plot.styles.js';
 
 /** A single `{ x, y }` data point. */
@@ -39,8 +40,9 @@ export interface ScatterPlotSeries {
  * if lower, to the largest y. `x-min`, `x-max`, `y-min` and `y-max` override any
  * end. Series colours are any CSS colour, including tokens such as
  * `var(--primary)`; every series defaults to the primary colour, so set one per
- * series. The size is the `width` and `height` in px: to fit a container, pass
- * the size from `hmi-responsive-container`.
+ * series. Without `width` it fills
+ * the width of its box and follows it; the height is `height` in px, `width /
+ * aspect` with `aspect`, or the height the page gives it with `fit-height`.
  *
  * @tag hmi-scatter-plot
  * @csspart base - The `<svg>`.
@@ -53,23 +55,18 @@ export interface ScatterPlotSeries {
  * plot.series = [{ name: 'Group A', data: [{ x: 12, y: 22 }, { x: 20, y: 35 }] }];
  */
 @customElement('hmi-scatter-plot')
-export class HmiScatterPlot extends LitElement {
+export class HmiScatterPlot extends HmiSizedChart {
     static override styles = [
         baseStyles,
         cartesianGridStyles,
         chartStyles,
+        sizedChartStyles,
         styles,
     ];
 
     /** The series to plot. A property only: there is no attribute. @default [] */
     @property({ type: Array, attribute: false })
     accessor series: ScatterPlotSeries[] = [];
-
-    /** SVG width in px. @default 520 */
-    @property({ type: Number }) accessor width = 520;
-
-    /** SVG height in px. @default 260 */
-    @property({ type: Number }) accessor height = 260;
 
     /** The lower end of the x range. Defaults to the smallest x. */
     @property({ type: Number, attribute: 'x-min' }) accessor xMin:
@@ -104,7 +101,8 @@ export class HmiScatterPlot extends LitElement {
     @property() accessor label = 'Scatter plot';
 
     override render() {
-        const { width, height, xTicks, yTicks } = this;
+        const { width, height } = this.drawnSize;
+        const { xTicks, yTicks } = this;
         const points = this.series.flatMap((s) => s.data);
         if (points.length === 0) return nothing;
         const plotW = width - AXIS.left - AXIS.right;
