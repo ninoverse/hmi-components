@@ -274,6 +274,37 @@ describe('hmi-select', () => {
             expect(svg.getBoundingClientRect().width).toBeGreaterThan(0);
         });
 
+        it('is as wide as the field, a long option wrapping', async () => {
+            const el = await fixture(
+                html`<hmi-select
+                    aria-label="x"
+                    style="width: 200px"
+                    .options=${[
+                        ...OPTIONS,
+                        {
+                            value: 'long',
+                            label: 'Enterprise plan with priority support, single sign-on and a dedicated account manager',
+                        },
+                    ]}
+                ></hmi-select>`,
+            );
+            el.open = true;
+            await settle(el);
+            const field = trigger(el).getBoundingClientRect().width;
+            expect(panel(el).getBoundingClientRect().width).toBeCloseTo(
+                field,
+                0,
+            );
+            const row = el.shadowRoot?.querySelector(
+                '#option-4',
+            ) as HTMLElement;
+            expect(row.getBoundingClientRect().height).toBeGreaterThan(
+                (
+                    el.shadowRoot?.querySelector('#option-0') as HTMLElement
+                ).getBoundingClientRect().height * 1.5,
+            );
+        });
+
         it('exports the panel part, so a page can style the list', async () => {
             const style = document.createElement('style');
             style.textContent = 'hmi-select::part(panel) { padding: 37px }';

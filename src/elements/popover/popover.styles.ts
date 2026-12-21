@@ -6,7 +6,9 @@ import { resetPanelColours } from '../shared/panel.styles.js';
    it takes no inset of its own here. The controller also writes the height its
    side has room for (--_max-height), where it grows from (--_origin) and the side
    it ended on (data-side). Its minimum width is the trigger's (--_anchor-width)
-   unless `width` says otherwise (--_min-width). The surface, the border and the
+   unless `width` says otherwise (--_min-width). Holding a menu (.menu), it
+   grows no wider than 40 base units, the tooltip's and the hover card's cap,
+   so a long item wraps; the minimum still wins over it. The surface, the border and the
    blur come from the --panel-* tokens, so the glass and liquid materials reach
    it (R4). It scales in from the trigger and out again, `overlay` and `display`
    keeping it in the top layer while it leaves. */
@@ -57,6 +59,10 @@ export const styles = css`
                 var(--easing-standard-accelerate),
             overlay var(--duration-short-2) allow-discrete,
             display var(--duration-short-2) allow-discrete;
+    }
+
+    .panel.menu {
+        max-width: min(calc(var(--_base) * 40), calc(100vw - var(--_base) * 2));
     }
 
     .panel:popover-open {
