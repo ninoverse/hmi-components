@@ -811,20 +811,28 @@ the same timers (4000 ms by default, `0` to stay, the exit flagged first and the
 immutable items so a render reads a snapshot, and with no effect on the server, where a module-level queue would
 leak between requests (`show()` returns 0 there). `toast.show()` returns a number, as in v5, so `hmi-dismiss` carries
 `{ id: number }`. `title` and `body` are `string | Node`: Lit renders a node as it is, so a framework consumer builds
-one in a detached element, where v5 took any `ReactNode`. The stack is a `popover="manual"` in the element's own root,
-opened when the element connects and kept open: it is the `aria-live="polite"` region that each toast (a `role="status"`)
-is announced from, and a region that appears together with its first toast is not announced. Empty, it is zero-sized
-and ignores the pointer. A toast's clock is paused through the store while the pointer is over it or focus is inside it
-(`pauseToast()` and `resumeToast()`, held by either reason, released when the host leaves the document), which v5's was
-not. The close button fires the cancelable `hmi-dismiss` and the queue dismisses the toast unless a listener cancelled it.
+one in a detached element, where v5 took any `ReactNode`. New in v6: an `action` (`{ label, onAction }`), a button
+that runs it and dismisses the toast.
 
-A modal dialog and the toast stack do not mix well, and the stack cannot fix it. A modal `showModal()` makes everything
-outside it inert, and the stack is outside it. Measured in Chromium: a toast that is up when a modal opens, or that is
-raised while one is open, stays in the top layer under the modal's scrim, dimmed (and blurred, by the modal's backdrop
-filter), cannot be clicked or focused, and is not announced; its clock keeps running, and it works again once the dialog
-closes. A hide and show of the popover would draw it above the scrim, but it would still be inert. v5 drew it above the
-dialog (`z-index: 1200` against 1000) and clickable. The only way to a clickable toast over a modal is a stack inside the
-dialog, which the element cannot make, so this is documented and left: see `TODO.md`, "Toasts under a modal dialog".
+The stack is a `popover="manual"` in the element's own root, opened when the element connects and kept open, a
+region landmark named by `label` while it shows the queue. It holds two visually hidden live regions, polite and
+assertive, and announces each toast once, as it shows, with its tone first ("Error:", reworded by `variantLabels`):
+a danger toast in the assertive one. The toasts themselves are no live regions, so nothing is announced twice. Empty,
+the stack is zero-sized and ignores the pointer. `placement` puts it at the bottom or the top, at the start, centre or
+end, which mirror in right to left, and below 480px wide it spans the screen. It shows `max` toasts at a time, 3 by
+default; the others wait, their clocks not started. Every clock stops while the pointer or focus is in the stack, so
+no toast moves from under the pointer, and while the page is hidden (`holdToasts()` and `releaseToasts()` in the
+store, by key); v5's ran straight through. An opt-in `hotkey` focuses the newest toast and Escape gives focus back;
+when the focused toast goes, focus moves to the next one, or back. The close button fires the cancelable
+`hmi-dismiss` and the queue dismisses the toast unless a listener cancelled it.
+
+One stack shows the queue at a time, the last one connected (`claimToasts()` in the store). A modal dialog makes
+everything outside it inert, the page's stack included, so `HmiDialogBase` draws an `hmi-toast` inside its own
+`<dialog>` while it is open: it takes the queue from the stack it covers, with that stack's settings, and fires
+`hmi-dismiss` on it, and gives the queue back when the dialog closes. Inside the dialog the toasts are above the scrim,
+can be clicked and focused, and are announced; the ones already up are not announced again. v5 drew the toast above
+the dialog with a `z-index` but left it outside the dialog's focus trap. The dialog names the tag without importing
+it, so a page that never defines `hmi-toast` pays nothing.
 
 `PositionController` (`src/elements/shared/positioning.ts`): a `ReactiveController`
 whose `start()` places the panel, then again on every scroll (captured), resize

@@ -1646,9 +1646,10 @@ export function Example() {
             <h2>Toast</h2>
             <!-- The buttons are the React demo's. hmi-toast is the stack: mount it once and
                  raise toasts from anywhere with toast, here HmiElements.toast from the
-                 drop-in bundle (an ES module imports it from wc/toast). A toast's clock
-                 stops while the pointer is over it, and its close button fires hmi-dismiss,
-                 which is logged to the console. -->
+                 drop-in bundle (an ES module imports it from wc/toast). The clocks stop
+                 while the pointer or focus is in the stack, or the page is hidden, and the
+                 close button fires hmi-dismiss, which is logged to the console. F8 moves
+                 focus to the stack. -->
             <div style="display: flex; gap: 2rem; flex-wrap: wrap; align-items: center">
                 <hmi-button id="toast-info" variant="soft">Info</hmi-button>
                 <hmi-button id="toast-success">Success</hmi-button>
@@ -1656,7 +1657,7 @@ export function Example() {
                 <hmi-button id="toast-danger" variant="danger">Danger</hmi-button>
                 <hmi-button id="toast-sticky" variant="ghost">Sticky</hmi-button>
             </div>
-            <hmi-toast id="toast-stack"></hmi-toast>
+            <hmi-toast id="toast-stack" hotkey="F8"></hmi-toast>
         </section>
 
         <section>
@@ -2343,7 +2344,7 @@ export function Example() {
             paletteDemo.addEventListener('hmi-input', (event) => console.log('command-palette hmi-input', event.detail));
             const { toast } = HmiElements;
             document.getElementById('toast-info').addEventListener('click', () => toast.info('New version available', 'Reload to pick up the latest build.'));
-            document.getElementById('toast-success').addEventListener('click', () => toast.success('Saved', 'Changes synced to the cloud.'));
+            document.getElementById('toast-success').addEventListener('click', () => toast.success('Saved', 'Changes synced to the cloud.', { action: { label: 'Undo', onAction: () => console.log('toast undo') } }));
             document.getElementById('toast-warning').addEventListener('click', () => toast.warning('Low storage', '1.2 GB free on this device.'));
             document.getElementById('toast-danger').addEventListener('click', () => toast.danger('Upload failed', 'Could not reach the server.'));
             document.getElementById('toast-sticky').addEventListener('click', () => toast.info('Sticky toast', 'Stays until dismissed.', { duration: 0 }));
