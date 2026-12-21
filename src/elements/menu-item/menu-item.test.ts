@@ -745,6 +745,31 @@ describe('hmi-menu-item', () => {
                 },
             );
         });
+
+        it('draws a danger row in Highlight too, hovered or focused', async () => {
+            const el = await fixture(
+                html`<hmi-menu-item danger style="${TOKENS}">Delete</hmi-menu-item>`,
+            );
+            const probe = document.createElement('span');
+            const highlight = () =>
+                withMedia([{ name: 'forced-colors', value: 'active' }], () => {
+                    probe.style.cssText =
+                        'forced-color-adjust: none; background: Highlight; color: HighlightText';
+                    document.body.append(probe);
+                    const expected = getComputedStyle(probe);
+                    const style = getComputedStyle(base(el));
+                    expect(style.backgroundColor).toBe(
+                        expected.backgroundColor,
+                    );
+                    expect(style.color).toBe(expected.color);
+                    probe.remove();
+                });
+            await userEvent.hover(base(el));
+            await highlight();
+            await userEvent.unhover(base(el));
+            await userEvent.tab();
+            await highlight();
+        });
     });
 
     describe('link rows', () => {
