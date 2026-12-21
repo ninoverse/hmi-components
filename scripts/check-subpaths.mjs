@@ -61,10 +61,18 @@ try {
         page.on('pageerror', (error) => errors.push(error.message));
         await page.setContent('<!doctype html><html><body></body></html>');
         await page.addScriptTag({ type: 'module', content: code });
-        const defined = await page.evaluate(
-            (tag) => customElements.get(tag) !== undefined,
-            `hmi-${name}`,
-        );
+        // An inserted module script runs in a later task, after addScriptTag
+        // returns: wait for the element rather than look for it at once.
+        const defined = await page
+            .waitForFunction(
+                (tag) => customElements.get(tag) !== undefined,
+                `hmi-${name}`,
+                { timeout: 10_000 },
+            )
+            .then(
+                () => true,
+                () => false,
+            );
         await page.close();
         if (!defined || errors.length > 0) {
             failures.push(name);
