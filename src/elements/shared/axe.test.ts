@@ -2,6 +2,7 @@ import axe from 'axe-core';
 import { html, render, type TemplateResult } from 'lit';
 import { afterEach, describe, expect, it } from 'vitest';
 import '../index.js';
+import { resetToasts, toast } from './toast.js';
 
 /* axe-core over each element, rendered the way a consumer minimally would,
    into a page landmark. It reaches into shadow roots, so it catches what an
@@ -10,11 +11,13 @@ import '../index.js';
    are decided, so a row asserts the state the review agreed. Colour contrast
    depends on the theme, which these tests don't load: themes.test.ts checks
    it in every look. */
-/* `off` turns rules off for one row, each with the reason beside it. */
+/* `off` turns rules off for one row, each with the reason beside it, and
+   `setup` runs before the row renders. */
 const cases: ReadonlyArray<{
     name: string;
     template: TemplateResult;
     off?: readonly string[];
+    setup?: () => void;
 }> = [
     {
         name: 'hmi-alert',
@@ -1329,6 +1332,36 @@ const cases: ReadonlyArray<{
         >`,
     },
     {
+        name: 'hmi-toast, empty',
+        template: html`<hmi-toast></hmi-toast>`,
+    },
+    {
+        name: 'hmi-toast with a toast of each tone, a link and an action',
+        template: html`<hmi-toast max="0"></hmi-toast>`,
+        setup: () => {
+            const link = document.createElement('a');
+            link.href = '#undo';
+            link.textContent = 'Open the file';
+            toast.info('New version', 'Reload to update.', { duration: 0 });
+            toast.success('Saved', link, { duration: 0 });
+            toast.warning('Low storage', undefined, { duration: 0 });
+            toast.danger('Upload failed', 'Could not reach the server.', {
+                duration: 0,
+                action: { label: 'Retry', onAction: () => undefined },
+            });
+        },
+    },
+    {
+        name: 'hmi-toast shown inside an open modal',
+        template: html`<div>
+            <hmi-toast></hmi-toast>
+            <hmi-modal open heading="Edit profile"><p>Body</p></hmi-modal>
+        </div>`,
+        setup: () => {
+            toast.info('Saved', 'Changes synced.', { duration: 0 });
+        },
+    },
+    {
         name: 'hmi-tooltip open, describing a button',
         template: html`<hmi-tooltip open label="Copies the link"
             ><hmi-button slot="trigger" variant="secondary">Copy</hmi-button></hmi-tooltip
@@ -1355,11 +1388,13 @@ const cases: ReadonlyArray<{
 
 afterEach(() => {
     document.body.replaceChildren();
+    resetToasts();
 });
 
 describe('axe finds no violation', () => {
-    for (const { name, template, off = [] } of cases) {
+    for (const { name, template, off = [], setup } of cases) {
         it(name, async () => {
+            setup?.();
             const host = document.createElement('main');
             document.body.append(host);
             render(template, host);

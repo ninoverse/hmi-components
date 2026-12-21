@@ -10,6 +10,7 @@ import {
     setTheme,
     structures,
     subscribe,
+    themeScript,
 } from './theme.js';
 
 const root = document.documentElement;
@@ -214,6 +215,42 @@ describe('registerColorTheme', () => {
         expect(getColorThemes()).toBe(list);
         registerColorTheme('sunrise');
         expect(getColorThemes()).not.toBe(list);
+    });
+});
+
+describe('themeScript', () => {
+    it('applies the saved choices that restoreTheme would, and skips the rest', () => {
+        localStorage.setItem('hmi-theme', 'ocean');
+        localStorage.setItem('hmi-structure', 'pixel');
+        localStorage.setItem('hmi-material', 'chrome');
+        new Function(themeScript())();
+        expect(attrs()).toEqual({
+            theme: 'ocean',
+            structure: 'pixel',
+            material: null,
+        });
+    });
+
+    it('takes the colour themes registered when it is written', () => {
+        localStorage.setItem('hmi-theme', 'sunset-script');
+        const before = themeScript();
+        registerColorTheme('sunset-script');
+        new Function(before)();
+        expect(attrs().theme).toBeNull();
+        new Function(themeScript())();
+        expect(attrs().theme).toBe('sunset-script');
+    });
+
+    it('does not throw when storage cannot be read', () => {
+        vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+            throw new Error('blocked');
+        });
+        expect(() => new Function(themeScript())()).not.toThrow();
+    });
+
+    it('cannot close the script element it is inlined in', () => {
+        registerColorTheme('</script><b>');
+        expect(themeScript()).not.toContain('</script>');
     });
 });
 

@@ -15,6 +15,7 @@ import { activeElementDeep, readSlots } from './dom.js';
 import { emit } from './events.js';
 import { renderLiquidFilter } from './panel.js';
 import { lockScroll } from './scroll-lock.js';
+import { markToastRelayHost } from './toast.js';
 
 export type { DialogAction } from './dialog-actions.js';
 
@@ -160,6 +161,7 @@ export class HmiDialogBase extends LitElement {
 
     constructor() {
         super();
+        markToastRelayHost(this);
         if (!isServer) {
             this.addEventListener('command', (event) =>
                 this.#onCommand(event as Event & { command: string }),
@@ -333,6 +335,14 @@ export class HmiDialogBase extends LitElement {
             @mousedown=${this.#onPointerDown}
         >
             ${renderLiquidFilter()} ${content}
+            ${
+                // Everything outside an open modal dialog is inert, the page's
+                // toast stack too: the dialog shows the toasts in a stack of
+                // its own while it is open. It names the tag without importing
+                // the element: a page that defines no hmi-toast has no toasts,
+                // and the tag stays an empty unknown element.
+                this.open ? html`<hmi-toast></hmi-toast>` : nothing
+            }
         </dialog>`;
     }
 }

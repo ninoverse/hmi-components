@@ -473,21 +473,25 @@ afterAll(async () => {
 const failures: Failure[] = [];
 
 describe('text meets AA in every look', () => {
+    /* One test per look, each with its own time: a look takes two shots, and
+       fifteen of them in one test ran past its budget on a loaded CI runner. */
     for (const scheme of schemes) {
         for (const colour of colours) {
-            it(`${colour}, ${scheme}`, async () => {
-                await cdp().send('Emulation.setEmulatedMedia', {
-                    features: [{ name: 'prefers-color-scheme', value: scheme }],
-                });
-                const found: Failure[] = [];
-                const html = document.documentElement;
-                for (const structure of structures) {
-                    for (const material of materials) {
+            for (const structure of structures) {
+                for (const material of materials) {
+                    const look = `${colour} ${structure} ${material} ${scheme}`;
+                    it(look, async () => {
+                        await cdp().send('Emulation.setEmulatedMedia', {
+                            features: [
+                                { name: 'prefers-color-scheme', value: scheme },
+                            ],
+                        });
+                        const html = document.documentElement;
                         html.setAttribute('data-theme', colour);
                         html.setAttribute('data-structure', structure);
                         html.setAttribute('data-material', material);
                         await frame();
-                        const look = `${colour} ${structure} ${material} ${scheme}`;
+                        const found: Failure[] = [];
                         for (const m of await measure(root)) {
                             if (m.ratio < m.min) {
                                 found.push({
@@ -499,19 +503,17 @@ describe('text meets AA in every look', () => {
                                 });
                             }
                         }
-                    }
+                        failures.push(...found);
+                        const unexpected = found
+                            .filter((f) => !expected.some((e) => e.matches(f)))
+                            .map(
+                                (f) =>
+                                    `${f.target} in ${f.look}: ${f.ratio.toFixed(2)}:1, under ${f.min}:1`,
+                            );
+                        expect(unexpected).toEqual([]);
+                    });
                 }
-                failures.push(...found);
-                const unexpected = found
-                    .filter((f) => !expected.some((e) => e.matches(f)))
-                    .map(
-                        (f) =>
-                            `${f.target} in ${f.look}: ${f.ratio.toFixed(2)}:1, under ${f.min}:1`,
-                    );
-                expect(unexpected).toEqual([]);
-                // Twelve looks, two shots each: 12 to 14.5 s on the CI
-                // runner, too close to the 15 s default.
-            }, 60_000);
+            }
         }
     }
 

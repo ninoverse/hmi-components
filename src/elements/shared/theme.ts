@@ -256,3 +256,34 @@ export function registerColorTheme(...names: string[]): void {
 export function getColorThemes(): readonly string[] {
     return knownColorThemes;
 }
+
+/**
+ * A script to inline in the page's `<head>`, which applies the choices saved by
+ * `setTheme()` before first paint, so a page served with the default theme does
+ * not flash it. It checks each saved value as `restoreTheme()` does, against the
+ * built-in axes and the colour themes registered when it is called, and does
+ * nothing where storage is blocked. Its text is safe inside a `<script>`
+ * element.
+ *
+ * @example
+ * // A Next.js root layout, a Server Component:
+ * <head><script dangerouslySetInnerHTML={{ __html: themeScript() }} /></head>
+ */
+export function themeScript(): string {
+    const axes = Object.fromEntries(
+        AXES.map((axis) => [
+            ATTRIBUTE[axis],
+            [
+                STORAGE_KEY[axis],
+                axis === 'theme'
+                    ? knownColorThemes
+                    : axis === 'structure'
+                      ? structures
+                      : materials,
+            ],
+        ]),
+    );
+    // `<` written as an escape, so no theme name can close the script.
+    const data = JSON.stringify(axes).replace(/</g, '\\u003c');
+    return `(function(){try{var e=document.documentElement,a=${data};for(var n in a){var v=localStorage.getItem(a[n][0]);if(v&&a[n][1].indexOf(v)>=0)e.setAttribute(n,v)}}catch(_){}})();`;
+}

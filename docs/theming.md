@@ -80,8 +80,8 @@ function ThemeSwitcher() {
 > **Avoiding a flash of the default theme.** `ThemeProvider` sets the `data-*`
 > attributes after mount. To prevent a flash before hydration, also set
 > `data-theme` / `data-structure` / `data-material` on `<html>` in your HTML shell —
-> or run a tiny inline script in `<head>` that reads the same `localStorage` keys and
-> applies them before first paint (see `index.html` in this repository). The v6 module
+> or inline `themeScript()` from `@ninoverse/hmi-components/wc/theme` in `<head>`, which
+> reads the same `localStorage` keys and applies them before first paint. The v6 module
 > and hook restore the saved choice after first paint too, so the same applies.
 
 ## The theme module and `useTheme` (v6)
@@ -99,6 +99,7 @@ import {
     restoreTheme, // applies the saved choices
     setTheme, // setTheme({ theme: 'ocean', material: 'glass' }): sets the attributes and saves
     subscribe, // subscribe((state) => …): returns the function that stops it
+    themeScript, // the inline <head> script that applies the saved choices before first paint
 } from '@ninoverse/hmi-components/wc/theme';
 ```
 
@@ -380,14 +381,18 @@ In the Next.js App Router:
 and the module and hook then read them. `suppressHydrationWarning` is needed because the
 script changes `<html>` before React hydrates. The pages stay static.
 
+`themeScript()` writes that script: it applies what `setTheme()` saved, checked as
+`restoreTheme()` checks it, against the built-in axes and the colour themes registered when
+it is called, so call `registerColorTheme()` first if you have your own.
+
 ```tsx
 // app/layout.tsx: a Server Component
-const noFlash = `try{var e=document.documentElement;['theme','structure','material'].forEach(function(a){var v=localStorage.getItem('hmi-'+a);if(v)e.setAttribute('data-'+a,v)})}catch(_){}`;
+import { themeScript } from '@ninoverse/hmi-components/wc/theme';
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
     return (
         <html lang="en" data-theme="default" data-structure="default" data-material="solid" suppressHydrationWarning>
-            <head><script dangerouslySetInnerHTML={{ __html: noFlash }} /></head>
+            <head><script dangerouslySetInnerHTML={{ __html: themeScript() }} /></head>
             <body>{children}</body>
         </html>
     );
