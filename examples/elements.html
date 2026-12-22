@@ -1246,11 +1246,8 @@ export function Example() {
                     <hmi-chart-tooltip id="tooltip-live" heading="Jan 2026"></hmi-chart-tooltip>
                 </div>
                 <div>
-                    <!-- It measures and fires hmi-resize { width, height }; the page sizes the grid from it. -->
-                    <hmi-responsive-container id="container-live" height="160">
-                        <hmi-cartesian-grid id="container-grid" rows="4" cols="6" padding="16" style="background: var(--surface-container-high); border-radius: 0.75rem"></hmi-cartesian-grid>
-                    </hmi-responsive-container>
-                    <p id="container-size" style="color: var(--on-surface-variant)"></p>
+                    <!-- Without width it fills its box and follows it; aspect sets the height from the width. -->
+                    <hmi-cartesian-grid aspect="5" rows="4" cols="6" padding="16" style="background: var(--surface-container-high); border-radius: 0.75rem"></hmi-cartesian-grid>
                 </div>
                 <div style="display: flex; gap: 2rem; align-items: center; flex-wrap: wrap">
                     <hmi-sparkline id="spark-up" label="Upward trend"></hmi-sparkline>
@@ -1322,7 +1319,7 @@ export function Example() {
 
         <section>
             <h2>FunnelChart</h2>
-            <div style="padding-bottom: 2rem">
+            <div style="max-width: 46rem; padding-bottom: 2rem">
                 <hmi-funnel-chart id="funnel-live" label="Signup conversion funnel" show-values></hmi-funnel-chart>
             </div>
         </section>
@@ -2047,17 +2044,6 @@ export function Example() {
                 { label: 'Revenue', value: '$48.2k', color: 'var(--primary)' },
                 { label: 'Costs', value: '$31.7k', color: 'var(--tertiary)' },
             ];
-            const container = document.getElementById('container-live');
-            const containerGrid = document.getElementById('container-grid');
-            const fitGrid = ({ width, height }) => {
-                containerGrid.width = width;
-                containerGrid.height = height;
-                document.getElementById('container-size').textContent =
-                    `${Math.round(width)} × ${Math.round(height)} px`;
-            };
-            // The first hmi-resize can fire before this script runs: read size too.
-            if (container.size) fitGrid(container.size);
-            container.addEventListener('hmi-resize', (event) => fitGrid(event.detail));
             document.getElementById('spark-up').data = [4, 8, 5, 10, 7, 12, 9, 14];
             document.getElementById('spark-down').data = [14, 9, 11, 6, 8, 4, 5, 2];
             document.getElementById('spark-flat').data = [6, 6, 7, 6, 8, 6, 7, 6];

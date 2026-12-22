@@ -10,7 +10,7 @@ import { HmiCartesianGrid } from './cartesian-grid.js';
  * are now `hideHorizontal` and `hideVertical`.
  *
  * @example
- * <CartesianGrid width={400} height={200} rows={4} cols={6} padding={16} />
+ * <CartesianGrid height={200} rows={4} cols={6} padding={16} />
  */
 export const CartesianGrid = createComponent({
     tagName: 'hmi-cartesian-grid',

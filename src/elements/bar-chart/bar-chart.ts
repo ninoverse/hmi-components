@@ -1,4 +1,4 @@
-import { html, LitElement, nothing, svg } from 'lit';
+import { html, nothing, svg } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { baseStyles } from '../shared/base.styles.js';
@@ -11,6 +11,7 @@ import {
     renderXAxisLabels,
     renderYAxisLabels,
 } from '../shared/chart.js';
+import { HmiSizedChart, sizedChartStyles } from '../shared/sized-chart.js';
 import { styles } from './bar-chart.styles.js';
 
 /** One series of a bar chart. */
@@ -27,8 +28,9 @@ export type BarChartSeries = CategorySeries;
  * largest value, unless `min` and `max` say otherwise, and a negative value's bar
  * hangs below zero. A missing value is drawn as zero. Series colours are any CSS
  * colour, including tokens such as `var(--primary)`; every series defaults to the
- * primary colour, so set one per series. The size is the `width` and `height` in
- * px: to fit a container, pass the size from `hmi-responsive-container`.
+ * primary colour, so set one per series. Without `width` it fills
+ * the width of its box and follows it; the height is `height` in px, `width /
+ * aspect` with `aspect`, or the height the page gives it with `fit-height`.
  *
  * @tag hmi-bar-chart
  * @csspart base - The `<svg>`.
@@ -42,11 +44,12 @@ export type BarChartSeries = CategorySeries;
  * chart.series = [{ name: 'Product A', data: [42, 55], color: 'var(--primary)' }];
  */
 @customElement('hmi-bar-chart')
-export class HmiBarChart extends LitElement {
+export class HmiBarChart extends HmiSizedChart {
     static override styles = [
         baseStyles,
         cartesianGridStyles,
         chartStyles,
+        sizedChartStyles,
         styles,
     ];
 
@@ -56,12 +59,6 @@ export class HmiBarChart extends LitElement {
 
     /** The x-axis category labels. A property only: there is no attribute. Their number should match the data's. @default [] */
     @property({ type: Array, attribute: false }) accessor labels: string[] = [];
-
-    /** SVG width in px. @default 520 */
-    @property({ type: Number }) accessor width = 520;
-
-    /** SVG height in px. @default 260 */
-    @property({ type: Number }) accessor height = 260;
 
     /** The lower end of the value range. Defaults to 0, or the smallest value if lower. */
     @property({ type: Number }) accessor min: number | undefined;
@@ -76,7 +73,8 @@ export class HmiBarChart extends LitElement {
     @property() accessor label = 'Bar chart';
 
     override render() {
-        const { width, height, yTicks } = this;
+        const { width, height } = this.drawnSize;
+        const { yTicks } = this;
         const scale = categoryScale({
             series: this.series,
             width,

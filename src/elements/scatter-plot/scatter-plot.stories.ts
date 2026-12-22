@@ -94,7 +94,7 @@ const meta = {
         docs: {
             description: {
                 component:
-                    'React: `import { ScatterPlot } from \'@ninoverse/hmi-components/react/scatter-plot\'` — `<ScatterPlot label="Height versus weight" series={series} />`. `series` is a property. The size is `width` and `height` in px: to fit a container, pass the size from `hmi-responsive-container`.',
+                    'React: `import { ScatterPlot } from \'@ninoverse/hmi-components/react/scatter-plot\'` — `<ScatterPlot label="Height versus weight" series={series} />`. `series` is a property. Without `width` it fills the width of its box; the height is `height`, `aspect` or `fit-height`.',
             },
         },
     },

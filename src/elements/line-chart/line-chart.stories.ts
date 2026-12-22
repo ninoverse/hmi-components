@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
+import { ifDefined } from 'lit/directives/if-defined.js';
 import '../legend/legend.js';
 import './line-chart.js';
 import type { HmiLineChart, LineChartSeries } from './line-chart.js';
@@ -10,6 +11,7 @@ type Args = Pick<
     | 'labels'
     | 'width'
     | 'height'
+    | 'aspect'
     | 'min'
     | 'max'
     | 'yTicks'
@@ -33,8 +35,9 @@ const meta = {
     args: {
         series: SERIES,
         labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
-        width: 560,
+        width: undefined,
         height: 280,
+        aspect: undefined,
         min: undefined,
         max: undefined,
         yTicks: 4,
@@ -46,6 +49,7 @@ const meta = {
         labels: { control: 'object' },
         width: { control: 'number' },
         height: { control: 'number' },
+        aspect: { control: 'number' },
         min: { control: 'number' },
         max: { control: 'number' },
         yTicks: { control: 'number' },
@@ -56,8 +60,9 @@ const meta = {
         html`<hmi-line-chart
             .series=${args.series}
             .labels=${args.labels}
-            width=${args.width}
+            width=${ifDefined(args.width)}
             height=${args.height}
+            aspect=${ifDefined(args.aspect)}
             .min=${args.min}
             .max=${args.max}
             y-ticks=${args.yTicks}
@@ -68,7 +73,7 @@ const meta = {
         docs: {
             description: {
                 component:
-                    'React: `import { LineChart } from \'@ninoverse/hmi-components/react/line-chart\'` — `<LineChart label="Monthly revenue" labels={labels} series={series} showDots />`. `series` and `labels` are properties. The size is `width` and `height` in px: to fit a container, pass the size from `hmi-responsive-container`.',
+                    'React: `import { LineChart } from \'@ninoverse/hmi-components/react/line-chart\'` — `<LineChart label="Monthly revenue" labels={labels} series={series} showDots />`. `series` and `labels` are properties. Without `width` it fills the width of its box; the height is `height`, `aspect` or `fit-height`.',
             },
         },
     },
@@ -91,7 +96,7 @@ export const WithLegend: Story = {
             <hmi-line-chart
                 .series=${args.series}
                 .labels=${args.labels}
-                width=${args.width}
+                width=${ifDefined(args.width)}
                 height=${args.height}
                 label=${args.label}
             ></hmi-line-chart>
@@ -102,5 +107,42 @@ export const WithLegend: Story = {
                     { label: 'Costs', color: 'var(--tertiary)' },
                 ]}
             ></hmi-legend>
+        </div>`,
+};
+
+/** A set `width` is drawn as it is; without one the chart fills its box. */
+export const FixedWidth: Story = { args: { width: 400 } };
+
+/** `aspect` derives the height from the width the chart fills. */
+export const Aspect: Story = { args: { aspect: 3 } };
+
+/** Charts in a flex row share it, and shrink with it. */
+export const InAFlexRow: Story = {
+    render: (args) =>
+        html`<div style="display: flex; gap: calc(var(--hmi-base, 8px) * 3)">
+            ${['Sales', 'Returns'].map(
+                (label) =>
+                    html`<hmi-line-chart
+                        style="flex: 1"
+                        .series=${args.series}
+                        .labels=${args.labels}
+                        height="200"
+                        label=${label}
+                    ></hmi-line-chart>`,
+            )}
+        </div>`,
+};
+
+/** `fit-height` takes the height the page gives the chart: here a 320px box. */
+export const FitHeight: Story = {
+    render: (args) =>
+        html`<div style="display: flex; flex-direction: column; height: 320px">
+            <hmi-line-chart
+                fit-height
+                style="flex: 1"
+                .series=${args.series}
+                .labels=${args.labels}
+                label=${args.label}
+            ></hmi-line-chart>
         </div>`,
 };

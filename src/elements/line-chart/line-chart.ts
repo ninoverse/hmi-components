@@ -1,4 +1,4 @@
-import { html, LitElement, nothing, svg } from 'lit';
+import { html, nothing, svg } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { baseStyles } from '../shared/base.styles.js';
@@ -11,6 +11,7 @@ import {
     renderXAxisLabels,
     renderYAxisLabels,
 } from '../shared/chart.js';
+import { HmiSizedChart, sizedChartStyles } from '../shared/sized-chart.js';
 import { styles } from './line-chart.styles.js';
 
 /** One series of a line chart. */
@@ -25,8 +26,9 @@ export type LineChartSeries = CategorySeries;
  * The value range is 0 to the largest value, unless `min` and `max` say
  * otherwise. Series colours are any CSS colour, including tokens such as
  * `var(--primary)`; every series defaults to the primary colour, so set one per
- * series. The size is the `width` and `height` in px: to fit a container, pass
- * the size from `hmi-responsive-container`.
+ * series. Without `width` it fills
+ * the width of its box and follows it; the height is `height` in px, `width /
+ * aspect` with `aspect`, or the height the page gives it with `fit-height`.
  *
  * @tag hmi-line-chart
  * @csspart base - The `<svg>`.
@@ -41,11 +43,12 @@ export type LineChartSeries = CategorySeries;
  * chart.series = [{ name: 'Revenue', data: [32, 40, 38], color: 'var(--primary)' }];
  */
 @customElement('hmi-line-chart')
-export class HmiLineChart extends LitElement {
+export class HmiLineChart extends HmiSizedChart {
     static override styles = [
         baseStyles,
         cartesianGridStyles,
         chartStyles,
+        sizedChartStyles,
         styles,
     ];
 
@@ -55,12 +58,6 @@ export class HmiLineChart extends LitElement {
 
     /** The x-axis category labels. A property only: there is no attribute. Their number should match the data's. @default [] */
     @property({ type: Array, attribute: false }) accessor labels: string[] = [];
-
-    /** SVG width in px. @default 520 */
-    @property({ type: Number }) accessor width = 520;
-
-    /** SVG height in px. @default 260 */
-    @property({ type: Number }) accessor height = 260;
 
     /** The lower end of the value range. Defaults to 0, or the smallest value if lower. */
     @property({ type: Number }) accessor min: number | undefined;
@@ -79,7 +76,8 @@ export class HmiLineChart extends LitElement {
     @property() accessor label = 'Line chart';
 
     override render() {
-        const { width, height, yTicks } = this;
+        const { width, height } = this.drawnSize;
+        const { yTicks } = this;
         const scale = categoryScale({
             series: this.series,
             width,

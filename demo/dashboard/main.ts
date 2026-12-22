@@ -14,13 +14,11 @@ import '../../src/elements/line-chart/line-chart.js';
 import '../../src/elements/list/list.js';
 import '../../src/elements/meter/meter.js';
 import '../../src/elements/progress/progress.js';
-import '../../src/elements/responsive-container/responsive-container.js';
 import '../../src/elements/sparkline/sparkline.js';
 import '../../src/elements/stat/stat.js';
 import '../../src/elements/switch/switch.js';
 import '../../src/elements/table/table.js';
 import '../../src/elements/text/text.js';
-import type { ResponsiveContainerResizeDetail } from '../../src/elements/responsive-container/responsive-container.js';
 import type { CheckedDetail } from '../../src/elements/shared/checkable.js';
 import type { TableColumn } from '../../src/elements/table/table.js';
 import { toast } from '../../src/elements/toast/toast.js';
@@ -109,14 +107,6 @@ const SHIFT_FACTS = [
     { id: 'crew', title: 'Operators on shift', end: '14' },
 ];
 
-// A chart needs its size in px; the container measures it.
-function fit(event: CustomEvent<ResponsiveContainerResizeDetail>): void {
-    const chart = (event.currentTarget as HTMLElement)
-        .firstElementChild as HTMLElement & { width: number; height: number };
-    chart.width = event.detail.width;
-    chart.height = event.detail.height;
-}
-
 function acknowledge(row: Alarm): void {
     alarms = alarms.map((alarm) =>
         alarm.id === row.id ? { ...alarm, status: 'Acknowledged' } : alarm,
@@ -175,16 +165,15 @@ const view = () => {
                 <hmi-heading slot="header" level="2" size="small"
                     >Throughput, units per hour from 06:00</hmi-heading
                 >
-                <hmi-responsive-container height="240" @hmi-resize=${fit}>
-                    <hmi-line-chart
-                        label="Throughput per hour, actual against target"
-                        show-dots
-                        min="900"
-                        max="1350"
-                        .labels=${HOURS}
-                        .series=${lineSeries()}
-                    ></hmi-line-chart>
-                </hmi-responsive-container>
+                <hmi-line-chart
+                    label="Throughput per hour, actual against target"
+                    height="240"
+                    show-dots
+                    min="900"
+                    max="1350"
+                    .labels=${HOURS}
+                    .series=${lineSeries()}
+                ></hmi-line-chart>
                 <hmi-legend
                     slot="footer"
                     .items=${lineSeries().map(({ name, color }) => ({ label: name, color }))}
@@ -235,13 +224,12 @@ const view = () => {
 
             <hmi-card class="dash-wide">
                 <hmi-heading slot="header" level="2" size="small">Scrap by station, since 06:00</hmi-heading>
-                <hmi-responsive-container height="220" @hmi-resize=${fit}>
-                    <hmi-bar-chart
-                        label="Scrapped units by station"
-                        .labels=${STATIONS}
-                        .series=${scrapSeries}
-                    ></hmi-bar-chart>
-                </hmi-responsive-container>
+                <hmi-bar-chart
+                    label="Scrapped units by station"
+                    height="220"
+                    .labels=${STATIONS}
+                    .series=${scrapSeries}
+                ></hmi-bar-chart>
                 <hmi-text slot="footer" size="small" tone="muted">
                     ${formatUnits(good)} good units · scrap rate ${scrapRate}%
                 </hmi-text>

@@ -69,7 +69,6 @@ export * from './progress/progress.js';
 export * from './radar-chart/radar-chart.js';
 export * from './radio/radio.js';
 export * from './radio-group/radio-group.js';
-export * from './responsive-container/responsive-container.js';
 export * from './scatter-plot/scatter-plot.js';
 export * from './scroll-area/scroll-area.js';
 export * from './search-input/search-input.js';

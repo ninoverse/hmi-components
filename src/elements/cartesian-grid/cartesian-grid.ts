@@ -1,14 +1,16 @@
-import { html, LitElement } from 'lit';
+import { html } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { baseStyles } from '../shared/base.styles.js';
 import { cartesianGridStyles, renderCartesianGrid } from '../shared/chart.js';
+import { HmiSizedChart, sizedChartStyles } from '../shared/sized-chart.js';
 import { styles } from './cartesian-grid.styles.js';
 
 /**
  * Evenly spaced grid lines for a chart's plot area, in an SVG of its own. Layer
  * it over or under other content; the charts draw the same grid inside their own
- * SVG, so they do not need it. It draws nothing until `width` and `height` are
- * set.
+ * SVG, so they do not need it. Without `width` it fills the width of its box;
+ * it draws nothing while its height is 0, so set `height`, `aspect` or
+ * `fit-height`.
  *
  * It is decorative: the SVG is hidden from assistive technology.
  *
@@ -17,17 +19,18 @@ import { styles } from './cartesian-grid.styles.js';
  * @csspart grid-line - One grid line.
  *
  * @example
- * <hmi-cartesian-grid width="400" height="200" rows="4" cols="6" padding="16"></hmi-cartesian-grid>
+ * <hmi-cartesian-grid height="200" rows="4" cols="6" padding="16"></hmi-cartesian-grid>
  */
 @customElement('hmi-cartesian-grid')
-export class HmiCartesianGrid extends LitElement {
-    static override styles = [baseStyles, cartesianGridStyles, styles];
+export class HmiCartesianGrid extends HmiSizedChart {
+    static override styles = [
+        baseStyles,
+        sizedChartStyles,
+        cartesianGridStyles,
+        styles,
+    ];
 
-    /** Grid area width in px. @default 0 */
-    @property({ type: Number }) accessor width = 0;
-
-    /** Grid area height in px. @default 0 */
-    @property({ type: Number }) accessor height = 0;
+    static override defaultSize = { width: 0, height: 0 };
 
     /** The number of bands between horizontal lines. @default 4 */
     @property({ type: Number }) accessor rows = 4;
@@ -47,17 +50,18 @@ export class HmiCartesianGrid extends LitElement {
     accessor hideVertical = false;
 
     override render() {
+        const { width, height } = this.drawnSize;
         return html`<svg
             part="base"
             class="base"
-            width=${this.width}
-            height=${this.height}
-            viewBox="0 0 ${this.width} ${this.height}"
+            width=${width}
+            height=${height}
+            viewBox="0 0 ${width} ${height}"
             aria-hidden="true"
         >
             ${renderCartesianGrid({
-                width: this.width,
-                height: this.height,
+                width,
+                height,
                 rows: this.rows,
                 cols: this.cols,
                 padding: this.padding,

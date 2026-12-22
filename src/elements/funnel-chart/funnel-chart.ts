@@ -1,8 +1,9 @@
-import { html, LitElement, nothing, svg } from 'lit';
+import { html, nothing, svg } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { baseStyles } from '../shared/base.styles.js';
 import { chartStyles, extent, paletteColor } from '../shared/chart.js';
+import { HmiSizedChart, sizedChartStyles } from '../shared/sized-chart.js';
 import { styles } from './funnel-chart.styles.js';
 
 /** One stage of a funnel chart. */
@@ -24,8 +25,10 @@ export interface FunnelChartStage {
  *
  * `show-values` adds each stage's value and its share of the largest stage to
  * its label. Stages with no `color` take the default palette, the primary,
- * tertiary, secondary, success, warning and error tokens in turn. The size is
- * the `width` and `height` in px, the label column included.
+ * tertiary, secondary, success, warning and error tokens in turn. Without
+ * `width` it fills the width of its box, the label column included, and follows
+ * it; the height is `height` in px, `width / aspect` with `aspect`, or the
+ * height the page gives it with `fit-height`.
  *
  * @tag hmi-funnel-chart
  * @csspart base - The `<svg>`.
@@ -37,18 +40,19 @@ export interface FunnelChartStage {
  * funnel.stages = [{ label: 'Visited', value: 1200 }, { label: 'Signed up', value: 820 }];
  */
 @customElement('hmi-funnel-chart')
-export class HmiFunnelChart extends LitElement {
-    static override styles = [baseStyles, chartStyles, styles];
+export class HmiFunnelChart extends HmiSizedChart {
+    static override styles = [
+        baseStyles,
+        chartStyles,
+        sizedChartStyles,
+        styles,
+    ];
+
+    static override defaultSize = { width: 500, height: 280 };
 
     /** The stages, from the widest at the top down. A property only: there is no attribute. @default [] */
     @property({ type: Array, attribute: false })
     accessor stages: FunnelChartStage[] = [];
-
-    /** SVG width in px. @default 500 */
-    @property({ type: Number }) accessor width = 500;
-
-    /** SVG height in px. @default 280 */
-    @property({ type: Number }) accessor height = 280;
 
     /** The vertical gap between the bands in px. @default 4 */
     @property({ type: Number }) accessor gap = 4;
@@ -65,7 +69,8 @@ export class HmiFunnelChart extends LitElement {
     @property() accessor label = 'Funnel chart';
 
     override render() {
-        const { width, height, gap, stages } = this;
+        const { width, height } = this.drawnSize;
+        const { gap, stages } = this;
         const n = stages.length;
         if (n === 0) return nothing;
         const peak = extent(stages.map((s) => s.value))[1] || 1;

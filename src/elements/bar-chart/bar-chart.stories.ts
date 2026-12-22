@@ -60,7 +60,7 @@ const meta = {
         docs: {
             description: {
                 component:
-                    'React: `import { BarChart } from \'@ninoverse/hmi-components/react/bar-chart\'` — `<BarChart label="Quarterly units" labels={labels} series={series} />`. `series` and `labels` are properties. The size is `width` and `height` in px: to fit a container, pass the size from `hmi-responsive-container`.',
+                    'React: `import { BarChart } from \'@ninoverse/hmi-components/react/bar-chart\'` — `<BarChart label="Quarterly units" labels={labels} series={series} />`. `series` and `labels` are properties. Without `width` it fills the width of its box; the height is `height`, `aspect` or `fit-height`.',
             },
         },
     },

@@ -487,7 +487,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Multi-series area chart: each series is a line with a tinted fill down to the\nbaseline, over a shared horizontal grid, with y-axis value ticks and x-axis\ncategory labels. A pure SVG, with no dependencies. With no `series`, or only\nempty ones, nothing is rendered.\n\nThe value range is 0 to the largest value, unless `min` and `max` say\notherwise, and the fill reaches down to zero, or to the bottom of the range if\nthat is above zero. The fill is at low opacity, so overlapping series stay\nlegible. Series colours are any CSS colour, including tokens such as\n`var(--primary)`; every series defaults to the primary colour, so set one per\nseries. The size is the `width` and `height` in px: to fit a container, pass\nthe size from `hmi-responsive-container`.",
+          "description": "Multi-series area chart: each series is a line with a tinted fill down to the\nbaseline, over a shared horizontal grid, with y-axis value ticks and x-axis\ncategory labels. A pure SVG, with no dependencies. With no `series`, or only\nempty ones, nothing is rendered.\n\nThe value range is 0 to the largest value, unless `min` and `max` say\notherwise, and the fill reaches down to zero, or to the bottom of the range if\nthat is above zero. The fill is at low opacity, so overlapping series stay\nlegible. Series colours are any CSS colour, including tokens such as\n`var(--primary)`; every series defaults to the primary colour, so set one per\nseries. Without `width` it fills\nthe width of its box and follows it; the height is `height` in px, `width /\naspect` with `aspect`, or the height the page gives it with `fit-height`.",
           "name": "HmiAreaChart",
           "cssParts": [
             {
@@ -532,26 +532,6 @@
             },
             {
               "kind": "field",
-              "name": "width",
-              "type": {
-                "text": "number"
-              },
-              "default": "520",
-              "description": "SVG width in px.",
-              "attribute": "width"
-            },
-            {
-              "kind": "field",
-              "name": "height",
-              "type": {
-                "text": "number"
-              },
-              "default": "260",
-              "description": "SVG height in px.",
-              "attribute": "height"
-            },
-            {
-              "kind": "field",
               "name": "min",
               "type": {
                 "text": "number | undefined"
@@ -587,27 +567,170 @@
               "default": "'Area chart'",
               "description": "The accessible name of the chart.",
               "attribute": "label"
-            }
-          ],
-          "attributes": [
-            {
-              "name": "width",
-              "type": {
-                "text": "number"
-              },
-              "default": "520",
-              "description": "SVG width in px.",
-              "fieldName": "width"
             },
             {
+              "kind": "field",
+              "name": "defaultSize",
+              "type": {
+                "text": "ChartSize"
+              },
+              "static": true,
+              "default": "{ width: 520, height: 260 }",
+              "description": "The size drawn before the box is measured, and the height when `height` is not a number.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "width",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The width in px. Unset, the chart fills the width of its box, and follows it.",
+              "attribute": "width",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "height",
               "type": {
                 "text": "number"
               },
-              "default": "260",
-              "description": "SVG height in px.",
-              "fieldName": "height"
+              "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 0 for `hmi-cartesian-grid`",
+              "attribute": "height",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
             },
+            {
+              "kind": "field",
+              "name": "aspect",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The width divided by the height: the height follows the width. Ignored where `fit-height` takes the page's height.",
+              "attribute": "aspect",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "fitHeight",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Take the height from the box the page gives the chart, such as `flex: 1`, a grid row or `height: 100%`. Where the page sets none, the chart keeps the height it would have without it.",
+              "attribute": "fit-height",
+              "reflects": true,
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "measured",
+              "type": {
+                "text": "ChartSize"
+              },
+              "privacy": "private",
+              "default": "{ width: 0, height: 0 }",
+              "description": "The host's content box, as last measured; 0 until then.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#observer",
+              "privacy": "private",
+              "type": {
+                "text": "ResizeObserver | undefined"
+              },
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "drawnSize",
+              "type": {
+                "text": "ChartSize"
+              },
+              "privacy": "protected",
+              "description": "The size to draw at, from the properties and the measured box.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#unfittedSize",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "ChartSize"
+                }
+              },
+              "description": "The size without `fit-height`.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#observe",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Observe the host while the width or the height comes from its box.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#measure",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "{ width, height }",
+                  "type": {
+                    "text": "DOMRectReadOnly"
+                  }
+                }
+              ],
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            }
+          ],
+          "attributes": [
             {
               "name": "min",
               "type": {
@@ -641,11 +764,61 @@
               "default": "'Area chart'",
               "description": "The accessible name of the chart.",
               "fieldName": "label"
+            },
+            {
+              "name": "width",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The width in px. Unset, the chart fills the width of its box, and follows it.",
+              "fieldName": "width",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "name": "height",
+              "type": {
+                "text": "number"
+              },
+              "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 0 for `hmi-cartesian-grid`",
+              "fieldName": "height",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "name": "aspect",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The width divided by the height: the height follows the width. Ignored where `fit-height` takes the page's height.",
+              "fieldName": "aspect",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "name": "fit-height",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Take the height from the box the page gives the chart, such as `flex: 1`, a grid row or `height: 100%`. Where the page sets none, the chart keeps the height it would have without it.",
+              "fieldName": "fitHeight",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
             }
           ],
           "superclass": {
-            "name": "LitElement",
-            "package": "lit"
+            "name": "HmiSizedChart",
+            "module": "/src/elements/shared/sized-chart.js"
           },
           "tagName": "hmi-area-chart",
           "customElement": true
@@ -1349,7 +1522,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Multi-series grouped bar chart: a group of bars per category, over a shared\nhorizontal grid, with y-axis value ticks and x-axis category labels. A pure\nSVG, with no dependencies. With no `series`, or only empty ones, nothing is\nrendered.\n\nEach category has an equal slot, which its bars share, with a gap around the\ngroup and a smaller one between the series' bars. The value range is 0 to the\nlargest value, unless `min` and `max` say otherwise, and a negative value's bar\nhangs below zero. A missing value is drawn as zero. Series colours are any CSS\ncolour, including tokens such as `var(--primary)`; every series defaults to the\nprimary colour, so set one per series. The size is the `width` and `height` in\npx: to fit a container, pass the size from `hmi-responsive-container`.",
+          "description": "Multi-series grouped bar chart: a group of bars per category, over a shared\nhorizontal grid, with y-axis value ticks and x-axis category labels. A pure\nSVG, with no dependencies. With no `series`, or only empty ones, nothing is\nrendered.\n\nEach category has an equal slot, which its bars share, with a gap around the\ngroup and a smaller one between the series' bars. The value range is 0 to the\nlargest value, unless `min` and `max` say otherwise, and a negative value's bar\nhangs below zero. A missing value is drawn as zero. Series colours are any CSS\ncolour, including tokens such as `var(--primary)`; every series defaults to the\nprimary colour, so set one per series. Without `width` it fills\nthe width of its box and follows it; the height is `height` in px, `width /\naspect` with `aspect`, or the height the page gives it with `fit-height`.",
           "name": "HmiBarChart",
           "cssParts": [
             {
@@ -1390,26 +1563,6 @@
             },
             {
               "kind": "field",
-              "name": "width",
-              "type": {
-                "text": "number"
-              },
-              "default": "520",
-              "description": "SVG width in px.",
-              "attribute": "width"
-            },
-            {
-              "kind": "field",
-              "name": "height",
-              "type": {
-                "text": "number"
-              },
-              "default": "260",
-              "description": "SVG height in px.",
-              "attribute": "height"
-            },
-            {
-              "kind": "field",
               "name": "min",
               "type": {
                 "text": "number | undefined"
@@ -1445,27 +1598,170 @@
               "default": "'Bar chart'",
               "description": "The accessible name of the chart.",
               "attribute": "label"
-            }
-          ],
-          "attributes": [
-            {
-              "name": "width",
-              "type": {
-                "text": "number"
-              },
-              "default": "520",
-              "description": "SVG width in px.",
-              "fieldName": "width"
             },
             {
+              "kind": "field",
+              "name": "defaultSize",
+              "type": {
+                "text": "ChartSize"
+              },
+              "static": true,
+              "default": "{ width: 520, height: 260 }",
+              "description": "The size drawn before the box is measured, and the height when `height` is not a number.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "width",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The width in px. Unset, the chart fills the width of its box, and follows it.",
+              "attribute": "width",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "height",
               "type": {
                 "text": "number"
               },
-              "default": "260",
-              "description": "SVG height in px.",
-              "fieldName": "height"
+              "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 0 for `hmi-cartesian-grid`",
+              "attribute": "height",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
             },
+            {
+              "kind": "field",
+              "name": "aspect",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The width divided by the height: the height follows the width. Ignored where `fit-height` takes the page's height.",
+              "attribute": "aspect",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "fitHeight",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Take the height from the box the page gives the chart, such as `flex: 1`, a grid row or `height: 100%`. Where the page sets none, the chart keeps the height it would have without it.",
+              "attribute": "fit-height",
+              "reflects": true,
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "measured",
+              "type": {
+                "text": "ChartSize"
+              },
+              "privacy": "private",
+              "default": "{ width: 0, height: 0 }",
+              "description": "The host's content box, as last measured; 0 until then.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#observer",
+              "privacy": "private",
+              "type": {
+                "text": "ResizeObserver | undefined"
+              },
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "drawnSize",
+              "type": {
+                "text": "ChartSize"
+              },
+              "privacy": "protected",
+              "description": "The size to draw at, from the properties and the measured box.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#unfittedSize",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "ChartSize"
+                }
+              },
+              "description": "The size without `fit-height`.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#observe",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Observe the host while the width or the height comes from its box.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#measure",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "{ width, height }",
+                  "type": {
+                    "text": "DOMRectReadOnly"
+                  }
+                }
+              ],
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            }
+          ],
+          "attributes": [
             {
               "name": "min",
               "type": {
@@ -1499,11 +1795,61 @@
               "default": "'Bar chart'",
               "description": "The accessible name of the chart.",
               "fieldName": "label"
+            },
+            {
+              "name": "width",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The width in px. Unset, the chart fills the width of its box, and follows it.",
+              "fieldName": "width",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "name": "height",
+              "type": {
+                "text": "number"
+              },
+              "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 0 for `hmi-cartesian-grid`",
+              "fieldName": "height",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "name": "aspect",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The width divided by the height: the height follows the width. Ignored where `fit-height` takes the page's height.",
+              "fieldName": "aspect",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "name": "fit-height",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Take the height from the box the page gives the chart, such as `flex: 1`, a grid row or `height: 100%`. Where the page sets none, the chart keeps the height it would have without it.",
+              "fieldName": "fitHeight",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
             }
           ],
           "superclass": {
-            "name": "LitElement",
-            "package": "lit"
+            "name": "HmiSizedChart",
+            "module": "/src/elements/shared/sized-chart.js"
           },
           "tagName": "hmi-bar-chart",
           "customElement": true
@@ -2053,7 +2399,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Bullet chart (bullet graph): a compact horizontal KPI gauge. Qualitative\nrange bands sit behind a measure bar, with a target tick for comparison. A\npure SVG, with no dependencies.\n\n`ranges` are the ascending thresholds between the bands: `[40, 75]` makes\nthree bands, from `min` to 40, 40 to 75 and 75 to `max`, shaded from light to\ndark; a threshold outside `min` to `max` is ignored. `max` defaults to the\nlargest of `value`, `target`, `ranges` and 1. The measure bar and the target\ntick stop at the ends of the scale. `caption` is visible text to the left of\nthe track; `label` is the accessible name, and falls back to `caption`. The\nsize is the `width` and `height` in px.",
+          "description": "Bullet chart (bullet graph): a compact horizontal KPI gauge. Qualitative\nrange bands sit behind a measure bar, with a target tick for comparison. A\npure SVG, with no dependencies.\n\n`ranges` are the ascending thresholds between the bands: `[40, 75]` makes\nthree bands, from `min` to 40, 40 to 75 and 75 to `max`, shaded from light to\ndark; a threshold outside `min` to `max` is ignored. `max` defaults to the\nlargest of `value`, `target`, `ranges` and 1. The measure bar and the target\ntick stop at the ends of the scale. `caption` is visible text to the left of\nthe track; `label` is the accessible name, and falls back to `caption`. Without\n`width` it fills the width of its box and follows it; the height is `height`\nin px, `width / aspect` with `aspect`, or the height the page gives it with\n`fit-height`.",
           "name": "HmiBulletChart",
           "cssParts": [
             {
@@ -2078,6 +2424,20 @@
             }
           ],
           "members": [
+            {
+              "kind": "field",
+              "name": "defaultSize",
+              "type": {
+                "text": "ChartSize"
+              },
+              "static": true,
+              "default": "{ width: 360, height: 48 }",
+              "description": "The size drawn before the box is measured, and the height when `height` is not a number.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
             {
               "kind": "field",
               "name": "value",
@@ -2159,11 +2519,14 @@
               "kind": "field",
               "name": "width",
               "type": {
-                "text": "number"
+                "text": "number | undefined"
               },
-              "default": "360",
-              "description": "SVG width in px.",
-              "attribute": "width"
+              "description": "The width in px. Unset, the chart fills the width of its box, and follows it.",
+              "attribute": "width",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
             },
             {
               "kind": "field",
@@ -2171,9 +2534,133 @@
               "type": {
                 "text": "number"
               },
-              "default": "48",
-              "description": "SVG height in px.",
-              "attribute": "height"
+              "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 0 for `hmi-cartesian-grid`",
+              "attribute": "height",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "aspect",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The width divided by the height: the height follows the width. Ignored where `fit-height` takes the page's height.",
+              "attribute": "aspect",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "fitHeight",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Take the height from the box the page gives the chart, such as `flex: 1`, a grid row or `height: 100%`. Where the page sets none, the chart keeps the height it would have without it.",
+              "attribute": "fit-height",
+              "reflects": true,
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "measured",
+              "type": {
+                "text": "ChartSize"
+              },
+              "privacy": "private",
+              "default": "{ width: 0, height: 0 }",
+              "description": "The host's content box, as last measured; 0 until then.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#observer",
+              "privacy": "private",
+              "type": {
+                "text": "ResizeObserver | undefined"
+              },
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "drawnSize",
+              "type": {
+                "text": "ChartSize"
+              },
+              "privacy": "protected",
+              "description": "The size to draw at, from the properties and the measured box.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#unfittedSize",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "ChartSize"
+                }
+              },
+              "description": "The size without `fit-height`.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#observe",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Observe the host while the width or the height comes from its box.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#measure",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "{ width, height }",
+                  "type": {
+                    "text": "DOMRectReadOnly"
+                  }
+                }
+              ],
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
             }
           ],
           "attributes": [
@@ -2241,25 +2728,57 @@
             {
               "name": "width",
               "type": {
-                "text": "number"
+                "text": "number | undefined"
               },
-              "default": "360",
-              "description": "SVG width in px.",
-              "fieldName": "width"
+              "description": "The width in px. Unset, the chart fills the width of its box, and follows it.",
+              "fieldName": "width",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
             },
             {
               "name": "height",
               "type": {
                 "text": "number"
               },
-              "default": "48",
-              "description": "SVG height in px.",
-              "fieldName": "height"
+              "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 0 for `hmi-cartesian-grid`",
+              "fieldName": "height",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "name": "aspect",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The width divided by the height: the height follows the width. Ignored where `fit-height` takes the page's height.",
+              "fieldName": "aspect",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "name": "fit-height",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Take the height from the box the page gives the chart, such as `flex: 1`, a grid row or `height: 100%`. Where the page sets none, the chart keeps the height it would have without it.",
+              "fieldName": "fitHeight",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
             }
           ],
           "superclass": {
-            "name": "LitElement",
-            "package": "lit"
+            "name": "HmiSizedChart",
+            "module": "/src/elements/shared/sized-chart.js"
           },
           "tagName": "hmi-bullet-chart",
           "customElement": true
@@ -3747,7 +4266,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Evenly spaced grid lines for a chart's plot area, in an SVG of its own. Layer\nit over or under other content; the charts draw the same grid inside their own\nSVG, so they do not need it. It draws nothing until `width` and `height` are\nset.\n\nIt is decorative: the SVG is hidden from assistive technology.",
+          "description": "Evenly spaced grid lines for a chart's plot area, in an SVG of its own. Layer\nit over or under other content; the charts draw the same grid inside their own\nSVG, so they do not need it. Without `width` it fills the width of its box;\nit draws nothing while its height is 0, so set `height`, `aspect` or\n`fit-height`.\n\nIt is decorative: the SVG is hidden from assistive technology.",
           "name": "HmiCartesianGrid",
           "cssParts": [
             {
@@ -3762,23 +4281,17 @@
           "members": [
             {
               "kind": "field",
-              "name": "width",
+              "name": "defaultSize",
               "type": {
-                "text": "number"
+                "text": "ChartSize"
               },
-              "default": "0",
-              "description": "Grid area width in px.",
-              "attribute": "width"
-            },
-            {
-              "kind": "field",
-              "name": "height",
-              "type": {
-                "text": "number"
-              },
-              "default": "0",
-              "description": "Grid area height in px.",
-              "attribute": "height"
+              "static": true,
+              "default": "{ width: 0, height: 0 }",
+              "description": "The size drawn before the box is measured, and the height when `height` is not a number.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
             },
             {
               "kind": "field",
@@ -3829,27 +4342,156 @@
               "default": "false",
               "description": "Leave out the vertical lines.",
               "attribute": "hide-vertical"
-            }
-          ],
-          "attributes": [
-            {
-              "name": "width",
-              "type": {
-                "text": "number"
-              },
-              "default": "0",
-              "description": "Grid area width in px.",
-              "fieldName": "width"
             },
             {
+              "kind": "field",
+              "name": "width",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The width in px. Unset, the chart fills the width of its box, and follows it.",
+              "attribute": "width",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "height",
               "type": {
                 "text": "number"
               },
-              "default": "0",
-              "description": "Grid area height in px.",
-              "fieldName": "height"
+              "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 0 for `hmi-cartesian-grid`",
+              "attribute": "height",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
             },
+            {
+              "kind": "field",
+              "name": "aspect",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The width divided by the height: the height follows the width. Ignored where `fit-height` takes the page's height.",
+              "attribute": "aspect",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "fitHeight",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Take the height from the box the page gives the chart, such as `flex: 1`, a grid row or `height: 100%`. Where the page sets none, the chart keeps the height it would have without it.",
+              "attribute": "fit-height",
+              "reflects": true,
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "measured",
+              "type": {
+                "text": "ChartSize"
+              },
+              "privacy": "private",
+              "default": "{ width: 0, height: 0 }",
+              "description": "The host's content box, as last measured; 0 until then.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#observer",
+              "privacy": "private",
+              "type": {
+                "text": "ResizeObserver | undefined"
+              },
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "drawnSize",
+              "type": {
+                "text": "ChartSize"
+              },
+              "privacy": "protected",
+              "description": "The size to draw at, from the properties and the measured box.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#unfittedSize",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "ChartSize"
+                }
+              },
+              "description": "The size without `fit-height`.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#observe",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Observe the host while the width or the height comes from its box.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#measure",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "{ width, height }",
+                  "type": {
+                    "text": "DOMRectReadOnly"
+                  }
+                }
+              ],
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            }
+          ],
+          "attributes": [
             {
               "name": "rows",
               "type": {
@@ -3894,11 +4536,61 @@
               "default": "false",
               "description": "Leave out the vertical lines.",
               "fieldName": "hideVertical"
+            },
+            {
+              "name": "width",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The width in px. Unset, the chart fills the width of its box, and follows it.",
+              "fieldName": "width",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "name": "height",
+              "type": {
+                "text": "number"
+              },
+              "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 0 for `hmi-cartesian-grid`",
+              "fieldName": "height",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "name": "aspect",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The width divided by the height: the height follows the width. Ignored where `fit-height` takes the page's height.",
+              "fieldName": "aspect",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "name": "fit-height",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Take the height from the box the page gives the chart, such as `flex: 1`, a grid row or `height: 100%`. Where the page sets none, the chart keeps the height it would have without it.",
+              "fieldName": "fitHeight",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
             }
           ],
           "superclass": {
-            "name": "LitElement",
-            "package": "lit"
+            "name": "HmiSizedChart",
+            "module": "/src/elements/shared/sized-chart.js"
           },
           "tagName": "hmi-cartesian-grid",
           "customElement": true
@@ -15561,7 +16253,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Funnel chart: centred trapezoid bands stacked from the widest stage down,\neach narrowing towards the next, so a band's width maps to its value. The\nstage labels sit in a column on the right, so they stay legible whatever the\nband's width. A pure SVG, with no dependencies. With no `stages`, nothing is\nrendered.\n\n`show-values` adds each stage's value and its share of the largest stage to\nits label. Stages with no `color` take the default palette, the primary,\ntertiary, secondary, success, warning and error tokens in turn. The size is\nthe `width` and `height` in px, the label column included.",
+          "description": "Funnel chart: centred trapezoid bands stacked from the widest stage down,\neach narrowing towards the next, so a band's width maps to its value. The\nstage labels sit in a column on the right, so they stay legible whatever the\nband's width. A pure SVG, with no dependencies. With no `stages`, nothing is\nrendered.\n\n`show-values` adds each stage's value and its share of the largest stage to\nits label. Stages with no `color` take the default palette, the primary,\ntertiary, secondary, success, warning and error tokens in turn. Without\n`width` it fills the width of its box, the label column included, and follows\nit; the height is `height` in px, `width / aspect` with `aspect`, or the\nheight the page gives it with `fit-height`.",
           "name": "HmiFunnelChart",
           "cssParts": [
             {
@@ -15580,32 +16272,26 @@
           "members": [
             {
               "kind": "field",
+              "name": "defaultSize",
+              "type": {
+                "text": "ChartSize"
+              },
+              "static": true,
+              "default": "{ width: 500, height: 280 }",
+              "description": "The size drawn before the box is measured, and the height when `height` is not a number.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "stages",
               "type": {
                 "text": "FunnelChartStage[]"
               },
               "default": "[]",
               "description": "The stages, from the widest at the top down. A property only: there is no attribute."
-            },
-            {
-              "kind": "field",
-              "name": "width",
-              "type": {
-                "text": "number"
-              },
-              "default": "500",
-              "description": "SVG width in px.",
-              "attribute": "width"
-            },
-            {
-              "kind": "field",
-              "name": "height",
-              "type": {
-                "text": "number"
-              },
-              "default": "280",
-              "description": "SVG height in px.",
-              "attribute": "height"
             },
             {
               "kind": "field",
@@ -15646,27 +16332,156 @@
               "default": "'Funnel chart'",
               "description": "The accessible name of the chart.",
               "attribute": "label"
-            }
-          ],
-          "attributes": [
-            {
-              "name": "width",
-              "type": {
-                "text": "number"
-              },
-              "default": "500",
-              "description": "SVG width in px.",
-              "fieldName": "width"
             },
             {
+              "kind": "field",
+              "name": "width",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The width in px. Unset, the chart fills the width of its box, and follows it.",
+              "attribute": "width",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "height",
               "type": {
                 "text": "number"
               },
-              "default": "280",
-              "description": "SVG height in px.",
-              "fieldName": "height"
+              "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 0 for `hmi-cartesian-grid`",
+              "attribute": "height",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
             },
+            {
+              "kind": "field",
+              "name": "aspect",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The width divided by the height: the height follows the width. Ignored where `fit-height` takes the page's height.",
+              "attribute": "aspect",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "fitHeight",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Take the height from the box the page gives the chart, such as `flex: 1`, a grid row or `height: 100%`. Where the page sets none, the chart keeps the height it would have without it.",
+              "attribute": "fit-height",
+              "reflects": true,
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "measured",
+              "type": {
+                "text": "ChartSize"
+              },
+              "privacy": "private",
+              "default": "{ width: 0, height: 0 }",
+              "description": "The host's content box, as last measured; 0 until then.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#observer",
+              "privacy": "private",
+              "type": {
+                "text": "ResizeObserver | undefined"
+              },
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "drawnSize",
+              "type": {
+                "text": "ChartSize"
+              },
+              "privacy": "protected",
+              "description": "The size to draw at, from the properties and the measured box.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#unfittedSize",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "ChartSize"
+                }
+              },
+              "description": "The size without `fit-height`.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#observe",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Observe the host while the width or the height comes from its box.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#measure",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "{ width, height }",
+                  "type": {
+                    "text": "DOMRectReadOnly"
+                  }
+                }
+              ],
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            }
+          ],
+          "attributes": [
             {
               "name": "gap",
               "type": {
@@ -15702,11 +16517,61 @@
               "default": "'Funnel chart'",
               "description": "The accessible name of the chart.",
               "fieldName": "label"
+            },
+            {
+              "name": "width",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The width in px. Unset, the chart fills the width of its box, and follows it.",
+              "fieldName": "width",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "name": "height",
+              "type": {
+                "text": "number"
+              },
+              "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 0 for `hmi-cartesian-grid`",
+              "fieldName": "height",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "name": "aspect",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The width divided by the height: the height follows the width. Ignored where `fit-height` takes the page's height.",
+              "fieldName": "aspect",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "name": "fit-height",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Take the height from the box the page gives the chart, such as `flex: 1`, a grid row or `height: 100%`. Where the page sets none, the chart keeps the height it would have without it.",
+              "fieldName": "fitHeight",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
             }
           ],
           "superclass": {
-            "name": "LitElement",
-            "package": "lit"
+            "name": "HmiSizedChart",
+            "module": "/src/elements/shared/sized-chart.js"
           },
           "tagName": "hmi-funnel-chart",
           "customElement": true
@@ -19174,7 +20039,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Multi-series Cartesian line chart: each series is a polyline over a shared\nhorizontal grid, with y-axis value ticks and x-axis category labels. A pure\nSVG, with no dependencies. With no `series`, or only empty ones, nothing is\nrendered.\n\nThe value range is 0 to the largest value, unless `min` and `max` say\notherwise. Series colours are any CSS colour, including tokens such as\n`var(--primary)`; every series defaults to the primary colour, so set one per\nseries. The size is the `width` and `height` in px: to fit a container, pass\nthe size from `hmi-responsive-container`.",
+          "description": "Multi-series Cartesian line chart: each series is a polyline over a shared\nhorizontal grid, with y-axis value ticks and x-axis category labels. A pure\nSVG, with no dependencies. With no `series`, or only empty ones, nothing is\nrendered.\n\nThe value range is 0 to the largest value, unless `min` and `max` say\notherwise. Series colours are any CSS colour, including tokens such as\n`var(--primary)`; every series defaults to the primary colour, so set one per\nseries. Without `width` it fills\nthe width of its box and follows it; the height is `height` in px, `width /\naspect` with `aspect`, or the height the page gives it with `fit-height`.",
           "name": "HmiLineChart",
           "cssParts": [
             {
@@ -19216,26 +20081,6 @@
               },
               "default": "[]",
               "description": "The x-axis category labels. A property only: there is no attribute. Their number should match the data's."
-            },
-            {
-              "kind": "field",
-              "name": "width",
-              "type": {
-                "text": "number"
-              },
-              "default": "520",
-              "description": "SVG width in px.",
-              "attribute": "width"
-            },
-            {
-              "kind": "field",
-              "name": "height",
-              "type": {
-                "text": "number"
-              },
-              "default": "260",
-              "description": "SVG height in px.",
-              "attribute": "height"
             },
             {
               "kind": "field",
@@ -19284,27 +20129,170 @@
               "default": "'Line chart'",
               "description": "The accessible name of the chart.",
               "attribute": "label"
-            }
-          ],
-          "attributes": [
-            {
-              "name": "width",
-              "type": {
-                "text": "number"
-              },
-              "default": "520",
-              "description": "SVG width in px.",
-              "fieldName": "width"
             },
             {
+              "kind": "field",
+              "name": "defaultSize",
+              "type": {
+                "text": "ChartSize"
+              },
+              "static": true,
+              "default": "{ width: 520, height: 260 }",
+              "description": "The size drawn before the box is measured, and the height when `height` is not a number.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "width",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The width in px. Unset, the chart fills the width of its box, and follows it.",
+              "attribute": "width",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "height",
               "type": {
                 "text": "number"
               },
-              "default": "260",
-              "description": "SVG height in px.",
-              "fieldName": "height"
+              "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 0 for `hmi-cartesian-grid`",
+              "attribute": "height",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
             },
+            {
+              "kind": "field",
+              "name": "aspect",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The width divided by the height: the height follows the width. Ignored where `fit-height` takes the page's height.",
+              "attribute": "aspect",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "fitHeight",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Take the height from the box the page gives the chart, such as `flex: 1`, a grid row or `height: 100%`. Where the page sets none, the chart keeps the height it would have without it.",
+              "attribute": "fit-height",
+              "reflects": true,
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "measured",
+              "type": {
+                "text": "ChartSize"
+              },
+              "privacy": "private",
+              "default": "{ width: 0, height: 0 }",
+              "description": "The host's content box, as last measured; 0 until then.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#observer",
+              "privacy": "private",
+              "type": {
+                "text": "ResizeObserver | undefined"
+              },
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "drawnSize",
+              "type": {
+                "text": "ChartSize"
+              },
+              "privacy": "protected",
+              "description": "The size to draw at, from the properties and the measured box.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#unfittedSize",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "ChartSize"
+                }
+              },
+              "description": "The size without `fit-height`.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#observe",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Observe the host while the width or the height comes from its box.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#measure",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "{ width, height }",
+                  "type": {
+                    "text": "DOMRectReadOnly"
+                  }
+                }
+              ],
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            }
+          ],
+          "attributes": [
             {
               "name": "min",
               "type": {
@@ -19347,11 +20335,61 @@
               "default": "'Line chart'",
               "description": "The accessible name of the chart.",
               "fieldName": "label"
+            },
+            {
+              "name": "width",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The width in px. Unset, the chart fills the width of its box, and follows it.",
+              "fieldName": "width",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "name": "height",
+              "type": {
+                "text": "number"
+              },
+              "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 0 for `hmi-cartesian-grid`",
+              "fieldName": "height",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "name": "aspect",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The width divided by the height: the height follows the width. Ignored where `fit-height` takes the page's height.",
+              "fieldName": "aspect",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "name": "fit-height",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Take the height from the box the page gives the chart, such as `flex: 1`, a grid row or `height: 100%`. Where the page sets none, the chart keeps the height it would have without it.",
+              "fieldName": "fitHeight",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
             }
           ],
           "superclass": {
-            "name": "LitElement",
-            "package": "lit"
+            "name": "HmiSizedChart",
+            "module": "/src/elements/shared/sized-chart.js"
           },
           "tagName": "hmi-line-chart",
           "customElement": true
@@ -29804,171 +30842,11 @@
     },
     {
       "kind": "javascript-module",
-      "path": "src/elements/responsive-container/responsive-container.ts",
-      "declarations": [
-        {
-          "kind": "class",
-          "description": "A full-width block that measures itself and reports its size, the foundation\nthe charts build on, since SVG coordinates need real numbers, not percentages.\n\nIt measures its own width with a `ResizeObserver`. Its height is `height`, or\n`width / aspect` when `aspect` is set. It fires `hmi-resize` with the size on\nthe first measurement and whenever it changes, and exposes the same size as\nthe `--container-width` and `--container-height` custom properties, which\ninherit into what is slotted. It never touches its children: pass the size to\na chart's `width` and `height` yourself, from the event. A listener attached\nlate can miss the first event: read `size` for the last one.",
-          "name": "HmiResponsiveContainer",
-          "cssProperties": [
-            {
-              "description": "Output: the measured width, in px. Set once the width is known.",
-              "name": "--container-width"
-            },
-            {
-              "description": "Output: the resolved height, in px.",
-              "name": "--container-height"
-            }
-          ],
-          "cssParts": [
-            {
-              "description": "The block that is measured.",
-              "name": "base"
-            }
-          ],
-          "slots": [
-            {
-              "description": "The content to size.",
-              "name": ""
-            }
-          ],
-          "members": [
-            {
-              "kind": "field",
-              "name": "height",
-              "type": {
-                "text": "number"
-              },
-              "default": "300",
-              "description": "Height in px. Ignored when `aspect` is set.",
-              "attribute": "height"
-            },
-            {
-              "kind": "field",
-              "name": "aspect",
-              "type": {
-                "text": "number | undefined"
-              },
-              "description": "Width / height ratio: the height is derived from the measured width.",
-              "attribute": "aspect"
-            },
-            {
-              "kind": "field",
-              "name": "base",
-              "type": {
-                "text": "HTMLElement | null"
-              },
-              "privacy": "private"
-            },
-            {
-              "kind": "field",
-              "name": "width",
-              "type": {
-                "text": "number"
-              },
-              "privacy": "private",
-              "default": "0",
-              "description": "The measured width in px, 0 until it is known."
-            },
-            {
-              "kind": "field",
-              "name": "#observer",
-              "privacy": "private",
-              "type": {
-                "text": "ResizeObserver | undefined"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "#reported",
-              "privacy": "private",
-              "type": {
-                "text": "object"
-              },
-              "default": "{ width: 0, height: 0 }"
-            },
-            {
-              "kind": "field",
-              "name": "size",
-              "type": {
-                "text": "ResponsiveContainerResizeDetail | undefined"
-              },
-              "description": "The last size it reported, or undefined before it has been measured. Read it\nwhen attaching a listener late: the first `hmi-resize` can fire before.",
-              "readonly": true
-            },
-            {
-              "kind": "method",
-              "name": "#resolvedHeight",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "number"
-                }
-              }
-            }
-          ],
-          "events": [
-            {
-              "type": {
-                "text": "CustomEvent<ResponsiveContainerResizeDetail>"
-              },
-              "description": "The size was measured or changed. `detail` is `{ width, height }`.",
-              "name": "hmi-resize"
-            }
-          ],
-          "attributes": [
-            {
-              "name": "height",
-              "type": {
-                "text": "number"
-              },
-              "default": "300",
-              "description": "Height in px. Ignored when `aspect` is set.",
-              "fieldName": "height"
-            },
-            {
-              "name": "aspect",
-              "type": {
-                "text": "number | undefined"
-              },
-              "description": "Width / height ratio: the height is derived from the measured width.",
-              "fieldName": "aspect"
-            }
-          ],
-          "superclass": {
-            "name": "LitElement",
-            "package": "lit"
-          },
-          "tagName": "hmi-responsive-container",
-          "customElement": true
-        }
-      ],
-      "exports": [
-        {
-          "kind": "js",
-          "name": "HmiResponsiveContainer",
-          "declaration": {
-            "name": "HmiResponsiveContainer",
-            "module": "src/elements/responsive-container/responsive-container.ts"
-          }
-        },
-        {
-          "kind": "custom-element-definition",
-          "name": "hmi-responsive-container",
-          "declaration": {
-            "name": "HmiResponsiveContainer",
-            "module": "src/elements/responsive-container/responsive-container.ts"
-          }
-        }
-      ]
-    },
-    {
-      "kind": "javascript-module",
       "path": "src/elements/scatter-plot/scatter-plot.ts",
       "declarations": [
         {
           "kind": "class",
-          "description": "Scatter plot: each series is a set of `{ x, y }` points drawn as markers over\na shared grid, with numeric ticks on both axes. A pure SVG, with no\ndependencies. With no `series`, or only empty ones, nothing is rendered.\n\nThe x range is the data's extent; the y range runs from 0, or the smallest y\nif lower, to the largest y. `x-min`, `x-max`, `y-min` and `y-max` override any\nend. Series colours are any CSS colour, including tokens such as\n`var(--primary)`; every series defaults to the primary colour, so set one per\nseries. The size is the `width` and `height` in px: to fit a container, pass\nthe size from `hmi-responsive-container`.",
+          "description": "Scatter plot: each series is a set of `{ x, y }` points drawn as markers over\na shared grid, with numeric ticks on both axes. A pure SVG, with no\ndependencies. With no `series`, or only empty ones, nothing is rendered.\n\nThe x range is the data's extent; the y range runs from 0, or the smallest y\nif lower, to the largest y. `x-min`, `x-max`, `y-min` and `y-max` override any\nend. Series colours are any CSS colour, including tokens such as\n`var(--primary)`; every series defaults to the primary colour, so set one per\nseries. Without `width` it fills\nthe width of its box and follows it; the height is `height` in px, `width /\naspect` with `aspect`, or the height the page gives it with `fit-height`.",
           "name": "HmiScatterPlot",
           "cssParts": [
             {
@@ -29997,26 +30875,6 @@
               },
               "default": "[]",
               "description": "The series to plot. A property only: there is no attribute."
-            },
-            {
-              "kind": "field",
-              "name": "width",
-              "type": {
-                "text": "number"
-              },
-              "default": "520",
-              "description": "SVG width in px.",
-              "attribute": "width"
-            },
-            {
-              "kind": "field",
-              "name": "height",
-              "type": {
-                "text": "number"
-              },
-              "default": "260",
-              "description": "SVG height in px.",
-              "attribute": "height"
             },
             {
               "kind": "field",
@@ -30093,27 +30951,170 @@
               "default": "'Scatter plot'",
               "description": "The accessible name of the plot.",
               "attribute": "label"
-            }
-          ],
-          "attributes": [
-            {
-              "name": "width",
-              "type": {
-                "text": "number"
-              },
-              "default": "520",
-              "description": "SVG width in px.",
-              "fieldName": "width"
             },
             {
+              "kind": "field",
+              "name": "defaultSize",
+              "type": {
+                "text": "ChartSize"
+              },
+              "static": true,
+              "default": "{ width: 520, height: 260 }",
+              "description": "The size drawn before the box is measured, and the height when `height` is not a number.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "width",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The width in px. Unset, the chart fills the width of its box, and follows it.",
+              "attribute": "width",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "height",
               "type": {
                 "text": "number"
               },
-              "default": "260",
-              "description": "SVG height in px.",
-              "fieldName": "height"
+              "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 0 for `hmi-cartesian-grid`",
+              "attribute": "height",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
             },
+            {
+              "kind": "field",
+              "name": "aspect",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The width divided by the height: the height follows the width. Ignored where `fit-height` takes the page's height.",
+              "attribute": "aspect",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "fitHeight",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Take the height from the box the page gives the chart, such as `flex: 1`, a grid row or `height: 100%`. Where the page sets none, the chart keeps the height it would have without it.",
+              "attribute": "fit-height",
+              "reflects": true,
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "measured",
+              "type": {
+                "text": "ChartSize"
+              },
+              "privacy": "private",
+              "default": "{ width: 0, height: 0 }",
+              "description": "The host's content box, as last measured; 0 until then.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#observer",
+              "privacy": "private",
+              "type": {
+                "text": "ResizeObserver | undefined"
+              },
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "drawnSize",
+              "type": {
+                "text": "ChartSize"
+              },
+              "privacy": "protected",
+              "description": "The size to draw at, from the properties and the measured box.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#unfittedSize",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "ChartSize"
+                }
+              },
+              "description": "The size without `fit-height`.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#observe",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Observe the host while the width or the height comes from its box.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#measure",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "{ width, height }",
+                  "type": {
+                    "text": "DOMRectReadOnly"
+                  }
+                }
+              ],
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            }
+          ],
+          "attributes": [
             {
               "name": "x-min",
               "type": {
@@ -30181,11 +31182,61 @@
               "default": "'Scatter plot'",
               "description": "The accessible name of the plot.",
               "fieldName": "label"
+            },
+            {
+              "name": "width",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The width in px. Unset, the chart fills the width of its box, and follows it.",
+              "fieldName": "width",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "name": "height",
+              "type": {
+                "text": "number"
+              },
+              "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 0 for `hmi-cartesian-grid`",
+              "fieldName": "height",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "name": "aspect",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The width divided by the height: the height follows the width. Ignored where `fit-height` takes the page's height.",
+              "fieldName": "aspect",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "name": "fit-height",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Take the height from the box the page gives the chart, such as `flex: 1`, a grid row or `height: 100%`. Where the page sets none, the chart keeps the height it would have without it.",
+              "fieldName": "fitHeight",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
             }
           ],
           "superclass": {
-            "name": "LitElement",
-            "package": "lit"
+            "name": "HmiSizedChart",
+            "module": "/src/elements/shared/sized-chart.js"
           },
           "tagName": "hmi-scatter-plot",
           "customElement": true
@@ -36847,6 +37898,201 @@
           "declaration": {
             "name": "HmiHoverPanel",
             "module": "src/elements/shared/hover-panel.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
+      "path": "src/elements/shared/sized-chart.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "The base of the charts drawn at a size in px: SVG coordinates need real\nnumbers, not percentages.\n\nWithout `width`, the chart fills the width of its box and follows it, through\na `ResizeObserver` on the host. Its height is `height`, or `width / aspect`\nwith `aspect`, or, with `fit-height`, the height the page gives the host,\nsuch as `flex: 1`, a grid row or `height: 100%`, where it gives one. A\n`width`, `height` or `aspect` that is not a usable number counts as unset.\n\nBefore it has measured, as on the server, it draws at its class's\n`defaultSize`, never wider than its box. While hidden it keeps the last size\nit measured.",
+          "name": "HmiSizedChart",
+          "members": [
+            {
+              "kind": "field",
+              "name": "defaultSize",
+              "type": {
+                "text": "ChartSize"
+              },
+              "static": true,
+              "default": "{ width: 520, height: 260 }",
+              "description": "The size drawn before the box is measured, and the height when `height` is not a number."
+            },
+            {
+              "kind": "field",
+              "name": "width",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The width in px. Unset, the chart fills the width of its box, and follows it.",
+              "attribute": "width"
+            },
+            {
+              "kind": "field",
+              "name": "height",
+              "type": {
+                "text": "number"
+              },
+              "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 0 for `hmi-cartesian-grid`",
+              "attribute": "height"
+            },
+            {
+              "kind": "field",
+              "name": "aspect",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The width divided by the height: the height follows the width. Ignored where `fit-height` takes the page's height.",
+              "attribute": "aspect"
+            },
+            {
+              "kind": "field",
+              "name": "fitHeight",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Take the height from the box the page gives the chart, such as `flex: 1`, a grid row or `height: 100%`. Where the page sets none, the chart keeps the height it would have without it.",
+              "attribute": "fit-height",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "measured",
+              "type": {
+                "text": "ChartSize"
+              },
+              "privacy": "private",
+              "default": "{ width: 0, height: 0 }",
+              "description": "The host's content box, as last measured; 0 until then."
+            },
+            {
+              "kind": "field",
+              "name": "#observer",
+              "privacy": "private",
+              "type": {
+                "text": "ResizeObserver | undefined"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "drawnSize",
+              "type": {
+                "text": "ChartSize"
+              },
+              "privacy": "protected",
+              "description": "The size to draw at, from the properties and the measured box.",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "#unfittedSize",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "ChartSize"
+                }
+              },
+              "description": "The size without `fit-height`."
+            },
+            {
+              "kind": "method",
+              "name": "#observe",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Observe the host while the width or the height comes from its box."
+            },
+            {
+              "kind": "method",
+              "name": "#measure",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "{ width, height }",
+                  "type": {
+                    "text": "DOMRectReadOnly"
+                  }
+                }
+              ]
+            }
+          ],
+          "attributes": [
+            {
+              "name": "width",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The width in px. Unset, the chart fills the width of its box, and follows it.",
+              "fieldName": "width"
+            },
+            {
+              "name": "height",
+              "type": {
+                "text": "number"
+              },
+              "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 0 for `hmi-cartesian-grid`",
+              "fieldName": "height"
+            },
+            {
+              "name": "aspect",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The width divided by the height: the height follows the width. Ignored where `fit-height` takes the page's height.",
+              "fieldName": "aspect"
+            },
+            {
+              "name": "fit-height",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Take the height from the box the page gives the chart, such as `flex: 1`, a grid row or `height: 100%`. Where the page sets none, the chart keeps the height it would have without it.",
+              "fieldName": "fitHeight"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "customElement": true
+        },
+        {
+          "kind": "variable",
+          "name": "sizedChartStyles",
+          "default": "css` :host { display: block; } svg[part~='base'] { display: block; max-width: 100%; height: auto; } :host([fit-height]) { contain: size; contain-intrinsic-block-size: var(--_fit-fallback, none); } `",
+          "description": "The layout of a sized chart: a block whose `<svg>` never widens it, so a flex\nor grid track can shrink past the drawn width. With `fit-height` its content\ndoesn't size it: the page's layout sets the height, and where it sets none,\nthe chart is as tall as it would be without `fit-height`."
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "HmiSizedChart",
+          "declaration": {
+            "name": "HmiSizedChart",
+            "module": "src/elements/shared/sized-chart.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "sizedChartStyles",
+          "declaration": {
+            "name": "sizedChartStyles",
+            "module": "src/elements/shared/sized-chart.ts"
           }
         }
       ]
