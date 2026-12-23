@@ -68,7 +68,7 @@ export class HmiFunnelChart extends HmiSizedChart {
     /** The accessible name of the chart. @default 'Funnel chart' */
     @property() accessor label = 'Funnel chart';
 
-    override render() {
+    protected override renderChart() {
         const { width, height } = this.drawnSize;
         const { gap, stages } = this;
         const n = stages.length;
@@ -80,6 +80,7 @@ export class HmiFunnelChart extends HmiSizedChart {
         const wAt = (v: number) => (v / peak) * funnelW;
         return html`<svg
             part="base"
+            style=${this.frameStyle}
             class="chart"
             width=${width}
             height=${height}

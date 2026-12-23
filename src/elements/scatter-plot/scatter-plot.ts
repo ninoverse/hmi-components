@@ -100,7 +100,7 @@ export class HmiScatterPlot extends HmiSizedChart {
     /** The accessible name of the plot. @default 'Scatter plot' */
     @property() accessor label = 'Scatter plot';
 
-    override render() {
+    protected override renderChart() {
         const { width, height } = this.drawnSize;
         const { xTicks, yTicks } = this;
         const points = this.series.flatMap((s) => s.data);
@@ -120,6 +120,7 @@ export class HmiScatterPlot extends HmiSizedChart {
             AXIS.top + plotH - ((y - yLo) / ySpan) * plotH;
         return html`<svg
             part="base"
+            style=${this.frameStyle}
             class="chart"
             width=${width}
             height=${height}

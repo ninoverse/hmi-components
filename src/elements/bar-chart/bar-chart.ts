@@ -72,7 +72,7 @@ export class HmiBarChart extends HmiSizedChart {
     /** The accessible name of the chart. @default 'Bar chart' */
     @property() accessor label = 'Bar chart';
 
-    override render() {
+    protected override renderChart() {
         const { width, height } = this.drawnSize;
         const { yTicks } = this;
         const scale = categoryScale({
@@ -96,6 +96,7 @@ export class HmiBarChart extends HmiSizedChart {
             (groupW - barGap * (this.series.length - 1)) / this.series.length;
         return html`<svg
             part="base"
+            style=${this.frameStyle}
             class="chart"
             width=${width}
             height=${height}

@@ -569,6 +569,21 @@
               "attribute": "label"
             },
             {
+              "kind": "method",
+              "name": "renderChart",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "unknown"
+                }
+              },
+              "description": "The chart's drawing: its `<svg part=\"base\">`, or nothing to draw.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
               "kind": "field",
               "name": "defaultSize",
               "type": {
@@ -665,12 +680,37 @@
             },
             {
               "kind": "field",
+              "name": "#box",
+              "privacy": "private",
+              "type": {
+                "text": "ChartSize"
+              },
+              "description": "The box as measured, once the first update is done. The first update\ndraws what the server drew, since hydration takes over the server's\nnodes without writing its own values into them: a size measured before\nit would be recorded, never drawn.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "drawnSize",
               "type": {
                 "text": "ChartSize"
               },
               "privacy": "protected",
               "description": "The size to draw at, from the properties and the measured box.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "frameStyle",
+              "privacy": "protected",
+              "description": "The `<svg part=\"base\">`'s style. Without `width` it spans its box and\nkeeps the height it will have, so a frame drawn before measuring, as on\nthe server, takes the room the measured one will.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -1600,6 +1640,21 @@
               "attribute": "label"
             },
             {
+              "kind": "method",
+              "name": "renderChart",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "unknown"
+                }
+              },
+              "description": "The chart's drawing: its `<svg part=\"base\">`, or nothing to draw.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
               "kind": "field",
               "name": "defaultSize",
               "type": {
@@ -1696,12 +1751,37 @@
             },
             {
               "kind": "field",
+              "name": "#box",
+              "privacy": "private",
+              "type": {
+                "text": "ChartSize"
+              },
+              "description": "The box as measured, once the first update is done. The first update\ndraws what the server drew, since hydration takes over the server's\nnodes without writing its own values into them: a size measured before\nit would be recorded, never drawn.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "drawnSize",
               "type": {
                 "text": "ChartSize"
               },
               "privacy": "protected",
               "description": "The size to draw at, from the properties and the measured box.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "frameStyle",
+              "privacy": "protected",
+              "description": "The `<svg part=\"base\">`'s style. Without `width` it spans its box and\nkeeps the height it will have, so a frame drawn before measuring, as on\nthe server, takes the room the measured one will.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -2516,6 +2596,21 @@
               "attribute": "label"
             },
             {
+              "kind": "method",
+              "name": "renderChart",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "unknown"
+                }
+              },
+              "description": "The chart's drawing: its `<svg part=\"base\">`, or nothing to draw.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
               "kind": "field",
               "name": "width",
               "type": {
@@ -2598,12 +2693,37 @@
             },
             {
               "kind": "field",
+              "name": "#box",
+              "privacy": "private",
+              "type": {
+                "text": "ChartSize"
+              },
+              "description": "The box as measured, once the first update is done. The first update\ndraws what the server drew, since hydration takes over the server's\nnodes without writing its own values into them: a size measured before\nit would be recorded, never drawn.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "drawnSize",
               "type": {
                 "text": "ChartSize"
               },
               "privacy": "protected",
               "description": "The size to draw at, from the properties and the measured box.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "frameStyle",
+              "privacy": "protected",
+              "description": "The `<svg part=\"base\">`'s style. Without `width` it spans its box and\nkeeps the height it will have, so a frame drawn before measuring, as on\nthe server, takes the room the measured one will.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -4344,6 +4464,21 @@
               "attribute": "hide-vertical"
             },
             {
+              "kind": "method",
+              "name": "renderChart",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "unknown"
+                }
+              },
+              "description": "The chart's drawing: its `<svg part=\"base\">`, or nothing to draw.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
               "kind": "field",
               "name": "width",
               "type": {
@@ -4426,12 +4561,37 @@
             },
             {
               "kind": "field",
+              "name": "#box",
+              "privacy": "private",
+              "type": {
+                "text": "ChartSize"
+              },
+              "description": "The box as measured, once the first update is done. The first update\ndraws what the server drew, since hydration takes over the server's\nnodes without writing its own values into them: a size measured before\nit would be recorded, never drawn.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "drawnSize",
               "type": {
                 "text": "ChartSize"
               },
               "privacy": "protected",
               "description": "The size to draw at, from the properties and the measured box.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "frameStyle",
+              "privacy": "protected",
+              "description": "The `<svg part=\"base\">`'s style. Without `width` it spans its box and\nkeeps the height it will have, so a frame drawn before measuring, as on\nthe server, takes the room the measured one will.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -16334,6 +16494,21 @@
               "attribute": "label"
             },
             {
+              "kind": "method",
+              "name": "renderChart",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "unknown"
+                }
+              },
+              "description": "The chart's drawing: its `<svg part=\"base\">`, or nothing to draw.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
               "kind": "field",
               "name": "width",
               "type": {
@@ -16416,12 +16591,37 @@
             },
             {
               "kind": "field",
+              "name": "#box",
+              "privacy": "private",
+              "type": {
+                "text": "ChartSize"
+              },
+              "description": "The box as measured, once the first update is done. The first update\ndraws what the server drew, since hydration takes over the server's\nnodes without writing its own values into them: a size measured before\nit would be recorded, never drawn.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "drawnSize",
               "type": {
                 "text": "ChartSize"
               },
               "privacy": "protected",
               "description": "The size to draw at, from the properties and the measured box.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "frameStyle",
+              "privacy": "protected",
+              "description": "The `<svg part=\"base\">`'s style. Without `width` it spans its box and\nkeeps the height it will have, so a frame drawn before measuring, as on\nthe server, takes the room the measured one will.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -20131,6 +20331,21 @@
               "attribute": "label"
             },
             {
+              "kind": "method",
+              "name": "renderChart",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "unknown"
+                }
+              },
+              "description": "The chart's drawing: its `<svg part=\"base\">`, or nothing to draw.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
               "kind": "field",
               "name": "defaultSize",
               "type": {
@@ -20227,12 +20442,37 @@
             },
             {
               "kind": "field",
+              "name": "#box",
+              "privacy": "private",
+              "type": {
+                "text": "ChartSize"
+              },
+              "description": "The box as measured, once the first update is done. The first update\ndraws what the server drew, since hydration takes over the server's\nnodes without writing its own values into them: a size measured before\nit would be recorded, never drawn.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "drawnSize",
               "type": {
                 "text": "ChartSize"
               },
               "privacy": "protected",
               "description": "The size to draw at, from the properties and the measured box.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "frameStyle",
+              "privacy": "protected",
+              "description": "The `<svg part=\"base\">`'s style. Without `width` it spans its box and\nkeeps the height it will have, so a frame drawn before measuring, as on\nthe server, takes the room the measured one will.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -30953,6 +31193,21 @@
               "attribute": "label"
             },
             {
+              "kind": "method",
+              "name": "renderChart",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "unknown"
+                }
+              },
+              "description": "The chart's drawing: its `<svg part=\"base\">`, or nothing to draw.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
               "kind": "field",
               "name": "defaultSize",
               "type": {
@@ -31049,12 +31304,37 @@
             },
             {
               "kind": "field",
+              "name": "#box",
+              "privacy": "private",
+              "type": {
+                "text": "ChartSize"
+              },
+              "description": "The box as measured, once the first update is done. The first update\ndraws what the server drew, since hydration takes over the server's\nnodes without writing its own values into them: a size measured before\nit would be recorded, never drawn.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "drawnSize",
               "type": {
                 "text": "ChartSize"
               },
               "privacy": "protected",
               "description": "The size to draw at, from the properties and the measured box.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "frameStyle",
+              "privacy": "protected",
+              "description": "The `<svg part=\"base\">`'s style. Without `width` it spans its box and\nkeeps the height it will have, so a frame drawn before measuring, as on\nthe server, takes the room the measured one will.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -37908,7 +38188,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "The base of the charts drawn at a size in px: SVG coordinates need real\nnumbers, not percentages.\n\nWithout `width`, the chart fills the width of its box and follows it, through\na `ResizeObserver` on the host. Its height is `height`, or `width / aspect`\nwith `aspect`, or, with `fit-height`, the height the page gives the host,\nsuch as `flex: 1`, a grid row or `height: 100%`, where it gives one. A\n`width`, `height` or `aspect` that is not a usable number counts as unset.\n\nBefore it has measured, as on the server, it draws at its class's\n`defaultSize`, never wider than its box. While hidden it keeps the last size\nit measured.",
+          "description": "The base of the charts drawn at a size in px: SVG coordinates need real\nnumbers, not percentages.\n\nWithout `width`, the chart fills the width of its box and follows it, through\na `ResizeObserver` on the host. Its height is `height`, or `width / aspect`\nwith `aspect`, or, with `fit-height`, the height the page gives the host,\nsuch as `flex: 1`, a grid row or `height: 100%`, where it gives one. A\n`width`, `height` or `aspect` that is not a usable number counts as unset.\n\nBefore it has measured, as on the server, it draws at its class's\n`defaultSize`, stretched to the box it will have: the full width without\n`width`, and its height, so the page doesn't move when it measures. It draws\nagain at the measured size after its first update, which, for a chart the\nserver rendered, is the one hydration takes over. While hidden it keeps the\nlast size it measured.\n\nA subclass draws in `renderChart()`, its `<svg part=\"base\">` styled with\n`frameStyle`.",
           "name": "HmiSizedChart",
           "members": [
             {
@@ -37980,6 +38260,16 @@
             },
             {
               "kind": "field",
+              "name": "#box",
+              "privacy": "private",
+              "type": {
+                "text": "ChartSize"
+              },
+              "description": "The box as measured, once the first update is done. The first update\ndraws what the server drew, since hydration takes over the server's\nnodes without writing its own values into them: a size measured before\nit would be recorded, never drawn.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
               "name": "drawnSize",
               "type": {
                 "text": "ChartSize"
@@ -37987,6 +38277,24 @@
               "privacy": "protected",
               "description": "The size to draw at, from the properties and the measured box.",
               "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "frameStyle",
+              "privacy": "protected",
+              "description": "The `<svg part=\"base\">`'s style. Without `width` it spans its box and\nkeeps the height it will have, so a frame drawn before measuring, as on\nthe server, takes the room the measured one will.",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "renderChart",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "unknown"
+                }
+              },
+              "description": "The chart's drawing: its `<svg part=\"base\">`, or nothing to draw."
             },
             {
               "kind": "method",
@@ -38074,8 +38382,8 @@
         {
           "kind": "variable",
           "name": "sizedChartStyles",
-          "default": "css` :host { display: block; } svg[part~='base'] { display: block; max-width: 100%; height: auto; } :host([fit-height]) { contain: size; contain-intrinsic-block-size: var(--_fit-fallback, none); } `",
-          "description": "The layout of a sized chart: a block whose `<svg>` never widens it, so a flex\nor grid track can shrink past the drawn width. With `fit-height` its content\ndoesn't size it: the page's layout sets the height, and where it sets none,\nthe chart is as tall as it would be without `fit-height`."
+          "default": "css` :host { display: block; } svg[part~='base'] { display: block; max-width: 100%; height: auto; } :host([fit-height]) { position: relative; min-block-size: 0; } :host([fit-height]) svg[part~='base'] { position: absolute; inset: 0; width: 100%; height: 100%; } .fit-height { display: block; } `",
+          "description": "The layout of a sized chart: a block whose `<svg>` never widens it, so a flex\nor grid track can shrink past the drawn width. With `fit-height` the drawing\ncovers the host and doesn't size it: the page's layout sets the height, and\nwhere it sets none, a spacer as tall as the chart would be without\n`fit-height` does."
         }
       ],
       "exports": [

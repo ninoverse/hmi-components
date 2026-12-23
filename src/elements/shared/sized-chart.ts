@@ -1,5 +1,13 @@
-import { css, isServer, LitElement, type PropertyValues } from 'lit';
+import {
+    css,
+    html,
+    isServer,
+    LitElement,
+    nothing,
+    type PropertyValues,
+} from 'lit';
 import { property, state } from 'lit/decorators.js';
+import { styleMap } from 'lit/directives/style-map.js';
 
 /** A chart's drawn size, in px. */
 export interface ChartSize {
@@ -21,8 +29,14 @@ const isPositive = (value: number | undefined): value is number =>
  * `width`, `height` or `aspect` that is not a usable number counts as unset.
  *
  * Before it has measured, as on the server, it draws at its class's
- * `defaultSize`, never wider than its box. While hidden it keeps the last size
- * it measured.
+ * `defaultSize`, stretched to the box it will have: the full width without
+ * `width`, and its height, so the page doesn't move when it measures. It draws
+ * again at the measured size after its first update, which, for a chart the
+ * server rendered, is the one hydration takes over. While hidden it keeps the
+ * last size it measured.
+ *
+ * A subclass draws in `renderChart()`, its `<svg part="base">` styled with
+ * `frameStyle`.
  */
 export class HmiSizedChart extends LitElement {
     /** The size drawn before the box is measured, and the height when `height` is not a number. */
@@ -48,13 +62,56 @@ export class HmiSizedChart extends LitElement {
 
     #observer: ResizeObserver | undefined;
 
+    /**
+     * The box as measured, once the first update is done. The first update
+     * draws what the server drew, since hydration takes over the server's
+     * nodes without writing its own values into them: a size measured before
+     * it would be recorded, never drawn.
+     */
+    get #box(): ChartSize {
+        return this.hasUpdated ? this.measured : { width: 0, height: 0 };
+    }
+
     /** The size to draw at, from the properties and the measured box. */
     protected get drawnSize(): ChartSize {
         const size = this.#unfittedSize();
-        if (this.fitHeight && this.measured.height > 0) {
-            size.height = this.measured.height;
+        if (this.fitHeight && this.#box.height > 0) {
+            size.height = this.#box.height;
         }
         return size;
+    }
+
+    /**
+     * The `<svg part="base">`'s style. Without `width` it spans its box and
+     * keeps the height it will have, so a frame drawn before measuring, as on
+     * the server, takes the room the measured one will.
+     */
+    protected get frameStyle() {
+        if (this.fitHeight || isPositive(this.width)) return styleMap({});
+        const height = isPositive(this.aspect)
+            ? 'auto'
+            : `${this.#unfittedSize().height}px`;
+        return styleMap({ width: '100%', height });
+    }
+
+    /** The chart's drawing: its `<svg part="base">`, or nothing to draw. */
+    protected renderChart(): unknown {
+        return nothing;
+    }
+
+    override render() {
+        // With fit-height the drawing doesn't size the host: where the page
+        // sets no height, this is as tall as the chart would be without it.
+        return html`${this.renderChart()}${
+            this.fitHeight
+                ? html`<div
+                      class="fit-height"
+                      style=${styleMap({
+                          height: `${this.#unfittedSize().height}px`,
+                      })}
+                  ></div>`
+                : nothing
+        }`;
     }
 
     /** The size without `fit-height`. */
@@ -62,7 +119,7 @@ export class HmiSizedChart extends LitElement {
         const { defaultSize } = this.constructor as typeof HmiSizedChart;
         const width = isPositive(this.width)
             ? this.width
-            : this.measured.width || defaultSize.width;
+            : this.#box.width || defaultSize.width;
         let height: number;
         if (isPositive(this.aspect)) {
             height = width / this.aspect;
@@ -89,14 +146,6 @@ export class HmiSizedChart extends LitElement {
     protected override updated(changed: PropertyValues): void {
         super.updated(changed);
         if (changed.has('width') || changed.has('fitHeight')) this.#observe();
-        // With fit-height the host's content doesn't size it: where the page
-        // sets no height, it is as tall as it would be without fit-height.
-        if (this.fitHeight) {
-            const { height } = this.#unfittedSize();
-            this.style.setProperty('--_fit-fallback', `${height}px`);
-        } else if (changed.has('fitHeight')) {
-            this.style.removeProperty('--_fit-fallback');
-        }
     }
 
     /** Observe the host while the width or the height comes from its box. */
@@ -126,15 +175,21 @@ export class HmiSizedChart extends LitElement {
             next.height !== this.measured.height
         ) {
             this.measured = next;
+            // Measured before the first update, which draws the unmeasured
+            // frame: draw again once it is done.
+            if (!this.hasUpdated) {
+                void this.updateComplete.then(() => this.requestUpdate());
+            }
         }
     }
 }
 
 /**
  * The layout of a sized chart: a block whose `<svg>` never widens it, so a flex
- * or grid track can shrink past the drawn width. With `fit-height` its content
- * doesn't size it: the page's layout sets the height, and where it sets none,
- * the chart is as tall as it would be without `fit-height`.
+ * or grid track can shrink past the drawn width. With `fit-height` the drawing
+ * covers the host and doesn't size it: the page's layout sets the height, and
+ * where it sets none, a spacer as tall as the chart would be without
+ * `fit-height` does.
  */
 export const sizedChartStyles = css`
     :host {
@@ -148,7 +203,18 @@ export const sizedChartStyles = css`
     }
 
     :host([fit-height]) {
-        contain: size;
-        contain-intrinsic-block-size: var(--_fit-fallback, none);
+        position: relative;
+        min-block-size: 0;
+    }
+
+    :host([fit-height]) svg[part~='base'] {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+    }
+
+    .fit-height {
+        display: block;
     }
 `;

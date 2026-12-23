@@ -49,10 +49,11 @@ export class HmiCartesianGrid extends HmiSizedChart {
     @property({ type: Boolean, attribute: 'hide-vertical' })
     accessor hideVertical = false;
 
-    override render() {
+    protected override renderChart() {
         const { width, height } = this.drawnSize;
         return html`<svg
             part="base"
+            style=${this.frameStyle}
             class="base"
             width=${width}
             height=${height}

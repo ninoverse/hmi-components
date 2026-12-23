@@ -75,7 +75,7 @@ export class HmiLineChart extends HmiSizedChart {
     /** The accessible name of the chart. @default 'Line chart' */
     @property() accessor label = 'Line chart';
 
-    override render() {
+    protected override renderChart() {
         const { width, height } = this.drawnSize;
         const { yTicks } = this;
         const scale = categoryScale({
@@ -92,6 +92,7 @@ export class HmiLineChart extends HmiSizedChart {
             count === 1 ? left + plotW / 2 : left + (plotW * i) / (count - 1);
         return html`<svg
             part="base"
+            style=${this.frameStyle}
             class="chart"
             width=${width}
             height=${height}

@@ -74,7 +74,7 @@ export class HmiBulletChart extends HmiSizedChart {
     /** The accessible name of the chart. Falls back to `caption`, then 'Bullet chart'. */
     @property() accessor label = '';
 
-    override render() {
+    protected override renderChart() {
         const { width, height } = this.drawnSize;
         const { min, value, target, caption } = this;
         const ranges = this.ranges;
@@ -97,6 +97,7 @@ export class HmiBulletChart extends HmiSizedChart {
         const bounds = [min, ...ranges.filter((r) => r > min && r < hi), hi];
         return html`<svg
             part="base"
+            style=${this.frameStyle}
             class="chart"
             width=${width}
             height=${height}
