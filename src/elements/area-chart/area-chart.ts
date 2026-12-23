@@ -10,6 +10,7 @@ import {
     chartStyles,
     isValue,
     linePath,
+    paletteColor,
     renderCartesianGrid,
     renderPlotClip,
     renderXAxisLabels,
@@ -28,17 +29,19 @@ export type AreaChartSeries = CategorySeries;
  * category labels. A pure SVG, with no dependencies. With no `series`, or only
  * empty ones, nothing is rendered.
  *
- * The value range takes in zero and every value, widened to round ticks,
- * unless `min` and `max` say otherwise, and a mark past them is cut at the
- * plot's edge. The fill reaches to zero, or to the edge of a range that leaves
- * zero out. A value that is `null`, `NaN` or missing is a gap: the line and its
- * fill stop before it and start again after it. The tick labels are written in
- * the page's language, or `locale`, with `value-format`. The fill is at low opacity, so overlapping series stay
- * legible. Series colours are any CSS colour, including tokens such as
- * `var(--primary)`; every series defaults to the primary colour, so set one per
- * series. Without `width` it fills
- * the width of its box and follows it; the height is `height` in px, `width /
- * aspect` with `aspect`, or the height the page gives it with `fit-height`.
+ * The value range takes in zero and every value, widened to round ticks, unless
+ * `min` and `max` say otherwise, and a mark past them is cut at the plot's
+ * edge. The fill reaches to zero, or to the edge of a range that leaves zero
+ * out. A value that is `null`, `NaN` or missing is a gap: the line and its fill
+ * stop before it and start again after it. The tick labels are written in the
+ * page's language, or `locale`, with `value-format`. The fill is at low
+ * opacity, so overlapping series stay legible. Series colours are any CSS
+ * colour, including tokens such as `var(--primary)`; a series with no `color`
+ * takes the theme's chart colours, `--chart-1` to `--chart-8`, in turn, so a
+ * legend beside the chart has to list the same colours. Without `width` it
+ * fills the width of its box and follows it; the height is `height` in px,
+ * `width / aspect` with `aspect`, or the height the page gives it with
+ * `fit-height`.
  *
  * @tag hmi-area-chart
  * @csspart base - The `<svg>`.
@@ -136,8 +139,8 @@ export class HmiAreaChart extends HmiSizedChart {
                 this.labels.map((text, i) => ({ x: xAt(i), text })),
                 height,
             )}
-            <g clip-path="url(#plot)">${this.series.map((s) => {
-                const color = s.color ?? 'var(--primary)';
+            <g clip-path="url(#plot)">${this.series.map((s, si) => {
+                const color = s.color ?? paletteColor(si);
                 const points = s.data.map((v, i) =>
                     isValue(v) ? ([xAt(i), yAt(v)] as const) : undefined,
                 );

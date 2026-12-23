@@ -9,6 +9,7 @@ import {
     categoryScale,
     chartStyles,
     isValue,
+    paletteColor,
     renderCartesianGrid,
     renderPlotClip,
     renderXAxisLabels,
@@ -32,11 +33,12 @@ export type BarChartSeries = CategorySeries;
  * otherwise, and a negative value's bar hangs below zero. A value that is
  * `null`, `NaN` or missing has no bar, and a bar past `min` or `max` is cut at
  * the plot's edge. The tick labels are written in the page's language, or
- * `locale`, with `value-format`. Series colours are any CSS
- * colour, including tokens such as `var(--primary)`; every series defaults to the
- * primary colour, so set one per series. Without `width` it fills
- * the width of its box and follows it; the height is `height` in px, `width /
- * aspect` with `aspect`, or the height the page gives it with `fit-height`.
+ * `locale`, with `value-format`. Series colours are any CSS colour, including
+ * tokens such as `var(--primary)`; a series with no `color` takes the theme's
+ * chart colours, `--chart-1` to `--chart-8`, in turn, so a legend beside the
+ * chart has to list the same colours. Without `width` it fills the width of its
+ * box and follows it; the height is `height` in px, `width / aspect` with
+ * `aspect`, or the height the page gives it with `fit-height`.
  *
  * @tag hmi-bar-chart
  * @csspart base - The `<svg>`.
@@ -158,7 +160,7 @@ export class HmiBarChart extends HmiSizedChart {
                         width=${Math.max(0, barW)}
                         height=${Math.abs(zeroY - y)}
                         rx="2"
-                        style=${styleMap({ fill: s.color ?? 'var(--primary)' })}
+                        style=${styleMap({ fill: s.color ?? paletteColor(si) })}
                     />`;
                     });
                 },

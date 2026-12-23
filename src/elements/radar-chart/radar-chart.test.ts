@@ -156,10 +156,10 @@ describe('hmi-radar-chart', () => {
         expect(pairs(all(el, 'area')[0])[0]?.[1]).toBeCloseTo(150 - 57, 3);
     });
 
-    it('draws the polygons translucent, with a stroke, from the series colour then the palette', async () => {
+    it('draws the polygons translucent, with a stroke, from the series colour then the chart colour of its place', async () => {
         const el = await fixture(
             html`<hmi-radar-chart
-                style="--primary: rgb(1, 2, 3); --tertiary: rgb(4, 5, 6)"
+                style="--chart-1: rgb(1, 2, 3); --chart-2: rgb(4, 5, 6)"
                 .axes=${AXES}
                 .series=${[SERIES[0] as RadarChartSeries, SERIES[1] as RadarChartSeries]}
             ></hmi-radar-chart>`,

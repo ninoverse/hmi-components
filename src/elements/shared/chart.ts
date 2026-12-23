@@ -91,18 +91,14 @@ export const cartesianGridStyles = css`
 `;
 
 /** The default colours of the charts that colour per item, cycled by index. */
-const PALETTE = [
-    'var(--primary)',
-    'var(--tertiary)',
-    'var(--secondary)',
-    'var(--success)',
-    'var(--warning)',
-    'var(--error)',
-] as const;
-
-/** The default colour of the item at `index`: the palette repeats past six. */
+/**
+ * The default colour of the item at `index`: the theme's chart colours,
+ * `--chart-1` to `--chart-8`, in order, `--chart-1` being the primary. The
+ * theme generator orders them so neighbours stay apart under colour
+ * blindness; past eight they repeat.
+ */
 export function paletteColor(index: number): string {
-    return PALETTE[index % PALETTE.length] ?? 'var(--primary)';
+    return `var(--chart-${(Math.max(0, Math.floor(index)) % 8) + 1})`;
 }
 
 /** Space the Cartesian charts leave around the plot area, in px. */
@@ -114,7 +110,7 @@ export interface CategorySeries {
     name: string;
     /** One value per category. `null`, `NaN` or a missing value is a gap. */
     data: readonly (number | null)[];
-    /** The series colour: any CSS colour, including a token such as `var(--primary)`. @default 'var(--primary)' */
+    /** The series colour: any CSS colour, including a token such as `var(--primary)`. Defaults to the series' chart colour, `--chart-1` for the first. */
     color?: string;
 }
 

@@ -108,7 +108,7 @@ describe('hmi-area-chart', () => {
     it('paints the line and the fill from the series colour, the fill faint', async () => {
         const el = await fixture(
             html`<hmi-area-chart
-                style="--primary: rgb(1, 2, 3)"
+                style="--chart-2: rgb(1, 2, 3)"
                 .series=${SERIES}
             ></hmi-area-chart>`,
         );

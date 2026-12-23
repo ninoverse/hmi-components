@@ -38,10 +38,9 @@ const polar = (c: number, r: number, i: number, n: number) => {
  *
  * The value range takes in zero and every value, unless `min` and `max` say
  * otherwise. A value that is `null`, `NaN` or missing is left out of its
- * series' polygon. Series with no `color` take the default
- * palette, the primary, tertiary, secondary, success, warning and error tokens
- * in turn, so a legend beside the chart has to list the same colours. The size
- * is `size` in px, the width and the height both.
+ * series' polygon. Series with no `color` take the theme's chart colours,
+ * `--chart-1` to `--chart-8`, in turn, so a legend beside the chart has to list
+ * the same colours. The size is `size` in px, the width and the height both.
  *
  * @tag hmi-radar-chart
  * @csspart base - The `<svg>`.

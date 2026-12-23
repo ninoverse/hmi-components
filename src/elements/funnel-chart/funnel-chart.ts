@@ -31,11 +31,10 @@ export interface FunnelChartStage {
  *
  * `show-values` adds each stage's value and its share of the largest stage to
  * its label, written in the page's language, or `locale`, with `value-format`.
- * Stages with no `color` take the default palette, the primary,
- * tertiary, secondary, success, warning and error tokens in turn. Without
- * `width` it fills the width of its box, the label column included, and follows
- * it; the height is `height` in px, `width / aspect` with `aspect`, or the
- * height the page gives it with `fit-height`.
+ * Stages with no `color` take the theme's chart colours, `--chart-1` to
+ * `--chart-8`, in turn. Without `width` it fills the width of its box, the
+ * label column included, and follows it; the height is `height` in px, `width /
+ * aspect` with `aspect`, or the height the page gives it with `fit-height`.
  *
  * @tag hmi-funnel-chart
  * @csspart base - The `<svg>`.

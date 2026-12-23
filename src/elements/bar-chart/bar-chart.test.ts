@@ -137,10 +137,10 @@ describe('hmi-bar-chart', () => {
         expect(all(el, 'bar')).toHaveLength(3);
     });
 
-    it('fills each bar from its series colour, defaulting to the primary token', async () => {
+    it('fills each bar from its series colour, defaulting to the chart colour of its place', async () => {
         const el = await fixture(
             html`<hmi-bar-chart
-                style="--primary: rgb(1, 2, 3)"
+                style="--chart-2: rgb(1, 2, 3)"
                 .series=${SERIES}
             ></hmi-bar-chart>`,
         );

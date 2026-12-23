@@ -148,10 +148,10 @@ describe('hmi-donut-chart', () => {
         expect(all(el, 'segment')[0]?.getAttribute('d')).toContain('0 1 1');
     });
 
-    it('fills each arc from its colour, then the default palette in turn', async () => {
+    it('fills each arc from its colour, then the chart colours in turn', async () => {
         const el = await fixture(
             html`<hmi-donut-chart
-                style="--primary: rgb(1, 1, 1); --tertiary: rgb(2, 2, 2); --secondary: rgb(3, 3, 3)"
+                style="--chart-1: rgb(1, 1, 1); --chart-2: rgb(2, 2, 2); --chart-3: rgb(3, 3, 3)"
                 .segments=${[
                     { label: 'A', value: 1, color: 'rgb(255, 0, 0)' },
                     { label: 'B', value: 1 },

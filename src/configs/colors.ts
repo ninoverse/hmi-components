@@ -62,6 +62,17 @@ export const colors = {
     onWarning: '--on-warning',
     warningContainer: '--warning-container',
     onWarningContainer: '--on-warning-container',
+
+    /* A chart's series colours, in the order a chart gives them: the first
+       is the primary, and neighbours stay apart under colour blindness. */
+    chart1: '--chart-1',
+    chart2: '--chart-2',
+    chart3: '--chart-3',
+    chart4: '--chart-4',
+    chart5: '--chart-5',
+    chart6: '--chart-6',
+    chart7: '--chart-7',
+    chart8: '--chart-8',
 } as const;
 
 /** Union of palette role names (the keys of {@link colors}). */

@@ -152,10 +152,10 @@ describe('hmi-funnel-chart', () => {
         ]);
     });
 
-    it('fills each band from its colour, then the default palette in turn', async () => {
+    it('fills each band from its colour, then the chart colours in turn', async () => {
         const el = await fixture(
             html`<hmi-funnel-chart
-                style="--tertiary: rgb(4, 5, 6); --secondary: rgb(7, 8, 9)"
+                style="--chart-2: rgb(4, 5, 6); --chart-3: rgb(7, 8, 9)"
                 .stages=${STAGES}
             ></hmi-funnel-chart>`,
         );

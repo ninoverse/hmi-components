@@ -2,12 +2,15 @@
 
    Writes a colour theme, light and dark, from one seed colour, as
    theme-from-seed.ts derives it, to <file> or to standard output. It fails,
-   writing nothing, when a text role misses WCAG AA on a surface. */
+   writing nothing, when a text role misses WCAG AA on a surface, or when no
+   chart palette passes its checks. */
 import { writeFileSync } from 'node:fs';
 import { parseArgs } from 'node:util';
 import {
     AA,
+    checkChart,
     checkContrast,
+    describeChartFailure,
     generateTheme,
     themeCss,
 } from './theme-from-seed.ts';
@@ -35,6 +38,12 @@ try {
                 `  ${f.scheme}: ${f.text} on ${f.on}, ${f.ratio.toFixed(2)}:1`,
             );
         }
+        process.exit(1);
+    }
+    const chart = checkChart(theme);
+    if (chart.length > 0) {
+        console.error('No chart palette passes, so nothing was written:');
+        for (const f of chart) console.error(`  ${describeChartFailure(f)}`);
         process.exit(1);
     }
     const css = themeCss(values.name, seed, theme);

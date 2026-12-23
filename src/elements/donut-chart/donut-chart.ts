@@ -31,11 +31,11 @@ const MAX_SWEEP = 359.99;
  * with a hole in the middle for a summary. A pure SVG, with no dependencies.
  * With no `segments`, or a total of zero, nothing is rendered.
  *
- * Segments with no `color` take the default palette, the primary, tertiary,
- * secondary, success, warning and error tokens in turn, so a legend beside the
- * chart has to list the same colours. The slotted `center-label` fills the hole,
- * typically a total, and is real text: unlike v5, it is read by assistive
- * technology. The size is `size` in px, the width and the height both.
+ * Segments with no `color` take the theme's chart colours, `--chart-1` to
+ * `--chart-8`, in turn, so a legend beside the chart has to list the same
+ * colours. The slotted `center-label` fills the hole, typically a total, and is
+ * real text: unlike v5, it is read by assistive technology. The size is `size`
+ * in px, the width and the height both.
  *
  * @tag hmi-donut-chart
  * @slot center-label - The content of the hole.

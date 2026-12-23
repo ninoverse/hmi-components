@@ -11,6 +11,7 @@ import {
     extent,
     isValue,
     niceTicks,
+    paletteColor,
     renderCartesianGrid,
     renderPlotClip,
     renderXAxisLabels,
@@ -31,7 +32,7 @@ export interface ScatterPlotSeries {
     name: string;
     /** The points to plot. */
     data: readonly ScatterPlotPoint[];
-    /** The series colour: any CSS colour, including a token such as `var(--primary)`. @default 'var(--primary)' */
+    /** The series colour: any CSS colour, including a token such as `var(--primary)`. Defaults to the series' chart colour, `--chart-1` for the first. */
     color?: string;
 }
 
@@ -44,11 +45,12 @@ export interface ScatterPlotSeries {
  * to round ticks; `x-min`, `x-max`, `y-min` and `y-max` override any end, and a
  * point past them is cut at the plot's edge. A point whose `x` or `y` is `null`
  * or `NaN` is left out. The tick labels are written in the page's language, or
- * `locale`, with `value-format`. Series colours are any CSS colour, including tokens such as
- * `var(--primary)`; every series defaults to the primary colour, so set one per
- * series. Without `width` it fills
- * the width of its box and follows it; the height is `height` in px, `width /
- * aspect` with `aspect`, or the height the page gives it with `fit-height`.
+ * `locale`, with `value-format`. Series colours are any CSS colour, including
+ * tokens such as `var(--primary)`; a series with no `color` takes the theme's
+ * chart colours, `--chart-1` to `--chart-8`, in turn, so a legend beside the
+ * chart has to list the same colours. Without `width` it fills the width of its
+ * box and follows it; the height is `height` in px, `width / aspect` with
+ * `aspect`, or the height the page gives it with `fit-height`.
  *
  * @tag hmi-scatter-plot
  * @csspart base - The `<svg>`.
@@ -171,7 +173,7 @@ export class HmiScatterPlot extends HmiSizedChart {
                 x.values.map((v) => ({ x: xAt(v), text: label(v, x.step) })),
                 height,
             )}
-            <g clip-path="url(#plot)">${this.series.flatMap((s) =>
+            <g clip-path="url(#plot)">${this.series.flatMap((s, si) =>
                 s.data.filter(drawn).map(
                     (p) =>
                         svg`<circle
@@ -180,7 +182,7 @@ export class HmiScatterPlot extends HmiSizedChart {
                             cx=${xAt(p.x)}
                             cy=${yAt(p.y)}
                             r=${this.radius}
-                            style=${styleMap({ fill: s.color ?? 'var(--primary)' })}
+                            style=${styleMap({ fill: s.color ?? paletteColor(si) })}
                         />`,
                 ),
             )}</g>
