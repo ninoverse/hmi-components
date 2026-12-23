@@ -4,12 +4,17 @@ import { styleMap } from 'lit/directives/style-map.js';
 import { baseStyles } from '../shared/base.styles.js';
 import {
     type CategorySeries,
+    ChartFormat,
     cartesianGridStyles,
     categoryScale,
     chartStyles,
+    isValue,
+    linePath,
     renderCartesianGrid,
+    renderPlotClip,
     renderXAxisLabels,
     renderYAxisLabels,
+    runs,
 } from '../shared/chart.js';
 import { HmiSizedChart, sizedChartStyles } from '../shared/sized-chart.js';
 import { styles } from './area-chart.styles.js';
@@ -23,9 +28,12 @@ export type AreaChartSeries = CategorySeries;
  * category labels. A pure SVG, with no dependencies. With no `series`, or only
  * empty ones, nothing is rendered.
  *
- * The value range is 0 to the largest value, unless `min` and `max` say
- * otherwise, and the fill reaches down to zero, or to the bottom of the range if
- * that is above zero. The fill is at low opacity, so overlapping series stay
+ * The value range takes in zero and every value, widened to round ticks,
+ * unless `min` and `max` say otherwise, and a mark past them is cut at the
+ * plot's edge. The fill reaches to zero, or to the edge of a range that leaves
+ * zero out. A value that is `null`, `NaN` or missing is a gap: the line and its
+ * fill stop before it and start again after it. The tick labels are written in
+ * the page's language, or `locale`, with `value-format`. The fill is at low opacity, so overlapping series stay
  * legible. Series colours are any CSS colour, including tokens such as
  * `var(--primary)`; every series defaults to the primary colour, so set one per
  * series. Without `width` it fills
@@ -61,14 +69,23 @@ export class HmiAreaChart extends HmiSizedChart {
     /** The x-axis category labels. A property only: there is no attribute. Their number should match the data's. @default [] */
     @property({ type: Array, attribute: false }) accessor labels: string[] = [];
 
-    /** The lower end of the value range. Defaults to 0, or the smallest value if lower. */
+    /** The lower end of the value range. Defaults to the smallest value or 0, whichever is lower, taken down to a round tick. A mark below it is cut at the plot's edge. */
     @property({ type: Number }) accessor min: number | undefined;
 
-    /** The upper end of the value range. Defaults to the largest value. */
+    /** The upper end of the value range. Defaults to the largest value or 0, whichever is higher, taken up to a round tick. A mark above it is cut at the plot's edge. */
     @property({ type: Number }) accessor max: number | undefined;
 
-    /** The number of horizontal grid lines, and y-axis ticks, less one. @default 4 */
+    /** About how many bands the y-axis ticks cut the range into: the ticks fall on round numbers, 1, 2 or 5 times a power of ten, so their count can differ by one or two. @default 4 */
     @property({ type: Number, attribute: 'y-ticks' }) accessor yTicks = 4;
+
+    /** The language the numbers are written in: a BCP 47 tag. Empty for the nearest `lang` on the page, else the browser's. @default '' */
+    @property() accessor locale = '';
+
+    /** How the values are written: `Intl.NumberFormat` options, such as `{ style: 'percent' }`, and JSON in the attribute. The axis labels take the decimals their step needs unless it sets them. */
+    @property({ type: Object, attribute: 'value-format' })
+    accessor valueFormat: Intl.NumberFormatOptions | undefined;
+
+    readonly #format = new ChartFormat(this);
 
     /** The accessible name of the chart. @default 'Area chart' */
     @property() accessor label = 'Area chart';
@@ -83,12 +100,14 @@ export class HmiAreaChart extends HmiSizedChart {
             min: this.min,
             max: this.max,
             yTicks,
+            format: (value, step) => this.#format.format(value, step),
         });
         if (!scale) return nothing;
-        const { count, plotW, plotH, left, top, lo, yAt } = scale;
+        const { count, plotW, plotH, left, top, lo, hi, yAt } = scale;
         const xAt = (i: number) =>
             count === 1 ? left + plotW / 2 : left + (plotW * i) / (count - 1);
-        const baseY = yAt(Math.max(lo, 0));
+        // The area fills down to zero, or to the edge of a range that leaves it out.
+        const baseY = yAt(Math.min(Math.max(0, lo), hi));
         return html`<svg
             part="base"
             style=${this.frameStyle}
@@ -99,33 +118,45 @@ export class HmiAreaChart extends HmiSizedChart {
             role="img"
             aria-label=${this.label}
         >
+            <defs>${renderPlotClip(left, top, plotW, plotH)}</defs>
             <g transform=${`translate(${left}, ${top})`}>
                 ${renderCartesianGrid({
                     width: plotW,
                     height: plotH,
                     rows: yTicks,
                     cols: 4,
+                    rowsAt: scale.ticks.values.map((v) => yAt(v) - top),
                     padding: 0,
                     horizontal: true,
                     vertical: false,
                 })}
             </g>
-            ${renderYAxisLabels(scale.yTickValues, yAt, left)}
+            ${renderYAxisLabels(scale.ticks.values, scale.yLabels, yAt, left)}
             ${renderXAxisLabels(
                 this.labels.map((text, i) => ({ x: xAt(i), text })),
                 height,
             )}
-            ${this.series.map((s) => {
+            <g clip-path="url(#plot)">${this.series.map((s) => {
                 const color = s.color ?? 'var(--primary)';
-                const line = s.data
-                    .map((v, i) => `${i === 0 ? 'M' : 'L'}${xAt(i)},${yAt(v)}`)
+                const points = s.data.map((v, i) =>
+                    isValue(v) ? ([xAt(i), yAt(v)] as const) : undefined,
+                );
+                // Each run between gaps is its own area, closed down to the base.
+                const area = runs(points)
+                    .map(({ points: run }) => {
+                        const first = run[0] as readonly [number, number];
+                        const last = run[run.length - 1] as readonly [
+                            number,
+                            number,
+                        ];
+                        return `${linePath(run)} L${last[0]},${baseY} L${first[0]},${baseY} Z`;
+                    })
                     .join(' ');
-                const area = `${line} L${xAt(s.data.length - 1)},${baseY} L${xAt(0)},${baseY} Z`;
                 return svg`<g>
                     <path part="area" class="area" d=${area} style=${styleMap({ fill: color })} />
-                    <path part="line" class="line" d=${line} fill="none" style=${styleMap({ stroke: color })} />
+                    <path part="line" class="line" d=${linePath(points)} fill="none" style=${styleMap({ stroke: color })} />
                 </g>`;
-            })}
+            })}</g>
         </svg>`;
     }
 }

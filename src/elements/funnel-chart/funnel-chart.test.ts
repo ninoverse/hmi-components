@@ -146,7 +146,7 @@ describe('hmi-funnel-chart', () => {
         expect(
             all(el, 'stage-label').map((l) => l.textContent?.trim()),
         ).toEqual([
-            'Visited · 1200 (100%)',
+            'Visited · 1,200 (100%)',
             'Signed up · 600 (50%)',
             'Activated · 300 (25%)',
         ]);
@@ -210,5 +210,21 @@ describe('FunnelChart (React wrapper)', () => {
         );
         expect(all(el, 'band')).toHaveLength(3);
         await act(async () => root.unmount());
+    });
+});
+
+describe('hmi-funnel-chart numbers', () => {
+    it('writes the values and shares in the page language', async () => {
+        const el = await fixture(
+            html`<div lang="fr"><hmi-funnel-chart show-values .stages=${[{ label: 'Visited', value: 12_000 }, { label: 'Paid', value: 3000 }]}></hmi-funnel-chart></div>`,
+        );
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        await el.updateComplete;
+        expect(
+            all(el, 'stage-label').map((l) => l.textContent?.trim()),
+        ).toEqual([
+            'Visited · 12\u202f000 (100\u00a0%)',
+            'Paid · 3\u202f000 (25\u00a0%)',
+        ]);
     });
 });

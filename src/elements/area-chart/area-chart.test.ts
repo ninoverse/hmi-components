@@ -126,12 +126,13 @@ describe('hmi-area-chart', () => {
         ).toBeCloseTo(0.18);
     });
 
-    it('draws horizontal grid lines only, one more than yTicks', async () => {
+    it('draws a horizontal grid line at each y tick, and no vertical ones', async () => {
         const el = await fixture(
             html`<hmi-area-chart y-ticks="3" .series=${SERIES}></hmi-area-chart>`,
         );
+        // 0 to 100 in about 3 bands is 0, 50 and 100.
         const lines = all(el, 'grid-line');
-        expect(lines).toHaveLength(4);
+        expect(lines).toHaveLength(3);
         expect(
             lines.every((l) => l.getAttribute('y1') === l.getAttribute('y2')),
         ).toBe(true);
@@ -142,7 +143,7 @@ describe('hmi-area-chart', () => {
             html`<hmi-area-chart .series=${SERIES} .labels=${LABELS}></hmi-area-chart>`,
         );
         expect(all(el, 'axis-label').map((l) => l.textContent?.trim())).toEqual(
-            ['0', '25', '50', '75', '100', 'Jan', 'Feb', 'Mar'],
+            ['0', '20', '40', '60', '80', '100', 'Jan', 'Feb', 'Mar'],
         );
     });
 
@@ -179,5 +180,33 @@ describe('AreaChart (React wrapper)', () => {
         );
         expect(all(el, 'grid-line')).toHaveLength(3);
         await act(async () => root.unmount());
+    });
+});
+
+describe('hmi-area-chart scales', () => {
+    const ys = (d: string | null | undefined) =>
+        [...(d ?? '').matchAll(/[ML](-?[\d.]+),(-?[\d.]+)/g)].map((m) =>
+            Number(m[2]),
+        );
+
+    it('keeps an all-negative area inside the plot, filled up to zero at its top', async () => {
+        const el = await fixture(
+            html`<hmi-area-chart .series=${[{ name: 'A', data: [-40, -5, -20] }]}></hmi-area-chart>`,
+        );
+        const y = ys(all(el, 'area')[0]?.getAttribute('d'));
+        expect(Math.min(...y)).toBeCloseTo(12, 6);
+        expect(Math.max(...y)).toBeLessThanOrEqual(232);
+    });
+
+    it('closes an area for each run between gaps', async () => {
+        const el = await fixture(
+            html`<hmi-area-chart .series=${[{ name: 'A', data: [10, 20, null, 30, 40] }]}></hmi-area-chart>`,
+        );
+        const d = all(el, 'area')[0]?.getAttribute('d') ?? '';
+        expect(d).not.toContain('NaN');
+        expect(d.match(/Z/g)).toHaveLength(2);
+        expect(all(el, 'line')[0]?.getAttribute('d')?.match(/M/g)).toHaveLength(
+            2,
+        );
     });
 });

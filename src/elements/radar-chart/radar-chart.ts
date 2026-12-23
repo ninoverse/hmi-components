@@ -2,7 +2,13 @@ import { html, LitElement, nothing, svg } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { baseStyles } from '../shared/base.styles.js';
-import { chartStyles, extent, paletteColor } from '../shared/chart.js';
+import {
+    chartStyles,
+    extent,
+    isValue,
+    paletteColor,
+    wholeCount,
+} from '../shared/chart.js';
 import { styles } from './radar-chart.styles.js';
 
 /** One series of a radar chart. */
@@ -10,7 +16,7 @@ export interface RadarChartSeries {
     /** The series name. */
     name: string;
     /** One value per axis: its length should match the axes'. */
-    data: readonly number[];
+    data: readonly (number | null)[];
     /** The series colour: any CSS colour, including a token such as `var(--primary)`. Defaults to the next colour of the default palette. */
     color?: string;
 }
@@ -30,8 +36,9 @@ const polar = (c: number, r: number, i: number, n: number) => {
  * concentric rings and radial spokes, one spoke per axis. A pure SVG, with no
  * dependencies. With fewer than three `axes`, or no values, nothing is rendered.
  *
- * The value range is 0, or the smallest value if lower, to the largest value,
- * unless `min` and `max` say otherwise. Series with no `color` take the default
+ * The value range takes in zero and every value, unless `min` and `max` say
+ * otherwise. A value that is `null`, `NaN` or missing is left out of its
+ * series' polygon. Series with no `color` take the default
  * palette, the primary, tertiary, secondary, success, warning and error tokens
  * in turn, so a legend beside the chart has to list the same colours. The size
  * is `size` in px, the width and the height both.
@@ -65,7 +72,7 @@ export class HmiRadarChart extends LitElement {
     /** The value at the centre. Defaults to 0, or the smallest value if lower. */
     @property({ type: Number }) accessor min: number | undefined;
 
-    /** The value at the outer ring. Defaults to the largest value. */
+    /** The value at the outer ring. Defaults to the largest value or 0, whichever is higher. */
     @property({ type: Number }) accessor max: number | undefined;
 
     /** The number of concentric grid rings. @default 4 */
@@ -83,8 +90,9 @@ export class HmiRadarChart extends LitElement {
         const radius = c - PAD;
         const [dataLo, dataHi] = extent(values);
         const lo = this.min ?? Math.min(0, dataLo);
-        const hi = this.max ?? dataHi;
+        const hi = this.max ?? Math.max(0, dataHi);
         const span = hi - lo || 1;
+        const rings = wholeCount(this.rings, 4);
         const ringPoints = (r: number) =>
             Array.from({ length: n }, (_, i) =>
                 polar(c, r, i, n).join(','),
@@ -99,9 +107,9 @@ export class HmiRadarChart extends LitElement {
             aria-label=${this.label}
         >
             ${Array.from(
-                { length: this.rings },
+                { length: rings },
                 (_, i) =>
-                    svg`<polygon part="ring" class="ring" points=${ringPoints((radius * (i + 1)) / this.rings)} />`,
+                    svg`<polygon part="ring" class="ring" points=${ringPoints((radius * (i + 1)) / rings)} />`,
             )}
             ${axes.map((text, i) => {
                 const [x, y] = polar(c, radius, i, n);
@@ -118,9 +126,19 @@ export class HmiRadarChart extends LitElement {
             })}
             ${this.series.map((s, si) => {
                 const color = s.color ?? paletteColor(si);
+                // An axis with no value to draw is left out of the polygon.
                 const points = s.data
-                    .map((v, i) =>
-                        polar(c, ((v - lo) / span) * radius, i, n).join(','),
+                    .flatMap((v, i) =>
+                        isValue(v)
+                            ? [
+                                  polar(
+                                      c,
+                                      ((v - lo) / span) * radius,
+                                      i,
+                                      n,
+                                  ).join(','),
+                              ]
+                            : [],
                     )
                     .join(' ');
                 return svg`<polygon

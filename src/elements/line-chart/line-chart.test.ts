@@ -125,9 +125,10 @@ describe('hmi-line-chart', () => {
         const labels = all(el, 'axis-label').map((l) => l.textContent?.trim());
         expect(labels).toEqual([
             '0',
-            '25',
-            '50',
-            '75',
+            '20',
+            '40',
+            '60',
+            '80',
             '100',
             'Jan',
             'Feb',
@@ -212,5 +213,88 @@ describe('LineChart (React wrapper)', () => {
         expect(all(el, 'base')[0]?.getAttribute('aria-label')).toBe('Revenue');
         expect(all(el, 'dot')).toHaveLength(6);
         await act(async () => root.unmount());
+    });
+});
+
+// The first update writes in the server's language; the page's follows it.
+const settled = async (
+    el: HTMLElement & { updateComplete: Promise<boolean> },
+) => {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await el.updateComplete;
+    return el;
+};
+
+describe('hmi-line-chart scales and numbers', () => {
+    const texts = (el: HmiLineChart) =>
+        all(el, 'axis-label').map((l) => l.textContent?.trim());
+
+    it('writes the tick labels in the language of the nearest lang', async () => {
+        const el = await fixture(
+            html`<div lang="it"><hmi-line-chart .series=${[{ name: 'A', data: [0, 15_000, 30_000] }]}></hmi-line-chart></div>`,
+        );
+        await settled(el);
+        expect(texts(el)).toEqual(['0', '10.000', '20.000', '30.000']);
+    });
+
+    it('writes them in locale over the page language', async () => {
+        const el = await fixture(
+            html`<div lang="en"><hmi-line-chart locale="it" .series=${[{ name: 'A', data: [0, 15_000, 30_000] }]}></hmi-line-chart></div>`,
+        );
+        await settled(el);
+        expect(texts(el)).toEqual(['0', '10.000', '20.000', '30.000']);
+    });
+
+    it('writes them with value-format, at the decimals the step needs', async () => {
+        const el = await fixture(
+            html`<hmi-line-chart value-format='{"style":"percent"}' .series=${[{ name: 'A', data: [0, 0.37] }]}></hmi-line-chart>`,
+        );
+        expect(texts(el)).toEqual(['0%', '10%', '20%', '30%', '40%']);
+        const fine = await fixture(
+            html`<hmi-line-chart .series=${[{ name: 'A', data: [0, 0.3] }]}></hmi-line-chart>`,
+        );
+        expect(texts(fine)).toEqual(['0.0', '0.1', '0.2', '0.3']);
+    });
+
+    it('makes room for long tick labels inside the chart', async () => {
+        const el = await fixture(
+            html`<hmi-line-chart .series=${[{ name: 'A', data: [0, 1_234_567] }]}></hmi-line-chart>`,
+        );
+        const labels = all(el, 'axis-label') as SVGTextElement[];
+        expect(labels.map((l) => l.textContent?.trim())).toContain('1,500,000');
+        for (const label of labels)
+            expect(label.getBBox().x).toBeGreaterThanOrEqual(0);
+    });
+
+    it('leaves a gap for a null or NaN value, and starts the line again after it', async () => {
+        const el = await fixture(
+            html`<hmi-line-chart show-dots .series=${[{ name: 'A', data: [10, Number.NaN, 30, null, 50, 60] }]}></hmi-line-chart>`,
+        );
+        const d = all(el, 'line')[0]?.getAttribute('d') ?? '';
+        expect(d).not.toContain('NaN');
+        expect(d.match(/M/g)).toHaveLength(3);
+        expect(all(el, 'dot')).toHaveLength(4);
+    });
+
+    it('cuts the marks past max at the plot edge', async () => {
+        const el = await fixture(
+            html`<hmi-line-chart max="20" .series=${[{ name: 'A', data: [10, 40] }]}></hmi-line-chart>`,
+        );
+        const line = all(el, 'line')[0] as SVGElement;
+        const clip = line.closest('[clip-path]')?.getAttribute('clip-path');
+        expect(clip).toBe('url(#plot)');
+        const rect = el.shadowRoot?.querySelector('clipPath#plot rect');
+        expect(Number(rect?.getAttribute('y'))).toBeGreaterThanOrEqual(0);
+    });
+
+    it('draws no NaN with y-ticks="0"', async () => {
+        const el = await fixture(
+            html`<hmi-line-chart y-ticks="0" .series=${SERIES}></hmi-line-chart>`,
+        );
+        const ys = all(el, 'grid-line').map((l) =>
+            Number(l.getAttribute('y1')),
+        );
+        expect(ys.length).toBeGreaterThan(1);
+        expect(ys.every(Number.isFinite)).toBe(true);
     });
 });

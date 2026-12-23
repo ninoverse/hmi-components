@@ -2,7 +2,7 @@ import { html, LitElement, nothing, svg } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { baseStyles } from '../shared/base.styles.js';
-import { chartStyles, extent } from '../shared/chart.js';
+import { ChartFormat, chartStyles, extent, isValue } from '../shared/chart.js';
 import { styles } from './heatmap.styles.js';
 
 // Room for the row labels on the left, and for the column labels below, in px.
@@ -16,7 +16,10 @@ const X_AXIS = 24;
  *
  * The intensity is the cell colour's opacity, from faint at the lowest value to
  * solid at the highest; `min` and `max` fix the ends of that scale, which is
- * otherwise the data's extent. `color` is any CSS colour, including a token such
+ * otherwise the data's extent, and a value past them is as faint or as solid as
+ * the end it passes. A value that is `null`, `NaN` or missing leaves its cell
+ * empty. `show-values` writes the values in the page's language, or `locale`,
+ * with `value-format`. `color` is any CSS colour, including a token such
  * as `var(--primary)`. The size follows from `cell-size`, `gap`, the number of
  * rows and columns and whether there are labels, so it has no width or height of
  * its own.
@@ -37,7 +40,10 @@ export class HmiHeatmap extends LitElement {
     static override styles = [baseStyles, chartStyles, styles];
 
     /** The values, row by row: each inner array is one row. A property only: there is no attribute. @default [] */
-    @property({ type: Array, attribute: false }) accessor data: number[][] = [];
+    @property({ type: Array, attribute: false }) accessor data: (
+        | number
+        | null
+    )[][] = [];
 
     /** The column labels, one per column. A property only: there is no attribute. @default [] */
     @property({ type: Array, attribute: false }) accessor xLabels: string[] =
@@ -65,6 +71,15 @@ export class HmiHeatmap extends LitElement {
     /** Prints each cell's value at its centre. */
     @property({ type: Boolean, attribute: 'show-values' }) accessor showValues =
         false;
+
+    /** The language the values are written in: a BCP 47 tag. Empty for the nearest `lang` on the page, else the browser's. @default '' */
+    @property() accessor locale = '';
+
+    /** How the values are written: `Intl.NumberFormat` options, such as `{ style: 'percent' }`, and JSON in the attribute. */
+    @property({ type: Object, attribute: 'value-format' })
+    accessor valueFormat: Intl.NumberFormatOptions | undefined;
+
+    readonly #format = new ChartFormat(this);
 
     /** The accessible name of the chart. @default 'Heatmap' */
     @property() accessor label = 'Heatmap';
@@ -115,8 +130,10 @@ export class HmiHeatmap extends LitElement {
                     >${text}</text>`,
             )}
             ${data.map((row, r) =>
-                row.map(
-                    (v, c) => svg`<rect
+                row.map((v, c) =>
+                    !isValue(v)
+                        ? nothing
+                        : svg`<rect
                             part="cell"
                             class="cell"
                             x=${left + c * step}
@@ -124,7 +141,7 @@ export class HmiHeatmap extends LitElement {
                             width=${cellSize}
                             height=${cellSize}
                             rx="4"
-                            fill-opacity=${0.12 + 0.88 * ((v - lo) / span)}
+                            fill-opacity=${0.12 + 0.88 * Math.min(1, Math.max(0, (v - lo) / span))}
                             style=${styleMap({ fill: this.color })}
                         />
                         ${
@@ -136,7 +153,7 @@ export class HmiHeatmap extends LitElement {
                                       y=${r * step + cellSize / 2}
                                       text-anchor="middle"
                                       dominant-baseline="middle"
-                                  >${v}</text>`
+                                  >${this.#format.format(v)}</text>`
                                 : nothing
                         }`,
                 ),

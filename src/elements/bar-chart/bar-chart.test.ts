@@ -125,7 +125,7 @@ describe('hmi-bar-chart', () => {
         expect(num(above, 'y') + num(above, 'height')).toBeCloseTo(122, 3);
     });
 
-    it('draws a missing value as a bar of no height', async () => {
+    it('draws no bar for a missing value', async () => {
         const el = await fixture(
             html`<hmi-bar-chart
                 .series=${[
@@ -134,7 +134,7 @@ describe('hmi-bar-chart', () => {
                 ]}
             ></hmi-bar-chart>`,
         );
-        expect(num(all(el, 'bar')[3], 'height')).toBe(0);
+        expect(all(el, 'bar')).toHaveLength(3);
     });
 
     it('fills each bar from its series colour, defaulting to the primary token', async () => {
@@ -158,12 +158,13 @@ describe('hmi-bar-chart', () => {
         expect(all(el, 'bar')[0]?.getAttribute('rx')).toBe('2');
     });
 
-    it('draws horizontal grid lines only, one more than yTicks', async () => {
+    it('draws a horizontal grid line at each y tick, and no vertical ones', async () => {
         const el = await fixture(
             html`<hmi-bar-chart y-ticks="3" .series=${SERIES}></hmi-bar-chart>`,
         );
+        // 0 to 100 in about 3 bands is 0, 50 and 100.
         const lines = all(el, 'grid-line');
-        expect(lines).toHaveLength(4);
+        expect(lines).toHaveLength(3);
         expect(
             lines.every((l) => l.getAttribute('y1') === l.getAttribute('y2')),
         ).toBe(true);
@@ -176,15 +177,16 @@ describe('hmi-bar-chart', () => {
         const labels = all(el, 'axis-label');
         expect(labels.map((l) => l.textContent?.trim())).toEqual([
             '0',
-            '25',
-            '50',
-            '75',
+            '20',
+            '40',
+            '60',
+            '80',
             '100',
             'Q1',
             'Q2',
         ]);
-        expect(num(labels[5], 'x')).toBe(44 + 116);
-        expect(num(labels[6], 'x')).toBe(44 + 232 + 116);
+        expect(num(labels[6], 'x')).toBe(44 + 116);
+        expect(num(labels[7], 'x')).toBe(44 + 232 + 116);
     });
 
     it('updates when the series change', async () => {
@@ -218,5 +220,42 @@ describe('BarChart (React wrapper)', () => {
         expect(all(el, 'base')[0]?.getAttribute('aria-label')).toBe('Units');
         expect(all(el, 'bar')).toHaveLength(4);
         await act(async () => root.unmount());
+    });
+});
+
+describe('hmi-bar-chart scales', () => {
+    // The plot runs from 12 to 232 at the default height of 260.
+    const inside = (bar: Element | undefined) => {
+        const y = num(bar, 'y');
+        return y >= 12 - 1e-6 && y + num(bar, 'height') <= 232 + 1e-6;
+    };
+
+    it('keeps all-negative bars inside the plot, hanging from zero at its top', async () => {
+        const el = await fixture(
+            html`<hmi-bar-chart .series=${[{ name: 'A', data: [-40, -5] }]}></hmi-bar-chart>`,
+        );
+        const bars = all(el, 'bar');
+        expect(bars.every(inside)).toBe(true);
+        expect(num(bars[0], 'y')).toBeCloseTo(12, 6);
+    });
+
+    it('cuts a bar past max at the plot edge', async () => {
+        const el = await fixture(
+            html`<hmi-bar-chart max="20" .series=${[{ name: 'A', data: [40] }]}></hmi-bar-chart>`,
+        );
+        const bar = all(el, 'bar')[0] as SVGElement;
+        expect(bar.closest('[clip-path]')?.getAttribute('clip-path')).toBe(
+            'url(#plot)',
+        );
+        const rect = el.shadowRoot?.querySelector('clipPath#plot rect');
+        expect(num(rect ?? undefined, 'y')).toBe(12);
+        expect(num(rect ?? undefined, 'height')).toBe(220);
+    });
+
+    it('draws no bar for a null or NaN value', async () => {
+        const el = await fixture(
+            html`<hmi-bar-chart .series=${[{ name: 'A', data: [10, null, Number.NaN, 0] }]}></hmi-bar-chart>`,
+        );
+        expect(all(el, 'bar')).toHaveLength(2);
     });
 });

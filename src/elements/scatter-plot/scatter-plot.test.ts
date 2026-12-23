@@ -130,8 +130,8 @@ describe('hmi-scatter-plot', () => {
                     {
                         name: 'A',
                         data: [
-                            { x: 0, y: -50 },
-                            { x: 1, y: 50 },
+                            { x: 0, y: -40 },
+                            { x: 1, y: 40 },
                         ],
                     },
                 ]}
@@ -178,7 +178,7 @@ describe('hmi-scatter-plot', () => {
         ).toBe('0.75');
     });
 
-    it('draws a grid of horizontal and vertical lines, one more than each ticks count', async () => {
+    it('draws a grid line at each tick of both axes', async () => {
         const el = await fixture(
             html`<hmi-scatter-plot
                 x-ticks="2"
@@ -187,19 +187,22 @@ describe('hmi-scatter-plot', () => {
             ></hmi-scatter-plot>`,
         );
         const lines = all(el, 'grid-line');
-        // 4 horizontal + 3 vertical.
-        expect(lines).toHaveLength(7);
+        // 0 to 100 in about 2 or 3 bands is 0, 50 and 100 on both axes.
+        expect(lines).toHaveLength(6);
         expect(
             lines.filter((l) => l.getAttribute('y1') === l.getAttribute('y2')),
-        ).toHaveLength(4);
+        ).toHaveLength(3);
     });
 
-    it('labels both axes with rounded tick values', async () => {
+    it('labels both axes with round tick values', async () => {
         const el = await fixture(
             html`<hmi-scatter-plot .series=${SERIES}></hmi-scatter-plot>`,
         );
         expect(all(el, 'axis-label').map((l) => l.textContent?.trim())).toEqual(
-            ['0', '25', '50', '75', '100', '0', '20', '40', '60', '80', '100'],
+            [
+                ...['0', '20', '40', '60', '80', '100'],
+                ...['0', '20', '40', '60', '80', '100'],
+            ],
         );
     });
 
@@ -233,5 +236,51 @@ describe('ScatterPlot (React wrapper)', () => {
         expect(all(el, 'base')[0]?.getAttribute('aria-label')).toBe('Groups');
         expect(all(el, 'point')).toHaveLength(4);
         await act(async () => root.unmount());
+    });
+});
+
+describe('hmi-scatter-plot scales', () => {
+    it('leaves out a point whose x or y is null or NaN', async () => {
+        const el = await fixture(
+            html`<hmi-scatter-plot
+                .series=${[
+                    {
+                        name: 'A',
+                        data: [
+                            { x: 1, y: 1 },
+                            { x: Number.NaN, y: 2 },
+                            { x: 3, y: null },
+                            { x: 4, y: 4 },
+                        ],
+                    },
+                ]}
+            ></hmi-scatter-plot>`,
+        );
+        const points = all(el, 'point');
+        expect(points).toHaveLength(2);
+        expect(points.every((p) => Number.isFinite(num(p, 'cy')))).toBe(true);
+    });
+
+    it('writes both axes in the page language', async () => {
+        const el = await fixture(
+            html`<div lang="it"><hmi-scatter-plot
+                x-ticks="2"
+                y-ticks="2"
+                .series=${[
+                    {
+                        name: 'A',
+                        data: [
+                            { x: 0, y: 0 },
+                            { x: 0.5, y: 20_000 },
+                        ],
+                    },
+                ]}
+            ></hmi-scatter-plot></div>`,
+        );
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        await el.updateComplete;
+        expect(all(el, 'axis-label').map((l) => l.textContent?.trim())).toEqual(
+            ['0', '10.000', '20.000', '0,0', '0,2', '0,4', '0,6'],
+        );
     });
 });

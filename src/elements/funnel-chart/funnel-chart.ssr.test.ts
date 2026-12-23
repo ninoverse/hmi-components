@@ -23,7 +23,7 @@ it('renders declarative shadow DOM with the bands and labels on the server', asy
     expect(out).toContain('aria-label="Signup funnel"');
     expect((out.match(/part="band"/g) ?? []).length).toBe(2);
     expect(out).toContain('fill:var(--primary)');
-    expect(out).toContain('Visited · 1200 (100%)');
+    expect(out).toContain('Visited · 1,200 (100%)');
 });
 
 it('renders no svg without data', async () => {

@@ -2,6 +2,7 @@ import { html, LitElement, nothing, svg } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { baseStyles } from '../shared/base.styles.js';
+import { ChartFormat } from '../shared/chart.js';
 import { styles } from './gauge.styles.js';
 
 // The point on a circle at an angle in degrees, measured from the +x axis,
@@ -28,7 +29,8 @@ const CAPTION_ROOM = 36;
  *
  * `value` is clamped to `min` and `max`. The caption is the `caption` slot, and
  * with nothing slotted it is the value itself; `hide-value` removes that default,
- * so the gauge is just the dial. The caption is real text, set in the display
+ * so the gauge is just the dial. The value is written in the page's language,
+ * or `locale`, with `value-format`. The caption is real text, set in the display
  * font under the dial. The size is `size` in px, the width: the height follows
  * from it, and grows by the caption's room when there is one.
  *
@@ -75,6 +77,15 @@ export class HmiGauge extends LitElement {
     /** The accessible name of the gauge. Defaults to `Gauge: {value} of {max}`. */
     @property() accessor label = '';
 
+    /** The language the value is written in: a BCP 47 tag. Empty for the nearest `lang` on the page, else the browser's. @default '' */
+    @property() accessor locale = '';
+
+    /** How the value is written: `Intl.NumberFormat` options, such as `{ style: 'unit', unit: 'celsius' }`, and JSON in the attribute. */
+    @property({ type: Object, attribute: 'value-format' })
+    accessor valueFormat: Intl.NumberFormatOptions | undefined;
+
+    readonly #format = new ChartFormat(this);
+
     @state() private accessor hasCaption = false;
 
     override render() {
@@ -101,7 +112,7 @@ export class HmiGauge extends LitElement {
                 height=${dialH}
                 viewBox="0 0 ${size} ${dialH}"
                 role="img"
-                aria-label=${this.label || `Gauge: ${value} of ${max}`}
+                aria-label=${this.label || `Gauge: ${this.#format.format(value)} of ${this.#format.format(max)}`}
             >
                 <path
                     part="track"
@@ -135,7 +146,7 @@ export class HmiGauge extends LitElement {
                             (e.target as HTMLSlotElement).assignedNodes()
                                 .length > 0;
                     }}
-                    >${this.hideValue ? nothing : value}</slot
+                    >${this.hideValue ? nothing : this.#format.format(value)}</slot
                 >
             </div>
         </div>`;

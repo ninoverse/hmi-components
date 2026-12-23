@@ -150,3 +150,17 @@ describe('CartesianGrid (React wrapper)', () => {
         await act(async () => root.unmount());
     });
 });
+
+describe('hmi-cartesian-grid counts', () => {
+    it('draws one band for rows="0" and cols="0", with no NaN', async () => {
+        const el = await fixture(
+            html`<hmi-cartesian-grid width="100" height="50" rows="0" cols="0"></hmi-cartesian-grid>`,
+        );
+        expect(horizontal(el)).toHaveLength(2);
+        expect(vertical(el)).toHaveLength(2);
+        const coords = lines(el).flatMap((l) =>
+            ['x1', 'y1', 'x2', 'y2'].map((a) => Number(l.getAttribute(a))),
+        );
+        expect(coords.every(Number.isFinite)).toBe(true);
+    });
+});

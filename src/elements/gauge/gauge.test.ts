@@ -240,3 +240,15 @@ describe('Gauge (React wrapper)', () => {
         await act(async () => root.unmount());
     });
 });
+
+describe('hmi-gauge numbers', () => {
+    it('writes the value in locale, with value-format', async () => {
+        const el = await fixture(
+            html`<hmi-gauge locale="it" value="0.72" max="1" value-format='{"style":"percent"}'></hmi-gauge>`,
+        );
+        expect(part(el, 'caption')?.textContent?.trim()).toBe('72%');
+        expect(
+            el.shadowRoot?.querySelector('svg')?.getAttribute('aria-label'),
+        ).toBe('Gauge: 72% of 100%');
+    });
+});

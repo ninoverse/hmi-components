@@ -195,3 +195,15 @@ describe('Sparkline (React wrapper)', () => {
         await act(async () => root.unmount());
     });
 });
+
+describe('hmi-sparkline gaps', () => {
+    it('leaves a gap for a null or NaN value, and no dot after a gap at the end', async () => {
+        const el = await fixture(
+            html`<hmi-sparkline show-dot .data=${[1, null, 3, 4, Number.NaN]}></hmi-sparkline>`,
+        );
+        const d = part(el, 'line')?.getAttribute('d') ?? '';
+        expect(d).not.toContain('NaN');
+        expect(d.match(/M/g)).toHaveLength(2);
+        expect(part(el, 'dot')).toBeNull();
+    });
+});

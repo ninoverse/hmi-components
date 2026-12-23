@@ -4,10 +4,13 @@ import { styleMap } from 'lit/directives/style-map.js';
 import { baseStyles } from '../shared/base.styles.js';
 import {
     type CategorySeries,
+    ChartFormat,
     cartesianGridStyles,
     categoryScale,
     chartStyles,
+    isValue,
     renderCartesianGrid,
+    renderPlotClip,
     renderXAxisLabels,
     renderYAxisLabels,
 } from '../shared/chart.js';
@@ -24,9 +27,12 @@ export type BarChartSeries = CategorySeries;
  * rendered.
  *
  * Each category has an equal slot, which its bars share, with a gap around the
- * group and a smaller one between the series' bars. The value range is 0 to the
- * largest value, unless `min` and `max` say otherwise, and a negative value's bar
- * hangs below zero. A missing value is drawn as zero. Series colours are any CSS
+ * group and a smaller one between the series' bars. The value range takes in
+ * zero and every value, widened to round ticks, unless `min` and `max` say
+ * otherwise, and a negative value's bar hangs below zero. A value that is
+ * `null`, `NaN` or missing has no bar, and a bar past `min` or `max` is cut at
+ * the plot's edge. The tick labels are written in the page's language, or
+ * `locale`, with `value-format`. Series colours are any CSS
  * colour, including tokens such as `var(--primary)`; every series defaults to the
  * primary colour, so set one per series. Without `width` it fills
  * the width of its box and follows it; the height is `height` in px, `width /
@@ -60,14 +66,23 @@ export class HmiBarChart extends HmiSizedChart {
     /** The x-axis category labels. A property only: there is no attribute. Their number should match the data's. @default [] */
     @property({ type: Array, attribute: false }) accessor labels: string[] = [];
 
-    /** The lower end of the value range. Defaults to 0, or the smallest value if lower. */
+    /** The lower end of the value range. Defaults to the smallest value or 0, whichever is lower, taken down to a round tick. A mark below it is cut at the plot's edge. */
     @property({ type: Number }) accessor min: number | undefined;
 
-    /** The upper end of the value range. Defaults to the largest value. */
+    /** The upper end of the value range. Defaults to the largest value or 0, whichever is higher, taken up to a round tick. A mark above it is cut at the plot's edge. */
     @property({ type: Number }) accessor max: number | undefined;
 
-    /** The number of horizontal grid lines, and y-axis ticks, less one. @default 4 */
+    /** About how many bands the y-axis ticks cut the range into: the ticks fall on round numbers, 1, 2 or 5 times a power of ten, so their count can differ by one or two. @default 4 */
     @property({ type: Number, attribute: 'y-ticks' }) accessor yTicks = 4;
+
+    /** The language the numbers are written in: a BCP 47 tag. Empty for the nearest `lang` on the page, else the browser's. @default '' */
+    @property() accessor locale = '';
+
+    /** How the values are written: `Intl.NumberFormat` options, such as `{ style: 'percent' }`, and JSON in the attribute. The axis labels take the decimals their step needs unless it sets them. */
+    @property({ type: Object, attribute: 'value-format' })
+    accessor valueFormat: Intl.NumberFormatOptions | undefined;
+
+    readonly #format = new ChartFormat(this);
 
     /** The accessible name of the chart. @default 'Bar chart' */
     @property() accessor label = 'Bar chart';
@@ -82,10 +97,12 @@ export class HmiBarChart extends HmiSizedChart {
             min: this.min,
             max: this.max,
             yTicks,
+            format: (value, step) => this.#format.format(value, step),
         });
         if (!scale) return nothing;
-        const { count, plotW, plotH, left, top, lo, yAt } = scale;
-        const zeroY = yAt(Math.max(lo, 0));
+        const { count, plotW, plotH, left, top, lo, hi, yAt } = scale;
+        // Bars grow from zero, or from the edge of a range that leaves it out.
+        const zeroY = yAt(Math.min(Math.max(0, lo), hi));
         // Each category occupies an equal slot; bars within a group share it,
         // with outer gaps around the group and inner gaps between series bars.
         const slot = plotW / count;
@@ -104,18 +121,20 @@ export class HmiBarChart extends HmiSizedChart {
             role="img"
             aria-label=${this.label}
         >
+            <defs>${renderPlotClip(left, top, plotW, plotH, 0)}</defs>
             <g transform=${`translate(${left}, ${top})`}>
                 ${renderCartesianGrid({
                     width: plotW,
                     height: plotH,
                     rows: yTicks,
                     cols: 4,
+                    rowsAt: scale.ticks.values.map((v) => yAt(v) - top),
                     padding: 0,
                     horizontal: true,
                     vertical: false,
                 })}
             </g>
-            ${renderYAxisLabels(scale.yTickValues, yAt, left)}
+            ${renderYAxisLabels(scale.ticks.values, scale.yLabels, yAt, left)}
             ${renderXAxisLabels(
                 this.labels.map((text, i) => ({
                     x: left + slot * i + slot / 2,
@@ -123,11 +142,15 @@ export class HmiBarChart extends HmiSizedChart {
                 })),
                 height,
             )}
-            ${Array.from({ length: count }, (_, i) => {
-                const groupX = left + slot * i + groupPad;
-                return this.series.map((s, si) => {
-                    const y = yAt(s.data[i] ?? 0);
-                    return svg`<rect
+            <g clip-path="url(#plot)">${Array.from(
+                { length: count },
+                (_, i) => {
+                    const groupX = left + slot * i + groupPad;
+                    return this.series.map((s, si) => {
+                        const value = s.data[i];
+                        if (!isValue(value)) return nothing;
+                        const y = yAt(value);
+                        return svg`<rect
                         part="bar"
                         class="bar"
                         x=${groupX + si * (barW + barGap)}
@@ -137,8 +160,9 @@ export class HmiBarChart extends HmiSizedChart {
                         rx="2"
                         style=${styleMap({ fill: s.color ?? 'var(--primary)' })}
                     />`;
-                });
-            })}
+                    });
+                },
+            )}</g>
         </svg>`;
     }
 }

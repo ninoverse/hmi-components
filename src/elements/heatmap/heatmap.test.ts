@@ -227,3 +227,34 @@ describe('Heatmap (React wrapper)', () => {
         await act(async () => root.unmount());
     });
 });
+
+describe('hmi-heatmap values', () => {
+    it('leaves the cell of a null or NaN value empty', async () => {
+        const el = await fixture(
+            html`<hmi-heatmap show-values .data=${[[1, null], [Number.NaN, 4]]}></hmi-heatmap>`,
+        );
+        expect(all(el, 'cell')).toHaveLength(2);
+        expect(all(el, 'value').map((v) => v.textContent?.trim())).toEqual([
+            '1',
+            '4',
+        ]);
+    });
+
+    it('keeps a value past max as solid as max', async () => {
+        const el = await fixture(
+            html`<hmi-heatmap max="10" .data=${[[0, 10, 40]]}></hmi-heatmap>`,
+        );
+        expect(all(el, 'cell').map((c) => num(c, 'fill-opacity'))).toEqual([
+            0.12, 1, 1,
+        ]);
+    });
+
+    it('writes the values in the page language', async () => {
+        const el = await fixture(
+            html`<div lang="it"><hmi-heatmap show-values .data=${[[12_345.5]]}></hmi-heatmap></div>`,
+        );
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        await el.updateComplete;
+        expect(all(el, 'value')[0]?.textContent?.trim()).toBe('12.345,5');
+    });
+});
