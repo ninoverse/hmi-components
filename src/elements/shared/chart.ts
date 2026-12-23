@@ -1,4 +1,11 @@
-import { css, type SVGTemplateResult, svg } from 'lit';
+import {
+    css,
+    isServer,
+    type ReactiveController,
+    type ReactiveElement,
+    type SVGTemplateResult,
+    svg,
+} from 'lit';
 
 /** What the grid needs to know about the plot area. */
 export interface CartesianGridOptions {
@@ -16,6 +23,10 @@ export interface CartesianGridOptions {
     horizontal: boolean;
     /** Draw the vertical lines. */
     vertical: boolean;
+    /** Where the horizontal lines go, as y coordinates in the grid area. Evenly spaced without them. */
+    rowsAt?: readonly number[];
+    /** Where the vertical lines go, as x coordinates in the grid area. Evenly spaced without them. */
+    colsAt?: readonly number[];
 }
 
 /**
@@ -33,6 +44,8 @@ export function renderCartesianGrid({
     padding,
     horizontal,
     vertical,
+    rowsAt,
+    colsAt,
 }: CartesianGridOptions): SVGTemplateResult {
     const left = padding;
     const right = width - padding;
@@ -40,12 +53,23 @@ export function renderCartesianGrid({
     const bottom = height - padding;
     const innerW = right - left;
     const innerH = bottom - top;
-    const hLines = horizontal
-        ? Array.from({ length: rows + 1 }, (_, i) => top + (innerH * i) / rows)
-        : [];
-    const vLines = vertical
-        ? Array.from({ length: cols + 1 }, (_, i) => left + (innerW * i) / cols)
-        : [];
+    const bands = (n: number) => wholeCount(n, 1);
+    const hLines = !horizontal
+        ? []
+        : rowsAt
+          ? rowsAt.map((y) => top + y)
+          : Array.from(
+                { length: bands(rows) + 1 },
+                (_, i) => top + (innerH * i) / bands(rows),
+            );
+    const vLines = !vertical
+        ? []
+        : colsAt
+          ? colsAt.map((x) => left + x)
+          : Array.from(
+                { length: bands(cols) + 1 },
+                (_, i) => left + (innerW * i) / bands(cols),
+            );
     return svg`<g class="cartesian-grid">
         ${hLines.map(
             (y) =>
@@ -88,30 +112,130 @@ export const AXIS = { left: 44, bottom: 28, top: 12, right: 12 } as const;
 export interface CategorySeries {
     /** The series name. */
     name: string;
-    /** One value per category. */
-    data: readonly number[];
+    /** One value per category. `null`, `NaN` or a missing value is a gap. */
+    data: readonly (number | null)[];
     /** The series colour: any CSS colour, including a token such as `var(--primary)`. @default 'var(--primary)' */
     color?: string;
 }
 
-/** The smallest and largest of `values`, without spreading them into a call. */
-export function extent(values: readonly number[]): [number, number] {
+/** Whether `value` can be drawn: a finite number. `null`, `NaN` and a missing value are gaps. */
+export const isValue = (value: unknown): value is number =>
+    typeof value === 'number' && Number.isFinite(value);
+
+/** A count of 1 or more, such as grid bands or ticks: a whole number, else `fallback`. */
+export function wholeCount(value: number, fallback: number): number {
+    return Number.isFinite(value) && value >= 1 ? Math.floor(value) : fallback;
+}
+
+/**
+ * The smallest and largest of the values that can be drawn, without spreading
+ * them into a call; `[0, 0]` when there are none.
+ */
+export function extent(
+    values: Iterable<number | null | undefined>,
+): [number, number] {
     let lo = Number.POSITIVE_INFINITY;
     let hi = Number.NEGATIVE_INFINITY;
     for (const value of values) {
+        if (!isValue(value)) continue;
         if (value < lo) lo = value;
         if (value > hi) hi = value;
     }
-    return [lo, hi];
+    return lo > hi ? [0, 0] : [lo, hi];
 }
 
-/** `ticks + 1` values from `lo` upward, evenly spaced across `span`. */
-export function tickValues(lo: number, span: number, ticks: number): number[] {
-    return Array.from({ length: ticks + 1 }, (_, i) => lo + (span * i) / ticks);
+/** The round step, 1, 2 or 5 times a power of ten, nearest to cutting `span` into `count` bands. */
+function niceStep(span: number, count: number): number {
+    const raw = span / count;
+    const power = 10 ** Math.floor(Math.log10(raw));
+    const f = raw / power;
+    // The thresholds are the geometric means of 1, 2, 5 and 10.
+    return (
+        (f >= Math.sqrt(50)
+            ? 10
+            : f >= Math.sqrt(10)
+              ? 5
+              : f >= Math.sqrt(2)
+                ? 2
+                : 1) * power
+    );
+}
+
+/** `value` to `digits` decimals, without the float error of a multiple of a step, and never -0. */
+const round = (value: number, digits: number) =>
+    Number(value.toFixed(digits)) + 0;
+
+/** The digits after the decimal point that a step's multiples need. */
+export function stepDecimals(step: number): number {
+    return Math.max(0, -Math.floor(Math.log10(step) + 1e-9));
+}
+
+/** An axis's range and its ticks. */
+export interface Ticks {
+    /** The lower end of the range. */
+    lo: number;
+    /** The upper end of the range. */
+    hi: number;
+    /** The distance between two ticks. */
+    step: number;
+    /** The ticks: the multiples of `step` from `lo` to `hi`. */
+    values: number[];
+}
+
+/**
+ * Ticks on round numbers, 1, 2 or 5 times a power of ten, about `count` bands
+ * apart. The range is `lo` to `hi` widened to the ticks around them; a `min`
+ * or `max` set by the page is kept as it is.
+ */
+export function niceTicks(
+    lo: number,
+    hi: number,
+    count: number,
+    min?: number,
+    max?: number,
+): Ticks {
+    const bands = wholeCount(count, 1);
+    let from = isValue(min) ? min : lo;
+    let to = isValue(max) ? max : hi;
+    if (to < from) [from, to] = [to, from];
+    if (to === from) {
+        // A flat range: a band around the value, or 0 to 1 for zeros.
+        const pad = Math.abs(from) / 2 || 1;
+        if (!isValue(max)) to = from + pad;
+        else from = to - pad;
+    }
+    // Widen the ends to the ticks around them, and pick the step again for
+    // the wider range, which may want the next round step.
+    let step = niceStep(to - from, bands);
+    const widen = () => {
+        const d = stepDecimals(step);
+        if (!isValue(min))
+            from = round(Math.floor(from / step + 1e-9) * step, d);
+        if (!isValue(max)) to = round(Math.ceil(to / step - 1e-9) * step, d);
+    };
+    for (let i = 0; i < 3; i++) {
+        widen();
+        const next = niceStep(to - from, bands);
+        if (next === step) break;
+        step = next;
+    }
+    widen();
+    const digits = stepDecimals(step);
+    const values: number[] = [];
+    for (
+        let k = Math.ceil(from / step - 1e-9);
+        k <= Math.floor(to / step + 1e-9);
+        k++
+    ) {
+        values.push(round(k * step, digits));
+    }
+    return { lo: from, hi: to, step, values };
 }
 
 /** The geometry a category chart is drawn in. */
 export interface CategoryScale {
+    /** The y-axis ticks, and the labels the chart writes for them. */
+    ticks: Ticks;
     /** The longest series: how many categories there are. */
     count: number;
     /** Plot area width, in px. */
@@ -130,19 +254,29 @@ export interface CategoryScale {
     span: number;
     /** The y coordinate of a value. */
     yAt: (value: number) => number;
-    /** The y-axis tick values, from `lo` to `hi`. */
-    yTickValues: number[];
+    /** The y-axis tick labels, one per tick. */
+    yLabels: string[];
 }
 
 export interface CategoryScaleOptions {
     series: readonly CategorySeries[];
     width: number;
     height: number;
-    /** Lower end of the range; defaults to 0, or the smallest value if lower. */
+    /** Lower end of the range; defaults to 0, or the smallest value if lower, on a round number. */
     min: number | undefined;
-    /** Upper end of the range; defaults to the largest value. */
+    /** Upper end of the range; defaults to 0, or the largest value if higher, on a round number. */
     max: number | undefined;
     yTicks: number;
+    /** Writes a tick's value as its label. */
+    format: (value: number, step: number) => string;
+}
+
+/** The room the y-axis labels take left of the plot, from the longest of them. */
+export function axisLeft(labels: readonly string[]): number {
+    let longest = 0;
+    for (const label of labels) longest = Math.max(longest, label.length);
+    // About 0.6em a character at the labels' 10px, and 8px to the plot.
+    return Math.max(AXIS.left, Math.ceil(longest * 6.5) + 12);
 }
 
 /**
@@ -156,39 +290,109 @@ export function categoryScale({
     min,
     max,
     yTicks,
+    format,
 }: CategoryScaleOptions): CategoryScale | undefined {
     let count = 0;
     for (const s of series) count = Math.max(count, s.data.length);
     if (series.length === 0 || count === 0) return undefined;
-    const plotW = width - AXIS.left - AXIS.right;
     const plotH = height - AXIS.top - AXIS.bottom;
+    // The range takes in zero, so a bar or an area grows from it.
     const [dataLo, dataHi] = extent(series.flatMap((s) => s.data));
-    const lo = min ?? Math.min(0, dataLo);
-    const hi = max ?? dataHi;
+    const ticks = niceTicks(
+        Math.min(0, dataLo),
+        Math.max(0, dataHi),
+        yTicks,
+        min,
+        max,
+    );
+    const { lo, hi } = ticks;
     const span = hi - lo || 1;
+    const yLabels = ticks.values.map((v) => format(v, ticks.step));
+    const left = axisLeft(yLabels);
     return {
+        ticks,
         count,
-        plotW,
+        plotW: width - left - AXIS.right,
         plotH,
-        left: AXIS.left,
+        left,
         top: AXIS.top,
         lo,
         hi,
         span,
         yAt: (value) => AXIS.top + plotH - ((value - lo) / span) * plotH,
-        yTickValues: tickValues(lo, span, yTicks),
+        yLabels,
     };
+}
+
+/**
+ * A line through `points`, as an SVG path: a point that is `undefined`, for a
+ * value that can't be drawn, ends a run, and the line starts again after it.
+ */
+export function linePath(
+    points: readonly (readonly [number, number] | undefined)[],
+): string {
+    const parts: string[] = [];
+    let drawing = false;
+    for (const point of points) {
+        if (!point) {
+            drawing = false;
+            continue;
+        }
+        parts.push(`${drawing ? 'L' : 'M'}${point[0]},${point[1]}`);
+        drawing = true;
+    }
+    return parts.join(' ');
+}
+
+/** The runs of points between gaps, each with the index of its first point. */
+export function runs<T>(
+    points: readonly (T | undefined)[],
+): { start: number; points: T[] }[] {
+    const out: { start: number; points: T[] }[] = [];
+    let run: { start: number; points: T[] } | undefined;
+    points.forEach((point, i) => {
+        if (point === undefined) {
+            run = undefined;
+            return;
+        }
+        if (!run) {
+            run = { start: i, points: [] };
+            out.push(run);
+        }
+        run.points.push(point);
+    });
+    return out;
+}
+
+/**
+ * The plot area as a clip path, so a mark past `min` or `max` stops at its
+ * edge. `bleed` leaves room for a line's stroke and a dot at the edge.
+ */
+export function renderPlotClip(
+    left: number,
+    top: number,
+    width: number,
+    height: number,
+    bleed = 4,
+): SVGTemplateResult {
+    return svg`<clipPath id="plot"><rect
+        x=${left - bleed}
+        y=${top - bleed}
+        width=${Math.max(0, width + bleed * 2)}
+        height=${Math.max(0, height + bleed * 2)}
+    /></clipPath>`;
 }
 
 /** The y-axis tick labels, right-aligned against the plot area. */
 export function renderYAxisLabels(
     values: readonly number[],
+    labels: readonly string[],
     yAt: (value: number) => number,
     left: number,
 ): SVGTemplateResult[] {
     return values.map(
-        (v) =>
-            svg`<text part="axis-label" class="axis-label" x=${left - 8} y=${yAt(v)} text-anchor="end" dominant-baseline="middle">${Math.round(v)}</text>`,
+        (v, i) =>
+            svg`<text part="axis-label" class="axis-label" x=${left - 8} y=${yAt(v)} text-anchor="end" dominant-baseline="middle">${labels[i]}</text>`,
     );
 }
 
@@ -224,3 +428,108 @@ export const chartStyles = css`
         font-size: calc(var(--_base) * 1.25);
     }
 `;
+
+/** What a chart that writes numbers has: the language and the format to write them in. */
+export interface NumberFormatting {
+    locale: string;
+    valueFormat: Intl.NumberFormatOptions | undefined;
+}
+
+const formats = new Map<string, Intl.NumberFormat>();
+
+/** The language of the nearest `lang` around `el`, across shadow roots, else the browser's. */
+function pageLang(el: Element): string {
+    let node: Element | null = el;
+    while (node) {
+        const found = node.closest('[lang]') as HTMLElement | null;
+        if (found?.lang) return found.lang;
+        const root = node.getRootNode();
+        node = root instanceof ShadowRoot ? root.host : null;
+    }
+    return globalThis.navigator?.language || 'en';
+}
+
+/**
+ * Writes a chart's numbers through `Intl.NumberFormat`, in `locale`, else the
+ * language of the nearest `lang` on the page, else the browser's. The server
+ * can't see the page, so it writes in `locale`, else English, and so does a
+ * chart's first update, which hydration takes over without writing; a chart
+ * in another language then writes its numbers again.
+ */
+export class ChartFormat implements ReactiveController {
+    readonly #host: ReactiveElement & NumberFormatting;
+    #wrote = '';
+
+    constructor(host: ReactiveElement & NumberFormatting) {
+        this.#host = host;
+        host.addController(this);
+    }
+
+    #lang(): string {
+        const host = this.#host;
+        if (host.locale) return host.locale;
+        return isServer || !host.hasUpdated ? 'en' : pageLang(host);
+    }
+
+    /**
+     * `value`, written with `valueFormat`. With `step`, the distance between
+     * an axis's ticks, it has the decimals the step needs, unless
+     * `valueFormat` sets them; a percentage's step is a fraction of one.
+     */
+    format(value: number, step?: number): string {
+        const options = this.#host.valueFormat ?? {};
+        let digits: Intl.NumberFormatOptions = {};
+        // Compact numbers pick their own digits for each unit.
+        if (
+            step !== undefined &&
+            options.notation !== 'compact' &&
+            options.maximumFractionDigits === undefined &&
+            options.minimumFractionDigits === undefined &&
+            options.maximumSignificantDigits === undefined
+        ) {
+            const shift = options.style === 'percent' ? 2 : 0;
+            const d = Math.min(20, Math.max(0, stepDecimals(step) - shift));
+            digits = { minimumFractionDigits: d, maximumFractionDigits: d };
+        }
+        return this.#write(value, options, digits);
+    }
+
+    /** `fraction`, a share of a whole, as a whole percentage. */
+    percent(fraction: number): string {
+        return this.#write(
+            fraction,
+            { style: 'percent' },
+            { maximumFractionDigits: 0 },
+        );
+    }
+
+    #write(
+        value: number,
+        options: Intl.NumberFormatOptions,
+        digits: Intl.NumberFormatOptions,
+    ): string {
+        const lang = this.#lang();
+        this.#wrote = lang;
+        const key = JSON.stringify([lang, options, digits]);
+        let format = formats.get(key);
+        if (!format) {
+            try {
+                format = new Intl.NumberFormat(lang, { ...digits, ...options });
+            } catch {
+                // A tag or an option `Intl` doesn't accept: English, plain.
+                format = new Intl.NumberFormat('en', digits);
+            }
+            formats.set(key, format);
+        }
+        return format.format(value);
+    }
+
+    hostUpdated(): void {
+        // The first update writes in the server's language: once it is done,
+        // write again in the page's, if that differs.
+        const host = this.#host;
+        if (isServer || host.hasUpdated || !this.#wrote) return;
+        if (host.locale || pageLang(host) === this.#wrote) return;
+        void host.updateComplete.then(() => host.requestUpdate());
+    }
+}

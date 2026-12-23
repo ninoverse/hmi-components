@@ -2,7 +2,13 @@ import { html, nothing, svg } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { baseStyles } from '../shared/base.styles.js';
-import { chartStyles, extent, paletteColor } from '../shared/chart.js';
+import {
+    ChartFormat,
+    chartStyles,
+    extent,
+    isValue,
+    paletteColor,
+} from '../shared/chart.js';
 import { HmiSizedChart, sizedChartStyles } from '../shared/sized-chart.js';
 import { styles } from './funnel-chart.styles.js';
 
@@ -24,7 +30,8 @@ export interface FunnelChartStage {
  * rendered.
  *
  * `show-values` adds each stage's value and its share of the largest stage to
- * its label. Stages with no `color` take the default palette, the primary,
+ * its label, written in the page's language, or `locale`, with `value-format`.
+ * Stages with no `color` take the default palette, the primary,
  * tertiary, secondary, success, warning and error tokens in turn. Without
  * `width` it fills the width of its box, the label column included, and follows
  * it; the height is `height` in px, `width / aspect` with `aspect`, or the
@@ -65,6 +72,15 @@ export class HmiFunnelChart extends HmiSizedChart {
     @property({ type: Boolean, attribute: 'show-values' }) accessor showValues =
         false;
 
+    /** The language the values are written in: a BCP 47 tag. Empty for the nearest `lang` on the page, else the browser's. @default '' */
+    @property() accessor locale = '';
+
+    /** How the values are written: `Intl.NumberFormat` options, such as `{ style: 'currency', currency: 'EUR' }`, and JSON in the attribute. */
+    @property({ type: Object, attribute: 'value-format' })
+    accessor valueFormat: Intl.NumberFormatOptions | undefined;
+
+    readonly #format = new ChartFormat(this);
+
     /** The accessible name of the chart. @default 'Funnel chart' */
     @property() accessor label = 'Funnel chart';
 
@@ -77,7 +93,9 @@ export class HmiFunnelChart extends HmiSizedChart {
         const funnelW = Math.max(0, width - this.labelWidth);
         const cx = funnelW / 2;
         const bandH = (height - gap * (n - 1)) / n;
-        const wAt = (v: number) => (v / peak) * funnelW;
+        // A stage with no value to draw has no width.
+        const wAt = (v: number) =>
+            (isValue(v) ? Math.max(0, v / peak) : 0) * funnelW;
         return html`<svg
             part="base"
             style=${this.frameStyle}
@@ -100,7 +118,9 @@ export class HmiFunnelChart extends HmiSizedChart {
                     `${cx + bottomW / 2},${bottomY}`,
                     `${cx - bottomW / 2},${bottomY}`,
                 ].join(' ');
-                const share = Math.round((s.value / peak) * 100);
+                const values = isValue(s.value)
+                    ? ` · ${this.#format.format(s.value)} (${this.#format.percent(s.value / peak)})`
+                    : '';
                 return svg`<polygon
                         part="band"
                         class="band"
@@ -114,7 +134,7 @@ export class HmiFunnelChart extends HmiSizedChart {
                         y=${topY + bandH / 2}
                         text-anchor="start"
                         dominant-baseline="middle"
-                    >${this.showValues ? `${s.label} · ${s.value} (${share}%)` : s.label}</text>`;
+                    >${this.showValues ? `${s.label}${values}` : s.label}</text>`;
             })}
         </svg>`;
     }

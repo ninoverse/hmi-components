@@ -207,3 +207,21 @@ describe('RadarChart (React wrapper)', () => {
         await act(async () => root.unmount());
     });
 });
+
+describe('hmi-radar-chart gaps and counts', () => {
+    it('leaves a null or NaN value out of its polygon', async () => {
+        const el = await fixture(
+            html`<hmi-radar-chart .axes=${['A', 'B', 'C', 'D']} .series=${[{ name: 'S', data: [10, null, Number.NaN, 40] }]}></hmi-radar-chart>`,
+        );
+        const points = pairs(all(el, 'area')[0]);
+        expect(points).toHaveLength(2);
+        expect(points.flat().every(Number.isFinite)).toBe(true);
+    });
+
+    it('draws the default rings for rings="0"', async () => {
+        const el = await fixture(
+            html`<hmi-radar-chart rings="0" .axes=${['A', 'B', 'C']} .series=${SERIES}></hmi-radar-chart>`,
+        );
+        expect(all(el, 'ring')).toHaveLength(4);
+    });
+});

@@ -7,7 +7,8 @@ import {
     type PropertyValues,
 } from 'lit';
 import { property, state } from 'lit/decorators.js';
-import { styleMap } from 'lit/directives/style-map.js';
+import type { DirectiveResult } from 'lit/directive.js';
+import { type StyleMapDirective, styleMap } from 'lit/directives/style-map.js';
 
 /** A chart's drawn size, in px. */
 export interface ChartSize {
@@ -86,7 +87,7 @@ export class HmiSizedChart extends LitElement {
      * keeps the height it will have, so a frame drawn before measuring, as on
      * the server, takes the room the measured one will.
      */
-    protected get frameStyle() {
+    protected get frameStyle(): DirectiveResult<typeof StyleMapDirective> {
         if (this.fitHeight || isPositive(this.width)) return styleMap({});
         const height = isPositive(this.aspect)
             ? 'auto'

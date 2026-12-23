@@ -4,21 +4,25 @@ import { styleMap } from 'lit/directives/style-map.js';
 import { baseStyles } from '../shared/base.styles.js';
 import {
     AXIS,
+    axisLeft,
+    ChartFormat,
     cartesianGridStyles,
     chartStyles,
     extent,
+    isValue,
+    niceTicks,
     renderCartesianGrid,
+    renderPlotClip,
     renderXAxisLabels,
     renderYAxisLabels,
-    tickValues,
 } from '../shared/chart.js';
 import { HmiSizedChart, sizedChartStyles } from '../shared/sized-chart.js';
 import { styles } from './scatter-plot.styles.js';
 
-/** A single `{ x, y }` data point. */
+/** A single `{ x, y }` data point. A point whose `x` or `y` is `null` or `NaN` is left out. */
 export interface ScatterPlotPoint {
-    x: number;
-    y: number;
+    x: number | null;
+    y: number | null;
 }
 
 /** One series of a scatter plot. */
@@ -36,9 +40,11 @@ export interface ScatterPlotSeries {
  * a shared grid, with numeric ticks on both axes. A pure SVG, with no
  * dependencies. With no `series`, or only empty ones, nothing is rendered.
  *
- * The x range is the data's extent; the y range runs from 0, or the smallest y
- * if lower, to the largest y. `x-min`, `x-max`, `y-min` and `y-max` override any
- * end. Series colours are any CSS colour, including tokens such as
+ * The x range takes in every x, and the y range zero and every y, each widened
+ * to round ticks; `x-min`, `x-max`, `y-min` and `y-max` override any end, and a
+ * point past them is cut at the plot's edge. A point whose `x` or `y` is `null`
+ * or `NaN` is left out. The tick labels are written in the page's language, or
+ * `locale`, with `value-format`. Series colours are any CSS colour, including tokens such as
  * `var(--primary)`; every series defaults to the primary colour, so set one per
  * series. Without `width` it fills
  * the width of its box and follows it; the height is `height` in px, `width /
@@ -68,31 +74,40 @@ export class HmiScatterPlot extends HmiSizedChart {
     @property({ type: Array, attribute: false })
     accessor series: ScatterPlotSeries[] = [];
 
-    /** The lower end of the x range. Defaults to the smallest x. */
+    /** The lower end of the x range. Defaults to the smallest x, taken down to a round tick. */
     @property({ type: Number, attribute: 'x-min' }) accessor xMin:
         | number
         | undefined;
 
-    /** The upper end of the x range. Defaults to the largest x. */
+    /** The upper end of the x range. Defaults to the largest x, taken up to a round tick. */
     @property({ type: Number, attribute: 'x-max' }) accessor xMax:
         | number
         | undefined;
 
-    /** The lower end of the y range. Defaults to 0, or the smallest y if lower. */
+    /** The lower end of the y range. Defaults to the smallest y or 0, whichever is lower, taken down to a round tick. */
     @property({ type: Number, attribute: 'y-min' }) accessor yMin:
         | number
         | undefined;
 
-    /** The upper end of the y range. Defaults to the largest y. */
+    /** The upper end of the y range. Defaults to the largest y or 0, whichever is higher, taken up to a round tick. */
     @property({ type: Number, attribute: 'y-max' }) accessor yMax:
         | number
         | undefined;
 
-    /** The number of vertical grid lines, and x-axis ticks, less one. @default 5 */
+    /** About how many bands the x-axis ticks cut the range into, on round numbers. @default 5 */
     @property({ type: Number, attribute: 'x-ticks' }) accessor xTicks = 5;
 
-    /** The number of horizontal grid lines, and y-axis ticks, less one. @default 4 */
+    /** About how many bands the y-axis ticks cut the range into, on round numbers. @default 4 */
     @property({ type: Number, attribute: 'y-ticks' }) accessor yTicks = 4;
+
+    /** The language the numbers are written in: a BCP 47 tag. Empty for the nearest `lang` on the page, else the browser's. @default '' */
+    @property() accessor locale = '';
+
+    /** How the values are written: `Intl.NumberFormat` options, such as `{ style: 'percent' }`, and JSON in the attribute. The axis labels take the decimals their step needs unless it sets them. */
+    @property({ type: Object, attribute: 'value-format' })
+    accessor valueFormat: Intl.NumberFormatOptions | undefined;
+
+    readonly #format = new ChartFormat(this);
 
     /** The marker radius in px. @default 4 */
     @property({ type: Number }) accessor radius = 4;
@@ -103,21 +118,30 @@ export class HmiScatterPlot extends HmiSizedChart {
     protected override renderChart() {
         const { width, height } = this.drawnSize;
         const { xTicks, yTicks } = this;
-        const points = this.series.flatMap((s) => s.data);
+        const drawn = (p: ScatterPlotPoint): p is { x: number; y: number } =>
+            isValue(p.x) && isValue(p.y);
+        const points = this.series.flatMap((s) => s.data.filter(drawn));
         if (points.length === 0) return nothing;
-        const plotW = width - AXIS.left - AXIS.right;
-        const plotH = height - AXIS.top - AXIS.bottom;
         const [xDataLo, xDataHi] = extent(points.map((p) => p.x));
         const [yDataLo, yDataHi] = extent(points.map((p) => p.y));
-        const xLo = this.xMin ?? xDataLo;
-        const xHi = this.xMax ?? xDataHi;
-        const yLo = this.yMin ?? Math.min(0, yDataLo);
-        const yHi = this.yMax ?? yDataHi;
-        const xSpan = xHi - xLo || 1;
-        const ySpan = yHi - yLo || 1;
-        const xAt = (x: number) => AXIS.left + ((x - xLo) / xSpan) * plotW;
-        const yAt = (y: number) =>
-            AXIS.top + plotH - ((y - yLo) / ySpan) * plotH;
+        const x = niceTicks(xDataLo, xDataHi, xTicks, this.xMin, this.xMax);
+        const y = niceTicks(
+            Math.min(0, yDataLo),
+            Math.max(0, yDataHi),
+            yTicks,
+            this.yMin,
+            this.yMax,
+        );
+        const label = (v: number, step: number) => this.#format.format(v, step);
+        const yLabels = y.values.map((v) => label(v, y.step));
+        const left = axisLeft(yLabels);
+        const plotW = width - left - AXIS.right;
+        const plotH = height - AXIS.top - AXIS.bottom;
+        const xSpan = x.hi - x.lo || 1;
+        const ySpan = y.hi - y.lo || 1;
+        const xAt = (v: number) => left + ((v - x.lo) / xSpan) * plotW;
+        const yAt = (v: number) =>
+            AXIS.top + plotH - ((v - y.lo) / ySpan) * plotH;
         return html`<svg
             part="base"
             style=${this.frameStyle}
@@ -128,7 +152,8 @@ export class HmiScatterPlot extends HmiSizedChart {
             role="img"
             aria-label=${this.label}
         >
-            <g transform=${`translate(${AXIS.left}, ${AXIS.top})`}>
+            <defs>${renderPlotClip(left, AXIS.top, plotW, plotH, this.radius)}</defs>
+            <g transform=${`translate(${left}, ${AXIS.top})`}>
                 ${renderCartesianGrid({
                     width: plotW,
                     height: plotH,
@@ -137,18 +162,17 @@ export class HmiScatterPlot extends HmiSizedChart {
                     padding: 0,
                     horizontal: true,
                     vertical: true,
+                    rowsAt: y.values.map((v) => yAt(v) - AXIS.top),
+                    colsAt: x.values.map((v) => xAt(v) - left),
                 })}
             </g>
-            ${renderYAxisLabels(tickValues(yLo, ySpan, yTicks), yAt, AXIS.left)}
+            ${renderYAxisLabels(y.values, yLabels, yAt, left)}
             ${renderXAxisLabels(
-                tickValues(xLo, xSpan, xTicks).map((v) => ({
-                    x: xAt(v),
-                    text: Math.round(v),
-                })),
+                x.values.map((v) => ({ x: xAt(v), text: label(v, x.step) })),
                 height,
             )}
-            ${this.series.flatMap((s) =>
-                s.data.map(
+            <g clip-path="url(#plot)">${this.series.flatMap((s) =>
+                s.data.filter(drawn).map(
                     (p) =>
                         svg`<circle
                             part="point"
@@ -159,7 +183,7 @@ export class HmiScatterPlot extends HmiSizedChart {
                             style=${styleMap({ fill: s.color ?? 'var(--primary)' })}
                         />`,
                 ),
-            )}
+            )}</g>
         </svg>`;
     }
 }

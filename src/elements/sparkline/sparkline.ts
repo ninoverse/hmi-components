@@ -2,6 +2,7 @@ import { html, LitElement, nothing, svg } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { baseStyles } from '../shared/base.styles.js';
+import { extent, isValue, linePath, runs } from '../shared/chart.js';
 import { styles } from './sparkline.styles.js';
 
 /**
@@ -11,7 +12,8 @@ import { styles } from './sparkline.styles.js';
  * `color` is any CSS colour, including a token such as `var(--primary)`. It sets
  * the `color` of the SVG, and the line, the area and the dot all use
  * `currentColor`, because an SVG presentation attribute cannot resolve a CSS
- * custom property. With no `data`, nothing is rendered. The chart is an image
+ * custom property. A value that is `null` or `NaN` is a gap in the line, and a
+ * gap at the end leaves no dot. With no `data`, nothing is rendered. The chart is an image
  * with no accessible name of its own: set `label` to give it one.
  *
  * @tag hmi-sparkline
@@ -29,7 +31,10 @@ export class HmiSparkline extends LitElement {
     static override styles = [baseStyles, styles];
 
     /** The values to plot, in order. A property only: there is no attribute. @default [] */
-    @property({ type: Array, attribute: false }) accessor data: number[] = [];
+    @property({ type: Array, attribute: false }) accessor data: (
+        | number
+        | null
+    )[] = [];
 
     /** SVG width in px. @default 120 */
     @property({ type: Number }) accessor width = 120;
@@ -64,22 +69,15 @@ export class HmiSparkline extends LitElement {
         const { data, width, height, strokeWidth } = this;
         if (data.length === 0) return nothing;
         const pad = strokeWidth + (this.showDot ? 2 : 0);
-        let lo = this.min;
-        let hi = this.max;
-        if (lo === undefined || hi === undefined) {
-            let dataLo = Number.POSITIVE_INFINITY;
-            let dataHi = Number.NEGATIVE_INFINITY;
-            for (const value of data) {
-                if (value < dataLo) dataLo = value;
-                if (value > dataHi) dataHi = value;
-            }
-            lo ??= dataLo;
-            hi ??= dataHi;
-        }
+        const [dataLo, dataHi] = extent(data);
+        const lo = this.min ?? dataLo;
+        const hi = this.max ?? dataHi;
         const span = hi - lo || 1;
         const innerW = width - pad * 2;
         const innerH = height - pad * 2;
+        // A value that can't be drawn is a gap in the line.
         const points = data.map((value, i) => {
+            if (!isValue(value)) return undefined;
             const x =
                 data.length === 1
                     ? pad + innerW / 2
@@ -87,12 +85,17 @@ export class HmiSparkline extends LitElement {
             const y = pad + innerH - ((value - lo) / span) * innerH;
             return [x, y] as const;
         });
-        const line = points
-            .map(([x, y], i) => `${i === 0 ? 'M' : 'L'}${x},${y}`)
+        const line = linePath(points);
+        const areaPath = runs(points)
+            .map(({ points: run }) => {
+                const first = run[0] as readonly [number, number];
+                const last = run[run.length - 1] as readonly [number, number];
+                return `${linePath(run)} L${last[0]},${height - pad} L${first[0]},${height - pad} Z`;
+            })
             .join(' ');
-        const first = points[0] as readonly [number, number];
-        const last = points[points.length - 1] as readonly [number, number];
-        const areaPath = `${line} L${last[0]},${height - pad} L${first[0]},${height - pad} Z`;
+        if (!line) return nothing;
+        // The dot marks the latest value, so a gap at the end has none.
+        const last = points[points.length - 1];
         return html`<svg
             part="base"
             class="base"
@@ -119,7 +122,7 @@ export class HmiSparkline extends LitElement {
                 stroke-linejoin="round"
             />
             ${
-                this.showDot
+                this.showDot && last
                     ? svg`<circle part="dot" class="dot" cx=${last[0]} cy=${last[1]} r=${strokeWidth + 1} fill="currentColor" />`
                     : nothing
             }
