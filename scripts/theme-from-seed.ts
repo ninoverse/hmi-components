@@ -160,7 +160,7 @@ export const isMonochrome = (seed: string) =>
 
 /* Every palette a theme draws from, derived from the seed. A monochrome
    seed's tertiary takes a chroma of its own, at the hue tertiaryHue() gives
-   it, slate blue, so info and a chart's series keep a colour. */
+   it, slate blue, so info keeps a colour. */
 export function palettes(seed: string) {
     const { hue, chroma } = toPalette(seed);
     return {
@@ -272,8 +272,263 @@ export function generateTheme(seed: string): Theme {
                 : 'rgba(0, 0, 0, 0.6)';
         return out;
     };
-    return { light: scheme('light'), dark: scheme('dark') };
+    const theme = { light: scheme('light'), dark: scheme('dark') };
+    const chart = chartPalette(theme);
+    for (const mode of ['light', 'dark'] as const) {
+        chart[mode].forEach((hex, i) => {
+            theme[mode][`--chart-${i + 1}`] = hex;
+        });
+    }
+    return theme;
 }
+
+/* The chart palette: --chart-1 to --chart-8, the colours a chart gives its
+   series in turn. --chart-1 is the theme's primary, so a chart of one series
+   wears the theme's colour. The other seven come from CHART_POOL, the order
+   chosen for each theme as a categorical palette is checked: series that
+   sit side by side in a legend, a stack or a group of bars, and any two of
+   the first three, which a scatter plot may put anywhere, stay apart for
+   full-colour readers and under the three colour-vision deficiencies. A
+   series is a mark, so each colour holds 3:1 on every surface. */
+
+export const CHART_SLOTS = 8;
+
+/* Thirteen hues around the circle, each at three tones in light and three in
+   dark, any light one with any dark one, inside the 3:1 band of every
+   surface: in light at most tone 54, 3:1 on surface-variant's tone 90; in
+   dark at least tone 61, 3:1 on its tone 30. A palette takes one colour of
+   a hue at most. */
+const CHART_HUES = [
+    25, 45, 70, 95, 130, 155, 180, 205, 230, 255, 280, 310, 340,
+];
+const CHART_CHROMA = 0.16;
+const CHART_LIGHT_TONES = [32, 42, 52];
+const CHART_DARK_TONES = [64, 74, 84];
+
+export const CHART_POOL: ReadonlyArray<{ hue: number; tones: Tones }> =
+    CHART_HUES.flatMap((hue) =>
+        CHART_LIGHT_TONES.flatMap((light) =>
+            CHART_DARK_TONES.map((dark) => ({ hue, tones: t(light, dark) })),
+        ),
+    );
+
+/* The gates, as Euclidean distance in OKLab ×100: 15 for full colour
+   vision, and 8 under each deficiency simulated after Machado, Oliveira and
+   Fernandes (2009) at full severity. A mark holds 3:1 on its surface. */
+export const CHART_NORMAL = 15;
+export const CHART_CVD = 8;
+export const CHART_CONTRAST = 3;
+
+const MACHADO = {
+    protanopia: [
+        [0.152286, 1.052583, -0.204868],
+        [0.114503, 0.786281, 0.099216],
+        [-0.003882, -0.048116, 1.051998],
+    ],
+    deuteranopia: [
+        [0.367322, 0.860646, -0.227968],
+        [0.280085, 0.672501, 0.047413],
+        [-0.01182, 0.04294, 0.968881],
+    ],
+    tritanopia: [
+        [1.255528, -0.076749, -0.178779],
+        [-0.078411, 0.930809, 0.147602],
+        [0.004733, 0.691367, 0.3039],
+    ],
+} as const;
+
+export type Vision = 'normal' | keyof typeof MACHADO;
+export const VISIONS: readonly Vision[] = [
+    'normal',
+    'protanopia',
+    'deuteranopia',
+    'tritanopia',
+];
+
+function oklab([r, g, b]: Rgb): Rgb {
+    const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+    const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+    const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+    return [
+        0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+        1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+        0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+    ];
+}
+
+/* A colour as someone with `vision` sees it, in OKLab. */
+function seen(hex: string, vision: Vision): Rgb {
+    const rgb = parseHex(hex).map(toLinear) as Rgb;
+    if (vision === 'normal') return oklab(rgb);
+    const clamp = (c: number) => Math.min(1, Math.max(0, c));
+    return oklab(
+        MACHADO[vision].map(([x, y, z]) =>
+            clamp(x * rgb[0] + y * rgb[1] + z * rgb[2]),
+        ) as Rgb,
+    );
+}
+
+/* How far apart two colours look with `vision`, in OKLab ×100. */
+export function distance(a: string, b: string, vision: Vision): number {
+    const [x, y] = [seen(a, vision), seen(b, vision)];
+    return Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]) * 100;
+}
+
+/* The pairs a palette is checked on: each slot and the next, and any two of
+   the first three. */
+export const CHART_PAIRS: ReadonlyArray<readonly [number, number]> = [
+    ...Array.from({ length: CHART_SLOTS - 1 }, (_, i) => [i, i + 1] as const),
+    [0, 2],
+];
+
+/* The chart colours of a theme, light and dark. Candidates are the pool's
+   colours that hold 3:1 on every surface and stand apart from the primary
+   for full colour vision, both light and dark. From the primary, it adds
+   one candidate at a time, one per hue, trying first the one furthest from
+   every colour taken so far, and takes the first order whose checked pairs all pass, in light and
+   dark at once, so a series keeps its place in both. If none passes, it
+   gives the order it reached the furthest with, and checkChart() says what
+   fails. */
+export function chartPalette(theme: Theme): {
+    light: string[];
+    dark: string[];
+} {
+    const modes = ['light', 'dark'] as const;
+    const onSurfaces = (mode: 'light' | 'dark', hex: string) =>
+        SURFACES.every(
+            (s) => contrast(hex, theme[mode][s] as string) >= CHART_CONTRAST,
+        );
+    const primary = {
+        light: theme.light['--primary'] as string,
+        dark: theme.dark['--primary'] as string,
+    };
+    const pool = CHART_POOL.map(({ hue, tones }) => ({
+        hue,
+        light: tone({ hue, chroma: CHART_CHROMA }, tones.light),
+        dark: tone({ hue, chroma: CHART_CHROMA }, tones.dark),
+    })).filter((c) =>
+        modes.every(
+            (m) =>
+                onSurfaces(m, c[m]) &&
+                distance(primary[m], c[m], 'normal') >= CHART_NORMAL,
+        ),
+    );
+    // Index 0 is the primary; a pair's score is its worse mode's, worked
+    // out when the search first needs it, from each colour as seen once.
+    const colours = [{ hue: Number.NaN, ...primary }, ...pool];
+    const n = colours.length;
+    const looks = colours.map((c) =>
+        modes.map((m) => VISIONS.map((v) => seen(c[m], v))),
+    );
+    const score = new Float64Array(n * n).fill(Number.NaN);
+    const at = (i: number, j: number) => {
+        let v = score[i * n + j] as number;
+        if (Number.isNaN(v)) {
+            v = Number.POSITIVE_INFINITY;
+            for (let m = 0; m < modes.length; m++) {
+                VISIONS.forEach((vision, k) => {
+                    const [x, y] = [looks[i]?.[m]?.[k], looks[j]?.[m]?.[k]];
+                    if (!x || !y) return;
+                    const d =
+                        Math.hypot(x[0] - y[0], x[1] - y[1], x[2] - y[2]) * 100;
+                    const gate = vision === 'normal' ? CHART_NORMAL : CHART_CVD;
+                    v = Math.min(v, d / gate);
+                });
+            }
+            score[i * n + j] = v;
+            score[j * n + i] = v;
+        }
+        return v;
+    };
+    // How far a candidate is from every colour taken so far.
+    const apartFrom = (taken: number[], c: number) =>
+        Math.min(...taken.map((o) => at(o, c)));
+    const order = [0];
+    let furthest = [0];
+    const search = (): boolean => {
+        if (order.length > furthest.length) furthest = [...order];
+        if (order.length === CHART_SLOTS) return true;
+        const last = order[order.length - 1] as number;
+        const next = Array.from({ length: n }, (_, c) => c)
+            .filter(
+                (c) =>
+                    c > 0 &&
+                    at(last, c) >= 1 &&
+                    (order.length !== 2 || at(order[0] as number, c) >= 1) &&
+                    !order.some((o) => colours[o]?.hue === colours[c]?.hue),
+            )
+            .map((c) => [c, apartFrom(order, c)] as const)
+            .sort((a, b) => b[1] - a[1])
+            .map(([c]) => c);
+        for (const c of next) {
+            order.push(c);
+            if (search()) return true;
+            order.pop();
+        }
+        return false;
+    };
+    const found = search() ? order : furthest;
+    const pick = (m: 'light' | 'dark') =>
+        found.map((i) => colours[i]?.[m] as string);
+    return { light: pick('light'), dark: pick('dark') };
+}
+
+export type ChartFailure = {
+    scheme: 'light' | 'dark';
+    /* The tokens: one on a surface, or a pair. */
+    tokens: [string, string];
+    /* What fails: contrast, or the vision the pair is too close in. */
+    check: 'contrast' | Vision;
+    value: number;
+};
+
+/* Each chart colour below 3:1 on a surface, and each checked pair too
+   close in some vision, light and dark; a missing colour too. */
+export function checkChart(theme: Theme): ChartFailure[] {
+    const failures: ChartFailure[] = [];
+    for (const scheme of ['light', 'dark'] as const) {
+        const token = (i: number) => `--chart-${i + 1}`;
+        const value = (i: number) => {
+            const hex = theme[scheme][token(i)];
+            if (!hex) throw new Error(`${scheme} has no ${token(i)}`);
+            return hex;
+        };
+        for (let i = 0; i < CHART_SLOTS; i++) {
+            for (const on of SURFACES) {
+                const ratio = contrast(value(i), theme[scheme][on] as string);
+                if (ratio < CHART_CONTRAST) {
+                    failures.push({
+                        scheme,
+                        tokens: [token(i), on],
+                        check: 'contrast',
+                        value: ratio,
+                    });
+                }
+            }
+        }
+        for (const [i, j] of CHART_PAIRS) {
+            for (const vision of VISIONS) {
+                const d = distance(value(i), value(j), vision);
+                const gate = vision === 'normal' ? CHART_NORMAL : CHART_CVD;
+                if (d < gate) {
+                    failures.push({
+                        scheme,
+                        tokens: [token(i), token(j)],
+                        check: vision,
+                        value: d,
+                    });
+                }
+            }
+        }
+    }
+    return failures;
+}
+
+/* A failure in words, for the build's error and the generator's. */
+export const describeChartFailure = (f: ChartFailure) =>
+    f.check === 'contrast'
+        ? `${f.scheme} ${f.tokens[0]} on ${f.tokens[1]}, ${f.value.toFixed(2)}:1`
+        : `${f.scheme} ${f.tokens[0]} and ${f.tokens[1]} under ${f.check}, ${f.value.toFixed(1)} apart`;
 
 /* WCAG 2 contrast of two hex colours. */
 export function contrast(a: string, b: string): number {
@@ -380,7 +635,8 @@ export function themeCss(
             .map((part) => `${indent}${part}${when}`)
             .join(',\n');
     return `/* The ${name} colour theme, generated from ${seed.toLowerCase()} by ${source}.
-   Every text role meets WCAG AA, 4.5:1, on every surface, light and dark.
+   Every text role meets WCAG AA, 4.5:1, on every surface, light and dark,
+   and every chart colour 3:1, its neighbours apart under colour blindness.
    Dark applies where the system is dark and <html data-scheme> is not light,
    or where it is dark. Change the seed rather than a value here. */
 

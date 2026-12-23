@@ -153,10 +153,10 @@ describe('hmi-scatter-plot', () => {
         expect(all(dflt, 'point')[0]?.getAttribute('r')).toBe('4');
     });
 
-    it('fills each marker from its series colour, defaulting to the primary token', async () => {
+    it('fills each marker from its series colour, defaulting to the chart colour of its place', async () => {
         const el = await fixture(
             html`<hmi-scatter-plot
-                style="--primary: rgb(1, 2, 3)"
+                style="--chart-2: rgb(1, 2, 3)"
                 .series=${SERIES}
             ></hmi-scatter-plot>`,
         );

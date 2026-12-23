@@ -3,8 +3,14 @@ import { colors } from '../src/configs/colors.ts';
 import { colorThemeSeeds } from '../src/configs/themes.ts';
 import {
     AA,
+    CHART_CONTRAST,
+    CHART_CVD,
+    CHART_NORMAL,
+    CHART_SLOTS,
+    checkChart,
     checkContrast,
     contrast,
+    distance,
     generateTheme,
     isMonochrome,
     MONOCHROME_CHROMA,
@@ -208,6 +214,79 @@ describe('checkContrast', () => {
             text: '--on-surface-variant',
         });
         expect(failures.every(({ ratio }) => ratio < AA)).toBe(true);
+    });
+});
+
+describe('the chart palette', () => {
+    const chart = (scheme: Record<string, string>) =>
+        Array.from(
+            { length: CHART_SLOTS },
+            (_, i) => scheme[`--chart-${i + 1}`] as string,
+        );
+
+    it.each(
+        seeds,
+    )('%s holds 3:1 on every surface, and keeps neighbours apart in every vision, light and dark', (seed) => {
+        expect(checkChart(generateTheme(seed))).toEqual([]);
+    });
+
+    it('starts with the primary, light and dark', () => {
+        for (const seed of Object.values(colorThemeSeeds)) {
+            const { light, dark } = generateTheme(seed);
+            expect(light['--chart-1']).toBe(light['--primary']);
+            expect(dark['--chart-1']).toBe(dark['--primary']);
+        }
+    });
+
+    it('gives eight different colours, each apart from the primary, and keeps each hue in its place in dark', () => {
+        for (const seed of Object.values(colorThemeSeeds)) {
+            const theme = generateTheme(seed);
+            const [light, dark] = [chart(theme.light), chart(theme.dark)];
+            expect(new Set(light).size).toBe(CHART_SLOTS);
+            for (const hex of light.slice(1)) {
+                expect(
+                    distance(hex, light[0] as string, 'normal'),
+                ).toBeGreaterThanOrEqual(CHART_NORMAL);
+            }
+            // The same hue, light and dark, past the primary.
+            light.slice(1).forEach((hex, i) => {
+                const [a, b] = [
+                    toPalette(hex).hue,
+                    toPalette(dark[i + 1] as string).hue,
+                ];
+                const d = Math.abs(a - b) % 360;
+                expect(Math.min(d, 360 - d)).toBeLessThan(25);
+            });
+        }
+    });
+
+    it('measures its gates as the checks name them', () => {
+        expect([CHART_NORMAL, CHART_CVD, CHART_CONTRAST]).toEqual([15, 8, 3]);
+        // Red and green, apart in full colour, run together under deuteranopia.
+        const [red, green] = ['#b23a3a', '#5f7f1a'];
+        expect(distance(red, green, 'normal')).toBeGreaterThan(CHART_NORMAL);
+        expect(distance(red, green, 'deuteranopia')).toBeLessThan(CHART_CVD);
+    });
+
+    it('reports a colour too close to its neighbour, or too faint on a surface', () => {
+        const theme = generateTheme('#3a6ea5');
+        theme.light['--chart-3'] = theme.light['--chart-2'] as string;
+        theme.dark['--chart-5'] = theme.dark['--surface'] as string;
+        const failures = checkChart(theme);
+        expect(failures).toContainEqual(
+            expect.objectContaining({
+                scheme: 'light',
+                tokens: ['--chart-2', '--chart-3'],
+                check: 'normal',
+            }),
+        );
+        expect(failures).toContainEqual(
+            expect.objectContaining({
+                scheme: 'dark',
+                tokens: ['--chart-5', '--surface'],
+                check: 'contrast',
+            }),
+        );
     });
 });
 

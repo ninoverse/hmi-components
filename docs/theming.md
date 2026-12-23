@@ -690,6 +690,7 @@ content drawn on top of it.
 - **Surfaces:** `--background` / `--on-background`, `--surface` / `--on-surface`, `--surface-variant` / `--on-surface-variant`, and the tonal tiers `--surface-container-lowest` → `--surface-container-low` → `--surface-container` → `--surface-container-high` → `--surface-container-highest`.
 - **Lines & effects:** `--outline`, `--outline-variant`, `--shadow`, `--scrim`.
 - **Inverse:** `--inverse-surface`, `--inverse-on-surface`, `--inverse-primary`.
+- **Charts:** `--chart-1` to `--chart-8`, the colours a chart gives its series, segments or stages in turn when they set none. `--chart-1` is the theme's `--primary`, so a chart of one series wears the theme's colour; the theme generator picks the other seven per theme (see [below](#generating-a-colour-theme-from-one-colour)). A legend beside a chart lists them in the same order: `var(--chart-1)`, `var(--chart-2)` and so on.
 - **Focus ring:** `--focus-ring`, the active `--primary` at full strength, which every theme holds to 4.5:1 on every surface. In an ink card the elements take `--on-panel-focus-ring` instead (see [Theme rules during the Lit migration](#theme-rules-during-the-lit-migration)). `--ring`, v5's ring at 50% of `--primary`, is read only by the legacy React components and goes with them at 6.0.0.
 
 The complete role → property map is exported as `colors` for imperative use
@@ -824,13 +825,26 @@ colour theme is kept as CSS in the repository: to change one, change its seed.
   OKLCH chroma of 0.02, would give primary, secondary and tertiary the same grey. Such
   a seed puts `--primary` and the link and heading tone at 3 in light and 100 in dark,
   near black and white, on a page at 100 and 0, white and black; secondary stays a mid
-  grey, and tertiary takes a slate blue, so info and a chart's series keep a colour.
+  grey, and tertiary takes a slate blue, so info keeps a colour.
   `black` is this theme.
+- **Charts get eight colours of their own.** `--chart-1` is `--primary`. The other
+  seven come from a pool of 13 hues around the circle, each at three tones in light
+  (32, 42 and 52) and three in dark (64, 74 and 84), all at 3:1 or more on every
+  surface. The generator leaves out those too close to the primary, then orders seven
+  of them, one per hue, trying first the colour furthest from those already taken,
+  until each colour and the next, and any two of the first three, stand apart: 15 or
+  more in OKLab ×100 for full colour vision, and 8 or more under protanopia,
+  deuteranopia and tritanopia, simulated after Machado, Oliveira and Fernandes (2009).
+  Light and dark keep the same hues in the same order, so a series keeps its colour
+  across schemes. A chart of more than three series in a scatter plot, where any two
+  can sit side by side, or of more than eight, needs labels or a table as well as
+  colour.
 - **Shadows follow the theme.** `--shadow` is a dark tone of the neutral in light, so
   the elevations carry the theme's tint, and black in dark.
 - **It checks WCAG AA before writing.** Every text role, the link, placeholder and
   accent tones included, must reach 4.5:1 on every surface, and each `--on-*` role on
-  its own fill, in both schemes. A pair below that fails the command, and nothing is
+  its own fill, in both schemes; and every chart colour 3:1 on every surface, its
+  neighbours apart as above. A pair below that fails the command, and nothing is
   written, and a built-in seed that fails stops the build.
   `src/elements/shared/themes.test.ts` also paints the built-in themes in every
   structure and material, light and dark, so a change to an element that breaks

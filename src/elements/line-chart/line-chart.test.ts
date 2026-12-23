@@ -91,10 +91,10 @@ describe('hmi-line-chart', () => {
         expect(lines[0]?.getAttribute('d')).toBe('M44,232 L276,122 L508,12');
     });
 
-    it('paints each series from its colour, defaulting to the primary token', async () => {
+    it('paints each series from its colour, defaulting to the chart colour of its place', async () => {
         const el = await fixture(
             html`<hmi-line-chart
-                style="--primary: rgb(1, 2, 3)"
+                style="--chart-2: rgb(1, 2, 3)"
                 .series=${SERIES}
             ></hmi-line-chart>`,
         );
