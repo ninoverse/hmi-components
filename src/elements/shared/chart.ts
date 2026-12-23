@@ -95,10 +95,11 @@ export const cartesianGridStyles = css`
  * The default colour of the item at `index`: the theme's chart colours,
  * `--chart-1` to `--chart-8`, in order, `--chart-1` being the primary. The
  * theme generator orders them so neighbours stay apart under colour
- * blindness; past eight they repeat.
+ * blindness; past eight they repeat. A theme written by hand without them
+ * falls back to the primary.
  */
 export function paletteColor(index: number): string {
-    return `var(--chart-${(Math.max(0, Math.floor(index)) % 8) + 1})`;
+    return `var(--chart-${(Math.max(0, Math.floor(index)) % 8) + 1}, var(--primary))`;
 }
 
 /** Space the Cartesian charts leave around the plot area, in px. */
