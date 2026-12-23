@@ -106,8 +106,8 @@ export class HmiDonutChart extends HmiSizedChart {
             ].join(' ');
             return { d, color: s.color ?? paletteColor(i) };
         });
-        // The hole's box, as a share of the frame, so it stays over the hole
-        // while the drawing is stretched to its box before measuring.
+        // The hole's box, its height a share of the frame's, so it stays over
+        // the hole while the drawing is stretched to its box before measuring.
         const pct = (part: number, whole: number) =>
             `${(part / (whole || 1)) * 100}%`;
         return html`<svg
@@ -137,9 +137,9 @@ export class HmiDonutChart extends HmiSizedChart {
                 class="center"
                 hidden
                 style=${styleMap({
-                    left: pct(cx - innerR, width),
+                    left: this.overlayX(cx - innerR),
                     top: pct(cy - innerR, height),
-                    width: pct(innerR * 2, width),
+                    width: this.overlayX(innerR * 2),
                     height: pct(innerR * 2, height),
                 })}
             >

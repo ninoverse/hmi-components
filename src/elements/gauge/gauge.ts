@@ -178,7 +178,10 @@ export class HmiGauge extends HmiSizedChart {
                 part="caption"
                 class="caption"
                 ?hidden=${!showCaption}
-                style=${styleMap({ top: `${(cy / (height || 1)) * 100}%` })}
+                style=${styleMap({
+                    top: `${(cy / (height || 1)) * 100}%`,
+                    width: this.overlayX(width),
+                })}
             >
                 <slot
                     name="caption"

@@ -780,6 +780,29 @@
               }
             },
             {
+              "kind": "method",
+              "name": "overlayX",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "x",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "Where `x` across the drawing falls, for an HTML box placed over it\nagainst the host: in px with `width`, since the drawing then keeps its\nwidth in a wider host; else as a share of the host, which the drawing\nspans even before measuring.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
               "kind": "field",
               "name": "describedBy",
               "type": {
@@ -2000,6 +2023,29 @@
               }
             },
             {
+              "kind": "method",
+              "name": "overlayX",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "x",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "Where `x` across the drawing falls, for an HTML box placed over it\nagainst the host: in px with `width`, since the drawing then keeps its\nwidth in a wider host; else as a share of the host, which the drawing\nspans even before measuring.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
               "kind": "field",
               "name": "describedBy",
               "type": {
@@ -3109,6 +3155,29 @@
               "privacy": "protected",
               "description": "The `<svg part=\"base\">`'s style. Without `width` it spans its box and\nkeeps the height it will have, so a frame drawn before measuring, as on\nthe server, takes the room the measured one will.",
               "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "overlayX",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "x",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "Where `x` across the drawing falls, for an HTML box placed over it\nagainst the host: in px with `width`, since the drawing then keeps its\nwidth in a wider host; else as a share of the host, which the drawing\nspans even before measuring.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -14259,6 +14328,29 @@
               }
             },
             {
+              "kind": "method",
+              "name": "overlayX",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "x",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "Where `x` across the drawing falls, for an HTML box placed over it\nagainst the host: in px with `width`, since the drawing then keeps its\nwidth in a wider host; else as a share of the host, which the drawing\nspans even before measuring.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
               "kind": "field",
               "name": "describedBy",
               "type": {
@@ -17096,6 +17188,29 @@
               }
             },
             {
+              "kind": "method",
+              "name": "overlayX",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "x",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "Where `x` across the drawing falls, for an HTML box placed over it\nagainst the host: in px with `width`, since the drawing then keeps its\nwidth in a wider host; else as a share of the host, which the drawing\nspans even before measuring.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
               "kind": "field",
               "name": "describedBy",
               "type": {
@@ -17711,6 +17826,29 @@
               "privacy": "protected",
               "description": "The `<svg part=\"base\">`'s style. Without `width` it spans its box and\nkeeps the height it will have, so a frame drawn before measuring, as on\nthe server, takes the room the measured one will.",
               "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "overlayX",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "x",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "Where `x` across the drawing falls, for an HTML box placed over it\nagainst the host: in px with `width`, since the drawing then keeps its\nwidth in a wider host; else as a share of the host, which the drawing\nspans even before measuring.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -18586,6 +18724,29 @@
               "privacy": "protected",
               "description": "The `<svg part=\"base\">`'s style. Without `width` it spans its box and\nkeeps the height it will have, so a frame drawn before measuring, as on\nthe server, takes the room the measured one will.",
               "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "overlayX",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "x",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "Where `x` across the drawing falls, for an HTML box placed over it\nagainst the host: in px with `width`, since the drawing then keeps its\nwidth in a wider host; else as a share of the host, which the drawing\nspans even before measuring.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -21899,6 +22060,29 @@
               "privacy": "protected",
               "description": "The `<svg part=\"base\">`'s style. Without `width` it spans its box and\nkeeps the height it will have, so a frame drawn before measuring, as on\nthe server, takes the room the measured one will.",
               "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "overlayX",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "x",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "Where `x` across the drawing falls, for an HTML box placed over it\nagainst the host: in px with `width`, since the drawing then keeps its\nwidth in a wider host; else as a share of the host, which the drawing\nspans even before measuring.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -30743,6 +30927,29 @@
               }
             },
             {
+              "kind": "method",
+              "name": "overlayX",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "x",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "Where `x` across the drawing falls, for an HTML box placed over it\nagainst the host: in px with `width`, since the drawing then keeps its\nwidth in a wider host; else as a share of the host, which the drawing\nspans even before measuring.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
               "kind": "field",
               "name": "describedBy",
               "type": {
@@ -33248,6 +33455,29 @@
               "privacy": "protected",
               "description": "The `<svg part=\"base\">`'s style. Without `width` it spans its box and\nkeeps the height it will have, so a frame drawn before measuring, as on\nthe server, takes the room the measured one will.",
               "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "overlayX",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "x",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "Where `x` across the drawing falls, for an HTML box placed over it\nagainst the host: in px with `width`, since the drawing then keeps its\nwidth in a wider host; else as a share of the host, which the drawing\nspans even before measuring.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -40319,6 +40549,25 @@
               "readonly": true
             },
             {
+              "kind": "method",
+              "name": "overlayX",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "x",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "Where `x` across the drawing falls, for an HTML box placed over it\nagainst the host: in px with `width`, since the drawing then keeps its\nwidth in a wider host; else as a share of the host, which the drawing\nspans even before measuring."
+            },
+            {
               "kind": "field",
               "name": "describedBy",
               "type": {
@@ -42517,6 +42766,29 @@
               "privacy": "protected",
               "description": "The `<svg part=\"base\">`'s style. Without `width` it spans its box and\nkeeps the height it will have, so a frame drawn before measuring, as on\nthe server, takes the room the measured one will.",
               "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "overlayX",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "x",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "Where `x` across the drawing falls, for an HTML box placed over it\nagainst the host: in px with `width`, since the drawing then keeps its\nwidth in a wider host; else as a share of the host, which the drawing\nspans even before measuring.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"

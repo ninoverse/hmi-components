@@ -187,6 +187,23 @@ describe('hmi-donut-chart', () => {
         expect(slot.assignedNodes()).toHaveLength(1);
     });
 
+    it('keeps the centre label over the hole when the drawing is narrower than its box', async () => {
+        const el = await fixture(
+            html`<hmi-donut-chart .items=${ITEMS} width="160">
+                <span slot="center">1.2k</span>
+            </hmi-donut-chart>`,
+        );
+        const svg = (all(el, 'base')[0] as Element).getBoundingClientRect();
+        const box = (
+            all(el, 'center')[0] as HTMLElement
+        ).getBoundingClientRect();
+        expect(el.getBoundingClientRect().width).toBe(220);
+        expect(svg.width).toBe(160);
+        const inner = 78 * (1 - 0.32);
+        expect(box.left - svg.left).toBeCloseTo(80 - inner, 1);
+        expect(box.width).toBeCloseTo(inner * 2, 1);
+    });
+
     it('lays the centre label out in the middle, in the display font', async () => {
         const el = await fixture(
             html`<hmi-donut-chart .items=${ITEMS}>

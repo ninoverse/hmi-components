@@ -257,6 +257,18 @@ describe('hmi-gauge', () => {
         ).toBeCloseTo((D.cy / 136) * 100, 3);
     });
 
+    it('centres the caption under the dial when it is narrower than its box', async () => {
+        const el = await fixture(
+            html`<hmi-gauge value="72" width="120"></hmi-gauge>`,
+        );
+        const svg = part(el, 'base')?.getBoundingClientRect() as DOMRect;
+        const caption = part(el, 'caption')?.getBoundingClientRect() as DOMRect;
+        expect(el.getBoundingClientRect().width).toBe(200);
+        expect(svg.width).toBe(120);
+        expect(caption.left).toBeCloseTo(svg.left, 1);
+        expect(caption.width).toBeCloseTo(120, 1);
+    });
+
     it('updates when the value changes', async () => {
         const el = await fixture(html`<hmi-gauge value="10"></hmi-gauge>`);
         const before = nums(part(el, 'value'))[7] ?? 0;

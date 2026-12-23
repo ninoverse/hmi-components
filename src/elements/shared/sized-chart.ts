@@ -111,6 +111,17 @@ export class HmiSizedChart extends LitElement {
         return styleMap({ width: '100%', height });
     }
 
+    /**
+     * Where `x` across the drawing falls, for an HTML box placed over it
+     * against the host: in px with `width`, since the drawing then keeps its
+     * width in a wider host; else as a share of the host, which the drawing
+     * spans even before measuring.
+     */
+    protected overlayX(x: number): string {
+        if (isPositive(this.width)) return `${x}px`;
+        return `${(x / (this.drawnSize.width || 1)) * 100}%`;
+    }
+
     /** The `aria-describedby` of the `<svg>`: its description, when it has one. */
     protected get describedBy(): string | undefined {
         return this.description ? 'description' : undefined;
