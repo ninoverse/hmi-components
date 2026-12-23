@@ -194,3 +194,13 @@ describe('a sized chart', () => {
         expect(drawn(el).width).toBe(400);
     });
 });
+
+describe('a sized chart with fit-height', () => {
+    it("leaves the host's style attribute alone", async () => {
+        const { el } = await fixture(
+            html`<hmi-line-chart fit-height height="180" .series=${SERIES}></hmi-line-chart>`,
+        );
+        expect(el.getBoundingClientRect().height).toBe(180);
+        expect(el.hasAttribute('style')).toBe(false);
+    });
+});

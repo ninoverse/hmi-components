@@ -260,3 +260,84 @@ describe('a hydrated element matches its client render', () => {
         });
     }
 });
+
+/* A sized chart is drawn on the server at its default size, since the server
+   can't measure the page. It takes the room it will have from the start, and
+   draws at its measured size once hydrated, whether it measures before
+   hydration takes over, as with `defer-hydration`, or after. */
+describe('a sized chart rendered on the server', () => {
+    const labels = ['Jan', 'Feb', 'Mar'];
+    const series = [{ name: 'A', data: [32, 40, 38] }];
+    const frames = () =>
+        new Promise((r) =>
+            requestAnimationFrame(() => requestAnimationFrame(r)),
+        );
+    const charts = [
+        {
+            name: 'height',
+            strings: [
+                '<hmi-line-chart .labels=',
+                ' .series=',
+                '></hmi-line-chart>',
+            ],
+        },
+        {
+            name: 'aspect',
+            strings: [
+                '<hmi-bar-chart aspect="4" .labels=',
+                ' .series=',
+                '></hmi-bar-chart>',
+            ],
+        },
+    ];
+    for (const { name, strings } of charts) {
+        for (const deferred of [true, false]) {
+            it(`keeps its box and draws at its measured size, with ${name}${deferred ? ', hydration deferred' : ''}`, async () => {
+                document.body.append(stage);
+                const tag = strings[0]?.slice(1).split(' ')[0] as string;
+                const template = html(
+                    Object.assign([...strings], { raw: [...strings] }),
+                    labels,
+                    series,
+                );
+                const sent = await commands.renderOnServer(
+                    strings,
+                    [labels, series],
+                    ['src/elements/index.ts'],
+                );
+                const server = document.createElement('div');
+                server.style.width = '360px';
+                server.setHTMLUnsafe(
+                    deferred
+                        ? sent.replace(`<${tag}`, `<${tag} defer-hydration`)
+                        : sent,
+                );
+                stage.append(server);
+                const chart = server.querySelector(tag) as HTMLElement;
+                if (deferred) await frames();
+                const before = chart.getBoundingClientRect().height;
+                hydrate(template, server);
+                chart.removeAttribute('defer-hydration');
+
+                const client = document.createElement('div');
+                client.style.width = '360px';
+                stage.append(client);
+                render(template, client);
+
+                await settle(server);
+                await settle(client);
+                await frames();
+                await settle(server);
+                await settle(client);
+                const viewBox = (root: Element) =>
+                    root
+                        .querySelector(tag)
+                        ?.shadowRoot?.querySelector('svg')
+                        ?.getAttribute('viewBox');
+                expect(viewBox(server)).toBe(viewBox(client));
+                expect(viewBox(server)).toMatch(/^0 0 360 /);
+                expect(chart.getBoundingClientRect().height).toBe(before);
+            });
+        }
+    }
+});

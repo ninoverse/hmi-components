@@ -177,7 +177,7 @@ describe('hmi-line-chart', () => {
         expect(all(el, 'line')).toHaveLength(1);
     });
 
-    it('fits the width of its container when it is narrower than the svg', async () => {
+    it('spans a narrow container at its own height before it measures', async () => {
         const host = document.createElement('div');
         host.style.width = '260px';
         document.body.append(host);
@@ -186,7 +186,7 @@ describe('hmi-line-chart', () => {
         await el.updateComplete;
         const rect = (all(el, 'base')[0] as SVGElement).getBoundingClientRect();
         expect(rect.width).toBe(260);
-        expect(rect.height).toBeCloseTo(130, 0);
+        expect(rect.height).toBe(260);
     });
 });
 

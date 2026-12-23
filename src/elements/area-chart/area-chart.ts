@@ -73,7 +73,7 @@ export class HmiAreaChart extends HmiSizedChart {
     /** The accessible name of the chart. @default 'Area chart' */
     @property() accessor label = 'Area chart';
 
-    override render() {
+    protected override renderChart() {
         const { width, height } = this.drawnSize;
         const { yTicks } = this;
         const scale = categoryScale({
@@ -91,6 +91,7 @@ export class HmiAreaChart extends HmiSizedChart {
         const baseY = yAt(Math.max(lo, 0));
         return html`<svg
             part="base"
+            style=${this.frameStyle}
             class="chart"
             width=${width}
             height=${height}
