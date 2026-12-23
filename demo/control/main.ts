@@ -344,7 +344,7 @@ const view = () => {
                 }
                 <div class="ctl-gauges">
                     <figure>
-                        <hmi-gauge value=${machine.pressure} min="0" max="250" size="112" label="Hydraulic pressure"
+                        <hmi-gauge value=${machine.pressure} min="0" max="250" width="112" label="Hydraulic pressure"
                             ><span slot="caption">${machine.pressure} bar</span></hmi-gauge
                         >
                         <figcaption>Pressure</figcaption>
@@ -354,7 +354,7 @@ const view = () => {
                             value=${machine.oilTemp}
                             min="20"
                             max="80"
-                            size="112"
+                            width="112"
                             color=${overheating ? 'var(--warning)' : 'var(--tertiary)'}
                             label="Oil temperature"
                             ><span slot="caption">${machine.oilTemp} °C</span></hmi-gauge
@@ -362,7 +362,7 @@ const view = () => {
                         <figcaption>Oil</figcaption>
                     </figure>
                     <figure>
-                        <hmi-gauge value=${machine.rpm} min="0" max="1800" size="112" color="var(--success)" label="Motor speed"
+                        <hmi-gauge value=${machine.rpm} min="0" max="1800" width="112" color="var(--success)" label="Motor speed"
                             ><span slot="caption">${machine.rpm} rpm</span></hmi-gauge
                         >
                         <figcaption>Motor</figcaption>

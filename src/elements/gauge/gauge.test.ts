@@ -8,6 +8,9 @@ import { Gauge } from './gauge.react.js';
 
 async function fixture(template: ReturnType<typeof html>) {
     const host = document.createElement('div');
+    // The width it fills: the dial's box at its aspect of 2 is 200 by 100, and
+    // the caption's 36 is added under it.
+    host.style.width = '200px';
     document.body.append(host);
     render(template, host);
     const el = host.querySelector('hmi-gauge') as HmiGauge;
@@ -25,9 +28,28 @@ const part = (el: HmiGauge, name: string) =>
 const nums = (el: Element | null) =>
     (el?.getAttribute('d')?.match(/-?\d+(\.\d+)?(e-?\d+)?/g) ?? []).map(Number);
 
-// The dial, at size 200 and thickness 0.22: radius 96, stroke 21.12, arc radius 85.44.
-const INNER = 96 - (96 * 0.22) / 2;
-const DIAL_H = 100 + (96 * 0.22) / 2 + 4;
+/**
+ * The dial in a box of `width` by `height` with `room` for the caption under
+ * it: as large as fits, with 4 above it and below its baseline, the arc's ends
+ * reaching half a stroke under the baseline, and the whole centred.
+ */
+const dial = (width = 200, height = 136, room = 36, thickness = 0.22) => {
+    const r = Math.min(
+        width / 2 - 4,
+        (height - 8 - room) / (1 + thickness / 2),
+    );
+    const stroke = r * thickness;
+    const block = r + stroke / 2 + 8 + room;
+    return {
+        r,
+        stroke,
+        inner: r - stroke / 2,
+        cx: width / 2,
+        cy: (height - block) / 2 + 4 + r,
+    };
+};
+// At 200 by 136 with the value as the caption: radius 82.88, baseline at 86.88.
+const D = dial();
 
 afterEach(() => {
     document.body.replaceChildren();
@@ -38,13 +60,15 @@ describe('hmi-gauge', () => {
         expect(customElements.get('hmi-gauge')).toBeDefined();
     });
 
-    it('draws a named image the size of the dial', async () => {
+    it('draws a named image in the width of its box, the dial twice as wide as tall', async () => {
         const el = await fixture(html`<hmi-gauge value="72"></hmi-gauge>`);
         const svg = el.shadowRoot?.querySelector('svg') as SVGElement;
+        expect(part(el, 'base')).toBe(svg);
         expect(svg.getAttribute('role')).toBe('img');
-        expect(svg.getAttribute('aria-label')).toBe('Gauge: 72 of 100');
-        expect(svg.getAttribute('width')).toBe('200');
-        expect(Number(svg.getAttribute('height'))).toBeCloseTo(DIAL_H, 3);
+        expect(svg.getAttribute('aria-label')).toBe('Gauge, 72, from 0 to 100');
+        expect(svg.getAttribute('viewBox')).toBe('0 0 200 136');
+        expect(el.getBoundingClientRect().height).toBe(136);
+        expect(D.r).toBeCloseTo((100 - 8) / 1.11, 3);
     });
 
     it('names the image from label', async () => {
@@ -56,48 +80,69 @@ describe('hmi-gauge', () => {
         ).toBe('CPU load');
     });
 
-    it('takes a size', async () => {
+    it('takes a width, and a height in px, the caption included, without aspect', async () => {
         const el = await fixture(
-            html`<hmi-gauge value="50" size="120"></hmi-gauge>`,
+            html`<hmi-gauge value="50" width="120"></hmi-gauge>`,
         );
-        expect(el.shadowRoot?.querySelector('svg')?.getAttribute('width')).toBe(
-            '120',
-        );
-        expect(part(el, 'base')?.style.width).toBe('120px');
+        const svg = el.shadowRoot?.querySelector('svg');
+        expect(svg?.getAttribute('viewBox')).toBe('0 0 120 96');
+        el.aspect = undefined;
+        el.height = 150;
+        await el.updateComplete;
+        expect(svg?.getAttribute('viewBox')).toBe('0 0 120 150');
+        // The dial is as wide as the box lets it be, centred in the height.
+        const [x1, y1] = nums(part(el, 'track'));
+        const tall = dial(120, 150);
+        expect(tall.r).toBe(56);
+        expect(x1).toBeCloseTo(60 - tall.inner, 3);
+        expect(y1).toBeCloseTo(tall.cy, 3);
+    });
+
+    it('fits the dial and its caption in its box', async () => {
+        const el = await fixture(html`<hmi-gauge value="72"></hmi-gauge>`);
+        const box = el.getBoundingClientRect();
+        const track = (part(el, 'track') as Element).getBoundingClientRect();
+        const caption = (
+            part(el, 'caption') as Element
+        ).getBoundingClientRect();
+        expect(track.top).toBeGreaterThanOrEqual(box.top);
+        expect(track.left).toBeGreaterThanOrEqual(box.left);
+        expect(caption.bottom).toBeLessThanOrEqual(box.bottom + 2);
+        expect(caption.top - box.top).toBeCloseTo(D.cy, 1);
     });
 
     it('draws the track as a half circle from left to right', async () => {
         const el = await fixture(html`<hmi-gauge value="50"></hmi-gauge>`);
         const [x1, y1, rx, , , , , x2, y2] = nums(part(el, 'track'));
-        expect(x1).toBeCloseTo(100 - INNER, 3);
-        expect(y1).toBeCloseTo(100, 3);
-        expect(rx).toBeCloseTo(INNER, 3);
-        expect(x2).toBeCloseTo(100 + INNER, 3);
-        expect(y2).toBeCloseTo(100, 3);
-        expect(part(el, 'track')?.getAttribute('stroke-width')).toBe(
-            String(96 * 0.22),
-        );
+        expect(x1).toBeCloseTo(D.cx - D.inner, 3);
+        expect(y1).toBeCloseTo(D.cy, 3);
+        expect(rx).toBeCloseTo(D.inner, 3);
+        expect(x2).toBeCloseTo(D.cx + D.inner, 3);
+        expect(y2).toBeCloseTo(D.cy, 3);
+        expect(
+            Number(part(el, 'track')?.getAttribute('stroke-width')),
+        ).toBeCloseTo(D.stroke, 3);
     });
 
     it('draws the value arc from the left to the value’s angle', async () => {
         const half = await fixture(html`<hmi-gauge value="50"></hmi-gauge>`);
         const [, , , , , , , hx, hy] = nums(part(half, 'value'));
         // 50 of 0..100 is straight up.
-        expect(hx).toBeCloseTo(100, 3);
-        expect(hy).toBeCloseTo(100 - INNER, 3);
+        expect(hx).toBeCloseTo(D.cx, 3);
+        expect(hy).toBeCloseTo(D.cy - D.inner, 3);
         const full = await fixture(html`<hmi-gauge value="100"></hmi-gauge>`);
-        expect(nums(part(full, 'value'))[7]).toBeCloseTo(100 + INNER, 3);
+        expect(nums(part(full, 'value'))[7]).toBeCloseTo(D.cx + D.inner, 3);
     });
 
     it('clamps the value to min and max', async () => {
         const over = await fixture(html`<hmi-gauge value="500"></hmi-gauge>`);
-        expect(nums(part(over, 'value'))[7]).toBeCloseTo(100 + INNER, 3);
+        expect(nums(part(over, 'value'))[7]).toBeCloseTo(D.cx + D.inner, 3);
         const under = await fixture(html`<hmi-gauge value="-20"></hmi-gauge>`);
         expect(part(under, 'value')).toBeNull();
         const ranged = await fixture(
             html`<hmi-gauge value="15" min="10" max="20"></hmi-gauge>`,
         );
-        expect(nums(part(ranged, 'value'))[8]).toBeCloseTo(100 - INNER, 3);
+        expect(nums(part(ranged, 'value'))[8]).toBeCloseTo(D.cy - D.inner, 3);
     });
 
     it('draws no value arc at the lower end of the scale', async () => {
@@ -110,9 +155,15 @@ describe('hmi-gauge', () => {
         const el = await fixture(
             html`<hmi-gauge value="50" thickness="0.5"></hmi-gauge>`,
         );
-        expect(part(el, 'track')?.getAttribute('stroke-width')).toBe('48');
-        // The arc radius is 96 - 48 / 2.
-        expect(nums(part(el, 'track'))[2]).toBeCloseTo(72, 3);
+        const thick = dial(200, 136, 36, 0.5);
+        expect(
+            Number(part(el, 'track')?.getAttribute('stroke-width')),
+        ).toBeCloseTo(thick.stroke, 3);
+        // The arc runs along the middle of the stroke.
+        expect(nums(part(el, 'track'))[2]).toBeCloseTo(
+            thick.r - thick.stroke / 2,
+            3,
+        );
     });
 
     it('strokes the arcs from color and track-color, with their defaults', async () => {
@@ -151,10 +202,8 @@ describe('hmi-gauge', () => {
         const caption = part(el, 'caption') as HTMLElement;
         expect(caption.hidden).toBe(false);
         expect(caption.textContent?.trim()).toBe('72');
-        // The room for it is added under the dial.
-        expect(
-            Number.parseFloat(part(el, 'base')?.style.height ?? ''),
-        ).toBeCloseTo(DIAL_H + 36, 3);
+        // The room for it is left under the dial.
+        expect(nums(part(el, 'track'))[2]).toBeCloseTo(D.inner, 3);
     });
 
     it('shows the slotted caption instead of the value', async () => {
@@ -173,9 +222,14 @@ describe('hmi-gauge', () => {
             html`<hmi-gauge value="72" hide-value></hmi-gauge>`,
         );
         expect((part(el, 'caption') as HTMLElement).hidden).toBe(true);
+        // The dial takes the caption's room.
         expect(
-            Number.parseFloat(part(el, 'base')?.style.height ?? ''),
-        ).toBeCloseTo(DIAL_H, 3);
+            el.shadowRoot?.querySelector('svg')?.getAttribute('viewBox'),
+        ).toBe('0 0 200 100');
+        expect(nums(part(el, 'track'))[2]).toBeCloseTo(
+            dial(200, 100, 0).inner,
+            3,
+        );
     });
 
     it('shows a slotted caption even with hide-value', async () => {
@@ -183,9 +237,7 @@ describe('hmi-gauge', () => {
             html`<hmi-gauge value="72" hide-value><span slot="caption">Good</span></hmi-gauge>`,
         );
         expect((part(el, 'caption') as HTMLElement).hidden).toBe(false);
-        expect(
-            Number.parseFloat(part(el, 'base')?.style.height ?? ''),
-        ).toBeCloseTo(DIAL_H + 36, 3);
+        expect(nums(part(el, 'track'))[2]).toBeCloseTo(D.inner, 3);
     });
 
     it('sets the caption in the display font under the dial, centred', async () => {
@@ -199,8 +251,10 @@ describe('hmi-gauge', () => {
         expect(style.color).toBe('rgb(9, 9, 9)');
         expect(style.fontWeight).toBe('700');
         expect(style.justifyContent).toBe('center');
-        // It starts at the dial's baseline.
-        expect((part(el, 'caption') as HTMLElement).style.top).toBe('100px');
+        // It starts at the dial's baseline, as a share of the height.
+        expect(
+            Number.parseFloat((part(el, 'caption') as HTMLElement).style.top),
+        ).toBeCloseTo((D.cy / 136) * 100, 3);
     });
 
     it('updates when the value changes', async () => {
@@ -249,6 +303,6 @@ describe('hmi-gauge numbers', () => {
         expect(part(el, 'caption')?.textContent?.trim()).toBe('72%');
         expect(
             el.shadowRoot?.querySelector('svg')?.getAttribute('aria-label'),
-        ).toBe('Gauge: 72% of 100%');
+        ).toBe('Gauge, 72%, from 0% to 100%');
     });
 });

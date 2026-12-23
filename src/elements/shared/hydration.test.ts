@@ -46,6 +46,9 @@ const cases: Case[] = [
         ><hmi-breadcrumb-item href="/"><i slot="icon">⌂</i>Home</hmi-breadcrumb-item
         ><hmi-breadcrumb-item>Library</hmi-breadcrumb-item
         ><hmi-breadcrumb-item>Settings</hmi-breadcrumb-item></hmi-breadcrumbs>`,
+    row(
+        'hmi-bullet-chart',
+    )`<hmi-bullet-chart value="78" max="100"><span slot="caption">Revenue</span></hmi-bullet-chart>`,
     row('hmi-carousel')`<hmi-carousel label="Highlights"
         ><hmi-carousel-item>Slide A</hmi-carousel-item
         ><hmi-carousel-item>Slide B</hmi-carousel-item></hmi-carousel>`,
@@ -67,10 +70,10 @@ const cases: Case[] = [
     row('hmi-context-menu')`<hmi-context-menu><div slot="trigger">Area</div
         ><hmi-menu slot="menu"><hmi-menu-item>One</hmi-menu-item></hmi-menu></hmi-context-menu>`,
     row('hmi-divider')`<hmi-divider>or</hmi-divider>`,
-    row('hmi-donut-chart')`<hmi-donut-chart label="Traffic" .segments=${[
+    row('hmi-donut-chart')`<hmi-donut-chart label="Traffic" .items=${[
         { label: 'Direct', value: 45 },
         { label: 'Search', value: 30 },
-    ]}><b slot="center-label">75</b></hmi-donut-chart>`,
+    ]}><b slot="center">75</b></hmi-donut-chart>`,
     row('hmi-drawer')`<hmi-drawer open
         ><span slot="title">Filters</span><span slot="description">Narrow the list.</span
         >Body<button slot="actions">Apply</button></hmi-drawer>`,
@@ -83,7 +86,7 @@ const cases: Case[] = [
         ><span slot="error">Required</span><input aria-label="Name" /></hmi-form-control>`,
     row(
         'hmi-gauge',
-    )`<hmi-gauge value="72" label="Load"><span slot="caption">72%</span></hmi-gauge>`,
+    )`<hmi-gauge value="72" hide-value label="Load"><span slot="caption">72%</span></hmi-gauge>`,
     row(
         'hmi-hover-card',
     )`<hmi-hover-card><button slot="trigger">Ada</button>Card</hmi-hover-card>`,
@@ -267,7 +270,7 @@ describe('a hydrated element matches its client render', () => {
    hydration takes over, as with `defer-hydration`, or after. */
 describe('a sized chart rendered on the server', () => {
     const labels = ['Jan', 'Feb', 'Mar'];
-    const series = [{ name: 'A', data: [32, 40, 38] }];
+    const series = [{ label: 'A', data: [32, 40, 38] }];
     const frames = () =>
         new Promise((r) =>
             requestAnimationFrame(() => requestAnimationFrame(r)),

@@ -1,5 +1,6 @@
 import { html, nothing, svg } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
+import { ifDefined } from 'lit/directives/if-defined.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { baseStyles } from '../shared/base.styles.js';
 import {
@@ -8,6 +9,7 @@ import {
     ChartFormat,
     cartesianGridStyles,
     chartStyles,
+    counted,
     extent,
     isValue,
     niceTicks,
@@ -16,6 +18,7 @@ import {
     renderPlotClip,
     renderXAxisLabels,
     renderYAxisLabels,
+    seriesSummary,
 } from '../shared/chart.js';
 import { HmiSizedChart, sizedChartStyles } from '../shared/sized-chart.js';
 import { styles } from './scatter-plot.styles.js';
@@ -29,7 +32,7 @@ export interface ScatterPlotPoint {
 /** One series of a scatter plot. */
 export interface ScatterPlotSeries {
     /** The series name. */
-    name: string;
+    label: string;
     /** The points to plot. */
     data: readonly ScatterPlotPoint[];
     /** The series colour: any CSS colour, including a token such as `var(--primary)`. Defaults to the series' chart colour, `--chart-1` for the first. */
@@ -50,7 +53,9 @@ export interface ScatterPlotSeries {
  * chart colours, `--chart-1` to `--chart-8`, in turn, so a legend beside the
  * chart has to list the same colours. Without `width` it fills the width of its
  * box and follows it; the height is `height` in px, `width / aspect` with
- * `aspect`, or the height the page gives it with `fit-height`.
+ * `aspect`, or the height the page gives it with `fit-height`. Without
+ * `label`, the chart names itself by its series and points, such as “Scatter
+ * plot, 2 series, 40 points”.
  *
  * @tag hmi-scatter-plot
  * @csspart base - The `<svg>`.
@@ -60,7 +65,7 @@ export interface ScatterPlotSeries {
  *
  * @example
  * const plot = document.querySelector('hmi-scatter-plot');
- * plot.series = [{ name: 'Group A', data: [{ x: 12, y: 22 }, { x: 20, y: 35 }] }];
+ * plot.series = [{ label: 'Group A', data: [{ x: 12, y: 22 }, { x: 20, y: 35 }] }];
  */
 @customElement('hmi-scatter-plot')
 export class HmiScatterPlot extends HmiSizedChart {
@@ -114,9 +119,6 @@ export class HmiScatterPlot extends HmiSizedChart {
     /** The marker radius in px. @default 4 */
     @property({ type: Number }) accessor radius = 4;
 
-    /** The accessible name of the plot. @default 'Scatter plot' */
-    @property() accessor label = 'Scatter plot';
-
     protected override renderChart() {
         const { width, height } = this.drawnSize;
         const { xTicks, yTicks } = this;
@@ -134,8 +136,8 @@ export class HmiScatterPlot extends HmiSizedChart {
             this.yMin,
             this.yMax,
         );
-        const label = (v: number, step: number) => this.#format.format(v, step);
-        const yLabels = y.values.map((v) => label(v, y.step));
+        const tick = (v: number, step: number) => this.#format.format(v, step);
+        const yLabels = y.values.map((v) => tick(v, y.step));
         const left = axisLeft(yLabels);
         const plotW = width - left - AXIS.right;
         const plotH = height - AXIS.top - AXIS.bottom;
@@ -152,8 +154,10 @@ export class HmiScatterPlot extends HmiSizedChart {
             height=${height}
             viewBox="0 0 ${width} ${height}"
             role="img"
-            aria-label=${this.label}
+            aria-label=${this.label || `Scatter plot, ${seriesSummary(this.series)}, ${counted(points.length, 'point', 'points')}`}
+            aria-describedby=${ifDefined(this.describedBy)}
         >
+            ${this.renderDescription()}
             <defs>${renderPlotClip(left, AXIS.top, plotW, plotH, this.radius)}</defs>
             <g transform=${`translate(${left}, ${AXIS.top})`}>
                 ${renderCartesianGrid({
@@ -170,7 +174,7 @@ export class HmiScatterPlot extends HmiSizedChart {
             </g>
             ${renderYAxisLabels(y.values, yLabels, yAt, left)}
             ${renderXAxisLabels(
-                x.values.map((v) => ({ x: xAt(v), text: label(v, x.step) })),
+                x.values.map((v) => ({ x: xAt(v), text: tick(v, x.step) })),
                 height,
             )}
             <g clip-path="url(#plot)">${this.series.flatMap((s, si) =>

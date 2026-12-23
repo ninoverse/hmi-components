@@ -17,8 +17,8 @@ type Args = Pick<
 >;
 
 const SERIES: AreaChartSeries[] = [
-    { name: 'Pro', data: [20, 28, 26, 35, 40, 52], color: 'var(--primary)' },
-    { name: 'Free', data: [12, 15, 18, 16, 22, 25], color: 'var(--tertiary)' },
+    { label: 'Pro', data: [20, 28, 26, 35, 40, 52], color: 'var(--primary)' },
+    { label: 'Free', data: [12, 15, 18, 16, 22, 25], color: 'var(--tertiary)' },
 ];
 
 const meta = {

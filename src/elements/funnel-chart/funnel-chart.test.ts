@@ -3,10 +3,10 @@ import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, describe, expect, it } from 'vitest';
 import './funnel-chart.js';
-import type { FunnelChartStage, HmiFunnelChart } from './funnel-chart.js';
+import type { FunnelChartItem, HmiFunnelChart } from './funnel-chart.js';
 import { FunnelChart } from './funnel-chart.react.js';
 
-const STAGES: FunnelChartStage[] = [
+const ITEMS: FunnelChartItem[] = [
     { label: 'Visited', value: 1200, color: 'rgb(255, 0, 0)' },
     { label: 'Signed up', value: 600 },
     { label: 'Activated', value: 300 },
@@ -41,25 +41,27 @@ describe('hmi-funnel-chart', () => {
         expect(customElements.get('hmi-funnel-chart')).toBeDefined();
     });
 
-    it('renders nothing without stages', async () => {
+    it('renders nothing without items', async () => {
         const el = await fixture(html`<hmi-funnel-chart></hmi-funnel-chart>`);
         expect(el.shadowRoot?.querySelector('svg')).toBeNull();
     });
 
-    it('takes stages as a property only: the attribute is ignored', async () => {
+    it('takes items as a property only: the attribute is ignored', async () => {
         const el = await fixture(
-            html`<hmi-funnel-chart stages='[{"label":"A","value":1}]'></hmi-funnel-chart>`,
+            html`<hmi-funnel-chart items='[{"label":"A","value":1}]'></hmi-funnel-chart>`,
         );
         expect(el.shadowRoot?.querySelector('svg')).toBeNull();
     });
 
     it('draws a named image of the default size', async () => {
         const el = await fixture(
-            html`<hmi-funnel-chart .stages=${STAGES}></hmi-funnel-chart>`,
+            html`<hmi-funnel-chart .items=${ITEMS}></hmi-funnel-chart>`,
         );
         const svg = all(el, 'base')[0] as SVGElement;
         expect(svg.getAttribute('role')).toBe('img');
-        expect(svg.getAttribute('aria-label')).toBe('Funnel chart');
+        expect(svg.getAttribute('aria-label')).toBe(
+            'Funnel chart, 3 stages, Visited to Activated',
+        );
         expect(svg.getAttribute('viewBox')).toBe('0 0 500 280');
     });
 
@@ -69,7 +71,7 @@ describe('hmi-funnel-chart', () => {
                 label="Signup funnel"
                 width="400"
                 height="200"
-                .stages=${STAGES}
+                .items=${ITEMS}
             ></hmi-funnel-chart>`,
         );
         const svg = all(el, 'base')[0] as SVGElement;
@@ -79,7 +81,7 @@ describe('hmi-funnel-chart', () => {
 
     it('draws a centred band per stage, narrowing from one stage to the next', async () => {
         const el = await fixture(
-            html`<hmi-funnel-chart .stages=${STAGES}></hmi-funnel-chart>`,
+            html`<hmi-funnel-chart .items=${ITEMS}></hmi-funnel-chart>`,
         );
         const bands = all(el, 'band');
         expect(bands).toHaveLength(3);
@@ -98,7 +100,7 @@ describe('hmi-funnel-chart', () => {
 
     it('ends the last band at its own width', async () => {
         const el = await fixture(
-            html`<hmi-funnel-chart .stages=${STAGES}></hmi-funnel-chart>`,
+            html`<hmi-funnel-chart .items=${ITEMS}></hmi-funnel-chart>`,
         );
         const [tl, tr, br, bl] = pairs(all(el, 'band')[2]) as [
             number,
@@ -114,7 +116,7 @@ describe('hmi-funnel-chart', () => {
             html`<hmi-funnel-chart
                 gap="10"
                 label-width="100"
-                .stages=${STAGES}
+                .items=${ITEMS}
             ></hmi-funnel-chart>`,
         );
         const h = (280 - 20) / 3;
@@ -126,7 +128,7 @@ describe('hmi-funnel-chart', () => {
 
     it('puts each label in the right-hand column, centred on its band', async () => {
         const el = await fixture(
-            html`<hmi-funnel-chart .stages=${STAGES}></hmi-funnel-chart>`,
+            html`<hmi-funnel-chart .items=${ITEMS}></hmi-funnel-chart>`,
         );
         const labels = all(el, 'stage-label');
         expect(labels.map((l) => l.textContent?.trim())).toEqual([
@@ -141,7 +143,7 @@ describe('hmi-funnel-chart', () => {
 
     it('appends the value and its share of the largest stage with show-values', async () => {
         const el = await fixture(
-            html`<hmi-funnel-chart show-values .stages=${STAGES}></hmi-funnel-chart>`,
+            html`<hmi-funnel-chart show-values .items=${ITEMS}></hmi-funnel-chart>`,
         );
         expect(
             all(el, 'stage-label').map((l) => l.textContent?.trim()),
@@ -156,7 +158,7 @@ describe('hmi-funnel-chart', () => {
         const el = await fixture(
             html`<hmi-funnel-chart
                 style="--chart-2: rgb(4, 5, 6); --chart-3: rgb(7, 8, 9)"
-                .stages=${STAGES}
+                .items=${ITEMS}
             ></hmi-funnel-chart>`,
         );
         expect(all(el, 'band').map((b) => getComputedStyle(b).fill)).toEqual([
@@ -170,7 +172,7 @@ describe('hmi-funnel-chart', () => {
         const el = await fixture(
             html`<hmi-funnel-chart
                 style="--on-surface: rgb(9, 9, 9)"
-                .stages=${STAGES}
+                .items=${ITEMS}
             ></hmi-funnel-chart>`,
         );
         const style = getComputedStyle(all(el, 'stage-label')[0] as Element);
@@ -178,11 +180,11 @@ describe('hmi-funnel-chart', () => {
         expect(style.fontWeight).toBe('600');
     });
 
-    it('updates when the stages change', async () => {
+    it('updates when the items change', async () => {
         const el = await fixture(
-            html`<hmi-funnel-chart .stages=${STAGES}></hmi-funnel-chart>`,
+            html`<hmi-funnel-chart .items=${ITEMS}></hmi-funnel-chart>`,
         );
-        el.stages = [{ label: 'A', value: 1 }];
+        el.items = [{ label: 'A', value: 1 }];
         await el.updateComplete;
         expect(all(el, 'band')).toHaveLength(1);
     });
@@ -196,7 +198,7 @@ describe('FunnelChart (React wrapper)', () => {
         await act(async () => {
             root.render(
                 createElement(FunnelChart, {
-                    stages: STAGES,
+                    items: ITEMS,
                     label: 'Signup funnel',
                     showValues: true,
                 }),
@@ -216,7 +218,7 @@ describe('FunnelChart (React wrapper)', () => {
 describe('hmi-funnel-chart numbers', () => {
     it('writes the values and shares in the page language', async () => {
         const el = await fixture(
-            html`<div lang="fr"><hmi-funnel-chart show-values .stages=${[{ label: 'Visited', value: 12_000 }, { label: 'Paid', value: 3000 }]}></hmi-funnel-chart></div>`,
+            html`<div lang="fr"><hmi-funnel-chart show-values .items=${[{ label: 'Visited', value: 12_000 }, { label: 'Paid', value: 3000 }]}></hmi-funnel-chart></div>`,
         );
         await new Promise((resolve) => setTimeout(resolve, 0));
         await el.updateComplete;

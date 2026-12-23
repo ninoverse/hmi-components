@@ -50,7 +50,7 @@ describe('hmi-sparkline', () => {
         expect(svg.getAttribute('viewBox')).toBe('0 0 120 32');
     });
 
-    it('names the image from label, and has no name without it', async () => {
+    it('names the image from label, and by how many values it has without it', async () => {
         const named = await fixture(
             html`<hmi-sparkline label="Upward trend" .data=${[1, 2]}></hmi-sparkline>`,
         );
@@ -60,7 +60,9 @@ describe('hmi-sparkline', () => {
         const bare = await fixture(
             html`<hmi-sparkline .data=${[1, 2]}></hmi-sparkline>`,
         );
-        expect(part(bare, 'base')?.hasAttribute('aria-label')).toBe(false);
+        expect(part(bare, 'base')?.getAttribute('aria-label')).toBe(
+            'Sparkline, 2 values',
+        );
     });
 
     it('draws the line through the points, scaled to the data range', async () => {

@@ -1,22 +1,31 @@
-import { html, LitElement, nothing, svg } from 'lit';
+import { html, nothing, svg } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
+import { ifDefined } from 'lit/directives/if-defined.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { baseStyles } from '../shared/base.styles.js';
 import { ChartFormat } from '../shared/chart.js';
+import { readSlots } from '../shared/dom.js';
+import { HmiSizedChart, sizedChartStyles } from '../shared/sized-chart.js';
 import { styles } from './gauge.styles.js';
 
-// The point on a circle at an angle in degrees, measured from the +x axis,
-// counter-clockwise (so y is negated for the screen).
-const polar = (c: number, r: number, deg: number) => {
+// The point on a circle centred on `cx`, `cy` at an angle in degrees, measured
+// from the +x axis, counter-clockwise (so y is negated for the screen).
+const polar = (cx: number, cy: number, r: number, deg: number) => {
     const rad = (deg * Math.PI) / 180;
-    return [c + r * Math.cos(rad), c - r * Math.sin(rad)] as const;
+    return [cx + r * Math.cos(rad), cy - r * Math.sin(rad)] as const;
 };
 
 // An arc from `startDeg` down to `endDeg`: clockwise on screen. The dial is a
 // half circle, so no arc is ever a large one.
-const arcPath = (c: number, r: number, startDeg: number, endDeg: number) => {
-    const [x1, y1] = polar(c, r, startDeg);
-    const [x2, y2] = polar(c, r, endDeg);
+const arcPath = (
+    cx: number,
+    cy: number,
+    r: number,
+    startDeg: number,
+    endDeg: number,
+) => {
+    const [x1, y1] = polar(cx, cy, r, startDeg);
+    const [x2, y2] = polar(cx, cy, r, endDeg);
     return `M${x1},${y1} A${r},${r} 0 0 1 ${x2},${y2}`;
 };
 
@@ -31,12 +40,19 @@ const CAPTION_ROOM = 36;
  * with nothing slotted it is the value itself; `hide-value` removes that default,
  * so the gauge is just the dial. The value is written in the page's language,
  * or `locale`, with `value-format`. The caption is real text, set in the display
- * font under the dial. The size is `size` in px, the width: the height follows
- * from it, and grows by the caption's room when there is one.
+ * font under the dial.
+ *
+ * Without `width` it fills the width of its box and follows it. The dial's
+ * box is twice as wide as it is tall by default, `aspect` being 2, and the
+ * caption's room is added under it; without `aspect` the height is `height`
+ * in px, the caption included, or with `fit-height` the height the page gives
+ * it. The dial and its caption are centred in that box, the dial as large as
+ * they leave room for. Without `label`, the gauge names itself by its value
+ * and scale, such as “Gauge, 72, from 0 to 100”.
  *
  * @tag hmi-gauge
  * @slot caption - The text under the dial. Defaults to the value.
- * @csspart base - The wrapper around the dial and its caption.
+ * @csspart base - The `<svg>`.
  * @csspart track - The unfilled arc.
  * @csspart value - The filled arc, present once the value is above `min`.
  * @csspart caption - The box under the dial, present with a caption.
@@ -45,8 +61,12 @@ const CAPTION_ROOM = 36;
  * <hmi-gauge value="72"><span slot="caption">72%</span></hmi-gauge>
  */
 @customElement('hmi-gauge')
-export class HmiGauge extends LitElement {
-    static override styles = [baseStyles, styles];
+export class HmiGauge extends HmiSizedChart {
+    static override styles = [baseStyles, sizedChartStyles, styles];
+
+    static override defaultSize = { width: 200, height: 100 };
+
+    static override defaultAspect = 2;
 
     /** The current value, clamped to `min` and `max`. @default 0 */
     @property({ type: Number }) accessor value = 0;
@@ -67,15 +87,9 @@ export class HmiGauge extends LitElement {
     /** The arc's thickness, as a fraction of the radius (0 to 1). @default 0.22 */
     @property({ type: Number }) accessor thickness = 0.22;
 
-    /** The width in px; the height follows from it. @default 200 */
-    @property({ type: Number }) accessor size = 200;
-
     /** Removes the value as the default caption: with no slotted caption, the gauge is just the dial. */
     @property({ type: Boolean, attribute: 'hide-value' }) accessor hideValue =
         false;
-
-    /** The accessible name of the gauge. Defaults to `Gauge: {value} of {max}`. */
-    @property() accessor label = '';
 
     /** The language the value is written in: a BCP 47 tag. Empty for the nearest `lang` on the page, else the browser's. @default '' */
     @property() accessor locale = '';
@@ -88,36 +102,63 @@ export class HmiGauge extends LitElement {
 
     @state() private accessor hasCaption = false;
 
-    override render() {
-        const { size, min, max, value } = this;
+    /* A hydrated root fires no slotchange for the slots the server filled. */
+    protected override firstUpdated(): void {
+        readSlots(this.renderRoot);
+    }
+
+    /** The room the caption takes under the dial, when there is one. */
+    get #room(): number {
+        return this.hasCaption || !this.hideValue ? CAPTION_ROOM : 0;
+    }
+
+    /** With `aspect`, the dial's box, and the caption's room under it. */
+    protected override contentHeight(width: number): number | undefined {
+        const { aspect } = this;
+        if (
+            typeof aspect !== 'number' ||
+            !Number.isFinite(aspect) ||
+            aspect <= 0
+        )
+            return undefined;
+        return width / aspect + this.#room;
+    }
+
+    protected override renderChart() {
+        const { width, height } = this.drawnSize;
+        const { min, max, value, thickness } = this;
         const frac = Math.max(0, Math.min((value - min) / (max - min || 1), 1));
-        const c = size / 2;
-        const r = c - 4;
-        const stroke = r * this.thickness;
+        const room = this.#room;
+        const showCaption = room > 0;
+        // The dial is as large as the width, and the height less the caption's
+        // room, leave it: a margin of 4 above its top and below its baseline,
+        // where the arc's thick ends reach half a stroke down.
+        const r = Math.max(
+            0,
+            Math.min(width / 2 - 4, (height - 8 - room) / (1 + thickness / 2)),
+        );
+        const stroke = r * thickness;
         const innerR = r - stroke / 2;
-        // The dial's baseline is at `c`; the arc's thick end, and a margin, go below it.
-        const dialH = c + stroke / 2 + 4;
-        const showCaption = this.hasCaption || !this.hideValue;
-        return html`<div
-            part="base"
-            class="base"
-            style=${styleMap({
-                width: `${size}px`,
-                height: `${dialH + (showCaption ? CAPTION_ROOM : 0)}px`,
-            })}
-        >
-            <svg
+        const block = r + stroke / 2 + 8 + room;
+        const cx = width / 2;
+        const cy = (height - block) / 2 + 4 + r;
+        const label = `Gauge, ${this.#format.format(value)}, from ${this.#format.format(min)} to ${this.#format.format(max)}`;
+        return html`<svg
+                part="base"
+                style=${this.frameStyle}
                 class="chart"
-                width=${size}
-                height=${dialH}
-                viewBox="0 0 ${size} ${dialH}"
+                width=${width}
+                height=${height}
+                viewBox="0 0 ${width} ${height}"
                 role="img"
-                aria-label=${this.label || `Gauge: ${this.#format.format(value)} of ${this.#format.format(max)}`}
+                aria-label=${this.label || label}
+                aria-describedby=${ifDefined(this.describedBy)}
             >
+                ${this.renderDescription()}
                 <path
                     part="track"
                     class="track"
-                    d=${arcPath(c, innerR, 180, 0)}
+                    d=${arcPath(cx, cy, innerR, 180, 0)}
                     stroke-width=${stroke}
                     style=${styleMap({ stroke: this.trackColor })}
                 />
@@ -126,7 +167,7 @@ export class HmiGauge extends LitElement {
                         ? svg`<path
                               part="value"
                               class="arc"
-                              d=${arcPath(c, innerR, 180, 180 - frac * 180)}
+                              d=${arcPath(cx, cy, innerR, 180, 180 - frac * 180)}
                               stroke-width=${stroke}
                               style=${styleMap({ stroke: this.color })}
                           />`
@@ -137,7 +178,7 @@ export class HmiGauge extends LitElement {
                 part="caption"
                 class="caption"
                 ?hidden=${!showCaption}
-                style=${styleMap({ top: `${c}px` })}
+                style=${styleMap({ top: `${(cy / (height || 1)) * 100}%` })}
             >
                 <slot
                     name="caption"
@@ -148,8 +189,7 @@ export class HmiGauge extends LitElement {
                     }}
                     >${this.hideValue ? nothing : this.#format.format(value)}</slot
                 >
-            </div>
-        </div>`;
+            </div>`;
     }
 }
 

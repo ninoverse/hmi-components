@@ -283,15 +283,22 @@ const cases: ReadonlyArray<{
         </p>`,
     },
     {
-        name: 'hmi-line-chart filling its width, over a cartesian grid with fit-height',
+        name: 'hmi-line-chart filling its width, named by its data and described, beside a donut with fit-height',
         template: html`<div style="display: grid; grid-template-columns: 1fr 1fr">
             <hmi-line-chart
-                label="Monthly revenue"
                 aspect="2"
+                description="Revenue rose from 32 to 38."
                 .labels=${['Jan', 'Feb', 'Mar']}
-                .series=${[{ name: 'Revenue', data: [32, 40, 38] }]}
+                .series=${[{ label: 'Revenue', data: [32, 40, 38] }]}
             ></hmi-line-chart>
-            <hmi-cartesian-grid fit-height rows="3" cols="3"></hmi-cartesian-grid>
+            <hmi-donut-chart
+                fit-height
+                .items=${[
+                    { label: 'Direct', value: 3 },
+                    { label: 'Search', value: 2 },
+                ]}
+                ><b slot="center">5</b></hmi-donut-chart
+            >
         </div>`,
     },
     {

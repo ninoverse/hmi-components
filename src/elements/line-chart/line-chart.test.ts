@@ -7,8 +7,8 @@ import type { HmiLineChart, LineChartSeries } from './line-chart.js';
 import { LineChart } from './line-chart.react.js';
 
 const SERIES: LineChartSeries[] = [
-    { name: 'Revenue', data: [0, 50, 100], color: 'rgb(255, 0, 0)' },
-    { name: 'Costs', data: [20, 40, 60] },
+    { label: 'Revenue', data: [0, 50, 100], color: 'rgb(255, 0, 0)' },
+    { label: 'Costs', data: [20, 40, 60] },
 ];
 const LABELS = ['Jan', 'Feb', 'Mar'];
 
@@ -39,7 +39,7 @@ describe('hmi-line-chart', () => {
         const none = await fixture(html`<hmi-line-chart></hmi-line-chart>`);
         expect(none.shadowRoot?.querySelector('svg')).toBeNull();
         const empty = await fixture(
-            html`<hmi-line-chart .series=${[{ name: 'A', data: [] }]}></hmi-line-chart>`,
+            html`<hmi-line-chart .series=${[{ label: 'A', data: [] }]}></hmi-line-chart>`,
         );
         expect(empty.shadowRoot?.querySelector('svg')).toBeNull();
     });
@@ -60,7 +60,9 @@ describe('hmi-line-chart', () => {
         );
         const svg = all(el, 'base')[0] as SVGElement;
         expect(svg.getAttribute('role')).toBe('img');
-        expect(svg.getAttribute('aria-label')).toBe('Line chart');
+        expect(svg.getAttribute('aria-label')).toBe(
+            'Line chart, 2 series, Jan to Mar',
+        );
         expect(svg.getAttribute('width')).toBe('520');
         expect(svg.getAttribute('height')).toBe('260');
         expect(svg.getAttribute('viewBox')).toBe('0 0 520 260');
@@ -164,7 +166,7 @@ describe('hmi-line-chart', () => {
 
     it('centres a single point', async () => {
         const el = await fixture(
-            html`<hmi-line-chart .series=${[{ name: 'A', data: [10] }]}></hmi-line-chart>`,
+            html`<hmi-line-chart .series=${[{ label: 'A', data: [10] }]}></hmi-line-chart>`,
         );
         expect(all(el, 'line')[0]?.getAttribute('d')).toMatch(/^M276,/);
     });
@@ -173,9 +175,38 @@ describe('hmi-line-chart', () => {
         const el = await fixture(
             html`<hmi-line-chart .series=${SERIES}></hmi-line-chart>`,
         );
-        el.series = [{ name: 'A', data: [1, 2] }];
+        el.series = [{ label: 'A', data: [1, 2] }];
         await el.updateComplete;
         expect(all(el, 'line')).toHaveLength(1);
+    });
+
+    it('places values that carry their category, the categories following labels', async () => {
+        const el = await fixture(
+            html`<hmi-line-chart
+                .labels=${['Jan', 'Feb']}
+                .series=${[
+                    {
+                        label: 'A',
+                        data: [
+                            { label: 'Feb', value: 20 },
+                            { label: 'Jan', value: 10 },
+                        ],
+                    },
+                    { label: 'B', data: [{ label: 'Mar', value: 5 }] },
+                ]}
+            ></hmi-line-chart>`,
+        );
+        const xLabels = all(el, 'axis-label')
+            .filter((l) => l.getAttribute('text-anchor') === 'middle')
+            .map((l) => l.textContent?.trim());
+        expect(xLabels).toEqual(['Jan', 'Feb', 'Mar']);
+        const [a, b] = all(el, 'line').map((l) => l.getAttribute('d') ?? '');
+        // A runs over Jan and Feb; B is a single point, at Mar.
+        expect(a?.split(' ')).toHaveLength(2);
+        expect(b).toMatch(/^M508,/);
+        expect(
+            el.shadowRoot?.querySelector('svg')?.getAttribute('aria-label'),
+        ).toBe('Line chart, 2 series, Jan to Mar');
     });
 
     it('spans a narrow container at its own height before it measures', async () => {
@@ -231,7 +262,7 @@ describe('hmi-line-chart scales and numbers', () => {
 
     it('writes the tick labels in the language of the nearest lang', async () => {
         const el = await fixture(
-            html`<div lang="it"><hmi-line-chart .series=${[{ name: 'A', data: [0, 15_000, 30_000] }]}></hmi-line-chart></div>`,
+            html`<div lang="it"><hmi-line-chart .series=${[{ label: 'A', data: [0, 15_000, 30_000] }]}></hmi-line-chart></div>`,
         );
         await settled(el);
         expect(texts(el)).toEqual(['0', '10.000', '20.000', '30.000']);
@@ -239,7 +270,7 @@ describe('hmi-line-chart scales and numbers', () => {
 
     it('writes them in locale over the page language', async () => {
         const el = await fixture(
-            html`<div lang="en"><hmi-line-chart locale="it" .series=${[{ name: 'A', data: [0, 15_000, 30_000] }]}></hmi-line-chart></div>`,
+            html`<div lang="en"><hmi-line-chart locale="it" .series=${[{ label: 'A', data: [0, 15_000, 30_000] }]}></hmi-line-chart></div>`,
         );
         await settled(el);
         expect(texts(el)).toEqual(['0', '10.000', '20.000', '30.000']);
@@ -247,18 +278,18 @@ describe('hmi-line-chart scales and numbers', () => {
 
     it('writes them with value-format, at the decimals the step needs', async () => {
         const el = await fixture(
-            html`<hmi-line-chart value-format='{"style":"percent"}' .series=${[{ name: 'A', data: [0, 0.37] }]}></hmi-line-chart>`,
+            html`<hmi-line-chart value-format='{"style":"percent"}' .series=${[{ label: 'A', data: [0, 0.37] }]}></hmi-line-chart>`,
         );
         expect(texts(el)).toEqual(['0%', '10%', '20%', '30%', '40%']);
         const fine = await fixture(
-            html`<hmi-line-chart .series=${[{ name: 'A', data: [0, 0.3] }]}></hmi-line-chart>`,
+            html`<hmi-line-chart .series=${[{ label: 'A', data: [0, 0.3] }]}></hmi-line-chart>`,
         );
         expect(texts(fine)).toEqual(['0.0', '0.1', '0.2', '0.3']);
     });
 
     it('makes room for long tick labels inside the chart', async () => {
         const el = await fixture(
-            html`<hmi-line-chart .series=${[{ name: 'A', data: [0, 1_234_567] }]}></hmi-line-chart>`,
+            html`<hmi-line-chart .series=${[{ label: 'A', data: [0, 1_234_567] }]}></hmi-line-chart>`,
         );
         const labels = all(el, 'axis-label') as SVGTextElement[];
         expect(labels.map((l) => l.textContent?.trim())).toContain('1,500,000');
@@ -268,7 +299,7 @@ describe('hmi-line-chart scales and numbers', () => {
 
     it('leaves a gap for a null or NaN value, and starts the line again after it', async () => {
         const el = await fixture(
-            html`<hmi-line-chart show-dots .series=${[{ name: 'A', data: [10, Number.NaN, 30, null, 50, 60] }]}></hmi-line-chart>`,
+            html`<hmi-line-chart show-dots .series=${[{ label: 'A', data: [10, Number.NaN, 30, null, 50, 60] }]}></hmi-line-chart>`,
         );
         const d = all(el, 'line')[0]?.getAttribute('d') ?? '';
         expect(d).not.toContain('NaN');
@@ -278,7 +309,7 @@ describe('hmi-line-chart scales and numbers', () => {
 
     it('cuts the marks past max at the plot edge', async () => {
         const el = await fixture(
-            html`<hmi-line-chart max="20" .series=${[{ name: 'A', data: [10, 40] }]}></hmi-line-chart>`,
+            html`<hmi-line-chart max="20" .series=${[{ label: 'A', data: [10, 40] }]}></hmi-line-chart>`,
         );
         const line = all(el, 'line')[0] as SVGElement;
         const clip = line.closest('[clip-path]')?.getAttribute('clip-path');

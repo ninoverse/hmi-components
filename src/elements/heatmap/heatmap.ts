@@ -1,9 +1,29 @@
-import { html, LitElement, nothing, svg } from 'lit';
+import { html, nothing, svg } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
+import { ifDefined } from 'lit/directives/if-defined.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { baseStyles } from '../shared/base.styles.js';
-import { ChartFormat, chartStyles, extent, isValue } from '../shared/chart.js';
+import {
+    type CategoryData,
+    type CategorySeries,
+    type CategoryValue,
+    ChartFormat,
+    categoryData,
+    categorySummary,
+    chartStyles,
+    counted,
+    everyValue,
+    extent,
+    isValue,
+} from '../shared/chart.js';
+import { HmiSizedChart, sizedChartStyles } from '../shared/sized-chart.js';
 import { styles } from './heatmap.styles.js';
+
+/** One row of a heatmap. */
+export type HeatmapSeries = CategorySeries;
+
+/** A value of a heatmap with its column. */
+export type HeatmapValue = CategoryValue;
 
 // Room for the row labels on the left, and for the column labels below, in px.
 const Y_AXIS = 64;
@@ -11,8 +31,13 @@ const X_AXIS = 24;
 
 /**
  * Matrix heatmap: a grid of cells whose intensity maps to each value, with
- * optional row and column labels. A pure SVG, with no dependencies. With an
- * empty `data`, nothing is rendered.
+ * optional row and column labels. A pure SVG, with no dependencies. With no
+ * `series`, or only empty ones, nothing is rendered.
+ *
+ * Each row is a series, named by its `label`, and the columns are `labels`. A
+ * row's `data` is one value per column, in the order of `labels`, or a list of
+ * `{ label, value }`, each placed in its column: the columns are then `labels`
+ * followed by any the values name that `labels` doesn't.
  *
  * The intensity is the cell colour's opacity, from faint at the lowest value to
  * solid at the highest; `min` and `max` fix the ends of that scale, which is
@@ -20,9 +45,14 @@ const X_AXIS = 24;
  * the end it passes. A value that is `null`, `NaN` or missing leaves its cell
  * empty. `show-values` writes the values in the page's language, or `locale`,
  * with `value-format`. `color` is any CSS colour, including a token such
- * as `var(--primary)`. The size follows from `cell-size`, `gap`, the number of
- * rows and columns and whether there are labels, so it has no width or height of
- * its own.
+ * as `var(--primary)`, and a row's own `color` takes its place for that row.
+ *
+ * Without `width` it fills the width of its box and follows it: the cells
+ * shrink to fit the columns in, up to `cell-size`, and the height follows from
+ * the cells, so `height` and `aspect` don't apply. With `fit-height` the cells
+ * also fit the rows into the height the page gives it. Without `label`, the
+ * chart names itself by its rows and columns, such as “Heatmap, 3 rows, Mon to
+ * Fri”.
  *
  * @tag hmi-heatmap
  * @csspart base - The `<svg>`.
@@ -32,26 +62,24 @@ const X_AXIS = 24;
  *
  * @example
  * const map = document.querySelector('hmi-heatmap');
- * map.xLabels = ['Mon', 'Tue'];
- * map.data = [[4, 8], [14, 18]];
+ * map.labels = ['Mon', 'Tue'];
+ * map.series = [{ label: 'Morning', data: [4, 8] }, { label: 'Evening', data: [14, 18] }];
  */
 @customElement('hmi-heatmap')
-export class HmiHeatmap extends LitElement {
-    static override styles = [baseStyles, chartStyles, styles];
+export class HmiHeatmap extends HmiSizedChart {
+    static override styles = [
+        baseStyles,
+        chartStyles,
+        sizedChartStyles,
+        styles,
+    ];
 
-    /** The values, row by row: each inner array is one row. A property only: there is no attribute. @default [] */
-    @property({ type: Array, attribute: false }) accessor data: (
-        | number
-        | null
-    )[][] = [];
+    /** The rows, from the top down. A property only: there is no attribute. @default [] */
+    @property({ type: Array, attribute: false })
+    accessor series: HeatmapSeries[] = [];
 
-    /** The column labels, one per column. A property only: there is no attribute. @default [] */
-    @property({ type: Array, attribute: false }) accessor xLabels: string[] =
-        [];
-
-    /** The row labels, one per row. A property only: there is no attribute. @default [] */
-    @property({ type: Array, attribute: false }) accessor yLabels: string[] =
-        [];
+    /** The columns, in order. A property only: there is no attribute. Optional where the values carry their own. @default [] */
+    @property({ type: Array, attribute: false }) accessor labels: string[] = [];
 
     /** The cell colour: any CSS colour, including a token. Its opacity carries the intensity. @default 'var(--primary)' */
     @property() accessor color = 'var(--primary)';
@@ -62,7 +90,7 @@ export class HmiHeatmap extends LitElement {
     /** The value at the solid cell. Defaults to the largest value. */
     @property({ type: Number }) accessor max: number | undefined;
 
-    /** The edge of a cell in px. @default 40 */
+    /** The largest edge of a cell in px: a narrower box makes the cells smaller. @default 40 */
     @property({ type: Number, attribute: 'cell-size' }) accessor cellSize = 40;
 
     /** The gap between cells in px. @default 4 */
@@ -81,56 +109,91 @@ export class HmiHeatmap extends LitElement {
 
     readonly #format = new ChartFormat(this);
 
-    /** The accessible name of the chart. @default 'Heatmap' */
-    @property() accessor label = 'Heatmap';
+    /** The room the labels take, and the edge of a cell, at `width`, and in `height` with `fit-height`. */
+    #layout(data: CategoryData, width: number, height?: number) {
+        const { gap } = this;
+        const rows = this.series.length;
+        const cols = Math.max(1, data.count);
+        const left = this.series.some((s) => s.label) ? Y_AXIS : 0;
+        const bottom = data.labels.some(Boolean) ? X_AXIS : 0;
+        let cell = Math.min(this.cellSize, (width - left + gap) / cols - gap);
+        if (height !== undefined && rows > 0) {
+            cell = Math.min(cell, (height - bottom + gap) / rows - gap);
+        }
+        cell = Math.max(0, cell);
+        return {
+            left,
+            bottom,
+            cell,
+            height: Math.max(0, rows * (cell + gap) - gap) + bottom,
+        };
+    }
 
-    override render() {
-        const { data, cellSize, gap } = this;
-        const rows = data.length;
-        let cols = 0;
-        for (const row of data) cols = Math.max(cols, row.length);
-        if (rows === 0 || cols === 0) return nothing;
-        const [dataLo, dataHi] = extent(data.flat());
+    protected override contentHeight(width: number): number {
+        return this.#layout(categoryData(this.series, this.labels), width)
+            .height;
+    }
+
+    protected override renderChart() {
+        const { width, height } = this.drawnSize;
+        const { gap } = this;
+        const data = categoryData(this.series, this.labels);
+        const rows = this.series.length;
+        const cols = data.count;
+        if (data.empty) return nothing;
+        const { left, cell } = this.#layout(
+            data,
+            width,
+            this.fitHeight ? height : undefined,
+        );
+        const [dataLo, dataHi] = extent(everyValue(data.values));
         const lo = this.min ?? dataLo;
         const hi = this.max ?? dataHi;
         const span = hi - lo || 1;
-        const step = cellSize + gap;
-        const left = this.yLabels.length > 0 ? Y_AXIS : 0;
-        const hasXLabels = this.xLabels.length > 0;
-        const width = left + cols * step - gap;
-        const height = rows * step - gap + (hasXLabels ? X_AXIS : 0);
+        const step = cell + gap;
+        const columns = data.labels.some(Boolean)
+            ? categorySummary(data.labels, cols)
+            : counted(cols, 'column', 'columns');
         return html`<svg
             part="base"
+            style=${this.frameStyle}
             class="chart"
             width=${width}
             height=${height}
             viewBox="0 0 ${width} ${height}"
             role="img"
-            aria-label=${this.label}
+            aria-label=${this.label || `Heatmap, ${counted(rows, 'row', 'rows')}, ${columns}`}
+            aria-describedby=${ifDefined(this.describedBy)}
         >
-            ${this.yLabels.map(
-                (text, r) =>
-                    svg`<text
-                        part="axis-label"
-                        class="axis-label"
-                        x=${left - 8}
-                        y=${r * step + cellSize / 2}
-                        text-anchor="end"
-                        dominant-baseline="middle"
-                    >${text}</text>`,
-            )}
-            ${this.xLabels.map(
+            ${this.renderDescription()}
+            ${
+                left > 0
+                    ? this.series.map(
+                          (s, r) =>
+                              svg`<text
+                                  part="axis-label"
+                                  class="axis-label"
+                                  x=${left - 8}
+                                  y=${r * step + cell / 2}
+                                  text-anchor="end"
+                                  dominant-baseline="middle"
+                              >${s.label}</text>`,
+                      )
+                    : nothing
+            }
+            ${data.labels.map(
                 (text, c) =>
                     svg`<text
                         part="axis-label"
                         class="axis-label"
-                        x=${left + c * step + cellSize / 2}
+                        x=${left + c * step + cell / 2}
                         y=${rows * step - gap + 16}
                         text-anchor="middle"
                     >${text}</text>`,
             )}
-            ${data.map((row, r) =>
-                row.map((v, c) =>
+            ${data.values.map((row, r) => {
+                const color = this.series[r]?.color ?? this.color;
+                return row.map((v, c) =>
                     !isValue(v)
                         ? nothing
                         : svg`<rect
@@ -138,26 +201,26 @@ export class HmiHeatmap extends LitElement {
                             class="cell"
                             x=${left + c * step}
                             y=${r * step}
-                            width=${cellSize}
-                            height=${cellSize}
+                            width=${cell}
+                            height=${cell}
                             rx="4"
                             fill-opacity=${0.12 + 0.88 * Math.min(1, Math.max(0, (v - lo) / span))}
-                            style=${styleMap({ fill: this.color })}
+                            style=${styleMap({ fill: color })}
                         />
                         ${
                             this.showValues
                                 ? svg`<text
                                       part="value"
                                       class="value"
-                                      x=${left + c * step + cellSize / 2}
-                                      y=${r * step + cellSize / 2}
+                                      x=${left + c * step + cell / 2}
+                                      y=${r * step + cell / 2}
                                       text-anchor="middle"
                                       dominant-baseline="middle"
                                   >${this.#format.format(v)}</text>`
                                 : nothing
                         }`,
-                ),
-            )}
+                );
+            })}
         </svg>`;
     }
 }

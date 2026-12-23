@@ -1,11 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import {
     axisLeft,
+    categoryChartName,
+    categoryData,
+    categorySummary,
     extent,
     linePath,
     niceTicks,
     renderCartesianGrid,
     runs,
+    seriesSummary,
     wholeCount,
 } from './chart.js';
 
@@ -108,5 +112,128 @@ describe('axisLeft', () => {
         expect(
             axisLeft(['0', '500,000', '1,000,000', '1,500,000']),
         ).toBeGreaterThan(9 * 6);
+    });
+});
+
+describe('categoryData', () => {
+    it('takes a plain list as one value per category, in the order of labels', () => {
+        const series = [
+            { label: 'A', data: [1, null, 3] },
+            { label: 'B', data: [4] },
+        ];
+        const data = categoryData(series, ['Jan', 'Feb', 'Mar']);
+        expect(data.labels).toEqual(['Jan', 'Feb', 'Mar']);
+        expect(data.values).toEqual([[1, null, 3], [4]]);
+        expect(data.values[0]).toBe(series[0]?.data);
+        expect(data.count).toBe(3);
+        expect(data.empty).toBe(false);
+    });
+
+    it('counts the categories past the labels', () => {
+        const data = categoryData(
+            [{ label: 'A', data: [1, 2, 3, 4] }],
+            ['Jan'],
+        );
+        expect(data.labels).toEqual(['Jan']);
+        expect(data.count).toBe(4);
+        expect(categoryData([], ['Jan', 'Feb']).count).toBe(2);
+    });
+
+    it('collects the categories the values name, in the order they first appear', () => {
+        const data = categoryData(
+            [
+                {
+                    label: 'A',
+                    data: [
+                        { label: 'Feb', value: 2 },
+                        { label: 'Jan', value: 1 },
+                    ],
+                },
+                {
+                    label: 'B',
+                    data: [
+                        { label: 'Mar', value: 6 },
+                        { label: 'Feb', value: 5 },
+                    ],
+                },
+            ],
+            [],
+        );
+        expect(data.labels).toEqual(['Feb', 'Jan', 'Mar']);
+        expect(data.values).toEqual([
+            [2, 1, null],
+            [5, null, 6],
+        ]);
+    });
+
+    it('keeps the order of labels, and an empty category, adding the rest after them', () => {
+        const data = categoryData(
+            [
+                {
+                    label: 'A',
+                    data: [
+                        { label: 'Mar', value: 3 },
+                        { label: 'Jan', value: 1 },
+                        { label: 'May', value: 5 },
+                    ],
+                },
+            ],
+            ['Jan', 'Feb', 'Mar'],
+        );
+        expect(data.labels).toEqual(['Jan', 'Feb', 'Mar', 'May']);
+        expect(data.values).toEqual([[1, null, 3, 5]]);
+        expect(data.count).toBe(4);
+    });
+
+    it('lines a plain series up with labelled ones by position', () => {
+        const data = categoryData(
+            [
+                { label: 'A', data: [{ label: 'Jan', value: 1 }] },
+                { label: 'B', data: [7, 8] },
+            ],
+            [],
+        );
+        expect(data.labels).toEqual(['Jan']);
+        expect(data.values).toEqual([[1], [7, 8]]);
+        expect(data.count).toBe(2);
+    });
+
+    it('is empty without series, or with only empty ones', () => {
+        expect(categoryData([], ['Jan']).empty).toBe(true);
+        expect(categoryData([{ label: 'A', data: [] }], []).empty).toBe(true);
+        expect(categoryData([{ label: 'A', data: [null] }], []).empty).toBe(
+            false,
+        );
+    });
+});
+
+describe('a chart’s own name', () => {
+    it('says what the series are: the one series’ name, or how many', () => {
+        expect(seriesSummary([{ label: 'Revenue' }])).toBe('Revenue');
+        expect(seriesSummary([{ label: '' }])).toBe('1 series');
+        expect(seriesSummary([{ label: 'A' }, { label: 'B' }])).toBe(
+            '2 series',
+        );
+    });
+
+    it('says what the categories cover: first to last, or how many', () => {
+        expect(categorySummary(['Jan', 'Feb', 'Mar'], 3)).toBe('Jan to Mar');
+        expect(categorySummary(['Jan'], 1)).toBe('Jan');
+        expect(categorySummary([], 1)).toBe('1 value');
+        expect(categorySummary([], 12)).toBe('12 values');
+    });
+
+    it('puts the kind, the series and the categories together', () => {
+        const series = [
+            { label: 'A', data: [1, 2] },
+            { label: 'B', data: [3, 4] },
+        ];
+        expect(
+            categoryChartName(
+                'Line chart',
+                series,
+                categoryData(series, ['Q1', 'Q2']),
+            ),
+        ).toBe('Line chart, 2 series, Q1 to Q2');
     });
 });

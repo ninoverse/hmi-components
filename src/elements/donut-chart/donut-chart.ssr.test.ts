@@ -10,7 +10,7 @@ it('renders declarative shadow DOM with the arcs and the centre slot on the serv
         render(
             html`<hmi-donut-chart
                 label="Traffic by source"
-                .segments=${[
+                .items=${[
                     { label: 'Direct', value: 45 },
                     { label: 'Search', value: 30, color: 'var(--tertiary)' },
                 ]}
@@ -23,7 +23,7 @@ it('renders declarative shadow DOM with the arcs and the centre slot on the serv
     expect((out.match(/part="segment"/g) ?? []).length).toBe(2);
     expect(out).toContain('fill:var(--chart-1, var(--primary))');
     expect(out).toContain('fill:var(--tertiary)');
-    expect(out).toMatch(/<slot\s+name="center-label"/);
+    expect(out).toMatch(/<slot\s+name="center"/);
 });
 
 it('renders no svg without data', async () => {

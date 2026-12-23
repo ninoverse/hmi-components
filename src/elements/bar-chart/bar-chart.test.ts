@@ -7,8 +7,8 @@ import type { BarChartSeries, HmiBarChart } from './bar-chart.js';
 import { BarChart } from './bar-chart.react.js';
 
 const SERIES: BarChartSeries[] = [
-    { name: 'A', data: [100, 50], color: 'rgb(255, 0, 0)' },
-    { name: 'B', data: [25, 75] },
+    { label: 'A', data: [100, 50], color: 'rgb(255, 0, 0)' },
+    { label: 'B', data: [25, 75] },
 ];
 const LABELS = ['Q1', 'Q2'];
 
@@ -42,7 +42,7 @@ describe('hmi-bar-chart', () => {
         const none = await fixture(html`<hmi-bar-chart></hmi-bar-chart>`);
         expect(none.shadowRoot?.querySelector('svg')).toBeNull();
         const empty = await fixture(
-            html`<hmi-bar-chart .series=${[{ name: 'A', data: [] }]}></hmi-bar-chart>`,
+            html`<hmi-bar-chart .series=${[{ label: 'A', data: [] }]}></hmi-bar-chart>`,
         );
         expect(empty.shadowRoot?.querySelector('svg')).toBeNull();
     });
@@ -63,7 +63,9 @@ describe('hmi-bar-chart', () => {
         );
         const svg = all(el, 'base')[0] as SVGElement;
         expect(svg.getAttribute('role')).toBe('img');
-        expect(svg.getAttribute('aria-label')).toBe('Bar chart');
+        expect(svg.getAttribute('aria-label')).toBe(
+            'Bar chart, 2 series, Q1 to Q2',
+        );
         expect(svg.getAttribute('viewBox')).toBe('0 0 520 260');
     });
 
@@ -116,7 +118,7 @@ describe('hmi-bar-chart', () => {
             html`<hmi-bar-chart
                 min="-50"
                 max="50"
-                .series=${[{ name: 'A', data: [-25, 25] }]}
+                .series=${[{ label: 'A', data: [-25, 25] }]}
             ></hmi-bar-chart>`,
         );
         const [below, above] = all(el, 'bar') as SVGElement[];
@@ -129,8 +131,8 @@ describe('hmi-bar-chart', () => {
         const el = await fixture(
             html`<hmi-bar-chart
                 .series=${[
-                    { name: 'A', data: [10, 20] },
-                    { name: 'B', data: [10] },
+                    { label: 'A', data: [10, 20] },
+                    { label: 'B', data: [10] },
                 ]}
             ></hmi-bar-chart>`,
         );
@@ -193,7 +195,7 @@ describe('hmi-bar-chart', () => {
         const el = await fixture(
             html`<hmi-bar-chart .series=${SERIES}></hmi-bar-chart>`,
         );
-        el.series = [{ name: 'A', data: [1] }];
+        el.series = [{ label: 'A', data: [1] }];
         await el.updateComplete;
         expect(all(el, 'bar')).toHaveLength(1);
     });
@@ -232,7 +234,7 @@ describe('hmi-bar-chart scales', () => {
 
     it('keeps all-negative bars inside the plot, hanging from zero at its top', async () => {
         const el = await fixture(
-            html`<hmi-bar-chart .series=${[{ name: 'A', data: [-40, -5] }]}></hmi-bar-chart>`,
+            html`<hmi-bar-chart .series=${[{ label: 'A', data: [-40, -5] }]}></hmi-bar-chart>`,
         );
         const bars = all(el, 'bar');
         expect(bars.every(inside)).toBe(true);
@@ -241,7 +243,7 @@ describe('hmi-bar-chart scales', () => {
 
     it('cuts a bar past max at the plot edge', async () => {
         const el = await fixture(
-            html`<hmi-bar-chart max="20" .series=${[{ name: 'A', data: [40] }]}></hmi-bar-chart>`,
+            html`<hmi-bar-chart max="20" .series=${[{ label: 'A', data: [40] }]}></hmi-bar-chart>`,
         );
         const bar = all(el, 'bar')[0] as SVGElement;
         expect(bar.closest('[clip-path]')?.getAttribute('clip-path')).toBe(
@@ -254,7 +256,7 @@ describe('hmi-bar-chart scales', () => {
 
     it('draws no bar for a null or NaN value', async () => {
         const el = await fixture(
-            html`<hmi-bar-chart .series=${[{ name: 'A', data: [10, null, Number.NaN, 0] }]}></hmi-bar-chart>`,
+            html`<hmi-bar-chart .series=${[{ label: 'A', data: [10, null, Number.NaN, 0] }]}></hmi-bar-chart>`,
         );
         expect(all(el, 'bar')).toHaveLength(2);
     });

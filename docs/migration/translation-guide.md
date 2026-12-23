@@ -129,8 +129,8 @@ this applies to (from the v5 sources):
 | chip, value-scale-selector | `icon` | `icon` |
 | combobox, command-palette | `emptyMessage` | `empty` |
 | context-menu | `menu` | `menu` |
-| donut-chart | `centerLabel` | `center-label` |
-| gauge | `label` | `caption` |
+| bullet-chart, gauge | `label` | `caption` |
+| donut-chart | `centerLabel` | `center` |
 | drawer, modal | `title`, `description`, `actions` | `title`, `description`, `actions` |
 | confirm-dialog | `title`, `description`, `confirmLabel`, `cancelLabel` | `title`, `description`, `confirm-label`, `cancel-label` |
 | empty-state | `icon`, `title`, `description`, `action` | `icon`, `title`, `description`, `action` |
@@ -965,36 +965,50 @@ native input and does not see into the element's shadow DOM.
 
 The charts are pure functions of props and port almost verbatim:
 
-- `<svg class="line-chart">` → `<svg part="base">` inside the root; `series`,
-  `labels`, `data` are `type: Array, attribute: false` properties.
+- `<svg class="line-chart">` → `<svg part="base">` inside the root. The data
+  is `type: Array, attribute: false` properties, in one shape per kind of
+  chart. Line, area, bar, radar and heatmap take `series`, each
+  `{ label, data, color? }`, with `labels` for the categories: v5's `name` is
+  `label`, radar's `axes` is `labels`, and a heatmap's rows (`data`, with
+  `yLabels`) are series, its `xLabels` the `labels`. A series' `data` is a list
+  of numbers, one per category, or of `{ label, value }`, which places itself:
+  `categoryData()` in `src/elements/shared/chart.ts` lines them up, and
+  `labels` is then only needed for their order. Donut and funnel take `items`,
+  each `{ label, value, color? }`, as `hmi-legend` and `hmi-chart-tooltip` do
+  (v5's `segments` and `stages`). The scatter plot's series take `label` for
+  `name`; the sparkline keeps `data`, and gauge and bullet `value`.
 - Colour props default to `'var(--primary)'` strings written into `style`
   attributes (`style=${styleMap({ stroke: color })}`) so tokens resolve;
   structural strokes (grid lines) live in `styles`.
-- `CartesianGrid` is exported both as `hmi-cartesian-grid` (standalone: a custom
-  element cannot live inside an `<svg>`, so it draws an `<svg>` of its own) and as
-  `renderCartesianGrid(options)` in `src/elements/shared/chart.ts`, which area,
-  bar, line and scatter call inside their own SVG, with `cartesianGridStyles` for
-  the line stroke. The duplicated `AXIS`/`xAt`/`yAt` scale math moves into the
-  same module with the first chart that uses it.
-- `ResponsiveContainer` has no element: a chart drawn at a size in px (area,
-  bar, bullet, funnel, line, scatter, and `hmi-cartesian-grid`) extends
+- `CartesianGrid` has no element: a custom element cannot live inside an
+  `<svg>`, and a grid drawn beside a chart can't line up with its plot. The
+  charts draw their own through `renderCartesianGrid(options)` in
+  `src/elements/shared/chart.ts`, with `cartesianGridStyles` for the line
+  stroke.
+- `ResponsiveContainer` has no element either: every chart extends
   `HmiSizedChart` from `src/elements/shared/sized-chart.ts`. Without `width` it
   fills the width of its box, through a `ResizeObserver` on the host, and
   follows it; the height is `height`, `width / aspect` with `aspect`, or the
-  height the page gives it with `fit-height`. A React `children(size)` render
-  prop becomes a chart with no `width`.
+  height the page gives it with `fit-height`. v5's `size` is gone: donut and
+  radar draw square and the gauge's dial at 2:1 through a default `aspect`,
+  the heatmap fits its cells to its width, up to `cell-size`, and the
+  sparkline is 120 by 32 where the page doesn't size it. A React
+  `children(size)` render prop becomes a chart with no `width`.
 - `Legend` and `ChartTooltip` stay standalone; the tooltip is a panel-like element
   (`--panel-ink-bg`), and its `title` is `heading`, since a `title` property would
   collide with the native `title` attribute.
-- On every chart `aria-label` becomes `label`, the accessible name. Where v5's
-  `label` was visible text, it is renamed `caption`: a string attribute on
-  `hmi-bullet-chart`, a slot on `hmi-gauge`, whose default caption is the value
-  (`hide-value` removes it).
+- On every chart `aria-label` becomes `label`, the accessible name. Without it
+  a chart names itself by its kind and its data, such as “Line chart, 2
+  series, Jan to Jun”, and `description` adds a longer one, a `<desc>` the
+  `<svg>` points to. Where v5's `label` was visible text, it is a `caption`
+  slot, on `hmi-bullet-chart` and on `hmi-gauge`, whose default caption is
+  the value (`hide-value` removes it).
 - `foreignObject` content (the donut's `centerLabel`, v5) becomes an HTML box over
-  the SVG holding the slot, so it is real text for assistive technology. Such an
-  element's `base` part is the wrapper `<div>`, and the `<svg>` has no part.
-- Charts that colour per item (donut, radar, funnel) default to the six palette
-  tokens in turn: `paletteColor(index)` in `src/elements/shared/chart.ts`.
+  the SVG holding the slot, so it is real text for assistive technology. The
+  host places the box, and the `<svg>` is the `base` part.
+- Every chart's series, segments and stages default to the theme's chart
+  colours, `--chart-1` to `--chart-8`, in turn: `paletteColor(index)` in
+  `src/elements/shared/chart.ts`.
 
 ## 15. Theme module
 

@@ -17,8 +17,8 @@ type Args = Pick<
 >;
 
 const SERIES: BarChartSeries[] = [
-    { name: 'Product A', data: [42, 55, 48, 63], color: 'var(--primary)' },
-    { name: 'Product B', data: [30, 38, 44, 40], color: 'var(--tertiary)' },
+    { label: 'Product A', data: [42, 55, 48, 63], color: 'var(--primary)' },
+    { label: 'Product B', data: [30, 38, 44, 40], color: 'var(--tertiary)' },
 ];
 
 const meta = {
@@ -80,7 +80,7 @@ export const WithNegatives: Story = {
     args: {
         series: [
             {
-                name: 'Change',
+                label: 'Change',
                 data: [12, -8, 20, -15],
                 color: 'var(--primary)',
             },

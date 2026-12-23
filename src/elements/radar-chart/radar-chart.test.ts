@@ -8,12 +8,14 @@ import { RadarChart } from './radar-chart.react.js';
 
 const AXES = ['A', 'B', 'C', 'D'];
 const SERIES: RadarChartSeries[] = [
-    { name: 'One', data: [100, 50, 100, 0], color: 'rgb(255, 0, 0)' },
-    { name: 'Two', data: [20, 20, 20, 20] },
+    { label: 'One', data: [100, 50, 100, 0], color: 'rgb(255, 0, 0)' },
+    { label: 'Two', data: [20, 20, 20, 20] },
 ];
 
 async function fixture(template: ReturnType<typeof html>) {
     const host = document.createElement('div');
+    // The width it fills: square, it is drawn 300 by 300.
+    host.style.width = '300px';
     document.body.append(host);
     render(template, host);
     const el = host.querySelector('hmi-radar-chart') as HmiRadarChart;
@@ -44,24 +46,24 @@ describe('hmi-radar-chart', () => {
 
     it('renders nothing with fewer than three axes, or without values', async () => {
         const two = await fixture(
-            html`<hmi-radar-chart .axes=${['A', 'B']} .series=${SERIES}></hmi-radar-chart>`,
+            html`<hmi-radar-chart .labels=${['A', 'B']} .series=${[{ label: 'A', data: [1, 2] }]}></hmi-radar-chart>`,
         );
         expect(two.shadowRoot?.querySelector('svg')).toBeNull();
         const noSeries = await fixture(
-            html`<hmi-radar-chart .axes=${AXES}></hmi-radar-chart>`,
+            html`<hmi-radar-chart .labels=${AXES}></hmi-radar-chart>`,
         );
         expect(noSeries.shadowRoot?.querySelector('svg')).toBeNull();
         const empty = await fixture(
-            html`<hmi-radar-chart .axes=${AXES} .series=${[{ name: 'A', data: [] }]}></hmi-radar-chart>`,
+            html`<hmi-radar-chart .labels=${AXES} .series=${[{ label: 'A', data: [] }]}></hmi-radar-chart>`,
         );
         expect(empty.shadowRoot?.querySelector('svg')).toBeNull();
     });
 
-    it('takes axes and series as properties only: attributes are ignored', async () => {
+    it('takes labels and series as properties only: attributes are ignored', async () => {
         const el = await fixture(
             html`<hmi-radar-chart
-                axes='["A","B","C"]'
-                series='[{"name":"A","data":[1,2,3]}]'
+                labels='["A","B","C"]'
+                series='[{"label":"A","data":[1,2,3]}]'
             ></hmi-radar-chart>`,
         );
         expect(el.shadowRoot?.querySelector('svg')).toBeNull();
@@ -69,20 +71,22 @@ describe('hmi-radar-chart', () => {
 
     it('draws a named image of the default size', async () => {
         const el = await fixture(
-            html`<hmi-radar-chart .axes=${AXES} .series=${SERIES}></hmi-radar-chart>`,
+            html`<hmi-radar-chart .labels=${AXES} .series=${SERIES}></hmi-radar-chart>`,
         );
         const svg = all(el, 'base')[0] as SVGElement;
         expect(svg.getAttribute('role')).toBe('img');
-        expect(svg.getAttribute('aria-label')).toBe('Radar chart');
+        expect(svg.getAttribute('aria-label')).toBe(
+            'Radar chart, 2 series, 4 axes',
+        );
         expect(svg.getAttribute('viewBox')).toBe('0 0 300 300');
     });
 
-    it('names the image from label and takes a size', async () => {
+    it('names the image from label and takes a width', async () => {
         const el = await fixture(
             html`<hmi-radar-chart
                 label="Skills"
-                size="200"
-                .axes=${AXES}
+                width="200"
+                .labels=${AXES}
                 .series=${SERIES}
             ></hmi-radar-chart>`,
         );
@@ -93,7 +97,7 @@ describe('hmi-radar-chart', () => {
 
     it('draws four rings by default, evenly spaced out to the radius', async () => {
         const el = await fixture(
-            html`<hmi-radar-chart .axes=${AXES} .series=${SERIES}></hmi-radar-chart>`,
+            html`<hmi-radar-chart .labels=${AXES} .series=${SERIES}></hmi-radar-chart>`,
         );
         const rings = all(el, 'ring');
         expect(rings).toHaveLength(4);
@@ -106,14 +110,14 @@ describe('hmi-radar-chart', () => {
 
     it('takes the number of rings from rings', async () => {
         const el = await fixture(
-            html`<hmi-radar-chart rings="2" .axes=${AXES} .series=${SERIES}></hmi-radar-chart>`,
+            html`<hmi-radar-chart rings="2" .labels=${AXES} .series=${SERIES}></hmi-radar-chart>`,
         );
         expect(all(el, 'ring')).toHaveLength(2);
     });
 
     it('draws a spoke and a label per axis, labels just outside the ring', async () => {
         const el = await fixture(
-            html`<hmi-radar-chart .axes=${AXES} .series=${SERIES}></hmi-radar-chart>`,
+            html`<hmi-radar-chart .labels=${AXES} .series=${SERIES}></hmi-radar-chart>`,
         );
         const spokes = all(el, 'spoke');
         const labels = all(el, 'axis-label');
@@ -131,7 +135,7 @@ describe('hmi-radar-chart', () => {
 
     it('draws a polygon per series, a vertex per axis, scaled from the centre', async () => {
         const el = await fixture(
-            html`<hmi-radar-chart .axes=${AXES} .series=${SERIES}></hmi-radar-chart>`,
+            html`<hmi-radar-chart .labels=${AXES} .series=${SERIES}></hmi-radar-chart>`,
         );
         const areas = all(el, 'area');
         expect(areas).toHaveLength(2);
@@ -148,8 +152,8 @@ describe('hmi-radar-chart', () => {
         const el = await fixture(
             html`<hmi-radar-chart
                 max="200"
-                .axes=${AXES}
-                .series=${[{ name: 'A', data: [100, 100, 100, 100] }]}
+                .labels=${AXES}
+                .series=${[{ label: 'A', data: [100, 100, 100, 100] }]}
             ></hmi-radar-chart>`,
         );
         // 100 of 0..200 is half the radius.
@@ -160,7 +164,7 @@ describe('hmi-radar-chart', () => {
         const el = await fixture(
             html`<hmi-radar-chart
                 style="--chart-1: rgb(1, 2, 3); --chart-2: rgb(4, 5, 6)"
-                .axes=${AXES}
+                .labels=${AXES}
                 .series=${[SERIES[0] as RadarChartSeries, SERIES[1] as RadarChartSeries]}
             ></hmi-radar-chart>`,
         );
@@ -176,7 +180,7 @@ describe('hmi-radar-chart', () => {
 
     it('updates when the series change', async () => {
         const el = await fixture(
-            html`<hmi-radar-chart .axes=${AXES} .series=${SERIES}></hmi-radar-chart>`,
+            html`<hmi-radar-chart .labels=${AXES} .series=${SERIES}></hmi-radar-chart>`,
         );
         el.series = [SERIES[0] as RadarChartSeries];
         await el.updateComplete;
@@ -192,7 +196,7 @@ describe('RadarChart (React wrapper)', () => {
         await act(async () => {
             root.render(
                 createElement(RadarChart, {
-                    axes: AXES,
+                    labels: AXES,
                     series: SERIES,
                     label: 'Skills',
                     rings: 3,
@@ -211,7 +215,7 @@ describe('RadarChart (React wrapper)', () => {
 describe('hmi-radar-chart gaps and counts', () => {
     it('leaves a null or NaN value out of its polygon', async () => {
         const el = await fixture(
-            html`<hmi-radar-chart .axes=${['A', 'B', 'C', 'D']} .series=${[{ name: 'S', data: [10, null, Number.NaN, 40] }]}></hmi-radar-chart>`,
+            html`<hmi-radar-chart .labels=${['A', 'B', 'C', 'D']} .series=${[{ label: 'S', data: [10, null, Number.NaN, 40] }]}></hmi-radar-chart>`,
         );
         const points = pairs(all(el, 'area')[0]);
         expect(points).toHaveLength(2);
@@ -220,7 +224,7 @@ describe('hmi-radar-chart gaps and counts', () => {
 
     it('draws the default rings for rings="0"', async () => {
         const el = await fixture(
-            html`<hmi-radar-chart rings="0" .axes=${['A', 'B', 'C']} .series=${SERIES}></hmi-radar-chart>`,
+            html`<hmi-radar-chart rings="0" .labels=${['A', 'B', 'C']} .series=${SERIES}></hmi-radar-chart>`,
         );
         expect(all(el, 'ring')).toHaveLength(4);
     });

@@ -8,7 +8,7 @@ import { ScatterPlot } from './scatter-plot.react.js';
 
 const SERIES: ScatterPlotSeries[] = [
     {
-        name: 'A',
+        label: 'A',
         color: 'rgb(255, 0, 0)',
         data: [
             { x: 0, y: 0 },
@@ -16,7 +16,7 @@ const SERIES: ScatterPlotSeries[] = [
             { x: 100, y: 100 },
         ],
     },
-    { name: 'B', data: [{ x: 20, y: 80 }] },
+    { label: 'B', data: [{ x: 20, y: 80 }] },
 ];
 
 async function fixture(template: ReturnType<typeof html>) {
@@ -49,7 +49,7 @@ describe('hmi-scatter-plot', () => {
         const none = await fixture(html`<hmi-scatter-plot></hmi-scatter-plot>`);
         expect(none.shadowRoot?.querySelector('svg')).toBeNull();
         const empty = await fixture(
-            html`<hmi-scatter-plot .series=${[{ name: 'A', data: [] }]}></hmi-scatter-plot>`,
+            html`<hmi-scatter-plot .series=${[{ label: 'A', data: [] }]}></hmi-scatter-plot>`,
         );
         expect(empty.shadowRoot?.querySelector('svg')).toBeNull();
     });
@@ -69,7 +69,9 @@ describe('hmi-scatter-plot', () => {
         );
         const svg = all(el, 'base')[0] as SVGElement;
         expect(svg.getAttribute('role')).toBe('img');
-        expect(svg.getAttribute('aria-label')).toBe('Scatter plot');
+        expect(svg.getAttribute('aria-label')).toBe(
+            'Scatter plot, 2 series, 4 points',
+        );
         expect(svg.getAttribute('viewBox')).toBe('0 0 520 260');
     });
 
@@ -115,7 +117,7 @@ describe('hmi-scatter-plot', () => {
                 x-max="100"
                 y-min="0"
                 y-max="200"
-                .series=${[{ name: 'A', data: [{ x: 0, y: 100 }] }]}
+                .series=${[{ label: 'A', data: [{ x: 0, y: 100 }] }]}
             ></hmi-scatter-plot>`,
         );
         const point = all(el, 'point')[0];
@@ -128,7 +130,7 @@ describe('hmi-scatter-plot', () => {
             html`<hmi-scatter-plot
                 .series=${[
                     {
-                        name: 'A',
+                        label: 'A',
                         data: [
                             { x: 0, y: -40 },
                             { x: 1, y: 40 },
@@ -210,7 +212,7 @@ describe('hmi-scatter-plot', () => {
         const el = await fixture(
             html`<hmi-scatter-plot .series=${SERIES}></hmi-scatter-plot>`,
         );
-        el.series = [{ name: 'A', data: [{ x: 1, y: 1 }] }];
+        el.series = [{ label: 'A', data: [{ x: 1, y: 1 }] }];
         await el.updateComplete;
         expect(all(el, 'point')).toHaveLength(1);
     });
@@ -245,7 +247,7 @@ describe('hmi-scatter-plot scales', () => {
             html`<hmi-scatter-plot
                 .series=${[
                     {
-                        name: 'A',
+                        label: 'A',
                         data: [
                             { x: 1, y: 1 },
                             { x: Number.NaN, y: 2 },
@@ -268,7 +270,7 @@ describe('hmi-scatter-plot scales', () => {
                 y-ticks="2"
                 .series=${[
                     {
-                        name: 'A',
+                        label: 'A',
                         data: [
                             { x: 0, y: 0 },
                             { x: 0.5, y: 20_000 },

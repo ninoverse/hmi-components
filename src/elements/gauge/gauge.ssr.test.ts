@@ -25,11 +25,11 @@ it('renders declarative shadow DOM with the dial and the value as the caption on
     expect(out).toContain('72');
 });
 
-it('names the image from the value and the maximum by default', async () => {
+it('names the image from the value and the scale by default', async () => {
     const out = await collectResult(
-        render(html`<hmi-gauge value="45" max="80"></hmi-gauge>`),
+        render(html`<hmi-gauge value="45" min="10" max="80"></hmi-gauge>`),
     );
-    expect(out).toContain('aria-label="Gauge: 45 of 80"');
+    expect(out).toContain('aria-label="Gauge, 45, from 10 to 80"');
 });
 
 it('hides the caption with hide-value', async () => {

@@ -1,27 +1,27 @@
-import { html, LitElement, nothing, svg } from 'lit';
+import { html, nothing, svg } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
+import { ifDefined } from 'lit/directives/if-defined.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { baseStyles } from '../shared/base.styles.js';
-import { paletteColor } from '../shared/chart.js';
+import {
+    type ChartItem,
+    counted,
+    isValue,
+    paletteColor,
+} from '../shared/chart.js';
 import { readSlots, toggleEmpty } from '../shared/dom.js';
+import { HmiSizedChart, sizedChartStyles } from '../shared/sized-chart.js';
 import { styles } from './donut-chart.styles.js';
 
-/** One segment of a donut chart. */
-export interface DonutChartSegment {
-    /** The segment name. */
-    label: string;
-    /** The segment's magnitude: its share of the total sets the arc size. */
-    value: number;
-    /** The segment colour: any CSS colour, including a token such as `var(--primary)`. Defaults to the next colour of the default palette. */
-    color?: string;
-}
+/** One segment of a donut chart: its share of the total sets the arc size. */
+export type DonutChartItem = ChartItem;
 
-// The point on a circle at an angle in degrees, 0 at 12 o'clock, clockwise.
-const polar = (c: number, r: number, deg: number) => {
+// The point on a circle centred on `cx`, `cy` at an angle in degrees, 0 at 12
+// o'clock, clockwise.
+const polar = (cx: number, cy: number, r: number, deg: number) => {
     const rad = ((deg - 90) * Math.PI) / 180;
-    return [c + r * Math.cos(rad), c + r * Math.sin(rad)] as const;
+    return [cx + r * Math.cos(rad), cy + r * Math.sin(rad)] as const;
 };
-
 // The widest sweep an arc is drawn with: a full 360° arc starts and ends on the
 // same point, and an SVG arc between identical points draws nothing.
 const MAX_SWEEP = 359.99;
@@ -29,34 +29,40 @@ const MAX_SWEEP = 359.99;
 /**
  * Donut (ring) chart: each segment is an arc sized by its share of the total,
  * with a hole in the middle for a summary. A pure SVG, with no dependencies.
- * With no `segments`, or a total of zero, nothing is rendered.
+ * With no `items`, or a total of zero, nothing is rendered. An item whose
+ * value is negative, `null` or `NaN` counts as nothing.
  *
- * Segments with no `color` take the theme's chart colours, `--chart-1` to
+ * Items with no `color` take the theme's chart colours, `--chart-1` to
  * `--chart-8`, in turn, so a legend beside the chart has to list the same
- * colours. The slotted `center-label` fills the hole, typically a total, and is
- * real text: unlike v5, it is read by assistive technology. The size is `size`
- * in px, the width and the height both.
+ * colours. The slotted `center` fills the hole, typically a total, and is real
+ * text: unlike v5, it is read by assistive technology. Without `width` it
+ * fills the width of its box and follows it, drawn square by default, `aspect`
+ * being 1; the height is `height` in px without `aspect`, or the height the
+ * page gives it with `fit-height`, the ring centred in its box. Without
+ * `label`, the chart names itself by its segments, such as “Donut chart, 4
+ * segments”.
  *
  * @tag hmi-donut-chart
- * @slot center-label - The content of the hole.
- * @csspart base - The wrapper around the chart and its centre.
+ * @slot center - The content of the hole.
+ * @csspart base - The `<svg>`.
  * @csspart segment - One arc.
- * @csspart center - The box over the hole, present with a `center-label`.
+ * @csspart center - The box over the hole, present with something in `center`.
  *
  * @example
  * const donut = document.querySelector('hmi-donut-chart');
- * donut.segments = [{ label: 'Direct', value: 45 }, { label: 'Search', value: 30 }];
+ * donut.items = [{ label: 'Direct', value: 45 }, { label: 'Search', value: 30 }];
  */
 @customElement('hmi-donut-chart')
-export class HmiDonutChart extends LitElement {
-    static override styles = [baseStyles, styles];
+export class HmiDonutChart extends HmiSizedChart {
+    static override styles = [baseStyles, sizedChartStyles, styles];
 
-    /** The segments around the ring. A property only: there is no attribute. @default [] */
+    static override defaultSize = { width: 220, height: 220 };
+
+    static override defaultAspect = 1;
+
+    /** The segments around the ring, clockwise from 12 o'clock. A property only: there is no attribute. @default [] */
     @property({ type: Array, attribute: false })
-    accessor segments: DonutChartSegment[] = [];
-
-    /** The width and height in px. @default 220 */
-    @property({ type: Number }) accessor size = 220;
+    accessor items: DonutChartItem[] = [];
 
     /** The ring's thickness, as a fraction of the radius (0 to 1). @default 0.32 */
     @property({ type: Number }) accessor thickness = 0.32;
@@ -64,35 +70,33 @@ export class HmiDonutChart extends LitElement {
     /** The gap between segments, in degrees. @default 2 */
     @property({ type: Number }) accessor gap = 2;
 
-    /** The accessible name of the chart. @default 'Donut chart' */
-    @property() accessor label = 'Donut chart';
-
     /* A hydrated root fires no slotchange for the slots the server filled. */
     protected override firstUpdated(): void {
         readSlots(this.renderRoot);
     }
 
-    override render() {
-        const { size, thickness, gap } = this;
-        const total = this.segments.reduce(
-            (sum, s) => sum + Math.max(0, s.value),
-            0,
-        );
-        if (this.segments.length === 0 || total <= 0) return nothing;
-        const c = size / 2;
-        const r = c - 2;
+    protected override renderChart() {
+        const { width, height } = this.drawnSize;
+        const { thickness, gap, items } = this;
+        const amount = (s: DonutChartItem) =>
+            isValue(s.value) ? Math.max(0, s.value) : 0;
+        const total = items.reduce((sum, s) => sum + amount(s), 0);
+        if (items.length === 0 || total <= 0) return nothing;
+        const cx = width / 2;
+        const cy = height / 2;
+        const r = Math.max(0, Math.min(width, height) / 2 - 2);
         const innerR = r * (1 - thickness);
         let cursor = 0;
-        const arcs = this.segments.map((s, i) => {
-            const sweep = (Math.max(0, s.value) / total) * 360;
+        const arcs = items.map((s, i) => {
+            const sweep = (amount(s) / total) * 360;
             const start = cursor + gap / 2;
             const end = Math.min(cursor + sweep - gap / 2, start + MAX_SWEEP);
             cursor += sweep;
             const large = end - start > 180 ? 1 : 0;
-            const [ox1, oy1] = polar(c, r, start);
-            const [ox2, oy2] = polar(c, r, end);
-            const [ix2, iy2] = polar(c, innerR, end);
-            const [ix1, iy1] = polar(c, innerR, start);
+            const [ox1, oy1] = polar(cx, cy, r, start);
+            const [ox2, oy2] = polar(cx, cy, r, end);
+            const [ix2, iy2] = polar(cx, cy, innerR, end);
+            const [ix1, iy1] = polar(cx, cy, innerR, start);
             const d = [
                 `M${ox1},${oy1}`,
                 `A${r},${r} 0 ${large} 1 ${ox2},${oy2}`,
@@ -102,19 +106,22 @@ export class HmiDonutChart extends LitElement {
             ].join(' ');
             return { d, color: s.color ?? paletteColor(i) };
         });
-        return html`<div
-            part="base"
-            class="base"
-            style=${styleMap({ width: `${size}px`, height: `${size}px` })}
-        >
-            <svg
+        // The hole's box, as a share of the frame, so it stays over the hole
+        // while the drawing is stretched to its box before measuring.
+        const pct = (part: number, whole: number) =>
+            `${(part / (whole || 1)) * 100}%`;
+        return html`<svg
+                part="base"
+                style=${this.frameStyle}
                 class="chart"
-                width=${size}
-                height=${size}
-                viewBox="0 0 ${size} ${size}"
+                width=${width}
+                height=${height}
+                viewBox="0 0 ${width} ${height}"
                 role="img"
-                aria-label=${this.label}
+                aria-label=${this.label || `Donut chart, ${counted(items.length, 'segment', 'segments')}`}
+                aria-describedby=${ifDefined(this.describedBy)}
             >
+                ${this.renderDescription()}
                 ${arcs.map(
                     (a) =>
                         svg`<path
@@ -130,18 +137,17 @@ export class HmiDonutChart extends LitElement {
                 class="center"
                 hidden
                 style=${styleMap({
-                    left: `${c - innerR}px`,
-                    top: `${c - innerR}px`,
-                    width: `${innerR * 2}px`,
-                    height: `${innerR * 2}px`,
+                    left: pct(cx - innerR, width),
+                    top: pct(cy - innerR, height),
+                    width: pct(innerR * 2, width),
+                    height: pct(innerR * 2, height),
                 })}
             >
                 <slot
-                    name="center-label"
+                    name="center"
                     @slotchange=${(e: Event) => toggleEmpty(e, false)}
                 ></slot>
-            </div>
-        </div>`;
+            </div>`;
     }
 }
 

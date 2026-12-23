@@ -31,8 +31,7 @@ export interface CartesianGridOptions {
 
 /**
  * The lines of a Cartesian grid, as an SVG `<g>` to place inside a chart's own
- * `<svg>`. The `hmi-cartesian-grid` element and the charts that draw a grid
- * share it. Style the lines with {@link cartesianGridStyles}: an SVG
+ * `<svg>`. The charts that draw a grid share it. Style the lines with {@link cartesianGridStyles}: an SVG
  * presentation attribute cannot resolve a CSS custom property, so the stroke
  * comes from a class.
  */
@@ -90,7 +89,6 @@ export const cartesianGridStyles = css`
     }
 `;
 
-/** The default colours of the charts that colour per item, cycled by index. */
 /**
  * The default colour of the item at `index`: the theme's chart colours,
  * `--chart-1` to `--chart-8`, in order, `--chart-1` being the primary. The
@@ -105,14 +103,148 @@ export function paletteColor(index: number): string {
 /** Space the Cartesian charts leave around the plot area, in px. */
 export const AXIS = { left: 44, bottom: 28, top: 12, right: 12 } as const;
 
+/** A value with its category, so a series can carry its own categories. */
+export interface CategoryValue {
+    /** The category: an x-axis label, a radar axis or a heatmap column. */
+    label: string;
+    /** The value. `null` or `NaN` is a gap. */
+    value: number | null;
+}
+
 /** One series of a category chart: a value per category. */
 export interface CategorySeries {
     /** The series name. */
-    name: string;
-    /** One value per category. `null`, `NaN` or a missing value is a gap. */
-    data: readonly (number | null)[];
+    label: string;
+    /**
+     * The values: either one per category, in the order of the chart's
+     * `labels`, where `null`, `NaN` or a missing value is a gap; or each with
+     * its category, `{ label, value }`, where a category the series has no
+     * value for is a gap. The plain list sends about half as much for large
+     * data.
+     */
+    data: readonly (number | null)[] | readonly CategoryValue[];
     /** The series colour: any CSS colour, including a token such as `var(--primary)`. Defaults to the series' chart colour, `--chart-1` for the first. */
     color?: string;
+}
+
+/** One part of a whole: a donut's segment or a funnel's stage. */
+export interface ChartItem {
+    /** The item's name. */
+    label: string;
+    /** The item's magnitude. `null` or `NaN` counts as nothing. */
+    value: number | null;
+    /** The item's colour: any CSS colour, including a token such as `var(--primary)`. Defaults to the item's chart colour, `--chart-1` for the first. */
+    color?: string;
+}
+
+/** A category chart's data, lined up by category. */
+export interface CategoryData {
+    /**
+     * The categories: the chart's `labels`, then each category a value names
+     * that they don't, in the order it first appears.
+     */
+    labels: string[];
+    /** Each series' values, one per category. */
+    values: (readonly (number | null)[])[];
+    /** How many categories there are: the most of the labels and the longest series. */
+    count: number;
+    /** Whether there are no series, or only empty ones: then there is nothing to draw. */
+    empty: boolean;
+}
+
+const isCategoryValue = (entry: unknown): entry is CategoryValue =>
+    typeof entry === 'object' && entry !== null;
+
+/**
+ * The name a category chart gives itself without `label`: its kind, its
+ * series and its categories, such as “Line chart, 2 series, Jan to Jun”.
+ */
+export function categoryChartName(
+    kind: string,
+    series: readonly { label: string }[],
+    data: CategoryData,
+): string {
+    return `${kind}, ${seriesSummary(series)}, ${categorySummary(data.labels, data.count)}`;
+}
+
+/**
+ * Lines the series up by category. A plain list is placed by position, and a
+ * `{ label, value }` by its category, which joins the end of `labels` if they
+ * don't name it.
+ */
+export function categoryData(
+    series: readonly CategorySeries[],
+    labels: readonly string[],
+): CategoryData {
+    const names = [...labels];
+    const index = new Map<string, number>();
+    names.forEach((name, i) => {
+        if (!index.has(name)) index.set(name, i);
+    });
+    const labelled = series.map((s) => s.data.some(isCategoryValue));
+    series.forEach((s, si) => {
+        if (!labelled[si]) return;
+        for (const entry of s.data) {
+            if (isCategoryValue(entry) && !index.has(entry.label)) {
+                index.set(entry.label, names.length);
+                names.push(entry.label);
+            }
+        }
+    });
+    let count = names.length;
+    let empty = true;
+    const values = series.map((s, si) => {
+        if (s.data.length > 0) empty = false;
+        if (!labelled[si]) {
+            count = Math.max(count, s.data.length);
+            return s.data as readonly (number | null)[];
+        }
+        const row: (number | null)[] = Array.from(
+            { length: names.length },
+            () => null,
+        );
+        s.data.forEach((entry, i) => {
+            if (!isCategoryValue(entry)) {
+                row[i] = entry;
+                return;
+            }
+            const at = index.get(entry.label);
+            if (at !== undefined) row[at] = entry.value;
+        });
+        count = Math.max(count, row.length);
+        return row;
+    });
+    return { labels: names, values, count, empty };
+}
+
+/** Every value of every row, in turn, for `extent()`. */
+export function* everyValue(
+    rows: readonly (readonly (number | null)[])[],
+): Generator<number | null> {
+    for (const row of rows) yield* row;
+}
+
+/** `n` and the noun for it, such as "1 point" or "3 points". */
+export const counted = (n: number, one: string, many: string): string =>
+    `${n} ${n === 1 ? one : many}`;
+
+/** What the series are, for a chart's name: the one series' name, or how many there are. */
+export function seriesSummary(series: readonly { label: string }[]): string {
+    const [only] = series;
+    return series.length === 1 && only?.label
+        ? only.label
+        : `${series.length} series`;
+}
+
+/** What the categories cover, for a chart's name: "Jan to Jun", or how many there are. */
+export function categorySummary(
+    labels: readonly string[],
+    count: number,
+): string {
+    const first = labels[0];
+    const last = labels[count - 1] ?? labels[labels.length - 1];
+    if (!first || !last) return counted(count, 'value', 'values');
+    return first === last ? first : `${first} to ${last}`;
 }
 
 /** Whether `value` can be drawn: a finite number. `null`, `NaN` and a missing value are gaps. */
@@ -233,7 +365,7 @@ export function niceTicks(
 export interface CategoryScale {
     /** The y-axis ticks, and the labels the chart writes for them. */
     ticks: Ticks;
-    /** The longest series: how many categories there are. */
+    /** How many categories there are. */
     count: number;
     /** Plot area width, in px. */
     plotW: number;
@@ -256,7 +388,8 @@ export interface CategoryScale {
 }
 
 export interface CategoryScaleOptions {
-    series: readonly CategorySeries[];
+    /** The values, lined up by `categoryData()`. */
+    data: CategoryData;
     width: number;
     height: number;
     /** Lower end of the range; defaults to 0, or the smallest value if lower, on a round number. */
@@ -281,7 +414,7 @@ export function axisLeft(labels: readonly string[]): number {
  * `undefined` when there is nothing to plot, so the chart renders nothing.
  */
 export function categoryScale({
-    series,
+    data,
     width,
     height,
     min,
@@ -289,12 +422,11 @@ export function categoryScale({
     yTicks,
     format,
 }: CategoryScaleOptions): CategoryScale | undefined {
-    let count = 0;
-    for (const s of series) count = Math.max(count, s.data.length);
-    if (series.length === 0 || count === 0) return undefined;
+    const { count, values, empty } = data;
+    if (empty) return undefined;
     const plotH = height - AXIS.top - AXIS.bottom;
     // The range takes in zero, so a bar or an area grows from it.
-    const [dataLo, dataHi] = extent(series.flatMap((s) => s.data));
+    const [dataLo, dataHi] = extent(everyValue(values));
     const ticks = niceTicks(
         Math.min(0, dataLo),
         Math.max(0, dataHi),

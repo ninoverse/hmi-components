@@ -6,17 +6,17 @@ import type { HmiRadarChart, RadarChartSeries } from './radar-chart.js';
 
 type Args = Pick<
     HmiRadarChart,
-    'axes' | 'series' | 'size' | 'min' | 'max' | 'rings' | 'label'
+    'labels' | 'series' | 'width' | 'min' | 'max' | 'rings' | 'label'
 >;
 
 const SERIES: RadarChartSeries[] = [
     {
-        name: 'Alpha',
+        label: 'Alpha',
         data: [80, 65, 70, 55, 90, 60],
         color: 'var(--primary)',
     },
     {
-        name: 'Beta',
+        label: 'Beta',
         data: [55, 80, 45, 75, 60, 85],
         color: 'var(--tertiary)',
     },
@@ -27,18 +27,18 @@ const meta = {
     component: 'hmi-radar-chart',
     tags: ['autodocs'],
     args: {
-        axes: ['Speed', 'Power', 'Range', 'Defense', 'Control', 'Stamina'],
+        labels: ['Speed', 'Power', 'Range', 'Defense', 'Control', 'Stamina'],
         series: SERIES,
-        size: 340,
+        width: 340,
         min: undefined,
         max: undefined,
         rings: 4,
         label: 'Skill assessment by candidate',
     },
     argTypes: {
-        axes: { control: 'object' },
+        labels: { control: 'object' },
         series: { control: 'object' },
-        size: { control: 'number' },
+        width: { control: 'number' },
         min: { control: 'number' },
         max: { control: 'number' },
         rings: { control: 'number' },
@@ -46,9 +46,9 @@ const meta = {
     },
     render: (args) =>
         html`<hmi-radar-chart
-            .axes=${args.axes}
+            .labels=${args.labels}
             .series=${args.series}
-            size=${args.size}
+            .width=${args.width}
             .min=${args.min}
             .max=${args.max}
             rings=${args.rings}
@@ -58,7 +58,7 @@ const meta = {
         docs: {
             description: {
                 component:
-                    'React: `import { RadarChart } from \'@ninoverse/hmi-components/react/radar-chart\'` — `<RadarChart label="Skill assessment" axes={axes} series={series} />`. `axes` and `series` are properties.',
+                    'React: `import { RadarChart } from \'@ninoverse/hmi-components/react/radar-chart\'` — `<RadarChart label="Skill assessment" labels={axes} series={series} />`. `labels`, the axes, and `series` are properties. Without `width` it fills the width of its box, drawn square.',
             },
         },
     },
@@ -78,14 +78,46 @@ export const FixedScale: Story = {
     args: { rings: 2, min: 0, max: 100 },
 };
 
+/** Without `width` it fills the width of its box, drawn square, and with `fit-height` it is centred in the height the page gives it. */
+export const FillsItsBox: Story = {
+    render: (args) =>
+        html`<div style="width: 100%; max-width: 640px; height: 280px; display: flex">
+            <hmi-radar-chart
+                fit-height
+                style="flex: 1"
+                .labels=${args.labels}
+                .series=${args.series}
+                label=${args.label}
+            ></hmi-radar-chart>
+        </div>`,
+};
+
+/** Each value can carry its axis, `{ label, value }`: the axes then come from the data. */
+export const ValuesWithTheirAxes: Story = {
+    args: {
+        labels: [],
+        series: [
+            {
+                label: 'Alpha',
+                data: [
+                    { label: 'Speed', value: 80 },
+                    { label: 'Power', value: 65 },
+                    { label: 'Range', value: 70 },
+                    { label: 'Control', value: 90 },
+                ],
+            },
+        ],
+    },
+};
+
 /** A chart usually comes with a legend. */
 export const WithLegend: Story = {
     render: (args) =>
         html`<div>
             <hmi-radar-chart
-                .axes=${args.axes}
+                .labels=${args.labels}
                 .series=${args.series}
-                size=${args.size}
+                .width=${args.width}
                 label=${args.label}
             ></hmi-radar-chart>
             <hmi-legend

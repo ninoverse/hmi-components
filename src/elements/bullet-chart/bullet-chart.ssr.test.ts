@@ -9,12 +9,12 @@ it('renders declarative shadow DOM with the bands, bar and target on the server'
     const out = await collectResult(
         render(
             html`<hmi-bullet-chart
-                caption="Revenue"
+                label="Revenue"
                 value="78"
                 target="85"
                 max="100"
                 .ranges=${[50, 75]}
-            ></hmi-bullet-chart>`,
+            ><span slot="caption">Revenue</span></hmi-bullet-chart>`,
         ),
     );
     expect(out).toContain('<template shadowroot');
@@ -24,5 +24,5 @@ it('renders declarative shadow DOM with the bands, bar and target on the server'
     expect(out).toContain('part="measure"');
     expect(out).toContain('part="target"');
     expect(out).toContain('fill:var(--primary)');
-    expect(out).toContain('Revenue');
+    expect(out).toMatch(/<slot\s+name="caption"/);
 });

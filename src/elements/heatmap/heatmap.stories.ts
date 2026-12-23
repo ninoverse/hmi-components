@@ -1,13 +1,18 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
 import './heatmap.js';
-import type { HmiHeatmap } from './heatmap.js';
+import type { HeatmapSeries, HmiHeatmap } from './heatmap.js';
+
+const SERIES: HeatmapSeries[] = [
+    { label: 'Morning', data: [4, 8, 6, 12, 9] },
+    { label: 'Midday', data: [14, 18, 22, 20, 16] },
+    { label: 'Evening', data: [7, 11, 9, 15, 24] },
+];
 
 type Args = Pick<
     HmiHeatmap,
-    | 'data'
-    | 'xLabels'
-    | 'yLabels'
+    | 'series'
+    | 'labels'
     | 'color'
     | 'min'
     | 'max'
@@ -22,13 +27,8 @@ const meta = {
     component: 'hmi-heatmap',
     tags: ['autodocs'],
     args: {
-        data: [
-            [4, 8, 6, 12, 9],
-            [14, 18, 22, 20, 16],
-            [7, 11, 9, 15, 24],
-        ],
-        xLabels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
-        yLabels: ['Morning', 'Midday', 'Evening'],
+        series: SERIES,
+        labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
         color: 'var(--primary)',
         min: undefined,
         max: undefined,
@@ -38,9 +38,8 @@ const meta = {
         label: 'Weekly activity by hour',
     },
     argTypes: {
-        data: { control: 'object' },
-        xLabels: { control: 'object' },
-        yLabels: { control: 'object' },
+        series: { control: 'object' },
+        labels: { control: 'object' },
         color: { control: 'text' },
         min: { control: 'number' },
         max: { control: 'number' },
@@ -51,9 +50,8 @@ const meta = {
     },
     render: (args) =>
         html`<hmi-heatmap
-            .data=${args.data}
-            .xLabels=${args.xLabels}
-            .yLabels=${args.yLabels}
+            .series=${args.series}
+            .labels=${args.labels}
             color=${args.color}
             .min=${args.min}
             .max=${args.max}
@@ -66,7 +64,7 @@ const meta = {
         docs: {
             description: {
                 component:
-                    'React: `import { Heatmap } from \'@ninoverse/hmi-components/react/heatmap\'` — `<Heatmap label="Weekly activity" showValues data={data} xLabels={xLabels} yLabels={yLabels} />`. `data`, `xLabels` and `yLabels` are properties.',
+                    'React: `import { Heatmap } from \'@ninoverse/hmi-components/react/heatmap\'` — `<Heatmap label="Weekly activity" showValues series={rows} labels={days} />`. `series`, the rows, and `labels`, the columns, are properties. Without `width` it fills the width of its box, the cells shrinking to fit, up to `cellSize`.',
             },
         },
     },
@@ -79,10 +77,26 @@ export const Default: Story = {};
 
 /** Without labels, the chart is just the cells. */
 export const NoLabels: Story = {
-    args: { xLabels: [], yLabels: [], showValues: false },
+    args: {
+        series: SERIES.map((s) => ({ ...s, label: '' })),
+        labels: [],
+        showValues: false,
+    },
 };
 
 /** Another colour, and a fixed scale: the opacity does not depend on the data's extent. */
 export const FixedScale: Story = {
     args: { color: 'var(--tertiary)', min: 0, max: 50, cellSize: 48, gap: 6 },
+};
+
+/** In a narrow box the cells shrink to fit the columns in. */
+export const Narrow: Story = {
+    render: (args) =>
+        html`<div style="width: 240px">
+            <hmi-heatmap
+                .series=${args.series}
+                .labels=${args.labels}
+                label=${args.label}
+            ></hmi-heatmap>
+        </div>`,
 };
