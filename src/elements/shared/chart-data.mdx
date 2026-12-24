@@ -4,10 +4,32 @@ import { Meta } from '@storybook/addon-docs/blocks';
 
 # Large data
 
-A chart can only show about one value per pixel of its width. Every value
-past that is still sent to the browser, parsed and drawn, for nothing. With a
-year of readings taken every minute, that is about 500,000 values for a chart
-800 pixels wide.
+A chart can only show about one value per pixel of its width. With a year of
+readings taken every minute, that is about 500,000 values for a chart 800
+pixels wide.
+
+## What the charts do on their own
+
+Line and area charts and the sparkline draw no more than about one value a
+pixel. Past that they decimate: each pixel's column keeps its lowest and
+highest value, so the line keeps its shape and every peak and dip, and the
+first and last value stay. The data table, the keyboard and the pointer go
+through the values drawn, and `hmi-point-focus` still reports a point's place
+in the data the chart received. `no-decimate` draws every value, and lists
+every one in the table.
+
+The x-axis of a line, area or bar chart shows only the labels that fit side
+by side, the first and the last among them.
+
+A bar chart, a scatter plot and a heatmap draw every bar, point or cell, since
+leaving one out would change what the chart shows. An SVG chart draws about
+2,000 of them comfortably.
+
+## Shrinking the data where it is
+
+Decimation saves the drawing, but every value is still sent to the browser
+and parsed: past about 2,000 values, shrink the data before it leaves the
+server.
 
 `@ninoverse/hmi-components/wc/chart-data` shrinks the data before it leaves
 the server. It has no Lit, no DOM and no side effects, so a Server Component,

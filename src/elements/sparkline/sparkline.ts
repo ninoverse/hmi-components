@@ -1,12 +1,14 @@
-import { html, nothing, svg } from 'lit';
+import { html, nothing, type PropertyValues, svg } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { baseStyles } from '../shared/base.styles.js';
 import {
     ChartFormat,
     counted,
+    drawnValues,
     extent,
     isValue,
+    lastResult,
     linePath,
     runs,
 } from '../shared/chart.js';
@@ -29,6 +31,15 @@ import { styles } from './sparkline.styles.js';
  * px, `width / aspect` with `aspect`, or the height the page gives it with
  * `fit-height`. Without `label`, it names itself by how many values it has,
  * such as “Sparkline, 12 values”.
+ *
+ * With more values than it is wide in px, it decimates: it draws about one
+ * value a pixel, each pixel's column keeping its lowest and highest value, so
+ * the line keeps its shape and every peak and dip, and its table lists the
+ * values drawn, each by its place in `data`. `no-decimate` draws every value.
+ * Every value still reaches the page, though, and past about 2,000 values that
+ * costs: shrink the data where it is, with `aggregateValues()` from
+ * `@ninoverse/hmi-components/wc/chart-data`, and pass the sparkline what it
+ * returns.
  *
  * To assistive technology it is a figure, named as above and described by
  * `description`, that holds a table of its values, a row each by its place,
@@ -85,19 +96,47 @@ export class HmiSparkline extends HmiDataChart {
     @property({ type: Object, attribute: 'value-format' })
     accessor valueFormat: Intl.NumberFormatOptions | undefined;
 
+    /** Turn off decimation: draw every value, and list every one in the data table, however many there are. @default false */
+    @property({ type: Boolean, attribute: 'no-decimate' })
+    accessor noDecimate = false;
+
     readonly #format = new ChartFormat(this);
+
+    readonly #drawn = lastResult(
+        (
+            data: readonly (number | null)[],
+            width: number,
+            decimate: boolean,
+            _edits: number,
+        ) => drawnValues(data, width, decimate),
+    );
+
+    /** Goes up on an update no property asked for, as `requestUpdate()` after `data` was changed in place, so it is read again. */
+    #edits = 0;
+
+    /** What the last drawing drew, which the table lists. */
+    #lastDrawn: ReturnType<typeof drawnValues> | undefined;
+
+    protected override willUpdate(changed: PropertyValues): void {
+        super.willUpdate(changed);
+        if (changed.size === 0) this.#edits++;
+    }
 
     protected override chartName(): string {
         return `Sparkline, ${counted(this.data.length, 'value', 'values')}`;
     }
 
-    /** A row per value, headed by its place from 1. */
+    /** A row per value drawn, headed by its place in `data` from 1. */
     protected override dataTable() {
-        if (!this.data.some(isValue)) return undefined;
+        const { data, index } = this.#lastDrawn ?? {
+            data: this.data,
+            index: undefined,
+        };
+        if (!data.some(isValue)) return undefined;
         return {
             columns: [],
-            rows: this.data.map((v, i) => ({
-                label: String(i + 1),
+            rows: data.map((v, i) => ({
+                label: String((index?.[i] ?? i) + 1),
                 cells: [isValue(v) ? this.#format.format(v) : ''],
             })),
         };
@@ -105,22 +144,34 @@ export class HmiSparkline extends HmiDataChart {
 
     protected override renderChart() {
         const { width, height } = this.drawnSize;
-        const { data, strokeWidth } = this;
-        if (data.length === 0) return nothing;
+        const { strokeWidth } = this;
+        this.#lastDrawn = undefined;
+        if (this.data.length === 0) return nothing;
         const pad = strokeWidth + (this.showDot ? 2 : 0);
+        const innerW = width - pad * 2;
+        const innerH = height - pad * 2;
+        // About one value a pixel: what is drawn, and where each came from.
+        const drawn = this.#drawn(
+            this.data,
+            innerW,
+            !this.noDecimate,
+            this.#edits,
+        );
+        this.#lastDrawn = drawn;
+        const { data, index } = drawn;
+        const count = this.data.length;
         const [dataLo, dataHi] = extent(data);
         const lo = this.min ?? dataLo;
         const hi = this.max ?? dataHi;
         const span = hi - lo || 1;
-        const innerW = width - pad * 2;
-        const innerH = height - pad * 2;
         // A value that can't be drawn is a gap in the line.
         const points = data.map((value, i) => {
             if (!isValue(value)) return undefined;
+            const at = index[i] ?? i;
             const x =
-                data.length === 1
+                count === 1
                     ? pad + innerW / 2
-                    : pad + (innerW * i) / (data.length - 1);
+                    : pad + (innerW * at) / (count - 1);
             const y = pad + innerH - ((value - lo) / span) * innerH;
             return [x, y] as const;
         });

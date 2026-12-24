@@ -383,9 +383,11 @@ interface At {
  * A chart whose `renderChart()` calls `explore()` with its points can be
  * explored. It is one tab stop: the arrow keys move along a series and from one
  * series to the next, Home and End to a series' ends, and Escape puts the
- * tooltip away. The pointer is at the point it is on. The point a reader is at
- * is ringed, its values show in the chart's own `hmi-chart-tooltip`, a key's
- * move is read out, and `hmi-point-focus` fires.
+ * tooltip away. The pointer is at the point it is on, and a finger dragged
+ * sideways along the drawing goes from point to point, while up and down
+ * still scroll the page. The point a reader is at is ringed, its values show
+ * in the chart's own `hmi-chart-tooltip`, a key's move is read out, and
+ * `hmi-point-focus` fires.
  */
 export class HmiDataChart extends HmiSizedChart {
     /** Show the table of the chart's data under the drawing, for anyone who prefers the numbers. Without it, only assistive technology reads the table. @default false */
@@ -766,6 +768,13 @@ export const sizedChartStyles = css`
         display: block;
         max-width: 100%;
         height: auto;
+    }
+
+    /* On a chart a reader explores, a finger dragged sideways moves from
+       point to point: up and down still scroll the page, and two fingers
+       still zoom it. */
+    .figure[tabindex] svg[part~='base'] {
+        touch-action: pan-y pinch-zoom;
     }
 
     :host([fit-height]) {

@@ -7,6 +7,7 @@ import {
     svg,
 } from 'lit';
 import type { ChartTooltipItem } from '../chart-tooltip/chart-tooltip.js';
+import { aggregate, aggregateValues } from './chart-data.js';
 import {
     type CategoryData,
     type CategorySeries,
@@ -248,12 +249,16 @@ export type CategoryPlace = (
     series: number,
     index: number,
     value: number,
+    /** Its place among the categories drawn, where that differs from `index`. */
+    drawnAt: number,
 ) => Pick<ChartPoint, 'x' | 'y' | 'mark' | 'hit'>;
 
 /**
  * A category chart's points: a lane per series it shows, a point per value
  * it draws, placed by `place`. A point's tooltip is its category, with each
- * shown series' value there, written by `write`.
+ * shown series' value there, written by `write`. `index` gives each
+ * category's place in the data the chart was given, where it draws only some
+ * of them: a point's `index`, and what `place` takes, is that place.
  */
 export function categoryLanes(
     series: readonly CategorySeries[],
@@ -261,6 +266,7 @@ export function categoryLanes(
     shown: (series: number) => boolean,
     write: (value: number) => string,
     place: CategoryPlace,
+    index?: readonly number[],
 ): ChartPoint[][] {
     const rows = (index: number): ChartTooltipItem[] =>
         series.flatMap((s, si) => {
@@ -276,20 +282,20 @@ export function categoryLanes(
         });
     return series.map((_, si) => {
         if (!shown(si)) return [];
-        return (data.values[si] ?? []).flatMap((value, index) =>
-            isValue(value)
-                ? [
-                      {
-                          series: si,
-                          index,
-                          value,
-                          ...place(si, index, value),
-                          heading: data.labels[index] ?? String(index + 1),
-                          rows: rows(index),
-                      },
-                  ]
-                : [],
-        );
+        return (data.values[si] ?? []).flatMap((value, at) => {
+            if (!isValue(value)) return [];
+            const source = index?.[at] ?? at;
+            return [
+                {
+                    series: si,
+                    index: source,
+                    value,
+                    ...place(si, source, value, at),
+                    heading: data.labels[at] ?? String(source + 1),
+                    rows: rows(at),
+                },
+            ];
+        });
     });
 }
 
@@ -497,15 +503,16 @@ export function categoryScale({
     const { count, values, empty } = data;
     if (empty) return undefined;
     const plotH = height - AXIS.top - AXIS.bottom;
-    // The range takes in zero, so a bar or an area grows from it.
-    const [dataLo, dataHi] = extent(everyValue(values));
-    const ticks = niceTicks(
-        Math.min(0, dataLo),
-        Math.max(0, dataHi),
-        yTicks,
-        min,
-        max,
-    );
+    // The range takes in zero, so a bar or an area grows from it. It is
+    // read row by row: a generator over every value costs with large data.
+    let dataLo = 0;
+    let dataHi = 0;
+    for (const row of values) {
+        const [rowLo, rowHi] = extent(row);
+        dataLo = Math.min(dataLo, rowLo);
+        dataHi = Math.max(dataHi, rowHi);
+    }
+    const ticks = niceTicks(dataLo, dataHi, yTicks, min, max);
     const { lo, hi } = ticks;
     const span = hi - lo || 1;
     const yLabels = ticks.values.map((v) => format(v, ticks.step));
@@ -523,6 +530,111 @@ export function categoryScale({
         yAt: (value) => AXIS.top + plotH - ((value - lo) / span) * plotH,
         yLabels,
     };
+}
+
+/**
+ * A category chart's data as a line or an area chart draws it: `data`, the
+ * categories drawn, with each series' value there, and `index`, each drawn
+ * category's place in the data the chart was given.
+ */
+export interface DrawnCategories {
+    data: CategoryData;
+    index: readonly number[];
+}
+
+/**
+ * The categories a line or an area chart draws across `width` px: every one
+ * while there are no more than `width`, or without `decimate`; else about one
+ * a pixel, by the `min-max` of `aggregate()`, the series sharing the
+ * categories kept, so the line keeps its shape and every peak and dip at that
+ * width, and the first and last category stay.
+ */
+export function drawnCategories(
+    data: CategoryData,
+    width: number,
+    decimate: boolean,
+): DrawnCategories {
+    const buckets = Math.floor(width);
+    if (!decimate || data.empty || buckets < 1 || data.count <= buckets) {
+        return {
+            data,
+            index: Array.from({ length: data.count }, (_, i) => i),
+        };
+    }
+    // The rows are already lined up: the labels are taken here, by place.
+    const { series, index } = aggregate(
+        { series: data.values.map((row) => ({ label: '', data: row })) },
+        { buckets },
+    );
+    return {
+        data: {
+            labels: index.map((i) => data.labels[i] ?? String(i + 1)),
+            values: series.map((s) => s.data),
+            count: index.length,
+            empty: false,
+        },
+        index,
+    };
+}
+
+/**
+ * The values a sparkline draws across `width` px, with each one's place in
+ * its `data`: as {@link drawnCategories}, for one series.
+ */
+export function drawnValues(
+    data: readonly (number | null)[],
+    width: number,
+    decimate: boolean,
+): { data: readonly (number | null)[]; index: readonly number[] } {
+    const buckets = Math.floor(width);
+    if (!decimate || buckets < 1 || data.length <= buckets) {
+        return { data, index: Array.from(data, (_, i) => i) };
+    }
+    return aggregateValues(data, { buckets });
+}
+
+/**
+ * `fn`, keeping its last result: called again with the same arguments, the
+ * same by identity, it returns that result. A chart reads its data several
+ * times a render, and again on each move of the pointer; with large data,
+ * each read costs.
+ */
+export function lastResult<A extends readonly unknown[], R>(
+    fn: (...args: A) => R,
+): (...args: A) => R {
+    let last: { args: A; result: R } | undefined;
+    return (...args: A): R => {
+        if (
+            last &&
+            last.args.length === args.length &&
+            last.args.every((arg, i) => Object.is(arg, args[i]))
+        ) {
+            return last.result;
+        }
+        const result = fn(...args);
+        last = { args, result };
+        return result;
+    };
+}
+
+/**
+ * Where the pointer is on each of `xs`, points sorted along the x-axis, as
+ * `[from, to]`: from halfway to the point before to halfway to the point
+ * after, each end reaching as far past it as it reaches in. A lone point
+ * reaches `half` each way.
+ */
+export function columnSpans(
+    xs: readonly number[],
+    half: number,
+): [number, number][] {
+    return xs.map((x, i) => {
+        if (xs.length === 1) return [x - half, x + half];
+        const before = xs[i - 1];
+        const after = xs[i + 1];
+        const back = before === undefined ? undefined : (x - before) / 2;
+        const ahead = after === undefined ? undefined : (after - x) / 2;
+        return [x - (back ?? ahead ?? 0), x + (ahead ?? back ?? 0)];
+    });
 }
 
 /**
@@ -597,12 +709,58 @@ export function renderYAxisLabels(
     );
 }
 
-/** The x-axis labels, each centred on its x coordinate, under the plot area. */
+/** The room left between two x-axis labels, in px. */
+const LABEL_GAP = 8;
+
+/** About how wide an axis label is, in px: 0.6em a character at the labels' 10px, as `axisLeft()` has it. */
+const labelWidth = (text: string | number): number => String(text).length * 6.5;
+
+/**
+ * The x-axis labels that fit side by side, `items` sorted along the axis:
+ * the first and the last, and between them each label at least the widest
+ * label's width and a gap past the one kept before it, so evenly spaced
+ * categories keep every nth. A label's width is reckoned from its length, as
+ * `axisLeft()` reckons it, so the server draws the same labels.
+ */
+export function fittingLabels<T extends { x: number; text: string | number }>(
+    items: readonly T[],
+): T[] {
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (!first || !last || items.length <= 2) return [...items];
+    let longest = 0;
+    for (const { text } of items) {
+        longest = Math.max(longest, labelWidth(text));
+    }
+    const room = longest + LABEL_GAP;
+    const kept: T[] = [first];
+    for (let i = 1; i < items.length - 1; i++) {
+        const item = items[i] as T;
+        if (item.x - (kept[kept.length - 1] as T).x >= room) kept.push(item);
+    }
+    // The last stays, and gives way to none: those too near it go.
+    while (kept.length > 1 && last.x - (kept[kept.length - 1] as T).x < room) {
+        kept.pop();
+    }
+    kept.push(last);
+    return kept;
+}
+
+/**
+ * The x-axis labels, each centred on its x coordinate, under the plot area,
+ * or moved in as far as it takes to stay inside the chart's `width`: only
+ * those that fit, as {@link fittingLabels} picks them.
+ */
 export function renderXAxisLabels(
     items: readonly { x: number; text: string | number }[],
     height: number,
+    width: number,
 ): SVGTemplateResult[] {
-    return items.map(
+    const inside = items.map(({ x, text }) => {
+        const half = labelWidth(text) / 2;
+        return { x: Math.max(half, Math.min(x, width - half)), text };
+    });
+    return fittingLabels(inside).map(
         ({ x, text }) =>
             svg`<text part="axis-label" class="axis-label" x=${x} y=${height - AXIS.bottom + 18} text-anchor="middle">${text}</text>`,
     );

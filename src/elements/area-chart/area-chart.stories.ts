@@ -14,6 +14,7 @@ type Args = Pick<
     | 'yTicks'
     | 'label'
     | 'showTable'
+    | 'noDecimate'
     | 'legend'
 >;
 
@@ -28,6 +29,7 @@ const meta = {
     tags: ['autodocs'],
     args: {
         showTable: false,
+        noDecimate: false,
         legend: false,
         series: SERIES,
         labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
@@ -40,6 +42,7 @@ const meta = {
     },
     argTypes: {
         showTable: { control: 'boolean' },
+        noDecimate: { control: 'boolean' },
         legend: { control: 'boolean' },
         series: { control: 'object' },
         labels: { control: 'object' },
@@ -53,6 +56,7 @@ const meta = {
     render: (args) =>
         html`<hmi-area-chart
             ?show-table=${args.showTable}
+            ?no-decimate=${args.noDecimate}
             ?legend=${args.legend}
             .series=${args.series}
             .labels=${args.labels}

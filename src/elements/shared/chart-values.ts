@@ -55,11 +55,14 @@ export function categoryData(
     labels: readonly string[],
 ): CategoryData {
     const names = [...labels];
-    const index = new Map<string, number>();
-    names.forEach((name, i) => {
-        if (!index.has(name)) index.set(name, i);
-    });
     const labelled = series.map((s) => s.data.some(isCategoryValue));
+    // Only a value that names its category looks it up.
+    const index = new Map<string, number>();
+    if (labelled.includes(true)) {
+        names.forEach((name, i) => {
+            if (!index.has(name)) index.set(name, i);
+        });
+    }
     series.forEach((s, si) => {
         if (!labelled[si]) return;
         for (const entry of s.data) {

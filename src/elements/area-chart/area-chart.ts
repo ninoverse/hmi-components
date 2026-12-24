@@ -1,4 +1,4 @@
-import { html, nothing, svg } from 'lit';
+import { html, nothing, type PropertyValues, svg } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { baseStyles } from '../shared/base.styles.js';
@@ -13,8 +13,12 @@ import {
     categoryScale,
     categoryTable,
     chartStyles,
+    columnSpans,
+    type DrawnCategories,
+    drawnCategories,
     inBox,
     isValue,
+    lastResult,
     linePath,
     paletteColor,
     renderCartesianGrid,
@@ -68,6 +72,18 @@ export type AreaChartHiddenSeriesChangeDetail = ChartHiddenSeriesChangeDetail;
  * `width / aspect` with `aspect`, or the height the page gives it with
  * `fit-height`. Without `label`, the chart names itself by its series and
  * categories, such as “Area chart, 2 series, Jan to Jun”.
+ *
+ * With more categories than the plot is wide in px, it decimates: it draws
+ * about one category a pixel, each pixel's column keeping its lowest and
+ * highest value, so the line keeps its shape and every peak and dip, and the
+ * first and the last category stay. The data table, the keyboard and the
+ * pointer go through the categories drawn, and `hmi-point-focus` still gives
+ * a point's place in `series`. `no-decimate` draws every value. The x-axis shows only
+ * the labels that fit side by side, the first and the last among them. Every
+ * value still reaches the page, though, and past about 2,000 values that
+ * costs: shrink the data where it is, with `aggregate()` from
+ * `@ninoverse/hmi-components/wc/chart-data`, and pass the chart what it
+ * returns.
  *
  * To assistive technology the chart is a figure, named as above and described
  * by `description`, that holds a table of its data, a row per category and a
@@ -135,16 +151,39 @@ export class HmiAreaChart extends HmiSeriesChart {
 
     readonly #format = new ChartFormat(this);
 
+    /** Turn off decimation: draw every value, and list every category in the data table, however many there are. @default false */
+    @property({ type: Boolean, attribute: 'no-decimate' })
+    accessor noDecimate = false;
+
     protected override chartName(): string {
-        return categoryChartName(
-            'Area chart',
-            this.series,
-            categoryData(this.series, this.labels),
-        );
+        return categoryChartName('Area chart', this.series, this.#data());
+    }
+
+    readonly #categories = lastResult(
+        (series: AreaChartSeries[], labels: string[], _edits: number) =>
+            categoryData(series, labels),
+    );
+
+    readonly #drawn = lastResult(drawnCategories);
+
+    /** Goes up on an update no property asked for, as `requestUpdate()` after the data was changed in place, so the data is read again. */
+    #edits = 0;
+
+    /** The categories and each series' values there. */
+    #data() {
+        return this.#categories(this.series, this.labels, this.#edits);
+    }
+
+    /** What the last drawing drew, which the table lists. */
+    #lastDrawn: DrawnCategories | undefined;
+
+    protected override willUpdate(changed: PropertyValues): void {
+        super.willUpdate(changed);
+        if (changed.size === 0) this.#edits++;
     }
 
     protected override dataTable() {
-        const data = categoryData(this.series, this.labels);
+        const data = this.#lastDrawn?.data ?? this.#data();
         if (data.empty) return undefined;
         return categoryTable(this.series, data, (v) => this.#format.format(v));
     }
@@ -159,13 +198,13 @@ export class HmiAreaChart extends HmiSeriesChart {
     protected override renderChart() {
         const { width, height } = this.drawnSize;
         const { yTicks } = this;
-        const data = categoryData(this.series, this.labels);
+        const all = this.#data();
         // A hidden series leaves the range to the ones shown.
         const shown = (si: number) => this.shown(si);
         const scale = categoryScale({
             data: {
-                ...data,
-                values: data.values.map((v, si) => (shown(si) ? v : [])),
+                ...all,
+                values: all.values.map((v, si) => (shown(si) ? v : [])),
             },
             width,
             height,
@@ -174,28 +213,38 @@ export class HmiAreaChart extends HmiSeriesChart {
             yTicks,
             format: (value, step) => this.#format.format(value, step),
         });
+        this.#lastDrawn = undefined;
         if (!scale) return nothing;
         const { count, plotW, plotH, left, top, lo, hi, yAt } = scale;
         const xAt = (i: number) =>
             count === 1 ? left + plotW / 2 : left + (plotW * i) / (count - 1);
+        // About one category a pixel: what is drawn, and where each came from.
+        const drawn = this.#drawn(all, plotW, !this.noDecimate);
+        this.#lastDrawn = drawn;
+        const { data, index } = drawn;
+        const xs = index.map(xAt);
         // The area fills down to zero, or to the edge of a range that leaves it out.
         const baseY = yAt(Math.min(Math.max(0, lo), hi));
         // The pointer is on a value anywhere in its category's column.
-        const half = count === 1 ? plotW / 2 : plotW / (count - 1) / 2;
+        const spans = columnSpans(xs, plotW / 2);
         const lanes = categoryLanes(
             this.series,
             data,
             shown,
             (v) => this.#format.format(v),
-            (si, i, v) => ({
-                x: xAt(i),
-                y: yAt(v),
-                mark: {
-                    circle: 4,
-                    color: this.series[si]?.color ?? paletteColor(si),
-                },
-                hit: inBox(xAt(i) - half, top, half * 2, plotH),
-            }),
+            (si, i, v, at) => {
+                const [from, to] = spans[at] ?? [xAt(i), xAt(i)];
+                return {
+                    x: xAt(i),
+                    y: yAt(v),
+                    mark: {
+                        circle: 4,
+                        color: this.series[si]?.color ?? paletteColor(si),
+                    },
+                    hit: inBox(from, top, to - from, plotH),
+                };
+            },
+            index,
         );
         return html`<svg
             part="base"
@@ -221,14 +270,17 @@ export class HmiAreaChart extends HmiSeriesChart {
             </g>
             ${renderYAxisLabels(scale.ticks.values, scale.yLabels, yAt, left)}
             ${renderXAxisLabels(
-                data.labels.map((text, i) => ({ x: xAt(i), text })),
+                data.labels.map((text, i) => ({ x: xs[i] ?? xAt(i), text })),
                 height,
+                width,
             )}
             <g clip-path="url(#plot)">${this.series.map((s, si) => {
                 if (!shown(si)) return nothing;
                 const color = s.color ?? paletteColor(si);
                 const points = (data.values[si] ?? []).map((v, i) =>
-                    isValue(v) ? ([xAt(i), yAt(v)] as const) : undefined,
+                    isValue(v)
+                        ? ([xs[i] ?? xAt(i), yAt(v)] as const)
+                        : undefined,
                 );
                 // Each run between gaps is its own area, closed down to the base.
                 const area = runs(points)
