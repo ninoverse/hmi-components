@@ -1,6 +1,8 @@
+// The Playwright provider's types give `cdp()` its `send`.
+import type {} from '@vitest/browser-playwright';
 import { html, render } from 'lit';
 import { afterEach, describe, expect, it } from 'vitest';
-import { commands, userEvent } from 'vitest/browser';
+import { cdp, commands, userEvent } from 'vitest/browser';
 import '../area-chart/area-chart.js';
 import '../bar-chart/bar-chart.js';
 import '../bullet-chart/bullet-chart.js';
@@ -841,6 +843,35 @@ describe('exploring a chart', () => {
         );
         await el.updateComplete;
         expect(tooltipOf(el)).toBeNull();
+    });
+
+    it('follows a finger dragged along the chart, and leaves the page to scroll up and down', async () => {
+        const { el, events } = await explored('hmi-line-chart');
+        expect(getComputedStyle(base(el)).touchAction).toBe('pan-y pinch-zoom');
+        const box = base(el).getBoundingClientRect();
+        // The tests run in a frame: a touch is placed on the runner's page.
+        const frame = window.frameElement?.getBoundingClientRect();
+        const at = (fraction: number) => ({
+            x: (frame?.x ?? 0) + box.x + box.width * fraction,
+            y: (frame?.y ?? 0) + box.y + box.height / 2,
+        });
+        const touch = (
+            type: 'touchStart' | 'touchMove' | 'touchEnd',
+            point?: { x: number; y: number },
+        ) =>
+            cdp().send('Input.dispatchTouchEvent', {
+                type,
+                touchPoints: point ? [point] : [],
+            });
+        await touch('touchStart', at(0.1));
+        for (const fraction of [0.2, 0.4, 0.6, 0.8, 0.95]) {
+            await touch('touchMove', at(fraction));
+        }
+        await touch('touchEnd');
+        await el.updateComplete;
+        const indexes = events.map((e) => e.detail.index);
+        expect(indexes[0]).toBe(0);
+        expect(indexes.at(-1)).toBe(2);
     });
 
     it('keeps the tooltip inside the chart at its edges', async () => {
