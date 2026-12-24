@@ -18,7 +18,7 @@ it('renders declarative shadow DOM with the cells on the server', async () => {
         ),
     );
     expect(out).toContain('<template shadowroot');
-    expect(out).toContain('role="img"');
+    expect(out).toContain('role="figure"');
     expect(out).toContain('aria-label="Weekly activity"');
     expect((out.match(/part="cell"/g) ?? []).length).toBe(2);
     expect((out.match(/part="value"/g) ?? []).length).toBe(2);

@@ -6,7 +6,14 @@ import type { HmiRadarChart, RadarChartSeries } from './radar-chart.js';
 
 type Args = Pick<
     HmiRadarChart,
-    'labels' | 'series' | 'width' | 'min' | 'max' | 'rings' | 'label'
+    | 'labels'
+    | 'series'
+    | 'width'
+    | 'min'
+    | 'max'
+    | 'rings'
+    | 'label'
+    | 'showTable'
 >;
 
 const SERIES: RadarChartSeries[] = [
@@ -27,6 +34,7 @@ const meta = {
     component: 'hmi-radar-chart',
     tags: ['autodocs'],
     args: {
+        showTable: false,
         labels: ['Speed', 'Power', 'Range', 'Defense', 'Control', 'Stamina'],
         series: SERIES,
         width: 340,
@@ -36,6 +44,7 @@ const meta = {
         label: 'Skill assessment by candidate',
     },
     argTypes: {
+        showTable: { control: 'boolean' },
         labels: { control: 'object' },
         series: { control: 'object' },
         width: { control: 'number' },
@@ -46,6 +55,7 @@ const meta = {
     },
     render: (args) =>
         html`<hmi-radar-chart
+            ?show-table=${args.showTable}
             .labels=${args.labels}
             .series=${args.series}
             .width=${args.width}
@@ -68,6 +78,9 @@ export default meta;
 type Story = StoryObj<Args>;
 
 export const Default: Story = {};
+
+/** `show-table` shows the table of its data under it, the one screen readers read. */
+export const WithTable: Story = { args: { showTable: true } };
 
 export const SingleSeries: Story = {
     args: { series: [SERIES[0] as RadarChartSeries] },

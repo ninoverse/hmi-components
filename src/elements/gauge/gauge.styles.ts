@@ -3,13 +3,8 @@ import { css } from 'lit';
 /* Gauge — a semicircular dial. The track and value arcs take their colours from
    the element; the caption is an HTML box under the dial, so slotted content is
    real text. Ported from src/components/styled/gauge.styled.css, where the label
-   was an SVG <text>. The host places the caption: it is as tall as the
-   drawing, or with fit-height the drawing covers it. */
+   was an SVG <text>. The drawing's frame places the caption. */
 export const styles = css`
-    :host {
-        position: relative;
-    }
-
     .track,
     .arc {
         fill: none;

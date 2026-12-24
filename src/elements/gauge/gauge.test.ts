@@ -55,17 +55,27 @@ afterEach(() => {
     document.body.replaceChildren();
 });
 
+/** The node assistive technology reads as the chart. */
+const figure = (el: Element) =>
+    el.shadowRoot?.querySelector('.figure') as HTMLElement;
+
 describe('hmi-gauge', () => {
     it('registers', () => {
         expect(customElements.get('hmi-gauge')).toBeDefined();
     });
 
-    it('draws a named image in the width of its box, the dial twice as wide as tall', async () => {
+    it('draws a meter in the width of its box, the dial twice as wide as tall', async () => {
         const el = await fixture(html`<hmi-gauge value="72"></hmi-gauge>`);
         const svg = el.shadowRoot?.querySelector('svg') as SVGElement;
         expect(part(el, 'base')).toBe(svg);
-        expect(svg.getAttribute('role')).toBe('img');
-        expect(svg.getAttribute('aria-label')).toBe('Gauge, 72, from 0 to 100');
+        const meter = figure(el);
+        expect(meter.getAttribute('role')).toBe('meter');
+        expect(meter.getAttribute('aria-label')).toBe('Gauge');
+        expect(meter.getAttribute('aria-valuenow')).toBe('72');
+        expect(meter.getAttribute('aria-valuemin')).toBe('0');
+        expect(meter.getAttribute('aria-valuemax')).toBe('100');
+        expect(meter.getAttribute('aria-valuetext')).toBe('72');
+        expect(svg.getAttribute('aria-hidden')).toBe('true');
         expect(svg.getAttribute('viewBox')).toBe('0 0 200 136');
         expect(el.getBoundingClientRect().height).toBe(136);
         expect(D.r).toBeCloseTo((100 - 8) / 1.11, 3);
@@ -75,9 +85,7 @@ describe('hmi-gauge', () => {
         const el = await fixture(
             html`<hmi-gauge value="72" label="CPU load"></hmi-gauge>`,
         );
-        expect(
-            el.shadowRoot?.querySelector('svg')?.getAttribute('aria-label'),
-        ).toBe('CPU load');
+        expect(figure(el).getAttribute('aria-label')).toBe('CPU load');
     });
 
     it('takes a width, and a height in px, the caption included, without aspect', async () => {
@@ -299,9 +307,7 @@ describe('Gauge (React wrapper)', () => {
         await el.updateComplete;
         expect(el.value).toBe(72);
         expect(el.hideValue).toBe(true);
-        expect(
-            el.shadowRoot?.querySelector('svg')?.getAttribute('aria-label'),
-        ).toBe('CPU load');
+        expect(figure(el).getAttribute('aria-label')).toBe('CPU load');
         expect((part(el, 'caption') as HTMLElement).hidden).toBe(false);
         await act(async () => root.unmount());
     });
@@ -313,8 +319,15 @@ describe('hmi-gauge numbers', () => {
             html`<hmi-gauge locale="it" value="0.72" max="1" value-format='{"style":"percent"}'></hmi-gauge>`,
         );
         expect(part(el, 'caption')?.textContent?.trim()).toBe('72%');
-        expect(
-            el.shadowRoot?.querySelector('svg')?.getAttribute('aria-label'),
-        ).toBe('Gauge, 72%, from 0% to 100%');
+        expect(figure(el).getAttribute('aria-valuetext')).toBe('72%');
+    });
+
+    it('keeps the meter on its scale, reading the value as it is', async () => {
+        const el = await fixture(
+            html`<hmi-gauge value="130" min="10" max="120"></hmi-gauge>`,
+        );
+        expect(figure(el).getAttribute('aria-valuenow')).toBe('120');
+        expect(figure(el).getAttribute('aria-valuemin')).toBe('10');
+        expect(figure(el).getAttribute('aria-valuetext')).toBe('130');
     });
 });

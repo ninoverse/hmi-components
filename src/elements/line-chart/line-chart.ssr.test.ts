@@ -17,7 +17,7 @@ it('renders declarative shadow DOM with the chart on the server', async () => {
         ),
     );
     expect(out).toContain('<template shadowroot');
-    expect(out).toContain('role="img"');
+    expect(out).toContain('role="figure"');
     expect(out).toContain('aria-label="Monthly revenue"');
     expect(out).toContain('viewBox="0 0 520 260"');
     expect(out).toContain('cartesian-grid__line');

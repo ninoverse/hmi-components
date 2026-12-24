@@ -22,6 +22,10 @@ afterEach(() => {
     document.body.replaceChildren();
 });
 
+/** The node assistive technology reads as the chart. */
+const figure = (el: Element) =>
+    el.shadowRoot?.querySelector('.figure') as HTMLElement;
+
 describe('hmi-sparkline', () => {
     it('registers', () => {
         expect(customElements.get('hmi-sparkline')).toBeDefined();
@@ -44,7 +48,7 @@ describe('hmi-sparkline', () => {
             html`<hmi-sparkline .data=${[1, 2, 3]}></hmi-sparkline>`,
         );
         const svg = part(el, 'base') as SVGElement;
-        expect(svg.getAttribute('role')).toBe('img');
+        expect(figure(el).getAttribute('role')).toBe('figure');
         expect(svg.getAttribute('width')).toBe('120');
         expect(svg.getAttribute('height')).toBe('32');
         expect(svg.getAttribute('viewBox')).toBe('0 0 120 32');
@@ -54,13 +58,11 @@ describe('hmi-sparkline', () => {
         const named = await fixture(
             html`<hmi-sparkline label="Upward trend" .data=${[1, 2]}></hmi-sparkline>`,
         );
-        expect(part(named, 'base')?.getAttribute('aria-label')).toBe(
-            'Upward trend',
-        );
+        expect(figure(named).getAttribute('aria-label')).toBe('Upward trend');
         const bare = await fixture(
             html`<hmi-sparkline .data=${[1, 2]}></hmi-sparkline>`,
         );
-        expect(part(bare, 'base')?.getAttribute('aria-label')).toBe(
+        expect(figure(bare).getAttribute('aria-label')).toBe(
             'Sparkline, 2 values',
         );
     });
@@ -192,7 +194,7 @@ describe('Sparkline (React wrapper)', () => {
         expect(el.area).toBe(true);
         expect(el.showDot).toBe(true);
         expect(el.strokeWidth).toBe(3);
-        expect(part(el, 'base')?.getAttribute('aria-label')).toBe('Trend');
+        expect(figure(el).getAttribute('aria-label')).toBe('Trend');
         expect(part(el, 'dot')).not.toBeNull();
         await act(async () => root.unmount());
     });

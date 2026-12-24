@@ -36,6 +36,10 @@ afterEach(() => {
     document.body.replaceChildren();
 });
 
+/** The node assistive technology reads as the chart. */
+const figure = (el: Element) =>
+    el.shadowRoot?.querySelector('.figure') as HTMLElement;
+
 describe('hmi-donut-chart', () => {
     it('registers', () => {
         expect(customElements.get('hmi-donut-chart')).toBeDefined();
@@ -63,8 +67,10 @@ describe('hmi-donut-chart', () => {
         );
         const svg = el.shadowRoot?.querySelector('svg') as SVGElement;
         expect(all(el, 'base')[0]).toBe(svg);
-        expect(svg.getAttribute('role')).toBe('img');
-        expect(svg.getAttribute('aria-label')).toBe('Donut chart, 2 segments');
+        expect(figure(el).getAttribute('role')).toBe('figure');
+        expect(figure(el).getAttribute('aria-label')).toBe(
+            'Donut chart, 2 segments',
+        );
         expect(svg.getAttribute('viewBox')).toBe('0 0 220 220');
         expect(el.getBoundingClientRect().height).toBe(220);
     });
@@ -74,7 +80,7 @@ describe('hmi-donut-chart', () => {
             html`<hmi-donut-chart label="Traffic" width="120" .items=${ITEMS}></hmi-donut-chart>`,
         );
         const svg = el.shadowRoot?.querySelector('svg') as SVGElement;
-        expect(svg.getAttribute('aria-label')).toBe('Traffic');
+        expect(figure(el).getAttribute('aria-label')).toBe('Traffic');
         expect(svg.getAttribute('viewBox')).toBe('0 0 120 120');
     });
 
@@ -276,9 +282,7 @@ describe('DonutChart (React wrapper)', () => {
         await el.updateComplete;
         await new Promise((resolve) => setTimeout(resolve, 0));
         expect(el.width).toBe(160);
-        expect(
-            el.shadowRoot?.querySelector('svg')?.getAttribute('aria-label'),
-        ).toBe('Traffic');
+        expect(figure(el).getAttribute('aria-label')).toBe('Traffic');
         expect(all(el, 'segment')).toHaveLength(2);
         expect((all(el, 'center')[0] as HTMLElement).hidden).toBe(false);
         await act(async () => root.unmount());

@@ -24,7 +24,7 @@ it('renders declarative shadow DOM with the markers on the server', async () => 
         ),
     );
     expect(out).toContain('<template shadowroot');
-    expect(out).toContain('role="img"');
+    expect(out).toContain('role="figure"');
     expect(out).toContain('aria-label="Height versus weight"');
     expect((out.match(/part="point"/g) ?? []).length).toBe(2);
     expect(out).toContain('fill:var(--primary)');

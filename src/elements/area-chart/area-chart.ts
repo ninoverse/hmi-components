@@ -1,6 +1,5 @@
 import { html, nothing, svg } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
-import { ifDefined } from 'lit/directives/if-defined.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { baseStyles } from '../shared/base.styles.js';
 import {
@@ -11,6 +10,7 @@ import {
     categoryChartName,
     categoryData,
     categoryScale,
+    categoryTable,
     chartStyles,
     isValue,
     linePath,
@@ -21,7 +21,7 @@ import {
     renderYAxisLabels,
     runs,
 } from '../shared/chart.js';
-import { HmiSizedChart, sizedChartStyles } from '../shared/sized-chart.js';
+import { HmiDataChart, sizedChartStyles } from '../shared/sized-chart.js';
 import { styles } from './area-chart.styles.js';
 
 /** One series of an area chart. */
@@ -56,8 +56,14 @@ export type AreaChartValue = CategoryValue;
  * `fit-height`. Without `label`, the chart names itself by its series and
  * categories, such as “Area chart, 2 series, Jan to Jun”.
  *
+ * To assistive technology the chart is a figure, named as above and described
+ * by `description`, that holds a table of its data, a row per category and a
+ * column per series, in place of the drawing. `show-table` shows the table
+ * under the chart too.
+ *
  * @tag hmi-area-chart
  * @csspart base - The `<svg>`.
+ * @csspart table - The table of the data, shown under the chart with `show-table`.
  * @csspart grid-line - A horizontal grid line.
  * @csspart axis-label - A y-axis or x-axis label.
  * @csspart area - A series' tinted fill.
@@ -69,7 +75,7 @@ export type AreaChartValue = CategoryValue;
  * chart.series = [{ label: 'Pro', data: [20, 28, 26], color: 'var(--primary)' }];
  */
 @customElement('hmi-area-chart')
-export class HmiAreaChart extends HmiSizedChart {
+export class HmiAreaChart extends HmiDataChart {
     static override styles = [
         baseStyles,
         cartesianGridStyles,
@@ -103,6 +109,20 @@ export class HmiAreaChart extends HmiSizedChart {
 
     readonly #format = new ChartFormat(this);
 
+    protected override chartName(): string {
+        return categoryChartName(
+            'Area chart',
+            this.series,
+            categoryData(this.series, this.labels),
+        );
+    }
+
+    protected override dataTable() {
+        const data = categoryData(this.series, this.labels);
+        if (data.empty) return undefined;
+        return categoryTable(this.series, data, (v) => this.#format.format(v));
+    }
+
     protected override renderChart() {
         const { width, height } = this.drawnSize;
         const { yTicks } = this;
@@ -129,11 +149,8 @@ export class HmiAreaChart extends HmiSizedChart {
             width=${width}
             height=${height}
             viewBox="0 0 ${width} ${height}"
-            role="img"
-            aria-label=${this.label || categoryChartName('Area chart', this.series, data)}
-            aria-describedby=${ifDefined(this.describedBy)}
+            aria-hidden="true"
         >
-            ${this.renderDescription()}
             <defs>${renderPlotClip(left, top, plotW, plotH)}</defs>
             <g transform=${`translate(${left}, ${top})`}>
                 ${renderCartesianGrid({

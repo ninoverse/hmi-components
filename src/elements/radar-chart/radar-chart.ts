@@ -1,12 +1,13 @@
 import { html, nothing, svg } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
-import { ifDefined } from 'lit/directives/if-defined.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { baseStyles } from '../shared/base.styles.js';
 import {
     type CategorySeries,
     type CategoryValue,
+    ChartFormat,
     categoryData,
+    categoryTable,
     chartStyles,
     counted,
     everyValue,
@@ -16,7 +17,7 @@ import {
     seriesSummary,
     wholeCount,
 } from '../shared/chart.js';
-import { HmiSizedChart, sizedChartStyles } from '../shared/sized-chart.js';
+import { HmiDataChart, sizedChartStyles } from '../shared/sized-chart.js';
 import { styles } from './radar-chart.styles.js';
 
 /** One series of a radar chart. */
@@ -55,8 +56,15 @@ const polar = (cx: number, cy: number, r: number, i: number, n: number) => {
  * chart centred in its box. Without `label`, the chart names itself by its
  * series and axes, such as “Radar chart, 2 series, 5 axes”.
  *
+ * To assistive technology the chart is a figure, named as above and described
+ * by `description`, that holds a table of its data, a row per axis and a
+ * column per series, in place of the drawing, the values written in the
+ * page's language, or `locale`, with `value-format`. `show-table` shows the
+ * table under the chart too.
+ *
  * @tag hmi-radar-chart
  * @csspart base - The `<svg>`.
+ * @csspart table - The table of the data, shown under the chart with `show-table`.
  * @csspart ring - One concentric grid ring.
  * @csspart spoke - One radial spoke.
  * @csspart axis-label - One axis label.
@@ -68,7 +76,7 @@ const polar = (cx: number, cy: number, r: number, i: number, n: number) => {
  * radar.series = [{ label: 'Alpha', data: [80, 65, 70] }];
  */
 @customElement('hmi-radar-chart')
-export class HmiRadarChart extends HmiSizedChart {
+export class HmiRadarChart extends HmiDataChart {
     static override styles = [
         baseStyles,
         chartStyles,
@@ -96,6 +104,26 @@ export class HmiRadarChart extends HmiSizedChart {
     /** The number of concentric grid rings. @default 4 */
     @property({ type: Number }) accessor rings = 4;
 
+    /** The language the values of its table are written in: a BCP 47 tag. Empty for the nearest `lang` on the page, else the browser's. @default '' */
+    @property() accessor locale = '';
+
+    /** How the values of its table are written: `Intl.NumberFormat` options, such as `{ style: 'percent' }`, and JSON in the attribute. */
+    @property({ type: Object, attribute: 'value-format' })
+    accessor valueFormat: Intl.NumberFormatOptions | undefined;
+
+    readonly #format = new ChartFormat(this);
+
+    protected override chartName(): string {
+        const { count } = categoryData(this.series, this.labels);
+        return `Radar chart, ${seriesSummary(this.series)}, ${counted(count, 'axis', 'axes')}`;
+    }
+
+    protected override dataTable() {
+        const data = categoryData(this.series, this.labels);
+        if (data.count < 3 || data.empty) return undefined;
+        return categoryTable(this.series, data, (v) => this.#format.format(v));
+    }
+
     protected override renderChart() {
         const { width, height } = this.drawnSize;
         const data = categoryData(this.series, this.labels);
@@ -120,11 +148,8 @@ export class HmiRadarChart extends HmiSizedChart {
             width=${width}
             height=${height}
             viewBox="0 0 ${width} ${height}"
-            role="img"
-            aria-label=${this.label || `Radar chart, ${seriesSummary(this.series)}, ${counted(n, 'axis', 'axes')}`}
-            aria-describedby=${ifDefined(this.describedBy)}
+            aria-hidden="true"
         >
-            ${this.renderDescription()}
             ${Array.from(
                 { length: rings },
                 (_, i) =>

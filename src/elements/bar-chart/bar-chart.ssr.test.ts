@@ -16,7 +16,7 @@ it('renders declarative shadow DOM with the bars on the server', async () => {
         ),
     );
     expect(out).toContain('<template shadowroot');
-    expect(out).toContain('role="img"');
+    expect(out).toContain('role="figure"');
     expect(out).toContain('aria-label="Quarterly units"');
     expect((out.match(/part="bar"/g) ?? []).length).toBe(2);
     expect(out).toContain('fill:var(--primary)');

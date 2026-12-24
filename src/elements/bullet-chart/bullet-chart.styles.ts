@@ -4,12 +4,9 @@ import { css } from 'lit';
    surface shades, set per band from the element; the measure bar takes the
    consumer colour; the target is a strong vertical tick. Ported from
    src/components/styled/bulletChart.styled.css. The caption is an HTML box
-   over the column left of the track, so slotted content is real text. */
+   over the column left of the track, so slotted content is real text; the
+   drawing's frame places it. */
 export const styles = css`
-    :host {
-        position: relative;
-    }
-
     .caption {
         position: absolute;
         top: 0;

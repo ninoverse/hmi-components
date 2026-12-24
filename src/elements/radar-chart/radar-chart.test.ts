@@ -39,6 +39,10 @@ afterEach(() => {
     document.body.replaceChildren();
 });
 
+/** The node assistive technology reads as the chart. */
+const figure = (el: Element) =>
+    el.shadowRoot?.querySelector('.figure') as HTMLElement;
+
 describe('hmi-radar-chart', () => {
     it('registers', () => {
         expect(customElements.get('hmi-radar-chart')).toBeDefined();
@@ -74,8 +78,8 @@ describe('hmi-radar-chart', () => {
             html`<hmi-radar-chart .labels=${AXES} .series=${SERIES}></hmi-radar-chart>`,
         );
         const svg = all(el, 'base')[0] as SVGElement;
-        expect(svg.getAttribute('role')).toBe('img');
-        expect(svg.getAttribute('aria-label')).toBe(
+        expect(figure(el).getAttribute('role')).toBe('figure');
+        expect(figure(el).getAttribute('aria-label')).toBe(
             'Radar chart, 2 series, 4 axes',
         );
         expect(svg.getAttribute('viewBox')).toBe('0 0 300 300');
@@ -91,7 +95,7 @@ describe('hmi-radar-chart', () => {
             ></hmi-radar-chart>`,
         );
         const svg = all(el, 'base')[0] as SVGElement;
-        expect(svg.getAttribute('aria-label')).toBe('Skills');
+        expect(figure(el).getAttribute('aria-label')).toBe('Skills');
         expect(svg.getAttribute('viewBox')).toBe('0 0 200 200');
     });
 
@@ -206,7 +210,7 @@ describe('RadarChart (React wrapper)', () => {
         const el = host.querySelector('hmi-radar-chart') as HmiRadarChart;
         await el.updateComplete;
         expect(el.rings).toBe(3);
-        expect(all(el, 'base')[0]?.getAttribute('aria-label')).toBe('Skills');
+        expect(figure(el).getAttribute('aria-label')).toBe('Skills');
         expect(all(el, 'area')).toHaveLength(2);
         await act(async () => root.unmount());
     });

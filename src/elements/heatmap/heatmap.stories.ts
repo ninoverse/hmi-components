@@ -20,6 +20,7 @@ type Args = Pick<
     | 'gap'
     | 'showValues'
     | 'label'
+    | 'showTable'
 >;
 
 const meta = {
@@ -27,6 +28,7 @@ const meta = {
     component: 'hmi-heatmap',
     tags: ['autodocs'],
     args: {
+        showTable: false,
         series: SERIES,
         labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'],
         color: 'var(--primary)',
@@ -38,6 +40,7 @@ const meta = {
         label: 'Weekly activity by hour',
     },
     argTypes: {
+        showTable: { control: 'boolean' },
         series: { control: 'object' },
         labels: { control: 'object' },
         color: { control: 'text' },
@@ -50,6 +53,7 @@ const meta = {
     },
     render: (args) =>
         html`<hmi-heatmap
+            ?show-table=${args.showTable}
             .series=${args.series}
             .labels=${args.labels}
             color=${args.color}
@@ -74,6 +78,9 @@ export default meta;
 type Story = StoryObj<Args>;
 
 export const Default: Story = {};
+
+/** `show-table` shows the table of its data under it, the one screen readers read. */
+export const WithTable: Story = { args: { showTable: true } };
 
 /** Without labels, the chart is just the cells. */
 export const NoLabels: Story = {

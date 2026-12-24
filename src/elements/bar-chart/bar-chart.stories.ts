@@ -14,6 +14,7 @@ type Args = Pick<
     | 'max'
     | 'yTicks'
     | 'label'
+    | 'showTable'
 >;
 
 const SERIES: BarChartSeries[] = [
@@ -26,6 +27,7 @@ const meta = {
     component: 'hmi-bar-chart',
     tags: ['autodocs'],
     args: {
+        showTable: false,
         series: SERIES,
         labels: ['Q1', 'Q2', 'Q3', 'Q4'],
         width: 560,
@@ -36,6 +38,7 @@ const meta = {
         label: 'Quarterly units by product',
     },
     argTypes: {
+        showTable: { control: 'boolean' },
         series: { control: 'object' },
         labels: { control: 'object' },
         width: { control: 'number' },
@@ -47,6 +50,7 @@ const meta = {
     },
     render: (args) =>
         html`<hmi-bar-chart
+            ?show-table=${args.showTable}
             .series=${args.series}
             .labels=${args.labels}
             width=${args.width}
@@ -70,6 +74,9 @@ export default meta;
 type Story = StoryObj<Args>;
 
 export const Default: Story = {};
+
+/** `show-table` shows the table of its data under it, the one screen readers read. */
+export const WithTable: Story = { args: { showTable: true } };
 
 export const SingleSeries: Story = {
     args: { series: [SERIES[0] as BarChartSeries] },

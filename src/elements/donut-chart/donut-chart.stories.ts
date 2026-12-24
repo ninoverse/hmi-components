@@ -6,7 +6,7 @@ import type { DonutChartItem, HmiDonutChart } from './donut-chart.js';
 
 type Args = Pick<
     HmiDonutChart,
-    'items' | 'width' | 'thickness' | 'gap' | 'label'
+    'items' | 'width' | 'thickness' | 'gap' | 'label' | 'showTable'
 >;
 
 const ITEMS: DonutChartItem[] = [
@@ -21,6 +21,7 @@ const meta = {
     component: 'hmi-donut-chart',
     tags: ['autodocs'],
     args: {
+        showTable: false,
         items: ITEMS,
         width: 220,
         thickness: 0.32,
@@ -28,6 +29,7 @@ const meta = {
         label: 'Traffic by source',
     },
     argTypes: {
+        showTable: { control: 'boolean' },
         items: { control: 'object' },
         width: { control: 'number' },
         thickness: {
@@ -38,6 +40,7 @@ const meta = {
     },
     render: (args) =>
         html`<hmi-donut-chart
+            ?show-table=${args.showTable}
             .items=${args.items}
             .width=${args.width}
             thickness=${args.thickness}
@@ -58,6 +61,9 @@ export default meta;
 type Story = StoryObj<Args>;
 
 export const Default: Story = {};
+
+/** `show-table` shows the table of its data under it, the one screen readers read. */
+export const WithTable: Story = { args: { showTable: true } };
 
 /** The `center` slot fills the hole: a total, or a headline figure. */
 export const WithCenter: Story = {

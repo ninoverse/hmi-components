@@ -1,5 +1,6 @@
 import { html, render } from 'lit';
 import { afterEach, describe, expect, it } from 'vitest';
+import { commands } from 'vitest/browser';
 import '../area-chart/area-chart.js';
 import '../bar-chart/bar-chart.js';
 import '../bullet-chart/bullet-chart.js';
@@ -14,6 +15,39 @@ import '../sparkline/sparkline.js';
 import type { HmiSizedChart } from './sized-chart.js';
 
 type Sized = HmiSizedChart;
+
+/** A node of the accessibility tree Chromium builds, as vitest.config.ts's `accessibilityTree` returns it. */
+interface AxNode {
+    role: string;
+    name: string;
+    description?: string;
+    value?: string;
+    min?: number;
+    max?: number;
+    children: AxNode[];
+}
+
+declare module 'vitest/browser' {
+    interface BrowserCommands {
+        accessibilityTree: (selector: string) => Promise<AxNode[]>;
+    }
+}
+
+/** Every node of `nodes` and under them, in order. */
+const everyNode = (nodes: readonly AxNode[]): AxNode[] =>
+    nodes.flatMap((n) => [n, ...everyNode(n.children)]);
+
+/** The tree's tables, each as its rows' cells' names. */
+const tables = (nodes: readonly AxNode[]) =>
+    everyNode(nodes)
+        .filter((n) => n.role === 'table')
+        .map((table) => ({
+            name: table.name,
+            description: table.description,
+            rows: everyNode(table.children)
+                .filter((n) => n.role === 'row')
+                .map((row) => row.children.map((cell) => cell.name)),
+        }));
 
 const SERIES = [{ label: 'A', data: [1, 4, 2, 5] }];
 
@@ -214,30 +248,54 @@ const ITEMS = [
     { label: 'Bought', value: 5 },
 ];
 
-/** Every chart, the data it is given, the name it gives itself, and its size in a 400px box. */
+/**
+ * Every chart, the data it is given, the name it gives itself, its size in a
+ * 400px box, and what assistive technology reads of it: the rows of its table,
+ * or its value as a meter.
+ */
 const CHARTS: {
     tag: string;
     props: Record<string, unknown>;
     name: string;
     size: { width: number; height: number };
+    table?: string[][];
+    meter?: { value: string; text: string; min: number; max: number };
 }[] = [
     {
         tag: 'hmi-line-chart',
         props: { series: TWO, labels: LABELS },
         name: 'Line chart, 2 series, Jan to Mar',
         size: { width: 400, height: 260 },
+        table: [
+            ['', 'Revenue', 'Costs'],
+            ['Jan', '10', '5'],
+            ['Feb', '20', '15'],
+            ['Mar', '30', '25'],
+        ],
     },
     {
         tag: 'hmi-area-chart',
         props: { series: TWO, labels: LABELS },
         name: 'Area chart, 2 series, Jan to Mar',
         size: { width: 400, height: 260 },
+        table: [
+            ['', 'Revenue', 'Costs'],
+            ['Jan', '10', '5'],
+            ['Feb', '20', '15'],
+            ['Mar', '30', '25'],
+        ],
     },
     {
         tag: 'hmi-bar-chart',
         props: { series: [TWO[0]], labels: LABELS },
         name: 'Bar chart, Revenue, Jan to Mar',
         size: { width: 400, height: 260 },
+        table: [
+            ['', 'Revenue'],
+            ['Jan', '10'],
+            ['Feb', '20'],
+            ['Mar', '30'],
+        ],
     },
     {
         tag: 'hmi-scatter-plot',
@@ -254,6 +312,11 @@ const CHARTS: {
         },
         name: 'Scatter plot, A, 2 points',
         size: { width: 400, height: 260 },
+        table: [
+            ['', 'x', 'y'],
+            ['A', '1', '2'],
+            ['A', '3', '4'],
+        ],
     },
     {
         tag: 'hmi-radar-chart',
@@ -263,6 +326,12 @@ const CHARTS: {
         },
         name: 'Radar chart, 2 series, 3 axes',
         size: { width: 400, height: 400 },
+        table: [
+            ['', 'Revenue', 'Costs'],
+            ['Speed', '10', '5'],
+            ['Power', '20', '15'],
+            ['Range', '30', '25'],
+        ],
     },
     {
         tag: 'hmi-heatmap',
@@ -270,37 +339,62 @@ const CHARTS: {
         // Cells of 40, the most they take, two rows and the column labels.
         name: 'Heatmap, 2 rows, Jan to Mar',
         size: { width: 400, height: 2 * 44 - 4 + 24 },
+        table: [
+            ['', 'Jan', 'Feb', 'Mar'],
+            ['Revenue', '10', '20', '30'],
+            ['Costs', '5', '15', '25'],
+        ],
     },
     {
         tag: 'hmi-donut-chart',
         props: { items: ITEMS },
         name: 'Donut chart, 2 segments',
         size: { width: 400, height: 400 },
+        table: [
+            ['Visited', '20 (80%)'],
+            ['Bought', '5 (20%)'],
+        ],
     },
     {
         tag: 'hmi-funnel-chart',
         props: { items: ITEMS },
         name: 'Funnel chart, 2 stages, Visited to Bought',
         size: { width: 400, height: 280 },
+        table: [
+            ['Visited', '20 (100%)'],
+            ['Bought', '5 (25%)'],
+        ],
     },
     {
         tag: 'hmi-gauge',
         props: { value: 72 },
-        name: 'Gauge, 72, from 0 to 100',
+        name: 'Gauge',
         // The dial's box at 2:1, and the caption's room under it.
         size: { width: 400, height: 236 },
+        meter: { value: '72', text: '72', min: 0, max: 100 },
     },
     {
         tag: 'hmi-bullet-chart',
         props: { value: 270, target: 250, max: 300 },
-        name: 'Bullet chart, 270, target 250, from 0 to 300',
+        name: 'Bullet chart',
         size: { width: 400, height: 48 },
+        meter: {
+            value: '270',
+            text: '270, target 250',
+            min: 0,
+            max: 300,
+        },
     },
     {
         tag: 'hmi-sparkline',
         props: { data: [1, 3, 2], style: 'width: 100%' },
         name: 'Sparkline, 3 values',
         size: { width: 400, height: 32 },
+        table: [
+            ['1', '1'],
+            ['2', '3'],
+            ['3', '2'],
+        ],
     },
 ];
 
@@ -323,6 +417,10 @@ async function chart({ tag, props }: (typeof CHARTS)[number]) {
 const base = (el: Element) =>
     el.shadowRoot?.querySelector('[part~="base"]') as SVGSVGElement;
 
+/** The node assistive technology reads as the chart: its figure or its meter. */
+const figure = (el: Element) =>
+    el.shadowRoot?.querySelector('.figure') as HTMLElement;
+
 describe('every chart', () => {
     for (const entry of CHARTS) {
         it(`fills the width of its box: ${entry.tag}`, async () => {
@@ -334,22 +432,58 @@ describe('every chart', () => {
         it(`names itself by its data without label: ${entry.tag}`, async () => {
             const el = await chart(entry);
             expect(el.label).toBe('');
-            expect(base(el).getAttribute('role')).toBe('img');
-            expect(base(el).getAttribute('aria-label')).toBe(entry.name);
+            expect(figure(el).getAttribute('role')).toBe(
+                entry.meter ? 'meter' : 'figure',
+            );
+            expect(figure(el).getAttribute('aria-label')).toBe(entry.name);
+            expect(base(el).getAttribute('aria-hidden')).toBe('true');
         });
 
         it(`takes its name from label, and a description: ${entry.tag}`, async () => {
             const el = await chart(entry);
-            expect(base(el).hasAttribute('aria-describedby')).toBe(false);
-            expect(base(el).querySelector('desc')).toBeNull();
+            expect(figure(el).hasAttribute('aria-describedby')).toBe(false);
+            expect(el.shadowRoot?.getElementById('description')).toBeNull();
             el.label = 'Sales';
             el.description = 'Sales rose all year.';
             await el.updateComplete;
-            expect(base(el).getAttribute('aria-label')).toBe('Sales');
-            const id = base(el).getAttribute('aria-describedby') ?? '';
+            expect(figure(el).getAttribute('aria-label')).toBe('Sales');
+            const id = figure(el).getAttribute('aria-describedby') ?? '';
             const desc = el.shadowRoot?.getElementById(id);
-            expect(desc?.localName).toBe('desc');
+            expect(desc?.hidden).toBe(true);
             expect(desc?.textContent).toBe('Sales rose all year.');
+        });
+
+        it(`gives assistive technology its values, not its drawing: ${entry.tag}`, async () => {
+            const el = await chart(entry);
+            el.id = 'chart';
+            el.label = 'Sales';
+            el.description = 'Sales rose all year.';
+            await el.updateComplete;
+            const nodes = await commands.accessibilityTree('#chart');
+            const tree = everyNode(nodes);
+            expect(tree.some((n) => n.role === 'image')).toBe(false);
+            // The host is a plain element: the chart is what it holds.
+            const top = tree.find((n) => n.role !== 'generic');
+            if (entry.meter) {
+                const { text, ...meter } = entry.meter;
+                expect(top).toMatchObject({
+                    role: 'meter',
+                    name: 'Sales',
+                    description: 'Sales rose all year.',
+                    ...meter,
+                });
+                // Chromium's tree doesn't report the value text it reads.
+                expect(figure(el).getAttribute('aria-valuetext')).toBe(text);
+                return;
+            }
+            expect(top).toMatchObject({
+                role: 'figure',
+                name: 'Sales',
+                description: 'Sales rose all year.',
+            });
+            expect(tables(nodes)).toEqual([
+                { name: 'Sales', description: undefined, rows: entry.table },
+            ]);
         });
     }
 
@@ -377,5 +511,118 @@ describe('every chart', () => {
         const box = el.getBoundingClientRect();
         expect(ring.top).toBeGreaterThanOrEqual(box.top);
         expect(ring.bottom).toBeLessThanOrEqual(box.bottom);
+    });
+});
+
+describe('a chart’s table', () => {
+    const tableOf = (el: Element) =>
+        el.shadowRoot?.querySelector('[part~="table"]') as HTMLTableElement;
+
+    it('is out of sight without show-table, and shows under the drawing with it', async () => {
+        const { el } = await fixture(
+            html`<hmi-bar-chart label="Units" .series=${TWO} .labels=${LABELS}></hmi-bar-chart>`,
+        );
+        // Clipped to a pixel, out of the flow, as visually-hidden does.
+        const hidden = (
+            tableOf(el).parentElement as HTMLElement
+        ).getBoundingClientRect();
+        expect(hidden.width * hidden.height).toBeLessThanOrEqual(1);
+        expect(el.getBoundingClientRect().height).toBe(260);
+        el.setAttribute('show-table', '');
+        await settle(el);
+        const shown = tableOf(el).getBoundingClientRect();
+        expect(shown.width).toBeGreaterThan(100);
+        expect(shown.top).toBeGreaterThanOrEqual(
+            base(el).getBoundingClientRect().bottom,
+        );
+        expect(tableOf(el).caption?.textContent).toBe('Units');
+        expect(el.getBoundingClientRect().height).toBeCloseTo(
+            260 + shown.height + 8,
+            0,
+        );
+    });
+
+    it('takes its room from the height the page gives with fit-height', async () => {
+        const { el } = await fixture(
+            html`<hmi-line-chart fit-height show-table style="height: 400px" .series=${TWO} .labels=${LABELS}></hmi-line-chart>`,
+        );
+        const table = tableOf(el).getBoundingClientRect();
+        const box = el.getBoundingClientRect();
+        expect(table.bottom).toBeCloseTo(box.bottom, 0);
+        expect(drawn(el).height).toBeCloseTo(400 - table.height - 8, 0);
+        expect(base(el).getBoundingClientRect().bottom).toBeLessThanOrEqual(
+            table.top,
+        );
+    });
+
+    it('keeps a donut’s centre over the hole with the table under it', async () => {
+        const { el } = await fixture(
+            html`<hmi-donut-chart show-table width="200" .items=${ITEMS}><b slot="center">25</b></hmi-donut-chart>`,
+        );
+        const center = el.shadowRoot
+            ?.querySelector('[part~="center"]')
+            ?.getBoundingClientRect() as DOMRect;
+        const ring = base(el).getBoundingClientRect();
+        expect(center.top + center.height / 2).toBeCloseTo(
+            ring.top + ring.height / 2,
+            0,
+        );
+    });
+
+    it('leaves a gap’s cell empty, and heads a category labels don’t name by its place', async () => {
+        const { el } = await fixture(
+            html`<hmi-line-chart
+                .series=${[{ label: 'A', data: [1, null, 3, 4] }]}
+                .labels=${['Jan', 'Feb', 'Mar']}
+            ></hmi-line-chart>`,
+        );
+        const rows = [
+            ...(tableOf(el).tBodies[0] as HTMLTableSectionElement).rows,
+        ].map((row) => [...row.cells].map((cell) => cell.textContent?.trim()));
+        expect(rows).toEqual([
+            ['Jan', '1'],
+            ['Feb', ''],
+            ['Mar', '3'],
+            ['4', '4'],
+        ]);
+    });
+
+    it('writes the values in locale, with value-format', async () => {
+        const { el } = await fixture(
+            html`<hmi-line-chart
+                locale="it"
+                value-format='{"style":"percent"}'
+                .series=${[{ label: 'A', data: [0.125, 1250] }]}
+            ></hmi-line-chart>`,
+        );
+        const cells = [...tableOf(el).querySelectorAll('td')].map(
+            (td) => td.textContent,
+        );
+        expect(cells).toEqual(['', '13%', '125.000%']);
+    });
+
+    it('has none on a meter, and none with nothing to draw', async () => {
+        const { el: gauge } = await fixture(
+            html`<hmi-gauge value="40"></hmi-gauge>`,
+        );
+        expect(tableOf(gauge)).toBeNull();
+        const { el: empty } = await fixture(
+            html`<hmi-line-chart label="Nothing yet"></hmi-line-chart>`,
+        );
+        expect(tableOf(empty)).toBeNull();
+        expect(figure(empty).getAttribute('aria-label')).toBe('Nothing yet');
+    });
+
+    it('names a bullet chart’s meter by its caption without label', async () => {
+        const { el } = await fixture(
+            html`<hmi-bullet-chart id="bullet" value="270" target="250" max="300"
+                ><span slot="caption">Revenue</span></hmi-bullet-chart
+            >`,
+        );
+        const [meter] = everyNode(
+            await commands.accessibilityTree('#bullet'),
+        ).filter((n) => n.role === 'meter');
+        expect(meter).toMatchObject({ name: 'Revenue', value: '270' });
+        expect(el.label).toBe('');
     });
 });

@@ -1,11 +1,14 @@
 import { html, nothing, svg } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
-import { ifDefined } from 'lit/directives/if-defined.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { baseStyles } from '../shared/base.styles.js';
 import { ChartFormat, chartStyles } from '../shared/chart.js';
 import { readSlots, toggleEmpty } from '../shared/dom.js';
-import { HmiSizedChart, sizedChartStyles } from '../shared/sized-chart.js';
+import {
+    type ChartMeter,
+    HmiSizedChart,
+    sizedChartStyles,
+} from '../shared/sized-chart.js';
 import { styles } from './bullet-chart.styles.js';
 
 // Range band shades, light to dark, applied behind the measure bar.
@@ -31,9 +34,12 @@ const CAPTION_W = 96;
  * the left of the track, such as the metric's name, in a column of its own.
  * Without `width` it fills the width of its box and follows it; the height is
  * `height` in px, `width / aspect` with `aspect`, or the height the page gives
- * it with `fit-height`. Without `label`, the chart names itself by its value,
- * target and scale, such as “Bullet chart, 270, target 250, from 0 to 300”,
- * the numbers written in the page's language, or `locale`.
+ * it with `fit-height`.
+ *
+ * To assistive technology the chart is a meter, named by `label`, else by its
+ * caption, else “Bullet chart”, and described by `description`: it reads the
+ * value with the target, such as “270, target 250”, the numbers written in
+ * the page's language, or `locale`, and the scale, in place of the drawing.
  *
  * @tag hmi-bullet-chart
  * @slot caption - The text left of the track, such as the metric's name.
@@ -76,10 +82,10 @@ export class HmiBulletChart extends HmiSizedChart {
     /** The measure bar's colour: any CSS colour, including a token. @default 'var(--primary)' */
     @property() accessor color = 'var(--primary)';
 
-    /** The language the numbers of its name are written in: a BCP 47 tag. Empty for the nearest `lang` on the page, else the browser's. @default '' */
+    /** The language the value and the target are written in, as assistive technology reads them: a BCP 47 tag. Empty for the nearest `lang` on the page, else the browser's. @default '' */
     @property() accessor locale = '';
 
-    /** How the numbers of its name are written: `Intl.NumberFormat` options, such as `{ style: 'currency', currency: 'EUR' }`, and JSON in the attribute. */
+    /** How the value and the target are written: `Intl.NumberFormat` options, such as `{ style: 'currency', currency: 'EUR' }`, and JSON in the attribute. */
     @property({ type: Object, attribute: 'value-format' })
     accessor valueFormat: Intl.NumberFormatOptions | undefined;
 
@@ -100,9 +106,7 @@ export class HmiBulletChart extends HmiSizedChart {
         const padX = 4;
         const trackLeft = captionW + padX;
         const trackW = width - trackLeft - padX;
-        const hi =
-            this.max ??
-            Math.max(value, target ?? Number.NEGATIVE_INFINITY, ...ranges, 1);
+        const hi = this.#hi();
         const span = hi - min || 1;
         const xAt = (v: number) =>
             trackLeft +
@@ -120,11 +124,8 @@ export class HmiBulletChart extends HmiSizedChart {
             width=${width}
             height=${height}
             viewBox="0 0 ${width} ${height}"
-            role="img"
-            aria-label=${this.label || this.#name(hi)}
-            aria-describedby=${ifDefined(this.describedBy)}
+            aria-hidden="true"
         >
-            ${this.renderDescription()}
             ${bounds.slice(0, -1).map((start, i) => {
                 const end = bounds[i + 1] ?? hi;
                 return svg`<rect
@@ -163,6 +164,7 @@ export class HmiBulletChart extends HmiSizedChart {
         <div
             part="caption"
             class="caption"
+            id="caption"
             hidden
             style=${styleMap({ width: `${CAPTION_W}px` })}
         >
@@ -178,11 +180,32 @@ export class HmiBulletChart extends HmiSizedChart {
         </div>`;
     }
 
-    /** The name without `label`: the value, the target and the scale. */
-    #name(hi: number): string {
+    /** The upper end of the scale: `max`, else the largest of the value, the target, the thresholds and 1. */
+    #hi(): number {
+        const { value, target, ranges } = this;
+        return (
+            this.max ??
+            Math.max(value, target ?? Number.NEGATIVE_INFINITY, ...ranges, 1)
+        );
+    }
+
+    protected override chartName(): string {
+        return 'Bullet chart';
+    }
+
+    /** The value on the scale, read with the target; named by the caption, without `label`. */
+    protected override meter(): ChartMeter {
+        const { min, value, target } = this;
+        const hi = this.#hi();
         const f = (v: number) => this.#format.format(v);
-        const target = this.target == null ? '' : `, target ${f(this.target)}`;
-        return `Bullet chart, ${f(this.value)}${target}, from ${f(this.min)} to ${f(hi)}`;
+        return {
+            value: Math.max(min, Math.min(value, hi)),
+            min,
+            max: hi,
+            text:
+                target == null ? f(value) : `${f(value)}, target ${f(target)}`,
+            labelledBy: !this.label && this.hasCaption ? 'caption' : undefined,
+        };
     }
 }
 

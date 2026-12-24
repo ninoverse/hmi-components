@@ -16,7 +16,7 @@ it('renders declarative shadow DOM with the dial and the value as the caption on
         ),
     );
     expect(out).toContain('<template shadowroot');
-    expect(out).toContain('role="img"');
+    expect(out).toContain('role="meter"');
     expect(out).toContain('aria-label="CPU load"');
     expect(out).toContain('part="track"');
     expect(out).toContain('part="value"');
@@ -25,11 +25,15 @@ it('renders declarative shadow DOM with the dial and the value as the caption on
     expect(out).toContain('72');
 });
 
-it('names the image from the value and the scale by default', async () => {
+it('renders a meter of the value and the scale, named Gauge by default', async () => {
     const out = await collectResult(
         render(html`<hmi-gauge value="45" min="10" max="80"></hmi-gauge>`),
     );
-    expect(out).toContain('aria-label="Gauge, 45, from 10 to 80"');
+    expect(out).toContain('aria-label="Gauge"');
+    expect(out).toContain('aria-valuenow="45"');
+    expect(out).toContain('aria-valuemin="10"');
+    expect(out).toContain('aria-valuemax="80"');
+    expect(out).toContain('aria-valuetext="45"');
 });
 
 it('hides the caption with hide-value', async () => {

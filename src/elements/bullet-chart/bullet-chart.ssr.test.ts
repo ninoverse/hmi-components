@@ -18,7 +18,7 @@ it('renders declarative shadow DOM with the bands, bar and target on the server'
         ),
     );
     expect(out).toContain('<template shadowroot');
-    expect(out).toContain('role="img"');
+    expect(out).toContain('role="meter"');
     expect(out).toContain('aria-label="Revenue"');
     expect((out.match(/part="band"/g) ?? []).length).toBe(3);
     expect(out).toContain('part="measure"');

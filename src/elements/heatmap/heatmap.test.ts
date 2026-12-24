@@ -41,6 +41,10 @@ afterEach(() => {
     document.body.replaceChildren();
 });
 
+/** The node assistive technology reads as the chart. */
+const figure = (el: Element) =>
+    el.shadowRoot?.querySelector('.figure') as HTMLElement;
+
 describe('hmi-heatmap', () => {
     it('registers', () => {
         expect(customElements.get('hmi-heatmap')).toBeDefined();
@@ -67,8 +71,8 @@ describe('hmi-heatmap', () => {
             html`<hmi-heatmap .series=${DATA}></hmi-heatmap>`,
         );
         const svg = all(el, 'base')[0] as SVGElement;
-        expect(svg.getAttribute('role')).toBe('img');
-        expect(svg.getAttribute('aria-label')).toBe(
+        expect(figure(el).getAttribute('role')).toBe('figure');
+        expect(figure(el).getAttribute('aria-label')).toBe(
             'Heatmap, 2 rows, 3 columns',
         );
         // 2 rows of 40 with a gap of 4, and no labels.
@@ -80,9 +84,7 @@ describe('hmi-heatmap', () => {
         const el = await fixture(
             html`<hmi-heatmap label="Weekly activity" .series=${DATA}></hmi-heatmap>`,
         );
-        expect(all(el, 'base')[0]?.getAttribute('aria-label')).toBe(
-            'Weekly activity',
-        );
+        expect(figure(el).getAttribute('aria-label')).toBe('Weekly activity');
     });
 
     it('draws a cell per value, on a grid', async () => {
@@ -280,7 +282,7 @@ describe('hmi-heatmap', () => {
         expect(cells).toHaveLength(3);
         // Evening's one value is in the third column.
         expect(num(cells[2], 'x')).toBe(64 + 2 * 44);
-        expect(all(el, 'base')[0]?.getAttribute('aria-label')).toBe(
+        expect(figure(el).getAttribute('aria-label')).toBe(
             'Heatmap, 2 rows, Tue to Wed',
         );
     });
@@ -313,7 +315,7 @@ describe('Heatmap (React wrapper)', () => {
         const el = host.querySelector('hmi-heatmap') as HmiHeatmap;
         await el.updateComplete;
         expect(el.showValues).toBe(true);
-        expect(all(el, 'base')[0]?.getAttribute('aria-label')).toBe('Activity');
+        expect(figure(el).getAttribute('aria-label')).toBe('Activity');
         expect(all(el, 'cell')).toHaveLength(6);
         await act(async () => root.unmount());
     });

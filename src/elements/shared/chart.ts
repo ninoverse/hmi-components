@@ -6,6 +6,7 @@ import {
     type SVGTemplateResult,
     svg,
 } from 'lit';
+import type { ChartTable } from './sized-chart.js';
 
 /** What the grid needs to know about the plot area. */
 export interface CartesianGridOptions {
@@ -215,6 +216,51 @@ export function categoryData(
         return row;
     });
     return { labels: names, values, count, empty };
+}
+
+/**
+ * A category chart's data as a table: a row per category, headed by its
+ * label, or its place from 1 where `labels` has none, and a column per series,
+ * each value written by `write`, a gap left empty.
+ */
+export function categoryTable(
+    series: readonly { label: string }[],
+    data: CategoryData,
+    write: (value: number) => string,
+): ChartTable {
+    return {
+        columns: series.map((s) => s.label),
+        rows: Array.from({ length: data.count }, (_, i) => ({
+            label: data.labels[i] ?? String(i + 1),
+            cells: data.values.map((row) => {
+                const value = row[i];
+                return isValue(value) ? write(value) : '';
+            }),
+        })),
+    };
+}
+
+/**
+ * A donut's or a funnel's items as a table: a row per item, headed by its
+ * label, with its value and its share of `whole`, such as “820 (68%)”; an
+ * item with no value has an empty cell.
+ */
+export function itemTable(
+    items: readonly ChartItem[],
+    whole: number,
+    format: ChartFormat,
+): ChartTable {
+    return {
+        columns: [],
+        rows: items.map((item) => ({
+            label: item.label,
+            cells: [
+                isValue(item.value)
+                    ? `${format.format(item.value)} (${format.percent(item.value / (whole || 1))})`
+                    : '',
+            ],
+        })),
+    };
 }
 
 /** Every value of every row, in turn, for `extent()`. */

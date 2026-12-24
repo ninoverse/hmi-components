@@ -32,28 +32,36 @@ afterEach(() => {
     document.body.replaceChildren();
 });
 
+/** The node assistive technology reads as the chart. */
+const figure = (el: Element) =>
+    el.shadowRoot?.querySelector('.figure') as HTMLElement;
+
 describe('hmi-bullet-chart', () => {
     it('registers', () => {
         expect(customElements.get('hmi-bullet-chart')).toBeDefined();
     });
 
-    it('draws a named image of the default size', async () => {
+    it('draws a meter of the default size', async () => {
         const el = await fixture(
             html`<hmi-bullet-chart value="50"></hmi-bullet-chart>`,
         );
         const svg = all(el, 'base')[0] as SVGElement;
-        expect(svg.getAttribute('role')).toBe('img');
-        expect(svg.getAttribute('aria-label')).toBe(
-            'Bullet chart, 50, from 0 to 50',
-        );
+        const meter = figure(el);
+        expect(meter.getAttribute('role')).toBe('meter');
+        expect(meter.getAttribute('aria-label')).toBe('Bullet chart');
+        expect(meter.getAttribute('aria-valuenow')).toBe('50');
+        expect(meter.getAttribute('aria-valuemin')).toBe('0');
+        expect(meter.getAttribute('aria-valuemax')).toBe('50');
+        expect(meter.getAttribute('aria-valuetext')).toBe('50');
+        expect(svg.getAttribute('aria-hidden')).toBe('true');
         expect(svg.getAttribute('viewBox')).toBe('0 0 360 48');
     });
 
-    it('names the image from label, else from its value, target and scale', async () => {
+    it('names the meter from label, else from its caption, reading the value with the target', async () => {
         const named = await fixture(
             html`<hmi-bullet-chart label="Revenue against target"><span slot="caption">Revenue</span></hmi-bullet-chart>`,
         );
-        expect(all(named, 'base')[0]?.getAttribute('aria-label')).toBe(
+        expect(figure(named).getAttribute('aria-label')).toBe(
             'Revenue against target',
         );
         const unnamed = await fixture(
@@ -61,9 +69,18 @@ describe('hmi-bullet-chart', () => {
                 ><span slot="caption">Revenue</span></hmi-bullet-chart
             >`,
         );
-        expect(all(unnamed, 'base')[0]?.getAttribute('aria-label')).toBe(
-            'Bullet chart, 1250,5, target 1300, from 10 to 2000',
+        const meter = figure(unnamed);
+        expect(meter.hasAttribute('aria-label')).toBe(false);
+        const caption = unnamed.shadowRoot?.getElementById(
+            meter.getAttribute('aria-labelledby') ?? '',
         );
+        expect(caption).toBe(all(unnamed, 'caption')[0]);
+        expect(meter.getAttribute('aria-valuetext')).toBe(
+            '1250,5, target 1300',
+        );
+        expect(meter.getAttribute('aria-valuenow')).toBe('1250.5');
+        expect(meter.getAttribute('aria-valuemin')).toBe('10');
+        expect(meter.getAttribute('aria-valuemax')).toBe('2000');
     });
 
     it('takes a size', async () => {
@@ -294,7 +311,7 @@ describe('BulletChart (React wrapper)', () => {
         // The caption makes room: the track starts at 100.
         expect(num(all(el, 'measure')[0], 'x')).toBe(100);
         expect(all(el, 'band')).toHaveLength(3);
-        expect(all(el, 'base')[0]?.getAttribute('aria-label')).toBe('Revenue');
+        expect(figure(el).getAttribute('aria-label')).toBe('Revenue');
         await act(async () => root.unmount());
     });
 });

@@ -36,6 +36,10 @@ afterEach(() => {
     document.body.replaceChildren();
 });
 
+/** The node assistive technology reads as the chart. */
+const figure = (el: Element) =>
+    el.shadowRoot?.querySelector('.figure') as HTMLElement;
+
 describe('hmi-funnel-chart', () => {
     it('registers', () => {
         expect(customElements.get('hmi-funnel-chart')).toBeDefined();
@@ -58,8 +62,8 @@ describe('hmi-funnel-chart', () => {
             html`<hmi-funnel-chart .items=${ITEMS}></hmi-funnel-chart>`,
         );
         const svg = all(el, 'base')[0] as SVGElement;
-        expect(svg.getAttribute('role')).toBe('img');
-        expect(svg.getAttribute('aria-label')).toBe(
+        expect(figure(el).getAttribute('role')).toBe('figure');
+        expect(figure(el).getAttribute('aria-label')).toBe(
             'Funnel chart, 3 stages, Visited to Activated',
         );
         expect(svg.getAttribute('viewBox')).toBe('0 0 500 280');
@@ -75,7 +79,7 @@ describe('hmi-funnel-chart', () => {
             ></hmi-funnel-chart>`,
         );
         const svg = all(el, 'base')[0] as SVGElement;
-        expect(svg.getAttribute('aria-label')).toBe('Signup funnel');
+        expect(figure(el).getAttribute('aria-label')).toBe('Signup funnel');
         expect(svg.getAttribute('viewBox')).toBe('0 0 400 200');
     });
 
@@ -207,9 +211,7 @@ describe('FunnelChart (React wrapper)', () => {
         const el = host.querySelector('hmi-funnel-chart') as HmiFunnelChart;
         await el.updateComplete;
         expect(el.showValues).toBe(true);
-        expect(all(el, 'base')[0]?.getAttribute('aria-label')).toBe(
-            'Signup funnel',
-        );
+        expect(figure(el).getAttribute('aria-label')).toBe('Signup funnel');
         expect(all(el, 'band')).toHaveLength(3);
         await act(async () => root.unmount());
     });

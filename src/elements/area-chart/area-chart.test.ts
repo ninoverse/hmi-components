@@ -30,6 +30,10 @@ afterEach(() => {
     document.body.replaceChildren();
 });
 
+/** The node assistive technology reads as the chart. */
+const figure = (el: Element) =>
+    el.shadowRoot?.querySelector('.figure') as HTMLElement;
+
 describe('hmi-area-chart', () => {
     it('registers', () => {
         expect(customElements.get('hmi-area-chart')).toBeDefined();
@@ -59,8 +63,8 @@ describe('hmi-area-chart', () => {
             html`<hmi-area-chart .series=${SERIES} .labels=${LABELS}></hmi-area-chart>`,
         );
         const svg = all(el, 'base')[0] as SVGElement;
-        expect(svg.getAttribute('role')).toBe('img');
-        expect(svg.getAttribute('aria-label')).toBe(
+        expect(figure(el).getAttribute('role')).toBe('figure');
+        expect(figure(el).getAttribute('aria-label')).toBe(
             'Area chart, 2 series, Jan to Mar',
         );
         expect(svg.getAttribute('viewBox')).toBe('0 0 520 260');
@@ -76,7 +80,7 @@ describe('hmi-area-chart', () => {
             ></hmi-area-chart>`,
         );
         const svg = all(el, 'base')[0] as SVGElement;
-        expect(svg.getAttribute('aria-label')).toBe('Active users');
+        expect(figure(el).getAttribute('aria-label')).toBe('Active users');
         expect(svg.getAttribute('viewBox')).toBe('0 0 300 200');
     });
 
@@ -177,9 +181,7 @@ describe('AreaChart (React wrapper)', () => {
         const el = host.querySelector('hmi-area-chart') as HmiAreaChart;
         await el.updateComplete;
         expect(el.yTicks).toBe(2);
-        expect(all(el, 'base')[0]?.getAttribute('aria-label')).toBe(
-            'Active users',
-        );
+        expect(figure(el).getAttribute('aria-label')).toBe('Active users');
         expect(all(el, 'grid-line')).toHaveLength(3);
         await act(async () => root.unmount());
     });
