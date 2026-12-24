@@ -18,6 +18,7 @@ it('imports in Node without a document, and reports the defaults', () => {
         structure: 'default',
         material: 'solid',
         scheme: 'system',
+        vision: 'default',
     });
 });
 

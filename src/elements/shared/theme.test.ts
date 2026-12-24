@@ -12,10 +12,11 @@ import {
     structures,
     subscribe,
     themeScript,
+    visions,
 } from './theme.js';
 
 const root = document.documentElement;
-const AXES = ['theme', 'structure', 'material', 'scheme'] as const;
+const AXES = ['theme', 'structure', 'material', 'scheme', 'vision'] as const;
 
 function clean() {
     for (const axis of AXES) {
@@ -63,6 +64,48 @@ describe('the lists', () => {
         expect(structures).toContain('journal');
         expect(materials).toEqual(['solid', 'glass', 'liquid']);
         expect(schemes).toEqual(['system', 'light', 'dark']);
+        expect(visions).toEqual([
+            'default',
+            'protanopia',
+            'deuteranopia',
+            'tritanopia',
+            'colorblind',
+        ]);
+    });
+});
+
+describe('the vision', () => {
+    it('reads a known vision from data-vision, and anything else as the default', () => {
+        expect(getTheme().vision).toBe('default');
+        root.setAttribute('data-vision', 'tritanopia');
+        expect(getTheme().vision).toBe('tritanopia');
+        root.setAttribute('data-vision', 'achromatopsia');
+        expect(getTheme().vision).toBe('default');
+    });
+
+    it('is set and saved as hmi-vision, and restored by restoreTheme and themeScript', () => {
+        setTheme({ vision: 'deuteranopia' });
+        expect(root.getAttribute('data-vision')).toBe('deuteranopia');
+        expect(localStorage.getItem('hmi-vision')).toBe('deuteranopia');
+        setTheme({ vision: 'grey' as never });
+        expect(root.getAttribute('data-vision')).toBe('deuteranopia');
+        root.removeAttribute('data-vision');
+        restoreTheme();
+        expect(root.getAttribute('data-vision')).toBe('deuteranopia');
+        root.removeAttribute('data-vision');
+        localStorage.setItem('hmi-vision', 'colorblind');
+        new Function(themeScript())();
+        expect(root.getAttribute('data-vision')).toBe('colorblind');
+    });
+
+    it('tells a subscriber when it changes', async () => {
+        const listener = vi.fn();
+        listen(listener);
+        root.setAttribute('data-vision', 'protanopia');
+        await settle();
+        expect(listener).toHaveBeenLastCalledWith(
+            expect.objectContaining({ vision: 'protanopia' }),
+        );
     });
 });
 
@@ -117,6 +160,7 @@ describe('getTheme', () => {
             structure: 'default',
             material: 'solid',
             scheme: 'system',
+            vision: 'default',
         });
         expect(defaultTheme).toEqual(getTheme());
     });
@@ -130,6 +174,7 @@ describe('getTheme', () => {
             structure: 'journal',
             material: 'glass',
             scheme: 'system',
+            vision: 'default',
         });
     });
 
@@ -142,6 +187,7 @@ describe('getTheme', () => {
             structure: 'default',
             material: 'solid',
             scheme: 'system',
+            vision: 'default',
         });
         root.setAttribute('data-theme', '');
         expect(getTheme().theme).toBe('default');
@@ -182,6 +228,7 @@ describe('setTheme', () => {
             structure: 'sharp',
             material: 'liquid',
             scheme: 'system',
+            vision: 'default',
         });
     });
 
@@ -373,6 +420,7 @@ describe('subscribe', () => {
             structure: 'default',
             material: 'solid',
             scheme: 'system',
+            vision: 'default',
         });
         expect(listener.mock.calls[0]?.[0]).toBe(getTheme());
         stop();
@@ -478,6 +526,7 @@ describe("another tab's choice", () => {
             structure: 'default',
             material: 'liquid',
             scheme: 'system',
+            vision: 'default',
         });
         stop();
     });

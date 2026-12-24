@@ -6,6 +6,7 @@ import {
     materials,
     schemes,
     structures,
+    visions,
 } from '../src/configs/themes';
 
 /* Controls and the props/events/slots/parts tables come from the manifest
@@ -44,13 +45,14 @@ for (const declaration of manifest.modules.flatMap(
 }
 setCustomElementsManifest(manifest);
 
-/* The library themes off four independent <html> attributes. addon-themes
-   only tracks one axis, so drive all four from our own globals. */
+/* The library themes off five independent <html> attributes. addon-themes
+   only tracks one axis, so drive all five from our own globals. */
 const AXES = [
     { global: 'theme', attribute: 'data-theme', values: colorThemes },
     { global: 'structure', attribute: 'data-structure', values: structures },
     { global: 'material', attribute: 'data-material', values: materials },
     { global: 'scheme', attribute: 'data-scheme', values: schemes },
+    { global: 'vision', attribute: 'data-vision', values: visions },
 ] as const;
 
 const preview: Preview = {
@@ -91,6 +93,7 @@ const preview: Preview = {
         structure: 'default',
         material: 'solid',
         scheme: 'system',
+        vision: 'default',
     },
     decorators: [
         (story, context) => {

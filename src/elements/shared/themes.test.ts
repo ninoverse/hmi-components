@@ -20,10 +20,10 @@ import sharpStructure from '../../../public/css/themes/structure/sharp.css?inlin
 import {
     CHART_CONTRAST,
     CHART_CVD,
+    CHART_GATES,
     CHART_NORMAL,
-    CHART_PAIRS,
+    CHART_VISIONS,
     distance,
-    VISIONS,
 } from '../../../scripts/theme-from-seed.ts';
 import '../bar-chart/bar-chart.js';
 import '../button/button.js';
@@ -705,11 +705,12 @@ describe('control edges reach 3:1 in every look', () => {
 
 /* A chart's colours are its series' marks: 3:1, WCAG 1.4.11, against what
    is behind them in every look, on the page and in a card; and the pairs the
-   generator checks, each colour and the next and any two of the first three,
-   stay apart in full colour and under the three colour-vision deficiencies,
-   as the page computes them. The structures change no colours, so the
-   default one. */
-describe('chart colours reach 3:1 and stay apart in every look', () => {
+   generator checks stay apart as the page computes them, in the default
+   palette and under each data-vision: the default's neighbours and first
+   three for full colour vision, every pair for the reader of a deficiency's
+   palette, and the colour-blind palette's neighbours and first three in
+   every vision. The structures change no colours, so the default one. */
+describe('chart colours reach 3:1 and stay apart in every look and vision', () => {
     const host = document.createElement('div');
     host.id = 'charts';
     const series = Array.from({ length: 8 }, (_, i) => ({
@@ -770,7 +771,7 @@ describe('chart colours reach 3:1 and stay apart in every look', () => {
                             ) ?? []),
                         ].map((bar, i) => ({
                             target: `${el.dataset.chart} --chart-${i + 1}`,
-                            fill: getComputedStyle(bar).fill,
+                            bar,
                             rect: bar.getBoundingClientRect(),
                         })),
                     );
@@ -786,56 +787,80 @@ describe('chart colours reach 3:1 and stay apart in every look', () => {
                     const whole = [
                         { x0: 0, y0: 0, x1: view.width, y1: view.height },
                     ];
-                    const low = bars.flatMap(({ target, fill, rect }) => {
-                        const ratio = target.startsWith('page ')
-                            ? worst(view, rgba(fill), whole, 2)
-                            : worst(
-                                  bg,
-                                  rgba(fill),
-                                  [
-                                      {
-                                          x0: Math.floor(
-                                              (rect.left - origin.left) * scale,
-                                          ),
-                                          y0: Math.floor(
-                                              (rect.top - origin.top) * scale,
-                                          ),
-                                          x1: Math.ceil(
-                                              (rect.right - origin.left) *
-                                                  scale,
-                                          ),
-                                          y1: Math.ceil(
-                                              (rect.bottom - origin.top) *
-                                                  scale,
-                                          ),
-                                      },
-                                  ],
-                                  1,
-                              );
-                        return ratio < CHART_CONTRAST
-                            ? [`${target}: ${ratio.toFixed(2)}:1`]
-                            : [];
-                    });
-                    const fills = bars
-                        .filter(({ target }) => target.startsWith('page '))
-                        .map(({ fill }) => hex(fill));
-                    const close = CHART_PAIRS.flatMap(([i, j]) =>
-                        VISIONS.flatMap((vision) => {
-                            const d = distance(
-                                fills[i] as string,
-                                fills[j] as string,
-                                vision,
-                            );
-                            const gate =
-                                vision === 'normal' ? CHART_NORMAL : CHART_CVD;
-                            return d < gate
-                                ? [
-                                      `--chart-${i + 1} and --chart-${j + 1} under ${vision}: ${d.toFixed(1)}`,
-                                  ]
-                                : [];
-                        }),
-                    );
-                    expect([...low, ...close]).toEqual([]);
+                    const failures: string[] = [];
+                    for (const vision of [
+                        'default',
+                        ...CHART_VISIONS,
+                    ] as const) {
+                        doc.setAttribute('data-vision', vision);
+                        await frame();
+                        const fills = bars.map(({ bar }) => ({
+                            fill: getComputedStyle(bar).fill,
+                        }));
+                        fills.forEach(({ fill }, i) => {
+                            const { target, rect } = bars[
+                                i
+                            ] as (typeof bars)[number];
+                            const ratio = target.startsWith('page ')
+                                ? worst(view, rgba(fill), whole, 2)
+                                : worst(
+                                      bg,
+                                      rgba(fill),
+                                      [
+                                          {
+                                              x0: Math.floor(
+                                                  (rect.left - origin.left) *
+                                                      scale,
+                                              ),
+                                              y0: Math.floor(
+                                                  (rect.top - origin.top) *
+                                                      scale,
+                                              ),
+                                              x1: Math.ceil(
+                                                  (rect.right - origin.left) *
+                                                      scale,
+                                              ),
+                                              y1: Math.ceil(
+                                                  (rect.bottom - origin.top) *
+                                                      scale,
+                                              ),
+                                          },
+                                      ],
+                                      1,
+                                  );
+                            if (ratio < CHART_CONTRAST) {
+                                failures.push(
+                                    `${vision} ${target}: ${ratio.toFixed(2)}:1`,
+                                );
+                            }
+                        });
+                        const page = fills
+                            .filter((_, i) =>
+                                bars[i]?.target.startsWith('page '),
+                            )
+                            .map(({ fill }) => hex(fill));
+                        const { pairs, visions } = CHART_GATES[vision];
+                        for (const [i, j] of pairs) {
+                            for (const seenBy of visions) {
+                                const d = distance(
+                                    page[i] as string,
+                                    page[j] as string,
+                                    seenBy,
+                                );
+                                const gate =
+                                    seenBy === 'normal'
+                                        ? CHART_NORMAL
+                                        : CHART_CVD;
+                                if (d < gate) {
+                                    failures.push(
+                                        `${vision} --chart-${i + 1} and --chart-${j + 1} under ${seenBy}: ${d.toFixed(1)}`,
+                                    );
+                                }
+                            }
+                        }
+                    }
+                    doc.removeAttribute('data-vision');
+                    expect(failures).toEqual([]);
                 });
             }
         }
