@@ -1,16 +1,17 @@
 import { html, nothing, svg } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
-import { ifDefined } from 'lit/directives/if-defined.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { baseStyles } from '../shared/base.styles.js';
 import {
+    ChartFormat,
     type ChartItem,
     counted,
     isValue,
+    itemTable,
     paletteColor,
 } from '../shared/chart.js';
 import { readSlots, toggleEmpty } from '../shared/dom.js';
-import { HmiSizedChart, sizedChartStyles } from '../shared/sized-chart.js';
+import { HmiDataChart, sizedChartStyles } from '../shared/sized-chart.js';
 import { styles } from './donut-chart.styles.js';
 
 /** One segment of a donut chart: its share of the total sets the arc size. */
@@ -25,6 +26,10 @@ const polar = (cx: number, cy: number, r: number, deg: number) => {
 // The widest sweep an arc is drawn with: a full 360° arc starts and ends on the
 // same point, and an SVG arc between identical points draws nothing.
 const MAX_SWEEP = 359.99;
+
+// What an item counts for: a negative value, `null` or `NaN` counts as nothing.
+const amount = (s: DonutChartItem) =>
+    isValue(s.value) ? Math.max(0, s.value) : 0;
 
 /**
  * Donut (ring) chart: each segment is an arc sized by its share of the total,
@@ -42,9 +47,16 @@ const MAX_SWEEP = 359.99;
  * `label`, the chart names itself by its segments, such as “Donut chart, 4
  * segments”.
  *
+ * To assistive technology the chart is a figure, named as above and described
+ * by `description`, that holds the centre, then a table of its segments, each
+ * with its value and its share of the total, in place of the drawing, the
+ * values written in the page's language, or `locale`, with `value-format`.
+ * `show-table` shows the table under the chart too.
+ *
  * @tag hmi-donut-chart
  * @slot center - The content of the hole.
  * @csspart base - The `<svg>`.
+ * @csspart table - The table of the segments, shown under the chart with `show-table`.
  * @csspart segment - One arc.
  * @csspart center - The box over the hole, present with something in `center`.
  *
@@ -53,7 +65,7 @@ const MAX_SWEEP = 359.99;
  * donut.items = [{ label: 'Direct', value: 45 }, { label: 'Search', value: 30 }];
  */
 @customElement('hmi-donut-chart')
-export class HmiDonutChart extends HmiSizedChart {
+export class HmiDonutChart extends HmiDataChart {
     static override styles = [baseStyles, sizedChartStyles, styles];
 
     static override defaultSize = { width: 220, height: 220 };
@@ -70,17 +82,39 @@ export class HmiDonutChart extends HmiSizedChart {
     /** The gap between segments, in degrees. @default 2 */
     @property({ type: Number }) accessor gap = 2;
 
+    /** The language the values of its table are written in: a BCP 47 tag. Empty for the nearest `lang` on the page, else the browser's. @default '' */
+    @property() accessor locale = '';
+
+    /** How the values of its table are written: `Intl.NumberFormat` options, such as `{ style: 'currency', currency: 'EUR' }`, and JSON in the attribute. */
+    @property({ type: Object, attribute: 'value-format' })
+    accessor valueFormat: Intl.NumberFormatOptions | undefined;
+
+    readonly #format = new ChartFormat(this);
+
     /* A hydrated root fires no slotchange for the slots the server filled. */
     protected override firstUpdated(): void {
         readSlots(this.renderRoot);
     }
 
+    protected override chartName(): string {
+        return `Donut chart, ${counted(this.items.length, 'segment', 'segments')}`;
+    }
+
+    protected override dataTable() {
+        const total = this.#total();
+        if (this.items.length === 0 || total <= 0) return undefined;
+        return itemTable(this.items, total, this.#format);
+    }
+
+    /** The sum of the items that count: a negative or missing value counts as nothing. */
+    #total(): number {
+        return this.items.reduce((sum, s) => sum + amount(s), 0);
+    }
+
     protected override renderChart() {
         const { width, height } = this.drawnSize;
         const { thickness, gap, items } = this;
-        const amount = (s: DonutChartItem) =>
-            isValue(s.value) ? Math.max(0, s.value) : 0;
-        const total = items.reduce((sum, s) => sum + amount(s), 0);
+        const total = this.#total();
         if (items.length === 0 || total <= 0) return nothing;
         const cx = width / 2;
         const cy = height / 2;
@@ -117,11 +151,8 @@ export class HmiDonutChart extends HmiSizedChart {
                 width=${width}
                 height=${height}
                 viewBox="0 0 ${width} ${height}"
-                role="img"
-                aria-label=${this.label || `Donut chart, ${counted(items.length, 'segment', 'segments')}`}
-                aria-describedby=${ifDefined(this.describedBy)}
+                aria-hidden="true"
             >
-                ${this.renderDescription()}
                 ${arcs.map(
                     (a) =>
                         svg`<path

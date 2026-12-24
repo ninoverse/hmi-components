@@ -1,11 +1,14 @@
 import { html, nothing, svg } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
-import { ifDefined } from 'lit/directives/if-defined.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { baseStyles } from '../shared/base.styles.js';
 import { ChartFormat } from '../shared/chart.js';
 import { readSlots } from '../shared/dom.js';
-import { HmiSizedChart, sizedChartStyles } from '../shared/sized-chart.js';
+import {
+    type ChartMeter,
+    HmiSizedChart,
+    sizedChartStyles,
+} from '../shared/sized-chart.js';
 import { styles } from './gauge.styles.js';
 
 // The point on a circle centred on `cx`, `cy` at an angle in degrees, measured
@@ -47,8 +50,11 @@ const CAPTION_ROOM = 36;
  * caption's room is added under it; without `aspect` the height is `height`
  * in px, the caption included, or with `fit-height` the height the page gives
  * it. The dial and its caption are centred in that box, the dial as large as
- * they leave room for. Without `label`, the gauge names itself by its value
- * and scale, such as “Gauge, 72, from 0 to 100”.
+ * they leave room for.
+ *
+ * To assistive technology the gauge is a meter, named by `label`, else
+ * “Gauge”, and described by `description`: it reads the value, as written,
+ * and the scale, in place of the dial and the caption.
  *
  * @tag hmi-gauge
  * @slot caption - The text under the dial. Defaults to the value.
@@ -124,6 +130,20 @@ export class HmiGauge extends HmiSizedChart {
         return width / aspect + this.#room;
     }
 
+    protected override chartName(): string {
+        return 'Gauge';
+    }
+
+    protected override meter(): ChartMeter {
+        const { min, max, value } = this;
+        return {
+            value: Math.max(min, Math.min(value, max)),
+            min,
+            max,
+            text: this.#format.format(value),
+        };
+    }
+
     protected override renderChart() {
         const { width, height } = this.drawnSize;
         const { min, max, value, thickness } = this;
@@ -142,7 +162,6 @@ export class HmiGauge extends HmiSizedChart {
         const block = r + stroke / 2 + 8 + room;
         const cx = width / 2;
         const cy = (height - block) / 2 + 4 + r;
-        const label = `Gauge, ${this.#format.format(value)}, from ${this.#format.format(min)} to ${this.#format.format(max)}`;
         return html`<svg
                 part="base"
                 style=${this.frameStyle}
@@ -150,11 +169,8 @@ export class HmiGauge extends HmiSizedChart {
                 width=${width}
                 height=${height}
                 viewBox="0 0 ${width} ${height}"
-                role="img"
-                aria-label=${this.label || label}
-                aria-describedby=${ifDefined(this.describedBy)}
+                aria-hidden="true"
             >
-                ${this.renderDescription()}
                 <path
                     part="track"
                     class="track"

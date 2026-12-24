@@ -1,10 +1,16 @@
 import { html, nothing, svg } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
-import { ifDefined } from 'lit/directives/if-defined.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { baseStyles } from '../shared/base.styles.js';
-import { counted, extent, isValue, linePath, runs } from '../shared/chart.js';
-import { HmiSizedChart, sizedChartStyles } from '../shared/sized-chart.js';
+import {
+    ChartFormat,
+    counted,
+    extent,
+    isValue,
+    linePath,
+    runs,
+} from '../shared/chart.js';
+import { HmiDataChart, sizedChartStyles } from '../shared/sized-chart.js';
 import { styles } from './sparkline.styles.js';
 
 /**
@@ -24,8 +30,14 @@ import { styles } from './sparkline.styles.js';
  * `fit-height`. Without `label`, it names itself by how many values it has,
  * such as “Sparkline, 12 values”.
  *
+ * To assistive technology it is a figure, named as above and described by
+ * `description`, that holds a table of its values, a row each by its place,
+ * in place of the drawing, the values written in the page's language, or
+ * `locale`, with `value-format`. `show-table` shows the table under it too.
+ *
  * @tag hmi-sparkline
  * @csspart base - The `<svg>`.
+ * @csspart table - The table of the values, shown under the sparkline with `show-table`.
  * @csspart line - The trend line.
  * @csspart area - The tint under the line, present with `area`.
  * @csspart dot - The dot at the last point, present with `show-dot`.
@@ -35,7 +47,7 @@ import { styles } from './sparkline.styles.js';
  * spark.data = [4, 8, 5, 10, 7, 12, 9, 14];
  */
 @customElement('hmi-sparkline')
-export class HmiSparkline extends HmiSizedChart {
+export class HmiSparkline extends HmiDataChart {
     static override styles = [baseStyles, sizedChartStyles, styles];
 
     static override defaultSize = { width: 120, height: 32 };
@@ -65,6 +77,31 @@ export class HmiSparkline extends HmiSizedChart {
 
     /** The upper bound of the value range. Defaults to the data's maximum. */
     @property({ type: Number }) accessor max: number | undefined;
+
+    /** The language the values of its table are written in: a BCP 47 tag. Empty for the nearest `lang` on the page, else the browser's. @default '' */
+    @property() accessor locale = '';
+
+    /** How the values of its table are written: `Intl.NumberFormat` options, such as `{ style: 'percent' }`, and JSON in the attribute. */
+    @property({ type: Object, attribute: 'value-format' })
+    accessor valueFormat: Intl.NumberFormatOptions | undefined;
+
+    readonly #format = new ChartFormat(this);
+
+    protected override chartName(): string {
+        return `Sparkline, ${counted(this.data.length, 'value', 'values')}`;
+    }
+
+    /** A row per value, headed by its place from 1. */
+    protected override dataTable() {
+        if (!this.data.some(isValue)) return undefined;
+        return {
+            columns: [],
+            rows: this.data.map((v, i) => ({
+                label: String(i + 1),
+                cells: [isValue(v) ? this.#format.format(v) : ''],
+            })),
+        };
+    }
 
     protected override renderChart() {
         const { width, height } = this.drawnSize;
@@ -104,12 +141,9 @@ export class HmiSparkline extends HmiSizedChart {
             width=${width}
             height=${height}
             viewBox="0 0 ${width} ${height}"
-            role="img"
-            aria-label=${this.label || `Sparkline, ${counted(data.length, 'value', 'values')}`}
-            aria-describedby=${ifDefined(this.describedBy)}
+            aria-hidden="true"
             style=${this.frameStyle}
         >
-            ${this.renderDescription()}
             <g style=${styleMap({ color: this.color })}>
             ${
                 this.area

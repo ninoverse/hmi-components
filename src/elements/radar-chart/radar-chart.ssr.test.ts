@@ -22,7 +22,7 @@ it('renders declarative shadow DOM with the polygons on the server', async () =>
         ),
     );
     expect(out).toContain('<template shadowroot');
-    expect(out).toContain('role="img"');
+    expect(out).toContain('role="figure"');
     expect(out).toContain('aria-label="Skills"');
     expect((out.match(/part="ring"/g) ?? []).length).toBe(4);
     expect((out.match(/part="spoke"/g) ?? []).length).toBe(3);

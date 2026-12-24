@@ -1,6 +1,5 @@
 import { html, nothing, svg } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
-import { ifDefined } from 'lit/directives/if-defined.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { baseStyles } from '../shared/base.styles.js';
 import {
@@ -16,7 +15,11 @@ import {
     extent,
     isValue,
 } from '../shared/chart.js';
-import { HmiSizedChart, sizedChartStyles } from '../shared/sized-chart.js';
+import {
+    type ChartTable,
+    HmiDataChart,
+    sizedChartStyles,
+} from '../shared/sized-chart.js';
 import { styles } from './heatmap.styles.js';
 
 /** One row of a heatmap. */
@@ -54,8 +57,14 @@ const X_AXIS = 24;
  * chart names itself by its rows and columns, such as “Heatmap, 3 rows, Mon to
  * Fri”.
  *
+ * To assistive technology the chart is a figure, named as above and described
+ * by `description`, that holds a table of its data, laid out as the cells
+ * are, in place of the drawing. `show-table` shows the table under the chart
+ * too.
+ *
  * @tag hmi-heatmap
  * @csspart base - The `<svg>`.
+ * @csspart table - The table of the data, shown under the chart with `show-table`.
  * @csspart axis-label - A row or column label.
  * @csspart cell - One cell.
  * @csspart value - One cell's value, present with `show-values`.
@@ -66,7 +75,7 @@ const X_AXIS = 24;
  * map.series = [{ label: 'Morning', data: [4, 8] }, { label: 'Evening', data: [14, 18] }];
  */
 @customElement('hmi-heatmap')
-export class HmiHeatmap extends HmiSizedChart {
+export class HmiHeatmap extends HmiDataChart {
     static override styles = [
         baseStyles,
         chartStyles,
@@ -134,12 +143,39 @@ export class HmiHeatmap extends HmiSizedChart {
             .height;
     }
 
+    protected override chartName(): string {
+        const data = categoryData(this.series, this.labels);
+        const columns = data.labels.some(Boolean)
+            ? categorySummary(data.labels, data.count)
+            : counted(data.count, 'column', 'columns');
+        return `Heatmap, ${counted(this.series.length, 'row', 'rows')}, ${columns}`;
+    }
+
+    /** The table is laid out as the heatmap is: a row per series and a column per category. */
+    protected override dataTable(): ChartTable | undefined {
+        const data = categoryData(this.series, this.labels);
+        if (data.empty) return undefined;
+        const columns = Array.from(
+            { length: data.count },
+            (_, c) => data.labels[c] || String(c + 1),
+        );
+        return {
+            columns,
+            rows: this.series.map((s, r) => ({
+                label: s.label || String(r + 1),
+                cells: columns.map((_, c) => {
+                    const v = data.values[r]?.[c];
+                    return isValue(v) ? this.#format.format(v) : '';
+                }),
+            })),
+        };
+    }
+
     protected override renderChart() {
         const { width, height } = this.drawnSize;
         const { gap } = this;
         const data = categoryData(this.series, this.labels);
         const rows = this.series.length;
-        const cols = data.count;
         if (data.empty) return nothing;
         const { left, cell } = this.#layout(
             data,
@@ -151,9 +187,6 @@ export class HmiHeatmap extends HmiSizedChart {
         const hi = this.max ?? dataHi;
         const span = hi - lo || 1;
         const step = cell + gap;
-        const columns = data.labels.some(Boolean)
-            ? categorySummary(data.labels, cols)
-            : counted(cols, 'column', 'columns');
         return html`<svg
             part="base"
             style=${this.frameStyle}
@@ -161,11 +194,8 @@ export class HmiHeatmap extends HmiSizedChart {
             width=${width}
             height=${height}
             viewBox="0 0 ${width} ${height}"
-            role="img"
-            aria-label=${this.label || `Heatmap, ${counted(rows, 'row', 'rows')}, ${columns}`}
-            aria-describedby=${ifDefined(this.describedBy)}
+            aria-hidden="true"
         >
-            ${this.renderDescription()}
             ${
                 left > 0
                     ? this.series.map(

@@ -17,6 +17,7 @@ type Args = Pick<
     | 'yTicks'
     | 'radius'
     | 'label'
+    | 'showTable'
 >;
 
 const SERIES: ScatterPlotSeries[] = [
@@ -51,6 +52,7 @@ const meta = {
     component: 'hmi-scatter-plot',
     tags: ['autodocs'],
     args: {
+        showTable: false,
         series: SERIES,
         width: 560,
         height: 280,
@@ -64,6 +66,7 @@ const meta = {
         label: 'Height versus weight by group',
     },
     argTypes: {
+        showTable: { control: 'boolean' },
         series: { control: 'object' },
         width: { control: 'number' },
         height: { control: 'number' },
@@ -78,6 +81,7 @@ const meta = {
     },
     render: (args) =>
         html`<hmi-scatter-plot
+            ?show-table=${args.showTable}
             .series=${args.series}
             width=${args.width}
             height=${args.height}
@@ -104,6 +108,9 @@ export default meta;
 type Story = StoryObj<Args>;
 
 export const Default: Story = {};
+
+/** `show-table` shows the table of its data under it, the one screen readers read. */
+export const WithTable: Story = { args: { showTable: true } };
 
 export const SingleSeries: Story = {
     args: { series: [SERIES[0] as ScatterPlotSeries] },

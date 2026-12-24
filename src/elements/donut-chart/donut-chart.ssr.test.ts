@@ -18,7 +18,7 @@ it('renders declarative shadow DOM with the arcs and the centre slot on the serv
         ),
     );
     expect(out).toContain('<template shadowroot');
-    expect(out).toContain('role="img"');
+    expect(out).toContain('role="figure"');
     expect(out).toContain('aria-label="Traffic by source"');
     expect((out.match(/part="segment"/g) ?? []).length).toBe(2);
     expect(out).toContain('fill:var(--chart-1, var(--primary))');

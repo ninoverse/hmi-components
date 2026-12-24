@@ -1,6 +1,5 @@
 import { html, nothing, svg } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
-import { ifDefined } from 'lit/directives/if-defined.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { baseStyles } from '../shared/base.styles.js';
 import {
@@ -11,9 +10,10 @@ import {
     counted,
     extent,
     isValue,
+    itemTable,
     paletteColor,
 } from '../shared/chart.js';
-import { HmiSizedChart, sizedChartStyles } from '../shared/sized-chart.js';
+import { HmiDataChart, sizedChartStyles } from '../shared/sized-chart.js';
 import { styles } from './funnel-chart.styles.js';
 
 /** One stage of a funnel chart, its name shown in the label column. */
@@ -35,8 +35,14 @@ export type FunnelChartItem = ChartItem;
  * Without `label`, the chart names itself by its stages, such as “Funnel
  * chart, 4 stages, Visited to Purchased”.
  *
+ * To assistive technology the chart is a figure, named as above and described
+ * by `description`, that holds a table of its stages, each with its value and
+ * its share of the largest, in place of the drawing. `show-table` shows the
+ * table under the chart too.
+ *
  * @tag hmi-funnel-chart
  * @csspart base - The `<svg>`.
+ * @csspart table - The table of the stages, shown under the chart with `show-table`.
  * @csspart band - One stage's trapezoid.
  * @csspart stage-label - One stage's label.
  *
@@ -45,7 +51,7 @@ export type FunnelChartItem = ChartItem;
  * funnel.items = [{ label: 'Visited', value: 1200 }, { label: 'Signed up', value: 820 }];
  */
 @customElement('hmi-funnel-chart')
-export class HmiFunnelChart extends HmiSizedChart {
+export class HmiFunnelChart extends HmiDataChart {
     static override styles = [
         baseStyles,
         chartStyles,
@@ -79,6 +85,20 @@ export class HmiFunnelChart extends HmiSizedChart {
 
     readonly #format = new ChartFormat(this);
 
+    protected override chartName(): string {
+        const n = this.items.length;
+        return `Funnel chart, ${counted(n, 'stage', 'stages')}, ${categorySummary(
+            this.items.map((s) => s.label),
+            n,
+        )}`;
+    }
+
+    protected override dataTable() {
+        if (this.items.length === 0) return undefined;
+        const peak = extent(this.items.map((s) => s.value))[1] || 1;
+        return itemTable(this.items, peak, this.#format);
+    }
+
     protected override renderChart() {
         const { width, height } = this.drawnSize;
         const { gap, items: stages } = this;
@@ -98,17 +118,8 @@ export class HmiFunnelChart extends HmiSizedChart {
             width=${width}
             height=${height}
             viewBox="0 0 ${width} ${height}"
-            role="img"
-            aria-label=${
-                this.label ||
-                `Funnel chart, ${counted(n, 'stage', 'stages')}, ${categorySummary(
-                    stages.map((s) => s.label),
-                    n,
-                )}`
-            }
-            aria-describedby=${ifDefined(this.describedBy)}
+            aria-hidden="true"
         >
-            ${this.renderDescription()}
             ${stages.map((s, i) => {
                 const topY = i * (bandH + gap);
                 const bottomY = topY + bandH;

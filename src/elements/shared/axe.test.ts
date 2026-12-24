@@ -302,6 +302,56 @@ const cases: ReadonlyArray<{
         </div>`,
     },
     {
+        name: 'hmi-bar-chart and hmi-heatmap with their data tables shown, named by label',
+        template: html`<div>
+            <hmi-bar-chart
+                label="Units"
+                show-table
+                .labels=${['Q1', 'Q2']}
+                .series=${[
+                    { label: 'North', data: [4, null] },
+                    { label: 'South', data: [3, 5] },
+                ]}
+            ></hmi-bar-chart>
+            <hmi-heatmap
+                label="Activity"
+                show-table
+                .labels=${['Mon', 'Tue']}
+                .series=${[{ label: 'Morning', data: [4, 8] }]}
+            ></hmi-heatmap>
+        </div>`,
+    },
+    {
+        name: 'hmi-scatter-plot, hmi-radar-chart, hmi-funnel-chart and hmi-sparkline, their tables out of sight',
+        template: html`<div>
+            <hmi-scatter-plot
+                .series=${[{ label: 'A', data: [{ x: 1, y: 2 }] }]}
+            ></hmi-scatter-plot>
+            <hmi-radar-chart
+                .labels=${['Speed', 'Power', 'Range']}
+                .series=${[{ label: 'Alpha', data: [80, 65, 70] }]}
+            ></hmi-radar-chart>
+            <hmi-funnel-chart
+                .items=${[
+                    { label: 'Visited', value: 1200 },
+                    { label: 'Bought', value: 300 },
+                ]}
+            ></hmi-funnel-chart>
+            <p>Sign-ups <hmi-sparkline .data=${[4, 8, 5]}></hmi-sparkline></p>
+        </div>`,
+    },
+    {
+        name: 'hmi-gauge and hmi-bullet-chart as meters, the bullet named by its caption',
+        template: html`<div>
+            <hmi-gauge value="72" description="Of the CPU's capacity."
+                ><span slot="caption">72%</span></hmi-gauge
+            >
+            <hmi-bullet-chart value="270" target="250" max="300"
+                ><span slot="caption">Revenue</span></hmi-bullet-chart
+            >
+        </div>`,
+    },
+    {
         name: 'hmi-link',
         template: html`<p>
             Read <hmi-link href="#docs">the docs</hmi-link> or

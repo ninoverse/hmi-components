@@ -1,6 +1,5 @@
 import { html, nothing, svg } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
-import { ifDefined } from 'lit/directives/if-defined.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { baseStyles } from '../shared/base.styles.js';
 import {
@@ -11,6 +10,7 @@ import {
     categoryChartName,
     categoryData,
     categoryScale,
+    categoryTable,
     chartStyles,
     isValue,
     linePath,
@@ -20,7 +20,7 @@ import {
     renderXAxisLabels,
     renderYAxisLabels,
 } from '../shared/chart.js';
-import { HmiSizedChart, sizedChartStyles } from '../shared/sized-chart.js';
+import { HmiDataChart, sizedChartStyles } from '../shared/sized-chart.js';
 import { styles } from './line-chart.styles.js';
 
 /** One series of a line chart. */
@@ -53,8 +53,14 @@ export type LineChartValue = CategoryValue;
  * `fit-height`. Without `label`, the chart names itself by its series and
  * categories, such as “Line chart, 2 series, Jan to Jun”.
  *
+ * To assistive technology the chart is a figure, named as above and described
+ * by `description`, that holds a table of its data, a row per category and a
+ * column per series, in place of the drawing. `show-table` shows the table
+ * under the chart too.
+ *
  * @tag hmi-line-chart
  * @csspart base - The `<svg>`.
+ * @csspart table - The table of the data, shown under the chart with `show-table`.
  * @csspart grid-line - A horizontal grid line.
  * @csspart axis-label - A y-axis or x-axis label.
  * @csspart line - A series' polyline.
@@ -66,7 +72,7 @@ export type LineChartValue = CategoryValue;
  * chart.series = [{ label: 'Revenue', data: [32, 40, 38], color: 'var(--primary)' }];
  */
 @customElement('hmi-line-chart')
-export class HmiLineChart extends HmiSizedChart {
+export class HmiLineChart extends HmiDataChart {
     static override styles = [
         baseStyles,
         cartesianGridStyles,
@@ -104,6 +110,20 @@ export class HmiLineChart extends HmiSizedChart {
     @property({ type: Boolean, attribute: 'show-dots' }) accessor showDots =
         false;
 
+    protected override chartName(): string {
+        return categoryChartName(
+            'Line chart',
+            this.series,
+            categoryData(this.series, this.labels),
+        );
+    }
+
+    protected override dataTable() {
+        const data = categoryData(this.series, this.labels);
+        if (data.empty) return undefined;
+        return categoryTable(this.series, data, (v) => this.#format.format(v));
+    }
+
     protected override renderChart() {
         const { width, height } = this.drawnSize;
         const { yTicks } = this;
@@ -128,11 +148,8 @@ export class HmiLineChart extends HmiSizedChart {
             width=${width}
             height=${height}
             viewBox="0 0 ${width} ${height}"
-            role="img"
-            aria-label=${this.label || categoryChartName('Line chart', this.series, data)}
-            aria-describedby=${ifDefined(this.describedBy)}
+            aria-hidden="true"
         >
-            ${this.renderDescription()}
             <defs>${renderPlotClip(left, top, plotW, plotH)}</defs>
             <g transform=${`translate(${left}, ${top})`}>
                 ${renderCartesianGrid({

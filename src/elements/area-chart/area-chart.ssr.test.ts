@@ -16,7 +16,7 @@ it('renders declarative shadow DOM with the chart on the server', async () => {
         ),
     );
     expect(out).toContain('<template shadowroot');
-    expect(out).toContain('role="img"');
+    expect(out).toContain('role="figure"');
     expect(out).toContain('aria-label="Monthly active users"');
     expect(out).toContain('part="area"');
     expect(out).toContain('fill:var(--primary)');

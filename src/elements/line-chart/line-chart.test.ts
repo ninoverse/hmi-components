@@ -30,6 +30,10 @@ afterEach(() => {
     document.body.replaceChildren();
 });
 
+/** The node assistive technology reads as the chart. */
+const figure = (el: Element) =>
+    el.shadowRoot?.querySelector('.figure') as HTMLElement;
+
 describe('hmi-line-chart', () => {
     it('registers', () => {
         expect(customElements.get('hmi-line-chart')).toBeDefined();
@@ -59,8 +63,8 @@ describe('hmi-line-chart', () => {
             html`<hmi-line-chart .series=${SERIES} .labels=${LABELS}></hmi-line-chart>`,
         );
         const svg = all(el, 'base')[0] as SVGElement;
-        expect(svg.getAttribute('role')).toBe('img');
-        expect(svg.getAttribute('aria-label')).toBe(
+        expect(figure(el).getAttribute('role')).toBe('figure');
+        expect(figure(el).getAttribute('aria-label')).toBe(
             'Line chart, 2 series, Jan to Mar',
         );
         expect(svg.getAttribute('width')).toBe('520');
@@ -78,7 +82,7 @@ describe('hmi-line-chart', () => {
             ></hmi-line-chart>`,
         );
         const svg = all(el, 'base')[0] as SVGElement;
-        expect(svg.getAttribute('aria-label')).toBe('Monthly revenue');
+        expect(figure(el).getAttribute('aria-label')).toBe('Monthly revenue');
         expect(svg.getAttribute('viewBox')).toBe('0 0 300 200');
     });
 
@@ -204,9 +208,9 @@ describe('hmi-line-chart', () => {
         // A runs over Jan and Feb; B is a single point, at Mar.
         expect(a?.split(' ')).toHaveLength(2);
         expect(b).toMatch(/^M508,/);
-        expect(
-            el.shadowRoot?.querySelector('svg')?.getAttribute('aria-label'),
-        ).toBe('Line chart, 2 series, Jan to Mar');
+        expect(figure(el).getAttribute('aria-label')).toBe(
+            'Line chart, 2 series, Jan to Mar',
+        );
     });
 
     it('spans a narrow container at its own height before it measures', async () => {
@@ -241,7 +245,7 @@ describe('LineChart (React wrapper)', () => {
         const el = host.querySelector('hmi-line-chart') as HmiLineChart;
         await el.updateComplete;
         expect(el.showDots).toBe(true);
-        expect(all(el, 'base')[0]?.getAttribute('aria-label')).toBe('Revenue');
+        expect(figure(el).getAttribute('aria-label')).toBe('Revenue');
         expect(all(el, 'dot')).toHaveLength(6);
         await act(async () => root.unmount());
     });

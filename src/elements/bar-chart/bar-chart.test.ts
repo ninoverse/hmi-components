@@ -33,6 +33,10 @@ afterEach(() => {
     document.body.replaceChildren();
 });
 
+/** The node assistive technology reads as the chart. */
+const figure = (el: Element) =>
+    el.shadowRoot?.querySelector('.figure') as HTMLElement;
+
 describe('hmi-bar-chart', () => {
     it('registers', () => {
         expect(customElements.get('hmi-bar-chart')).toBeDefined();
@@ -62,8 +66,8 @@ describe('hmi-bar-chart', () => {
             html`<hmi-bar-chart .series=${SERIES} .labels=${LABELS}></hmi-bar-chart>`,
         );
         const svg = all(el, 'base')[0] as SVGElement;
-        expect(svg.getAttribute('role')).toBe('img');
-        expect(svg.getAttribute('aria-label')).toBe(
+        expect(figure(el).getAttribute('role')).toBe('figure');
+        expect(figure(el).getAttribute('aria-label')).toBe(
             'Bar chart, 2 series, Q1 to Q2',
         );
         expect(svg.getAttribute('viewBox')).toBe('0 0 520 260');
@@ -79,7 +83,7 @@ describe('hmi-bar-chart', () => {
             ></hmi-bar-chart>`,
         );
         const svg = all(el, 'base')[0] as SVGElement;
-        expect(svg.getAttribute('aria-label')).toBe('Units');
+        expect(figure(el).getAttribute('aria-label')).toBe('Units');
         expect(svg.getAttribute('viewBox')).toBe('0 0 300 200');
     });
 
@@ -219,7 +223,7 @@ describe('BarChart (React wrapper)', () => {
         const el = host.querySelector('hmi-bar-chart') as HmiBarChart;
         await el.updateComplete;
         expect(el.yTicks).toBe(2);
-        expect(all(el, 'base')[0]?.getAttribute('aria-label')).toBe('Units');
+        expect(figure(el).getAttribute('aria-label')).toBe('Units');
         expect(all(el, 'bar')).toHaveLength(4);
         await act(async () => root.unmount());
     });

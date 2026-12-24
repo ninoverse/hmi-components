@@ -18,7 +18,7 @@ it('renders declarative shadow DOM with the trend line on the server', async () 
     );
     expect(out).toContain('<template shadowroot');
     expect(out).toContain('<svg');
-    expect(out).toContain('role="img"');
+    expect(out).toContain('role="figure"');
     expect(out).toContain('aria-label="Upward trend"');
     expect(out).toContain('<path');
     expect(out).toContain('<circle');

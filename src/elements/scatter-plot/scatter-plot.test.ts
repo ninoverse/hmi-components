@@ -40,6 +40,10 @@ afterEach(() => {
     document.body.replaceChildren();
 });
 
+/** The node assistive technology reads as the chart. */
+const figure = (el: Element) =>
+    el.shadowRoot?.querySelector('.figure') as HTMLElement;
+
 describe('hmi-scatter-plot', () => {
     it('registers', () => {
         expect(customElements.get('hmi-scatter-plot')).toBeDefined();
@@ -68,8 +72,8 @@ describe('hmi-scatter-plot', () => {
             html`<hmi-scatter-plot .series=${SERIES}></hmi-scatter-plot>`,
         );
         const svg = all(el, 'base')[0] as SVGElement;
-        expect(svg.getAttribute('role')).toBe('img');
-        expect(svg.getAttribute('aria-label')).toBe(
+        expect(figure(el).getAttribute('role')).toBe('figure');
+        expect(figure(el).getAttribute('aria-label')).toBe(
             'Scatter plot, 2 series, 4 points',
         );
         expect(svg.getAttribute('viewBox')).toBe('0 0 520 260');
@@ -85,7 +89,9 @@ describe('hmi-scatter-plot', () => {
             ></hmi-scatter-plot>`,
         );
         const svg = all(el, 'base')[0] as SVGElement;
-        expect(svg.getAttribute('aria-label')).toBe('Height versus weight');
+        expect(figure(el).getAttribute('aria-label')).toBe(
+            'Height versus weight',
+        );
         expect(svg.getAttribute('viewBox')).toBe('0 0 300 200');
     });
 
@@ -235,7 +241,7 @@ describe('ScatterPlot (React wrapper)', () => {
         const el = host.querySelector('hmi-scatter-plot') as HmiScatterPlot;
         await el.updateComplete;
         expect(el.xTicks).toBe(2);
-        expect(all(el, 'base')[0]?.getAttribute('aria-label')).toBe('Groups');
+        expect(figure(el).getAttribute('aria-label')).toBe('Groups');
         expect(all(el, 'point')).toHaveLength(4);
         await act(async () => root.unmount());
     });

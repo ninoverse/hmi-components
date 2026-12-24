@@ -4,13 +4,8 @@ import { css } from 'lit';
    fills take the consumer or palette colour directly; the centre is an HTML box
    over the hole, so slotted content is real text. Ported from
    src/components/styled/donutChart.styled.css, where the centre was a
-   foreignObject inside the SVG. The host places the centre: it is as tall as
-   the drawing, or with fit-height the drawing covers it. */
+   foreignObject inside the SVG. The drawing's frame places the centre. */
 export const styles = css`
-    :host {
-        position: relative;
-    }
-
     .center {
         position: absolute;
         display: flex;

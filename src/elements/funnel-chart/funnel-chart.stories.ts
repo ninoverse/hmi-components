@@ -5,7 +5,14 @@ import type { FunnelChartItem, HmiFunnelChart } from './funnel-chart.js';
 
 type Args = Pick<
     HmiFunnelChart,
-    'items' | 'width' | 'height' | 'gap' | 'labelWidth' | 'showValues' | 'label'
+    | 'items'
+    | 'width'
+    | 'height'
+    | 'gap'
+    | 'labelWidth'
+    | 'showValues'
+    | 'label'
+    | 'showTable'
 >;
 
 const ITEMS: FunnelChartItem[] = [
@@ -20,6 +27,7 @@ const meta = {
     component: 'hmi-funnel-chart',
     tags: ['autodocs'],
     args: {
+        showTable: false,
         items: ITEMS,
         width: 500,
         height: 280,
@@ -29,6 +37,7 @@ const meta = {
         label: 'Signup conversion funnel',
     },
     argTypes: {
+        showTable: { control: 'boolean' },
         items: { control: 'object' },
         width: { control: 'number' },
         height: { control: 'number' },
@@ -39,6 +48,7 @@ const meta = {
     },
     render: (args) =>
         html`<hmi-funnel-chart
+            ?show-table=${args.showTable}
             .items=${args.items}
             width=${args.width}
             height=${args.height}
@@ -61,6 +71,9 @@ export default meta;
 type Story = StoryObj<Args>;
 
 export const Default: Story = {};
+
+/** `show-table` shows the table of its data under it, the one screen readers read. */
+export const WithTable: Story = { args: { showTable: true } };
 
 /** Without `show-values`, each label is just the stage's name. */
 export const NamesOnly: Story = {

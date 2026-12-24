@@ -1,6 +1,5 @@
 import { html, nothing, svg } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
-import { ifDefined } from 'lit/directives/if-defined.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { baseStyles } from '../shared/base.styles.js';
 import {
@@ -20,7 +19,11 @@ import {
     renderYAxisLabels,
     seriesSummary,
 } from '../shared/chart.js';
-import { HmiSizedChart, sizedChartStyles } from '../shared/sized-chart.js';
+import {
+    type ChartTable,
+    HmiDataChart,
+    sizedChartStyles,
+} from '../shared/sized-chart.js';
 import { styles } from './scatter-plot.styles.js';
 
 /** A single `{ x, y }` data point. A point whose `x` or `y` is `null` or `NaN` is left out. */
@@ -38,6 +41,10 @@ export interface ScatterPlotSeries {
     /** The series colour: any CSS colour, including a token such as `var(--primary)`. Defaults to the series' chart colour, `--chart-1` for the first. */
     color?: string;
 }
+
+// Whether a point can be drawn: both its `x` and its `y` are numbers.
+const drawn = (p: ScatterPlotPoint): p is { x: number; y: number } =>
+    isValue(p.x) && isValue(p.y);
 
 /**
  * Scatter plot: each series is a set of `{ x, y }` points drawn as markers over
@@ -57,8 +64,14 @@ export interface ScatterPlotSeries {
  * `label`, the chart names itself by its series and points, such as “Scatter
  * plot, 2 series, 40 points”.
  *
+ * To assistive technology the chart is a figure, named as above and described
+ * by `description`, that holds a table of its points, a row each with its
+ * series, `x` and `y`, in place of the drawing. `show-table` shows the table
+ * under the chart too.
+ *
  * @tag hmi-scatter-plot
  * @csspart base - The `<svg>`.
+ * @csspart table - The table of the points, shown under the chart with `show-table`.
  * @csspart grid-line - A horizontal or vertical grid line.
  * @csspart axis-label - A y-axis or x-axis tick label.
  * @csspart point - One marker.
@@ -68,7 +81,7 @@ export interface ScatterPlotSeries {
  * plot.series = [{ label: 'Group A', data: [{ x: 12, y: 22 }, { x: 20, y: 35 }] }];
  */
 @customElement('hmi-scatter-plot')
-export class HmiScatterPlot extends HmiSizedChart {
+export class HmiScatterPlot extends HmiDataChart {
     static override styles = [
         baseStyles,
         cartesianGridStyles,
@@ -119,11 +132,28 @@ export class HmiScatterPlot extends HmiSizedChart {
     /** The marker radius in px. @default 4 */
     @property({ type: Number }) accessor radius = 4;
 
+    protected override chartName(): string {
+        const points = this.series.reduce(
+            (n, s) => n + s.data.filter(drawn).length,
+            0,
+        );
+        return `Scatter plot, ${seriesSummary(this.series)}, ${counted(points, 'point', 'points')}`;
+    }
+
+    /** A row per point, headed by its series, with its `x` and its `y`. */
+    protected override dataTable(): ChartTable | undefined {
+        const rows = this.series.flatMap((s) =>
+            s.data.filter(drawn).map((p) => ({
+                label: s.label,
+                cells: [this.#format.format(p.x), this.#format.format(p.y)],
+            })),
+        );
+        return rows.length > 0 ? { columns: ['x', 'y'], rows } : undefined;
+    }
+
     protected override renderChart() {
         const { width, height } = this.drawnSize;
         const { xTicks, yTicks } = this;
-        const drawn = (p: ScatterPlotPoint): p is { x: number; y: number } =>
-            isValue(p.x) && isValue(p.y);
         const points = this.series.flatMap((s) => s.data.filter(drawn));
         if (points.length === 0) return nothing;
         const [xDataLo, xDataHi] = extent(points.map((p) => p.x));
@@ -153,11 +183,8 @@ export class HmiScatterPlot extends HmiSizedChart {
             width=${width}
             height=${height}
             viewBox="0 0 ${width} ${height}"
-            role="img"
-            aria-label=${this.label || `Scatter plot, ${seriesSummary(this.series)}, ${counted(points.length, 'point', 'points')}`}
-            aria-describedby=${ifDefined(this.describedBy)}
+            aria-hidden="true"
         >
-            ${this.renderDescription()}
             <defs>${renderPlotClip(left, AXIS.top, plotW, plotH, this.radius)}</defs>
             <g transform=${`translate(${left}, ${AXIS.top})`}>
                 ${renderCartesianGrid({

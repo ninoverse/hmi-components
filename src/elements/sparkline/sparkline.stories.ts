@@ -15,6 +15,7 @@ type Args = Pick<
     | 'min'
     | 'max'
     | 'label'
+    | 'showTable'
 >;
 
 const meta = {
@@ -22,6 +23,7 @@ const meta = {
     component: 'hmi-sparkline',
     tags: ['autodocs'],
     args: {
+        showTable: false,
         data: [4, 8, 5, 10, 7, 12, 9, 14],
         width: 120,
         height: 32,
@@ -32,6 +34,7 @@ const meta = {
         label: 'Upward trend',
     },
     argTypes: {
+        showTable: { control: 'boolean' },
         data: { control: 'object' },
         width: { control: 'number' },
         height: { control: 'number' },
@@ -45,6 +48,7 @@ const meta = {
     },
     render: (args) =>
         html`<hmi-sparkline
+            ?show-table=${args.showTable}
             .data=${args.data}
             width=${args.width}
             height=${args.height}
@@ -70,6 +74,9 @@ export default meta;
 type Story = StoryObj<Args>;
 
 export const Default: Story = {};
+
+/** `show-table` shows the table of its values under it, the one screen readers read. */
+export const WithTable: Story = { args: { showTable: true } };
 
 export const DownwardWithAreaAndDot: Story = {
     args: {

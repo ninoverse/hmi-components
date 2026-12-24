@@ -487,12 +487,16 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Multi-series area chart: each series is a line with a tinted fill down to the\nbaseline, over a shared horizontal grid, with y-axis value ticks and x-axis\ncategory labels. A pure SVG, with no dependencies. With no `series`, or only\nempty ones, nothing is rendered.\n\nA series' `data` is one value per category, in the order of `labels`, or a\nlist of `{ label, value }`, each placed by its category: the categories are\nthen `labels` followed by any the values name that `labels` doesn't, so\n`labels` is only needed for their order or for a category with no value.\n\nThe value range takes in zero and every value, widened to round ticks, unless\n`min` and `max` say otherwise, and a mark past them is cut at the plot's\nedge. The fill reaches to zero, or to the edge of a range that leaves zero\nout. A value that is `null`, `NaN` or missing is a gap: the line and its fill\nstop before it and start again after it. The tick labels are written in the\npage's language, or `locale`, with `value-format`. The fill is at low\nopacity, so overlapping series stay legible. Series colours are any CSS\ncolour, including tokens such as `var(--primary)`; a series with no `color`\ntakes the theme's chart colours, `--chart-1` to `--chart-8`, in turn, so a\nlegend beside the chart has to list the same colours. Without `width` it\nfills the width of its box and follows it; the height is `height` in px,\n`width / aspect` with `aspect`, or the height the page gives it with\n`fit-height`. Without `label`, the chart names itself by its series and\ncategories, such as “Area chart, 2 series, Jan to Jun”.",
+          "description": "Multi-series area chart: each series is a line with a tinted fill down to the\nbaseline, over a shared horizontal grid, with y-axis value ticks and x-axis\ncategory labels. A pure SVG, with no dependencies. With no `series`, or only\nempty ones, nothing is rendered.\n\nA series' `data` is one value per category, in the order of `labels`, or a\nlist of `{ label, value }`, each placed by its category: the categories are\nthen `labels` followed by any the values name that `labels` doesn't, so\n`labels` is only needed for their order or for a category with no value.\n\nThe value range takes in zero and every value, widened to round ticks, unless\n`min` and `max` say otherwise, and a mark past them is cut at the plot's\nedge. The fill reaches to zero, or to the edge of a range that leaves zero\nout. A value that is `null`, `NaN` or missing is a gap: the line and its fill\nstop before it and start again after it. The tick labels are written in the\npage's language, or `locale`, with `value-format`. The fill is at low\nopacity, so overlapping series stay legible. Series colours are any CSS\ncolour, including tokens such as `var(--primary)`; a series with no `color`\ntakes the theme's chart colours, `--chart-1` to `--chart-8`, in turn, so a\nlegend beside the chart has to list the same colours. Without `width` it\nfills the width of its box and follows it; the height is `height` in px,\n`width / aspect` with `aspect`, or the height the page gives it with\n`fit-height`. Without `label`, the chart names itself by its series and\ncategories, such as “Area chart, 2 series, Jan to Jun”.\n\nTo assistive technology the chart is a figure, named as above and described\nby `description`, that holds a table of its data, a row per category and a\ncolumn per series, in place of the drawing. `show-table` shows the table\nunder the chart too.",
           "name": "HmiAreaChart",
           "cssParts": [
             {
               "description": "The `<svg>`.",
               "name": "base"
+            },
+            {
+              "description": "The table of the data, shown under the chart with `show-table`.",
+              "name": "table"
             },
             {
               "description": "A horizontal grid line.",
@@ -586,6 +590,36 @@
             },
             {
               "kind": "method",
+              "name": "chartName",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "description": "The name the chart gives itself without `label`, such as “Line chart, 2 series, Jan to Jun”.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "dataTable",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "ChartTable | undefined"
+                }
+              },
+              "description": "The chart's data as a table, or `undefined` for a chart without one.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
               "name": "renderChart",
               "privacy": "protected",
               "return": {
@@ -594,6 +628,34 @@
                 }
               },
               "description": "The chart's drawing: its `<svg part=\"base\">`, or nothing to draw.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "showTable",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Show the table of the chart's data under the drawing, for anyone who prefers the numbers. Without it, only assistive technology reads the table.",
+              "attribute": "show-table",
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "tableShown",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether the table shows under the chart; else only assistive technology reads it.",
+              "readonly": true,
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -690,7 +752,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "The accessible name of the chart. Without it, the chart names itself by its kind and what its data covers, such as “Line chart, 2 series, Jan to Jun”, in English: a page in another language sets its own.",
+              "description": "The accessible name of the chart, and the caption of its data table. Without it, the chart names itself by its kind, and by what its data covers where it has a table, such as “Line chart, 2 series, Jan to Jun”, in English: a page in another language sets its own.",
               "attribute": "label",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -803,29 +865,15 @@
               }
             },
             {
-              "kind": "field",
-              "name": "describedBy",
-              "type": {
-                "text": "string | undefined"
-              },
-              "privacy": "protected",
-              "description": "The `aria-describedby` of the `<svg>`: its description, when it has one.",
-              "readonly": true,
-              "inheritedFrom": {
-                "name": "HmiSizedChart",
-                "module": "src/elements/shared/sized-chart.ts"
-              }
-            },
-            {
               "kind": "method",
-              "name": "renderDescription",
+              "name": "meter",
               "privacy": "protected",
               "return": {
                 "type": {
-                  "text": "unknown"
+                  "text": "ChartMeter | undefined"
                 }
               },
-              "description": "The `<desc>` to put in the `<svg>`, which `describedBy` points to.",
+              "description": "The chart's value as a meter, for a chart that is one value on a scale; else `undefined`, and the chart is a figure.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -856,6 +904,29 @@
             },
             {
               "kind": "method",
+              "name": "#renderTable",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "unknown"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "caption",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "description": "The data table, under the chart with `tableShown`, else hidden from sight.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
               "name": "#unfittedSize",
               "privacy": "private",
               "return": {
@@ -878,7 +949,7 @@
                   "text": "void"
                 }
               },
-              "description": "Observe the host while the width or the height comes from its box.",
+              "description": "Observe the drawing's frame while the width or the height comes from the\nhost's box: it is as wide as the host's content, and with `fit-height`\nas tall as the host leaves it, less a table shown under it. A frame the\nserver rendered is there before the first update.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -951,6 +1022,19 @@
               "fieldName": "valueFormat"
             },
             {
+              "name": "show-table",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Show the table of the chart's data under the drawing, for anyone who prefers the numbers. Without it, only assistive technology reads the table.",
+              "fieldName": "showTable",
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
               "name": "width",
               "type": {
                 "text": "number | undefined"
@@ -1007,7 +1091,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "The accessible name of the chart. Without it, the chart names itself by its kind and what its data covers, such as “Line chart, 2 series, Jan to Jun”, in English: a page in another language sets its own.",
+              "description": "The accessible name of the chart, and the caption of its data table. Without it, the chart names itself by its kind, and by what its data covers where it has a table, such as “Line chart, 2 series, Jan to Jun”, in English: a page in another language sets its own.",
               "fieldName": "label",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -1029,7 +1113,7 @@
             }
           ],
           "superclass": {
-            "name": "HmiSizedChart",
+            "name": "HmiDataChart",
             "module": "/src/elements/shared/sized-chart.js"
           },
           "tagName": "hmi-area-chart",
@@ -1734,12 +1818,16 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Multi-series grouped bar chart: a group of bars per category, over a shared\nhorizontal grid, with y-axis value ticks and x-axis category labels. A pure\nSVG, with no dependencies. With no `series`, or only empty ones, nothing is\nrendered.\n\nA series' `data` is one value per category, in the order of `labels`, or a\nlist of `{ label, value }`, each placed by its category: the categories are\nthen `labels` followed by any the values name that `labels` doesn't, so\n`labels` is only needed for their order or for a category with no value.\n\nEach category has an equal slot, which its bars share, with a gap around the\ngroup and a smaller one between the series' bars. The value range takes in\nzero and every value, widened to round ticks, unless `min` and `max` say\notherwise, and a negative value's bar hangs below zero. A value that is\n`null`, `NaN` or missing has no bar, and a bar past `min` or `max` is cut at\nthe plot's edge. The tick labels are written in the page's language, or\n`locale`, with `value-format`. Series colours are any CSS colour, including\ntokens such as `var(--primary)`; a series with no `color` takes the theme's\nchart colours, `--chart-1` to `--chart-8`, in turn, so a legend beside the\nchart has to list the same colours. Without `width` it fills the width of its\nbox and follows it; the height is `height` in px, `width / aspect` with\n`aspect`, or the height the page gives it with `fit-height`. Without\n`label`, the chart names itself by its series and categories, such as “Bar\nchart, 2 series, Jan to Jun”.",
+          "description": "Multi-series grouped bar chart: a group of bars per category, over a shared\nhorizontal grid, with y-axis value ticks and x-axis category labels. A pure\nSVG, with no dependencies. With no `series`, or only empty ones, nothing is\nrendered.\n\nA series' `data` is one value per category, in the order of `labels`, or a\nlist of `{ label, value }`, each placed by its category: the categories are\nthen `labels` followed by any the values name that `labels` doesn't, so\n`labels` is only needed for their order or for a category with no value.\n\nEach category has an equal slot, which its bars share, with a gap around the\ngroup and a smaller one between the series' bars. The value range takes in\nzero and every value, widened to round ticks, unless `min` and `max` say\notherwise, and a negative value's bar hangs below zero. A value that is\n`null`, `NaN` or missing has no bar, and a bar past `min` or `max` is cut at\nthe plot's edge. The tick labels are written in the page's language, or\n`locale`, with `value-format`. Series colours are any CSS colour, including\ntokens such as `var(--primary)`; a series with no `color` takes the theme's\nchart colours, `--chart-1` to `--chart-8`, in turn, so a legend beside the\nchart has to list the same colours. Without `width` it fills the width of its\nbox and follows it; the height is `height` in px, `width / aspect` with\n`aspect`, or the height the page gives it with `fit-height`. Without\n`label`, the chart names itself by its series and categories, such as “Bar\nchart, 2 series, Jan to Jun”.\n\nTo assistive technology the chart is a figure, named as above and described\nby `description`, that holds a table of its data, a row per category and a\ncolumn per series, in place of the drawing. `show-table` shows the table\nunder the chart too.",
           "name": "HmiBarChart",
           "cssParts": [
             {
               "description": "The `<svg>`.",
               "name": "base"
+            },
+            {
+              "description": "The table of the data, shown under the chart with `show-table`.",
+              "name": "table"
             },
             {
               "description": "A horizontal grid line.",
@@ -1829,6 +1917,36 @@
             },
             {
               "kind": "method",
+              "name": "chartName",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "description": "The name the chart gives itself without `label`, such as “Line chart, 2 series, Jan to Jun”.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "dataTable",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "ChartTable | undefined"
+                }
+              },
+              "description": "The chart's data as a table, or `undefined` for a chart without one.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
               "name": "renderChart",
               "privacy": "protected",
               "return": {
@@ -1837,6 +1955,34 @@
                 }
               },
               "description": "The chart's drawing: its `<svg part=\"base\">`, or nothing to draw.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "showTable",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Show the table of the chart's data under the drawing, for anyone who prefers the numbers. Without it, only assistive technology reads the table.",
+              "attribute": "show-table",
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "tableShown",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether the table shows under the chart; else only assistive technology reads it.",
+              "readonly": true,
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -1933,7 +2079,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "The accessible name of the chart. Without it, the chart names itself by its kind and what its data covers, such as “Line chart, 2 series, Jan to Jun”, in English: a page in another language sets its own.",
+              "description": "The accessible name of the chart, and the caption of its data table. Without it, the chart names itself by its kind, and by what its data covers where it has a table, such as “Line chart, 2 series, Jan to Jun”, in English: a page in another language sets its own.",
               "attribute": "label",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -2046,29 +2192,15 @@
               }
             },
             {
-              "kind": "field",
-              "name": "describedBy",
-              "type": {
-                "text": "string | undefined"
-              },
-              "privacy": "protected",
-              "description": "The `aria-describedby` of the `<svg>`: its description, when it has one.",
-              "readonly": true,
-              "inheritedFrom": {
-                "name": "HmiSizedChart",
-                "module": "src/elements/shared/sized-chart.ts"
-              }
-            },
-            {
               "kind": "method",
-              "name": "renderDescription",
+              "name": "meter",
               "privacy": "protected",
               "return": {
                 "type": {
-                  "text": "unknown"
+                  "text": "ChartMeter | undefined"
                 }
               },
-              "description": "The `<desc>` to put in the `<svg>`, which `describedBy` points to.",
+              "description": "The chart's value as a meter, for a chart that is one value on a scale; else `undefined`, and the chart is a figure.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -2099,6 +2231,29 @@
             },
             {
               "kind": "method",
+              "name": "#renderTable",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "unknown"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "caption",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "description": "The data table, under the chart with `tableShown`, else hidden from sight.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
               "name": "#unfittedSize",
               "privacy": "private",
               "return": {
@@ -2121,7 +2276,7 @@
                   "text": "void"
                 }
               },
-              "description": "Observe the host while the width or the height comes from its box.",
+              "description": "Observe the drawing's frame while the width or the height comes from the\nhost's box: it is as wide as the host's content, and with `fit-height`\nas tall as the host leaves it, less a table shown under it. A frame the\nserver rendered is there before the first update.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -2194,6 +2349,19 @@
               "fieldName": "valueFormat"
             },
             {
+              "name": "show-table",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Show the table of the chart's data under the drawing, for anyone who prefers the numbers. Without it, only assistive technology reads the table.",
+              "fieldName": "showTable",
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
               "name": "width",
               "type": {
                 "text": "number | undefined"
@@ -2250,7 +2418,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "The accessible name of the chart. Without it, the chart names itself by its kind and what its data covers, such as “Line chart, 2 series, Jan to Jun”, in English: a page in another language sets its own.",
+              "description": "The accessible name of the chart, and the caption of its data table. Without it, the chart names itself by its kind, and by what its data covers where it has a table, such as “Line chart, 2 series, Jan to Jun”, in English: a page in another language sets its own.",
               "fieldName": "label",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -2272,7 +2440,7 @@
             }
           ],
           "superclass": {
-            "name": "HmiSizedChart",
+            "name": "HmiDataChart",
             "module": "/src/elements/shared/sized-chart.js"
           },
           "tagName": "hmi-bar-chart",
@@ -2823,7 +2991,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Bullet chart (bullet graph): a compact horizontal KPI gauge. Qualitative\nrange bands sit behind a measure bar, with a target tick for comparison. A\npure SVG, with no dependencies.\n\n`ranges` are the ascending thresholds between the bands: `[40, 75]` makes\nthree bands, from `min` to 40, 40 to 75 and 75 to `max`, shaded from light to\ndark; a threshold outside `min` to `max` is ignored. `max` defaults to the\nlargest of `value`, `target`, `ranges` and 1. The measure bar and the target\ntick stop at the ends of the scale. The `caption` slot is visible text to\nthe left of the track, such as the metric's name, in a column of its own.\nWithout `width` it fills the width of its box and follows it; the height is\n`height` in px, `width / aspect` with `aspect`, or the height the page gives\nit with `fit-height`. Without `label`, the chart names itself by its value,\ntarget and scale, such as “Bullet chart, 270, target 250, from 0 to 300”,\nthe numbers written in the page's language, or `locale`.",
+          "description": "Bullet chart (bullet graph): a compact horizontal KPI gauge. Qualitative\nrange bands sit behind a measure bar, with a target tick for comparison. A\npure SVG, with no dependencies.\n\n`ranges` are the ascending thresholds between the bands: `[40, 75]` makes\nthree bands, from `min` to 40, 40 to 75 and 75 to `max`, shaded from light to\ndark; a threshold outside `min` to `max` is ignored. `max` defaults to the\nlargest of `value`, `target`, `ranges` and 1. The measure bar and the target\ntick stop at the ends of the scale. The `caption` slot is visible text to\nthe left of the track, such as the metric's name, in a column of its own.\nWithout `width` it fills the width of its box and follows it; the height is\n`height` in px, `width / aspect` with `aspect`, or the height the page gives\nit with `fit-height`.\n\nTo assistive technology the chart is a meter, named by `label`, else by its\ncaption, else “Bullet chart”, and described by `description`: it reads the\nvalue with the target, such as “270, target 250”, the numbers written in\nthe page's language, or `locale`, and the scale, in place of the drawing.",
           "name": "HmiBulletChart",
           "cssParts": [
             {
@@ -2932,7 +3100,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "The language the numbers of its name are written in: a BCP 47 tag. Empty for the nearest `lang` on the page, else the browser's.",
+              "description": "The language the value and the target are written in, as assistive technology reads them: a BCP 47 tag. Empty for the nearest `lang` on the page, else the browser's.",
               "attribute": "locale"
             },
             {
@@ -2941,7 +3109,7 @@
               "type": {
                 "text": "Intl.NumberFormatOptions | undefined"
               },
-              "description": "How the numbers of its name are written: `Intl.NumberFormat` options, such as `{ style: 'currency', currency: 'EUR' }`, and JSON in the attribute.",
+              "description": "How the value and the target are written: `Intl.NumberFormat` options, such as `{ style: 'currency', currency: 'EUR' }`, and JSON in the attribute.",
               "attribute": "value-format"
             },
             {
@@ -2977,22 +3145,44 @@
             },
             {
               "kind": "method",
-              "name": "#name",
+              "name": "#hi",
               "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "number"
+                }
+              },
+              "description": "The upper end of the scale: `max`, else the largest of the value, the target, the thresholds and 1."
+            },
+            {
+              "kind": "method",
+              "name": "chartName",
+              "privacy": "protected",
               "return": {
                 "type": {
                   "text": "string"
                 }
               },
-              "parameters": [
-                {
-                  "name": "hi",
-                  "type": {
-                    "text": "number"
-                  }
+              "description": "The name the chart gives itself without `label`, such as “Line chart, 2 series, Jan to Jun”.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "meter",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "ChartMeter"
                 }
-              ],
-              "description": "The name without `label`: the value, the target and the scale."
+              },
+              "description": "The value on the scale, read with the target; named by the caption, without `label`.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
             },
             {
               "kind": "field",
@@ -3071,7 +3261,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "The accessible name of the chart. Without it, the chart names itself by its kind and what its data covers, such as “Line chart, 2 series, Jan to Jun”, in English: a page in another language sets its own.",
+              "description": "The accessible name of the chart, and the caption of its data table. Without it, the chart names itself by its kind, and by what its data covers where it has a table, such as “Line chart, 2 series, Jan to Jun”, in English: a page in another language sets its own.",
               "attribute": "label",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -3184,29 +3374,29 @@
               }
             },
             {
-              "kind": "field",
-              "name": "describedBy",
-              "type": {
-                "text": "string | undefined"
-              },
+              "kind": "method",
+              "name": "dataTable",
               "privacy": "protected",
-              "description": "The `aria-describedby` of the `<svg>`: its description, when it has one.",
-              "readonly": true,
+              "return": {
+                "type": {
+                  "text": "ChartTable | undefined"
+                }
+              },
+              "description": "The chart's data as a table, or `undefined` for a chart without one.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
               }
             },
             {
-              "kind": "method",
-              "name": "renderDescription",
-              "privacy": "protected",
-              "return": {
-                "type": {
-                  "text": "unknown"
-                }
+              "kind": "field",
+              "name": "tableShown",
+              "type": {
+                "text": "boolean"
               },
-              "description": "The `<desc>` to put in the `<svg>`, which `describedBy` points to.",
+              "privacy": "protected",
+              "description": "Whether the table shows under the chart; else only assistive technology reads it.",
+              "readonly": true,
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -3237,6 +3427,29 @@
             },
             {
               "kind": "method",
+              "name": "#renderTable",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "unknown"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "caption",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "description": "The data table, under the chart with `tableShown`, else hidden from sight.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
               "name": "#unfittedSize",
               "privacy": "private",
               "return": {
@@ -3259,7 +3472,7 @@
                   "text": "void"
                 }
               },
-              "description": "Observe the host while the width or the height comes from its box.",
+              "description": "Observe the drawing's frame while the width or the height comes from the\nhost's box: it is as wide as the host's content, and with `fit-height`\nas tall as the host leaves it, less a table shown under it. A frame the\nserver rendered is there before the first update.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -3338,7 +3551,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "The language the numbers of its name are written in: a BCP 47 tag. Empty for the nearest `lang` on the page, else the browser's.",
+              "description": "The language the value and the target are written in, as assistive technology reads them: a BCP 47 tag. Empty for the nearest `lang` on the page, else the browser's.",
               "fieldName": "locale"
             },
             {
@@ -3346,7 +3559,7 @@
               "type": {
                 "text": "Intl.NumberFormatOptions | undefined"
               },
-              "description": "How the numbers of its name are written: `Intl.NumberFormat` options, such as `{ style: 'currency', currency: 'EUR' }`, and JSON in the attribute.",
+              "description": "How the value and the target are written: `Intl.NumberFormat` options, such as `{ style: 'currency', currency: 'EUR' }`, and JSON in the attribute.",
               "fieldName": "valueFormat"
             },
             {
@@ -3406,7 +3619,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "The accessible name of the chart. Without it, the chart names itself by its kind and what its data covers, such as “Line chart, 2 series, Jan to Jun”, in English: a page in another language sets its own.",
+              "description": "The accessible name of the chart, and the caption of its data table. Without it, the chart names itself by its kind, and by what its data covers where it has a table, such as “Line chart, 2 series, Jan to Jun”, in English: a page in another language sets its own.",
               "fieldName": "label",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -14080,12 +14293,16 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Donut (ring) chart: each segment is an arc sized by its share of the total,\nwith a hole in the middle for a summary. A pure SVG, with no dependencies.\nWith no `items`, or a total of zero, nothing is rendered. An item whose\nvalue is negative, `null` or `NaN` counts as nothing.\n\nItems with no `color` take the theme's chart colours, `--chart-1` to\n`--chart-8`, in turn, so a legend beside the chart has to list the same\ncolours. The slotted `center` fills the hole, typically a total, and is real\ntext: unlike v5, it is read by assistive technology. Without `width` it\nfills the width of its box and follows it, drawn square by default, `aspect`\nbeing 1; the height is `height` in px without `aspect`, or the height the\npage gives it with `fit-height`, the ring centred in its box. Without\n`label`, the chart names itself by its segments, such as “Donut chart, 4\nsegments”.",
+          "description": "Donut (ring) chart: each segment is an arc sized by its share of the total,\nwith a hole in the middle for a summary. A pure SVG, with no dependencies.\nWith no `items`, or a total of zero, nothing is rendered. An item whose\nvalue is negative, `null` or `NaN` counts as nothing.\n\nItems with no `color` take the theme's chart colours, `--chart-1` to\n`--chart-8`, in turn, so a legend beside the chart has to list the same\ncolours. The slotted `center` fills the hole, typically a total, and is real\ntext: unlike v5, it is read by assistive technology. Without `width` it\nfills the width of its box and follows it, drawn square by default, `aspect`\nbeing 1; the height is `height` in px without `aspect`, or the height the\npage gives it with `fit-height`, the ring centred in its box. Without\n`label`, the chart names itself by its segments, such as “Donut chart, 4\nsegments”.\n\nTo assistive technology the chart is a figure, named as above and described\nby `description`, that holds the centre, then a table of its segments, each\nwith its value and its share of the total, in place of the drawing, the\nvalues written in the page's language, or `locale`, with `value-format`.\n`show-table` shows the table under the chart too.",
           "name": "HmiDonutChart",
           "cssParts": [
             {
               "description": "The `<svg>`.",
               "name": "base"
+            },
+            {
+              "description": "The table of the segments, shown under the chart with `show-table`.",
+              "name": "table"
             },
             {
               "description": "One arc.",
@@ -14161,6 +14378,73 @@
               "attribute": "gap"
             },
             {
+              "kind": "field",
+              "name": "locale",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "The language the values of its table are written in: a BCP 47 tag. Empty for the nearest `lang` on the page, else the browser's.",
+              "attribute": "locale"
+            },
+            {
+              "kind": "field",
+              "name": "valueFormat",
+              "type": {
+                "text": "Intl.NumberFormatOptions | undefined"
+              },
+              "description": "How the values of its table are written: `Intl.NumberFormat` options, such as `{ style: 'currency', currency: 'EUR' }`, and JSON in the attribute.",
+              "attribute": "value-format"
+            },
+            {
+              "kind": "field",
+              "name": "#format",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new ChartFormat(this)"
+            },
+            {
+              "kind": "method",
+              "name": "chartName",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "description": "The name the chart gives itself without `label`, such as “Line chart, 2 series, Jan to Jun”.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "dataTable",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "ChartTable | undefined"
+                }
+              },
+              "description": "The chart's data as a table, or `undefined` for a chart without one.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#total",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "number"
+                }
+              },
+              "description": "The sum of the items that count: a negative or missing value counts as nothing."
+            },
+            {
               "kind": "method",
               "name": "renderChart",
               "privacy": "protected",
@@ -14170,6 +14454,34 @@
                 }
               },
               "description": "The chart's drawing: its `<svg part=\"base\">`, or nothing to draw.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "showTable",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Show the table of the chart's data under the drawing, for anyone who prefers the numbers. Without it, only assistive technology reads the table.",
+              "attribute": "show-table",
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "tableShown",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether the table shows under the chart; else only assistive technology reads it.",
+              "readonly": true,
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -14238,7 +14550,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "The accessible name of the chart. Without it, the chart names itself by its kind and what its data covers, such as “Line chart, 2 series, Jan to Jun”, in English: a page in another language sets its own.",
+              "description": "The accessible name of the chart, and the caption of its data table. Without it, the chart names itself by its kind, and by what its data covers where it has a table, such as “Line chart, 2 series, Jan to Jun”, in English: a page in another language sets its own.",
               "attribute": "label",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -14351,29 +14663,15 @@
               }
             },
             {
-              "kind": "field",
-              "name": "describedBy",
-              "type": {
-                "text": "string | undefined"
-              },
-              "privacy": "protected",
-              "description": "The `aria-describedby` of the `<svg>`: its description, when it has one.",
-              "readonly": true,
-              "inheritedFrom": {
-                "name": "HmiSizedChart",
-                "module": "src/elements/shared/sized-chart.ts"
-              }
-            },
-            {
               "kind": "method",
-              "name": "renderDescription",
+              "name": "meter",
               "privacy": "protected",
               "return": {
                 "type": {
-                  "text": "unknown"
+                  "text": "ChartMeter | undefined"
                 }
               },
-              "description": "The `<desc>` to put in the `<svg>`, which `describedBy` points to.",
+              "description": "The chart's value as a meter, for a chart that is one value on a scale; else `undefined`, and the chart is a figure.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -14404,6 +14702,29 @@
             },
             {
               "kind": "method",
+              "name": "#renderTable",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "unknown"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "caption",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "description": "The data table, under the chart with `tableShown`, else hidden from sight.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
               "name": "#unfittedSize",
               "privacy": "private",
               "return": {
@@ -14426,7 +14747,7 @@
                   "text": "void"
                 }
               },
-              "description": "Observe the host while the width or the height comes from its box.",
+              "description": "Observe the drawing's frame while the width or the height comes from the\nhost's box: it is as wide as the host's content, and with `fit-height`\nas tall as the host leaves it, less a table shown under it. A frame the\nserver rendered is there before the first update.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -14473,6 +14794,36 @@
               "default": "2",
               "description": "The gap between segments, in degrees.",
               "fieldName": "gap"
+            },
+            {
+              "name": "locale",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "The language the values of its table are written in: a BCP 47 tag. Empty for the nearest `lang` on the page, else the browser's.",
+              "fieldName": "locale"
+            },
+            {
+              "name": "value-format",
+              "type": {
+                "text": "Intl.NumberFormatOptions | undefined"
+              },
+              "description": "How the values of its table are written: `Intl.NumberFormat` options, such as `{ style: 'currency', currency: 'EUR' }`, and JSON in the attribute.",
+              "fieldName": "valueFormat"
+            },
+            {
+              "name": "show-table",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Show the table of the chart's data under the drawing, for anyone who prefers the numbers. Without it, only assistive technology reads the table.",
+              "fieldName": "showTable",
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
             },
             {
               "name": "width",
@@ -14531,7 +14882,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "The accessible name of the chart. Without it, the chart names itself by its kind and what its data covers, such as “Line chart, 2 series, Jan to Jun”, in English: a page in another language sets its own.",
+              "description": "The accessible name of the chart, and the caption of its data table. Without it, the chart names itself by its kind, and by what its data covers where it has a table, such as “Line chart, 2 series, Jan to Jun”, in English: a page in another language sets its own.",
               "fieldName": "label",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -14553,7 +14904,7 @@
             }
           ],
           "superclass": {
-            "name": "HmiSizedChart",
+            "name": "HmiDataChart",
             "module": "/src/elements/shared/sized-chart.js"
           },
           "tagName": "hmi-donut-chart",
@@ -16910,12 +17261,16 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Funnel chart: centred trapezoid bands stacked from the widest stage down,\neach narrowing towards the next, so a band's width maps to its value. The\nstage labels sit in a column on the right, so they stay legible whatever the\nband's width. A pure SVG, with no dependencies. With no `items`, nothing is\nrendered.\n\n`show-values` adds each stage's value and its share of the largest stage to\nits label, written in the page's language, or `locale`, with `value-format`.\nStages with no `color` take the theme's chart colours, `--chart-1` to\n`--chart-8`, in turn. Without `width` it fills the width of its box, the\nlabel column included, and follows it; the height is `height` in px, `width /\naspect` with `aspect`, or the height the page gives it with `fit-height`.\nWithout `label`, the chart names itself by its stages, such as “Funnel\nchart, 4 stages, Visited to Purchased”.",
+          "description": "Funnel chart: centred trapezoid bands stacked from the widest stage down,\neach narrowing towards the next, so a band's width maps to its value. The\nstage labels sit in a column on the right, so they stay legible whatever the\nband's width. A pure SVG, with no dependencies. With no `items`, nothing is\nrendered.\n\n`show-values` adds each stage's value and its share of the largest stage to\nits label, written in the page's language, or `locale`, with `value-format`.\nStages with no `color` take the theme's chart colours, `--chart-1` to\n`--chart-8`, in turn. Without `width` it fills the width of its box, the\nlabel column included, and follows it; the height is `height` in px, `width /\naspect` with `aspect`, or the height the page gives it with `fit-height`.\nWithout `label`, the chart names itself by its stages, such as “Funnel\nchart, 4 stages, Visited to Purchased”.\n\nTo assistive technology the chart is a figure, named as above and described\nby `description`, that holds a table of its stages, each with its value and\nits share of the largest, in place of the drawing. `show-table` shows the\ntable under the chart too.",
           "name": "HmiFunnelChart",
           "cssParts": [
             {
               "description": "The `<svg>`.",
               "name": "base"
+            },
+            {
+              "description": "The table of the stages, shown under the chart with `show-table`.",
+              "name": "table"
             },
             {
               "description": "One stage's trapezoid.",
@@ -17008,6 +17363,36 @@
             },
             {
               "kind": "method",
+              "name": "chartName",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "description": "The name the chart gives itself without `label`, such as “Line chart, 2 series, Jan to Jun”.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "dataTable",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "ChartTable | undefined"
+                }
+              },
+              "description": "The chart's data as a table, or `undefined` for a chart without one.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
               "name": "renderChart",
               "privacy": "protected",
               "return": {
@@ -17016,6 +17401,34 @@
                 }
               },
               "description": "The chart's drawing: its `<svg part=\"base\">`, or nothing to draw.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "showTable",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Show the table of the chart's data under the drawing, for anyone who prefers the numbers. Without it, only assistive technology reads the table.",
+              "attribute": "show-table",
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "tableShown",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether the table shows under the chart; else only assistive technology reads it.",
+              "readonly": true,
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -17098,7 +17511,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "The accessible name of the chart. Without it, the chart names itself by its kind and what its data covers, such as “Line chart, 2 series, Jan to Jun”, in English: a page in another language sets its own.",
+              "description": "The accessible name of the chart, and the caption of its data table. Without it, the chart names itself by its kind, and by what its data covers where it has a table, such as “Line chart, 2 series, Jan to Jun”, in English: a page in another language sets its own.",
               "attribute": "label",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -17211,29 +17624,15 @@
               }
             },
             {
-              "kind": "field",
-              "name": "describedBy",
-              "type": {
-                "text": "string | undefined"
-              },
-              "privacy": "protected",
-              "description": "The `aria-describedby` of the `<svg>`: its description, when it has one.",
-              "readonly": true,
-              "inheritedFrom": {
-                "name": "HmiSizedChart",
-                "module": "src/elements/shared/sized-chart.ts"
-              }
-            },
-            {
               "kind": "method",
-              "name": "renderDescription",
+              "name": "meter",
               "privacy": "protected",
               "return": {
                 "type": {
-                  "text": "unknown"
+                  "text": "ChartMeter | undefined"
                 }
               },
-              "description": "The `<desc>` to put in the `<svg>`, which `describedBy` points to.",
+              "description": "The chart's value as a meter, for a chart that is one value on a scale; else `undefined`, and the chart is a figure.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -17264,6 +17663,29 @@
             },
             {
               "kind": "method",
+              "name": "#renderTable",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "unknown"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "caption",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "description": "The data table, under the chart with `tableShown`, else hidden from sight.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
               "name": "#unfittedSize",
               "privacy": "private",
               "return": {
@@ -17286,7 +17708,7 @@
                   "text": "void"
                 }
               },
-              "description": "Observe the host while the width or the height comes from its box.",
+              "description": "Observe the drawing's frame while the width or the height comes from the\nhost's box: it is as wide as the host's content, and with `fit-height`\nas tall as the host leaves it, less a table shown under it. A frame the\nserver rendered is there before the first update.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -17361,6 +17783,19 @@
               "fieldName": "valueFormat"
             },
             {
+              "name": "show-table",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Show the table of the chart's data under the drawing, for anyone who prefers the numbers. Without it, only assistive technology reads the table.",
+              "fieldName": "showTable",
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
               "name": "width",
               "type": {
                 "text": "number | undefined"
@@ -17417,7 +17852,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "The accessible name of the chart. Without it, the chart names itself by its kind and what its data covers, such as “Line chart, 2 series, Jan to Jun”, in English: a page in another language sets its own.",
+              "description": "The accessible name of the chart, and the caption of its data table. Without it, the chart names itself by its kind, and by what its data covers where it has a table, such as “Line chart, 2 series, Jan to Jun”, in English: a page in another language sets its own.",
               "fieldName": "label",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -17439,7 +17874,7 @@
             }
           ],
           "superclass": {
-            "name": "HmiSizedChart",
+            "name": "HmiDataChart",
             "module": "/src/elements/shared/sized-chart.js"
           },
           "tagName": "hmi-funnel-chart",
@@ -17471,7 +17906,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Semicircular gauge: a value arc fills a 180° track from left to right, with\na caption under the dial. A pure SVG, with no dependencies.\n\n`value` is clamped to `min` and `max`. The caption is the `caption` slot, and\nwith nothing slotted it is the value itself; `hide-value` removes that default,\nso the gauge is just the dial. The value is written in the page's language,\nor `locale`, with `value-format`. The caption is real text, set in the display\nfont under the dial.\n\nWithout `width` it fills the width of its box and follows it. The dial's\nbox is twice as wide as it is tall by default, `aspect` being 2, and the\ncaption's room is added under it; without `aspect` the height is `height`\nin px, the caption included, or with `fit-height` the height the page gives\nit. The dial and its caption are centred in that box, the dial as large as\nthey leave room for. Without `label`, the gauge names itself by its value\nand scale, such as “Gauge, 72, from 0 to 100”.",
+          "description": "Semicircular gauge: a value arc fills a 180° track from left to right, with\na caption under the dial. A pure SVG, with no dependencies.\n\n`value` is clamped to `min` and `max`. The caption is the `caption` slot, and\nwith nothing slotted it is the value itself; `hide-value` removes that default,\nso the gauge is just the dial. The value is written in the page's language,\nor `locale`, with `value-format`. The caption is real text, set in the display\nfont under the dial.\n\nWithout `width` it fills the width of its box and follows it. The dial's\nbox is twice as wide as it is tall by default, `aspect` being 2, and the\ncaption's room is added under it; without `aspect` the height is `height`\nin px, the caption included, or with `fit-height` the height the page gives\nit. The dial and its caption are centred in that box, the dial as large as\nthey leave room for.\n\nTo assistive technology the gauge is a meter, named by `label`, else\n“Gauge”, and described by `description`: it reads the value, as written,\nand the scale, in place of the dial and the caption.",
           "name": "HmiGauge",
           "cssParts": [
             {
@@ -17666,6 +18101,36 @@
             },
             {
               "kind": "method",
+              "name": "chartName",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "description": "The name the chart gives itself without `label`, such as “Line chart, 2 series, Jan to Jun”.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "meter",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "ChartMeter"
+                }
+              },
+              "description": "The chart's value as a meter, for a chart that is one value on a scale; else `undefined`, and the chart is a figure.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
               "name": "renderChart",
               "privacy": "protected",
               "return": {
@@ -17742,7 +18207,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "The accessible name of the chart. Without it, the chart names itself by its kind and what its data covers, such as “Line chart, 2 series, Jan to Jun”, in English: a page in another language sets its own.",
+              "description": "The accessible name of the chart, and the caption of its data table. Without it, the chart names itself by its kind, and by what its data covers where it has a table, such as “Line chart, 2 series, Jan to Jun”, in English: a page in another language sets its own.",
               "attribute": "label",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -17855,13 +18320,28 @@
               }
             },
             {
+              "kind": "method",
+              "name": "dataTable",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "ChartTable | undefined"
+                }
+              },
+              "description": "The chart's data as a table, or `undefined` for a chart without one.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
               "kind": "field",
-              "name": "describedBy",
+              "name": "tableShown",
               "type": {
-                "text": "string | undefined"
+                "text": "boolean"
               },
               "privacy": "protected",
-              "description": "The `aria-describedby` of the `<svg>`: its description, when it has one.",
+              "description": "Whether the table shows under the chart; else only assistive technology reads it.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -17870,14 +18350,22 @@
             },
             {
               "kind": "method",
-              "name": "renderDescription",
-              "privacy": "protected",
+              "name": "#renderTable",
+              "privacy": "private",
               "return": {
                 "type": {
                   "text": "unknown"
                 }
               },
-              "description": "The `<desc>` to put in the `<svg>`, which `describedBy` points to.",
+              "parameters": [
+                {
+                  "name": "caption",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "description": "The data table, under the chart with `tableShown`, else hidden from sight.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -17907,7 +18395,7 @@
                   "text": "void"
                 }
               },
-              "description": "Observe the host while the width or the height comes from its box.",
+              "description": "Observe the drawing's frame while the width or the height comes from the\nhost's box: it is as wide as the host's content, and with `fit-height`\nas tall as the host leaves it, less a table shown under it. A frame the\nserver rendered is there before the first update.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -18074,7 +18562,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "The accessible name of the chart. Without it, the chart names itself by its kind and what its data covers, such as “Line chart, 2 series, Jan to Jun”, in English: a page in another language sets its own.",
+              "description": "The accessible name of the chart, and the caption of its data table. Without it, the chart names itself by its kind, and by what its data covers where it has a table, such as “Line chart, 2 series, Jan to Jun”, in English: a page in another language sets its own.",
               "fieldName": "label",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -18361,12 +18849,16 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Matrix heatmap: a grid of cells whose intensity maps to each value, with\noptional row and column labels. A pure SVG, with no dependencies. With no\n`series`, or only empty ones, nothing is rendered.\n\nEach row is a series, named by its `label`, and the columns are `labels`. A\nrow's `data` is one value per column, in the order of `labels`, or a list of\n`{ label, value }`, each placed in its column: the columns are then `labels`\nfollowed by any the values name that `labels` doesn't.\n\nThe intensity is the cell colour's opacity, from faint at the lowest value to\nsolid at the highest; `min` and `max` fix the ends of that scale, which is\notherwise the data's extent, and a value past them is as faint or as solid as\nthe end it passes. A value that is `null`, `NaN` or missing leaves its cell\nempty. `show-values` writes the values in the page's language, or `locale`,\nwith `value-format`. `color` is any CSS colour, including a token such\nas `var(--primary)`, and a row's own `color` takes its place for that row.\n\nWithout `width` it fills the width of its box and follows it: the cells\nshrink to fit the columns in, up to `cell-size`, and the height follows from\nthe cells, so `height` and `aspect` don't apply. With `fit-height` the cells\nalso fit the rows into the height the page gives it. Without `label`, the\nchart names itself by its rows and columns, such as “Heatmap, 3 rows, Mon to\nFri”.",
+          "description": "Matrix heatmap: a grid of cells whose intensity maps to each value, with\noptional row and column labels. A pure SVG, with no dependencies. With no\n`series`, or only empty ones, nothing is rendered.\n\nEach row is a series, named by its `label`, and the columns are `labels`. A\nrow's `data` is one value per column, in the order of `labels`, or a list of\n`{ label, value }`, each placed in its column: the columns are then `labels`\nfollowed by any the values name that `labels` doesn't.\n\nThe intensity is the cell colour's opacity, from faint at the lowest value to\nsolid at the highest; `min` and `max` fix the ends of that scale, which is\notherwise the data's extent, and a value past them is as faint or as solid as\nthe end it passes. A value that is `null`, `NaN` or missing leaves its cell\nempty. `show-values` writes the values in the page's language, or `locale`,\nwith `value-format`. `color` is any CSS colour, including a token such\nas `var(--primary)`, and a row's own `color` takes its place for that row.\n\nWithout `width` it fills the width of its box and follows it: the cells\nshrink to fit the columns in, up to `cell-size`, and the height follows from\nthe cells, so `height` and `aspect` don't apply. With `fit-height` the cells\nalso fit the rows into the height the page gives it. Without `label`, the\nchart names itself by its rows and columns, such as “Heatmap, 3 rows, Mon to\nFri”.\n\nTo assistive technology the chart is a figure, named as above and described\nby `description`, that holds a table of its data, laid out as the cells\nare, in place of the drawing. `show-table` shows the table under the chart\ntoo.",
           "name": "HmiHeatmap",
           "cssParts": [
             {
               "description": "The `<svg>`.",
               "name": "base"
+            },
+            {
+              "description": "The table of the data, shown under the chart with `show-table`.",
+              "name": "table"
             },
             {
               "description": "A row or column label.",
@@ -18536,6 +19028,36 @@
             },
             {
               "kind": "method",
+              "name": "chartName",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "description": "The name the chart gives itself without `label`, such as “Line chart, 2 series, Jan to Jun”.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "dataTable",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "ChartTable | undefined"
+                }
+              },
+              "description": "The table is laid out as the heatmap is: a row per series and a column per category.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
               "name": "renderChart",
               "privacy": "protected",
               "return": {
@@ -18544,6 +19066,34 @@
                 }
               },
               "description": "The chart's drawing: its `<svg part=\"base\">`, or nothing to draw.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "showTable",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Show the table of the chart's data under the drawing, for anyone who prefers the numbers. Without it, only assistive technology reads the table.",
+              "attribute": "show-table",
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "tableShown",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether the table shows under the chart; else only assistive technology reads it.",
+              "readonly": true,
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -18640,7 +19190,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "The accessible name of the chart. Without it, the chart names itself by its kind and what its data covers, such as “Line chart, 2 series, Jan to Jun”, in English: a page in another language sets its own.",
+              "description": "The accessible name of the chart, and the caption of its data table. Without it, the chart names itself by its kind, and by what its data covers where it has a table, such as “Line chart, 2 series, Jan to Jun”, in English: a page in another language sets its own.",
               "attribute": "label",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -18753,14 +19303,15 @@
               }
             },
             {
-              "kind": "field",
-              "name": "describedBy",
-              "type": {
-                "text": "string | undefined"
-              },
+              "kind": "method",
+              "name": "meter",
               "privacy": "protected",
-              "description": "The `aria-describedby` of the `<svg>`: its description, when it has one.",
-              "readonly": true,
+              "return": {
+                "type": {
+                  "text": "ChartMeter | undefined"
+                }
+              },
+              "description": "The chart's value as a meter, for a chart that is one value on a scale; else `undefined`, and the chart is a figure.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -18768,14 +19319,22 @@
             },
             {
               "kind": "method",
-              "name": "renderDescription",
-              "privacy": "protected",
+              "name": "#renderTable",
+              "privacy": "private",
               "return": {
                 "type": {
                   "text": "unknown"
                 }
               },
-              "description": "The `<desc>` to put in the `<svg>`, which `describedBy` points to.",
+              "parameters": [
+                {
+                  "name": "caption",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "description": "The data table, under the chart with `tableShown`, else hidden from sight.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -18805,7 +19364,7 @@
                   "text": "void"
                 }
               },
-              "description": "Observe the host while the width or the height comes from its box.",
+              "description": "Observe the drawing's frame while the width or the height comes from the\nhost's box: it is as wide as the host's content, and with `fit-height`\nas tall as the host leaves it, less a table shown under it. A frame the\nserver rendered is there before the first update.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -18905,6 +19464,19 @@
               "fieldName": "valueFormat"
             },
             {
+              "name": "show-table",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Show the table of the chart's data under the drawing, for anyone who prefers the numbers. Without it, only assistive technology reads the table.",
+              "fieldName": "showTable",
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
               "name": "width",
               "type": {
                 "text": "number | undefined"
@@ -18961,7 +19533,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "The accessible name of the chart. Without it, the chart names itself by its kind and what its data covers, such as “Line chart, 2 series, Jan to Jun”, in English: a page in another language sets its own.",
+              "description": "The accessible name of the chart, and the caption of its data table. Without it, the chart names itself by its kind, and by what its data covers where it has a table, such as “Line chart, 2 series, Jan to Jun”, in English: a page in another language sets its own.",
               "fieldName": "label",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -18983,7 +19555,7 @@
             }
           ],
           "superclass": {
-            "name": "HmiSizedChart",
+            "name": "HmiDataChart",
             "module": "/src/elements/shared/sized-chart.js"
           },
           "tagName": "hmi-heatmap",
@@ -21763,12 +22335,16 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Multi-series Cartesian line chart: each series is a polyline over a shared\nhorizontal grid, with y-axis value ticks and x-axis category labels. A pure\nSVG, with no dependencies. With no `series`, or only empty ones, nothing is\nrendered.\n\nA series' `data` is one value per category, in the order of `labels`, or a\nlist of `{ label, value }`, each placed by its category: the categories are\nthen `labels` followed by any the values name that `labels` doesn't, so\n`labels` is only needed for their order or for a category with no value.\n\nThe value range takes in zero and every value, widened to round ticks, unless\n`min` and `max` say otherwise, and a mark past them is cut at the plot's\nedge. A value that is `null`, `NaN` or missing is a gap: the line stops\nbefore it and starts again after it. The tick labels are written in the\npage's language, or `locale`, with `value-format`. Series colours are any CSS\ncolour, including tokens such as `var(--primary)`; a series with no `color`\ntakes the theme's chart colours, `--chart-1` to `--chart-8`, in turn, so a\nlegend beside the chart has to list the same colours. Without `width` it\nfills the width of its box and follows it; the height is `height` in px,\n`width / aspect` with `aspect`, or the height the page gives it with\n`fit-height`. Without `label`, the chart names itself by its series and\ncategories, such as “Line chart, 2 series, Jan to Jun”.",
+          "description": "Multi-series Cartesian line chart: each series is a polyline over a shared\nhorizontal grid, with y-axis value ticks and x-axis category labels. A pure\nSVG, with no dependencies. With no `series`, or only empty ones, nothing is\nrendered.\n\nA series' `data` is one value per category, in the order of `labels`, or a\nlist of `{ label, value }`, each placed by its category: the categories are\nthen `labels` followed by any the values name that `labels` doesn't, so\n`labels` is only needed for their order or for a category with no value.\n\nThe value range takes in zero and every value, widened to round ticks, unless\n`min` and `max` say otherwise, and a mark past them is cut at the plot's\nedge. A value that is `null`, `NaN` or missing is a gap: the line stops\nbefore it and starts again after it. The tick labels are written in the\npage's language, or `locale`, with `value-format`. Series colours are any CSS\ncolour, including tokens such as `var(--primary)`; a series with no `color`\ntakes the theme's chart colours, `--chart-1` to `--chart-8`, in turn, so a\nlegend beside the chart has to list the same colours. Without `width` it\nfills the width of its box and follows it; the height is `height` in px,\n`width / aspect` with `aspect`, or the height the page gives it with\n`fit-height`. Without `label`, the chart names itself by its series and\ncategories, such as “Line chart, 2 series, Jan to Jun”.\n\nTo assistive technology the chart is a figure, named as above and described\nby `description`, that holds a table of its data, a row per category and a\ncolumn per series, in place of the drawing. `show-table` shows the table\nunder the chart too.",
           "name": "HmiLineChart",
           "cssParts": [
             {
               "description": "The `<svg>`.",
               "name": "base"
+            },
+            {
+              "description": "The table of the data, shown under the chart with `show-table`.",
+              "name": "table"
             },
             {
               "description": "A horizontal grid line.",
@@ -21872,6 +22448,36 @@
             },
             {
               "kind": "method",
+              "name": "chartName",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "description": "The name the chart gives itself without `label`, such as “Line chart, 2 series, Jan to Jun”.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "dataTable",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "ChartTable | undefined"
+                }
+              },
+              "description": "The chart's data as a table, or `undefined` for a chart without one.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
               "name": "renderChart",
               "privacy": "protected",
               "return": {
@@ -21880,6 +22486,34 @@
                 }
               },
               "description": "The chart's drawing: its `<svg part=\"base\">`, or nothing to draw.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "showTable",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Show the table of the chart's data under the drawing, for anyone who prefers the numbers. Without it, only assistive technology reads the table.",
+              "attribute": "show-table",
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "tableShown",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether the table shows under the chart; else only assistive technology reads it.",
+              "readonly": true,
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -21976,7 +22610,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "The accessible name of the chart. Without it, the chart names itself by its kind and what its data covers, such as “Line chart, 2 series, Jan to Jun”, in English: a page in another language sets its own.",
+              "description": "The accessible name of the chart, and the caption of its data table. Without it, the chart names itself by its kind, and by what its data covers where it has a table, such as “Line chart, 2 series, Jan to Jun”, in English: a page in another language sets its own.",
               "attribute": "label",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -22089,29 +22723,15 @@
               }
             },
             {
-              "kind": "field",
-              "name": "describedBy",
-              "type": {
-                "text": "string | undefined"
-              },
-              "privacy": "protected",
-              "description": "The `aria-describedby` of the `<svg>`: its description, when it has one.",
-              "readonly": true,
-              "inheritedFrom": {
-                "name": "HmiSizedChart",
-                "module": "src/elements/shared/sized-chart.ts"
-              }
-            },
-            {
               "kind": "method",
-              "name": "renderDescription",
+              "name": "meter",
               "privacy": "protected",
               "return": {
                 "type": {
-                  "text": "unknown"
+                  "text": "ChartMeter | undefined"
                 }
               },
-              "description": "The `<desc>` to put in the `<svg>`, which `describedBy` points to.",
+              "description": "The chart's value as a meter, for a chart that is one value on a scale; else `undefined`, and the chart is a figure.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -22142,6 +22762,29 @@
             },
             {
               "kind": "method",
+              "name": "#renderTable",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "unknown"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "caption",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "description": "The data table, under the chart with `tableShown`, else hidden from sight.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
               "name": "#unfittedSize",
               "privacy": "private",
               "return": {
@@ -22164,7 +22807,7 @@
                   "text": "void"
                 }
               },
-              "description": "Observe the host while the width or the height comes from its box.",
+              "description": "Observe the drawing's frame while the width or the height comes from the\nhost's box: it is as wide as the host's content, and with `fit-height`\nas tall as the host leaves it, less a table shown under it. A frame the\nserver rendered is there before the first update.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -22246,6 +22889,19 @@
               "fieldName": "showDots"
             },
             {
+              "name": "show-table",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Show the table of the chart's data under the drawing, for anyone who prefers the numbers. Without it, only assistive technology reads the table.",
+              "fieldName": "showTable",
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
               "name": "width",
               "type": {
                 "text": "number | undefined"
@@ -22302,7 +22958,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "The accessible name of the chart. Without it, the chart names itself by its kind and what its data covers, such as “Line chart, 2 series, Jan to Jun”, in English: a page in another language sets its own.",
+              "description": "The accessible name of the chart, and the caption of its data table. Without it, the chart names itself by its kind, and by what its data covers where it has a table, such as “Line chart, 2 series, Jan to Jun”, in English: a page in another language sets its own.",
               "fieldName": "label",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -22324,7 +22980,7 @@
             }
           ],
           "superclass": {
-            "name": "HmiSizedChart",
+            "name": "HmiDataChart",
             "module": "/src/elements/shared/sized-chart.js"
           },
           "tagName": "hmi-line-chart",
@@ -30660,12 +31316,16 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Radar (spider) chart: each series is a closed polygon over a polar grid of\nconcentric rings and radial spokes, one spoke per axis. A pure SVG, with no\ndependencies. With fewer than three axes, or no values, nothing is rendered.\n\nThe axes are `labels`, one per spoke. A series' `data` is one value per\naxis, in the order of `labels`, or a list of `{ label, value }`, each placed\non its axis: the axes are then `labels` followed by any the values name that\n`labels` doesn't.\n\nThe value range takes in zero and every value, unless `min` and `max` say\notherwise. A value that is `null`, `NaN` or missing is left out of its\nseries' polygon. Series with no `color` take the theme's chart colours,\n`--chart-1` to `--chart-8`, in turn, so a legend beside the chart has to list\nthe same colours. Without `width` it fills the width of its box and follows\nit, drawn square by default, `aspect` being 1; the height is `height` in px\nwithout `aspect`, or the height the page gives it with `fit-height`, the\nchart centred in its box. Without `label`, the chart names itself by its\nseries and axes, such as “Radar chart, 2 series, 5 axes”.",
+          "description": "Radar (spider) chart: each series is a closed polygon over a polar grid of\nconcentric rings and radial spokes, one spoke per axis. A pure SVG, with no\ndependencies. With fewer than three axes, or no values, nothing is rendered.\n\nThe axes are `labels`, one per spoke. A series' `data` is one value per\naxis, in the order of `labels`, or a list of `{ label, value }`, each placed\non its axis: the axes are then `labels` followed by any the values name that\n`labels` doesn't.\n\nThe value range takes in zero and every value, unless `min` and `max` say\notherwise. A value that is `null`, `NaN` or missing is left out of its\nseries' polygon. Series with no `color` take the theme's chart colours,\n`--chart-1` to `--chart-8`, in turn, so a legend beside the chart has to list\nthe same colours. Without `width` it fills the width of its box and follows\nit, drawn square by default, `aspect` being 1; the height is `height` in px\nwithout `aspect`, or the height the page gives it with `fit-height`, the\nchart centred in its box. Without `label`, the chart names itself by its\nseries and axes, such as “Radar chart, 2 series, 5 axes”.\n\nTo assistive technology the chart is a figure, named as above and described\nby `description`, that holds a table of its data, a row per axis and a\ncolumn per series, in place of the drawing, the values written in the\npage's language, or `locale`, with `value-format`. `show-table` shows the\ntable under the chart too.",
           "name": "HmiRadarChart",
           "cssParts": [
             {
               "description": "The `<svg>`.",
               "name": "base"
+            },
+            {
+              "description": "The table of the data, shown under the chart with `show-table`.",
+              "name": "table"
             },
             {
               "description": "One concentric grid ring.",
@@ -30760,6 +31420,62 @@
               "attribute": "rings"
             },
             {
+              "kind": "field",
+              "name": "locale",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "The language the values of its table are written in: a BCP 47 tag. Empty for the nearest `lang` on the page, else the browser's.",
+              "attribute": "locale"
+            },
+            {
+              "kind": "field",
+              "name": "valueFormat",
+              "type": {
+                "text": "Intl.NumberFormatOptions | undefined"
+              },
+              "description": "How the values of its table are written: `Intl.NumberFormat` options, such as `{ style: 'percent' }`, and JSON in the attribute.",
+              "attribute": "value-format"
+            },
+            {
+              "kind": "field",
+              "name": "#format",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new ChartFormat(this)"
+            },
+            {
+              "kind": "method",
+              "name": "chartName",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "description": "The name the chart gives itself without `label`, such as “Line chart, 2 series, Jan to Jun”.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "dataTable",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "ChartTable | undefined"
+                }
+              },
+              "description": "The chart's data as a table, or `undefined` for a chart without one.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
               "kind": "method",
               "name": "renderChart",
               "privacy": "protected",
@@ -30769,6 +31485,34 @@
                 }
               },
               "description": "The chart's drawing: its `<svg part=\"base\">`, or nothing to draw.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "showTable",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Show the table of the chart's data under the drawing, for anyone who prefers the numbers. Without it, only assistive technology reads the table.",
+              "attribute": "show-table",
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "tableShown",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether the table shows under the chart; else only assistive technology reads it.",
+              "readonly": true,
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -30837,7 +31581,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "The accessible name of the chart. Without it, the chart names itself by its kind and what its data covers, such as “Line chart, 2 series, Jan to Jun”, in English: a page in another language sets its own.",
+              "description": "The accessible name of the chart, and the caption of its data table. Without it, the chart names itself by its kind, and by what its data covers where it has a table, such as “Line chart, 2 series, Jan to Jun”, in English: a page in another language sets its own.",
               "attribute": "label",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -30950,29 +31694,15 @@
               }
             },
             {
-              "kind": "field",
-              "name": "describedBy",
-              "type": {
-                "text": "string | undefined"
-              },
-              "privacy": "protected",
-              "description": "The `aria-describedby` of the `<svg>`: its description, when it has one.",
-              "readonly": true,
-              "inheritedFrom": {
-                "name": "HmiSizedChart",
-                "module": "src/elements/shared/sized-chart.ts"
-              }
-            },
-            {
               "kind": "method",
-              "name": "renderDescription",
+              "name": "meter",
               "privacy": "protected",
               "return": {
                 "type": {
-                  "text": "unknown"
+                  "text": "ChartMeter | undefined"
                 }
               },
-              "description": "The `<desc>` to put in the `<svg>`, which `describedBy` points to.",
+              "description": "The chart's value as a meter, for a chart that is one value on a scale; else `undefined`, and the chart is a figure.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -31003,6 +31733,29 @@
             },
             {
               "kind": "method",
+              "name": "#renderTable",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "unknown"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "caption",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "description": "The data table, under the chart with `tableShown`, else hidden from sight.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
               "name": "#unfittedSize",
               "privacy": "private",
               "return": {
@@ -31025,7 +31778,7 @@
                   "text": "void"
                 }
               },
-              "description": "Observe the host while the width or the height comes from its box.",
+              "description": "Observe the drawing's frame while the width or the height comes from the\nhost's box: it is as wide as the host's content, and with `fit-height`\nas tall as the host leaves it, less a table shown under it. A frame the\nserver rendered is there before the first update.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -31079,6 +31832,36 @@
               "default": "4",
               "description": "The number of concentric grid rings.",
               "fieldName": "rings"
+            },
+            {
+              "name": "locale",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "The language the values of its table are written in: a BCP 47 tag. Empty for the nearest `lang` on the page, else the browser's.",
+              "fieldName": "locale"
+            },
+            {
+              "name": "value-format",
+              "type": {
+                "text": "Intl.NumberFormatOptions | undefined"
+              },
+              "description": "How the values of its table are written: `Intl.NumberFormat` options, such as `{ style: 'percent' }`, and JSON in the attribute.",
+              "fieldName": "valueFormat"
+            },
+            {
+              "name": "show-table",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Show the table of the chart's data under the drawing, for anyone who prefers the numbers. Without it, only assistive technology reads the table.",
+              "fieldName": "showTable",
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
             },
             {
               "name": "width",
@@ -31137,7 +31920,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "The accessible name of the chart. Without it, the chart names itself by its kind and what its data covers, such as “Line chart, 2 series, Jan to Jun”, in English: a page in another language sets its own.",
+              "description": "The accessible name of the chart, and the caption of its data table. Without it, the chart names itself by its kind, and by what its data covers where it has a table, such as “Line chart, 2 series, Jan to Jun”, in English: a page in another language sets its own.",
               "fieldName": "label",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -31159,7 +31942,7 @@
             }
           ],
           "superclass": {
-            "name": "HmiSizedChart",
+            "name": "HmiDataChart",
             "module": "/src/elements/shared/sized-chart.js"
           },
           "tagName": "hmi-radar-chart",
@@ -33143,12 +33926,16 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Scatter plot: each series is a set of `{ x, y }` points drawn as markers over\na shared grid, with numeric ticks on both axes. A pure SVG, with no\ndependencies. With no `series`, or only empty ones, nothing is rendered.\n\nThe x range takes in every x, and the y range zero and every y, each widened\nto round ticks; `x-min`, `x-max`, `y-min` and `y-max` override any end, and a\npoint past them is cut at the plot's edge. A point whose `x` or `y` is `null`\nor `NaN` is left out. The tick labels are written in the page's language, or\n`locale`, with `value-format`. Series colours are any CSS colour, including\ntokens such as `var(--primary)`; a series with no `color` takes the theme's\nchart colours, `--chart-1` to `--chart-8`, in turn, so a legend beside the\nchart has to list the same colours. Without `width` it fills the width of its\nbox and follows it; the height is `height` in px, `width / aspect` with\n`aspect`, or the height the page gives it with `fit-height`. Without\n`label`, the chart names itself by its series and points, such as “Scatter\nplot, 2 series, 40 points”.",
+          "description": "Scatter plot: each series is a set of `{ x, y }` points drawn as markers over\na shared grid, with numeric ticks on both axes. A pure SVG, with no\ndependencies. With no `series`, or only empty ones, nothing is rendered.\n\nThe x range takes in every x, and the y range zero and every y, each widened\nto round ticks; `x-min`, `x-max`, `y-min` and `y-max` override any end, and a\npoint past them is cut at the plot's edge. A point whose `x` or `y` is `null`\nor `NaN` is left out. The tick labels are written in the page's language, or\n`locale`, with `value-format`. Series colours are any CSS colour, including\ntokens such as `var(--primary)`; a series with no `color` takes the theme's\nchart colours, `--chart-1` to `--chart-8`, in turn, so a legend beside the\nchart has to list the same colours. Without `width` it fills the width of its\nbox and follows it; the height is `height` in px, `width / aspect` with\n`aspect`, or the height the page gives it with `fit-height`. Without\n`label`, the chart names itself by its series and points, such as “Scatter\nplot, 2 series, 40 points”.\n\nTo assistive technology the chart is a figure, named as above and described\nby `description`, that holds a table of its points, a row each with its\nseries, `x` and `y`, in place of the drawing. `show-table` shows the table\nunder the chart too.",
           "name": "HmiScatterPlot",
           "cssParts": [
             {
               "description": "The `<svg>`.",
               "name": "base"
+            },
+            {
+              "description": "The table of the points, shown under the chart with `show-table`.",
+              "name": "table"
             },
             {
               "description": "A horizontal or vertical grid line.",
@@ -33267,6 +34054,36 @@
             },
             {
               "kind": "method",
+              "name": "chartName",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "description": "The name the chart gives itself without `label`, such as “Line chart, 2 series, Jan to Jun”.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "dataTable",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "ChartTable | undefined"
+                }
+              },
+              "description": "A row per point, headed by its series, with its `x` and its `y`.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
               "name": "renderChart",
               "privacy": "protected",
               "return": {
@@ -33275,6 +34092,34 @@
                 }
               },
               "description": "The chart's drawing: its `<svg part=\"base\">`, or nothing to draw.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "showTable",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Show the table of the chart's data under the drawing, for anyone who prefers the numbers. Without it, only assistive technology reads the table.",
+              "attribute": "show-table",
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "tableShown",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether the table shows under the chart; else only assistive technology reads it.",
+              "readonly": true,
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -33371,7 +34216,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "The accessible name of the chart. Without it, the chart names itself by its kind and what its data covers, such as “Line chart, 2 series, Jan to Jun”, in English: a page in another language sets its own.",
+              "description": "The accessible name of the chart, and the caption of its data table. Without it, the chart names itself by its kind, and by what its data covers where it has a table, such as “Line chart, 2 series, Jan to Jun”, in English: a page in another language sets its own.",
               "attribute": "label",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -33484,29 +34329,15 @@
               }
             },
             {
-              "kind": "field",
-              "name": "describedBy",
-              "type": {
-                "text": "string | undefined"
-              },
-              "privacy": "protected",
-              "description": "The `aria-describedby` of the `<svg>`: its description, when it has one.",
-              "readonly": true,
-              "inheritedFrom": {
-                "name": "HmiSizedChart",
-                "module": "src/elements/shared/sized-chart.ts"
-              }
-            },
-            {
               "kind": "method",
-              "name": "renderDescription",
+              "name": "meter",
               "privacy": "protected",
               "return": {
                 "type": {
-                  "text": "unknown"
+                  "text": "ChartMeter | undefined"
                 }
               },
-              "description": "The `<desc>` to put in the `<svg>`, which `describedBy` points to.",
+              "description": "The chart's value as a meter, for a chart that is one value on a scale; else `undefined`, and the chart is a figure.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -33537,6 +34368,29 @@
             },
             {
               "kind": "method",
+              "name": "#renderTable",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "unknown"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "caption",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "description": "The data table, under the chart with `tableShown`, else hidden from sight.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
               "name": "#unfittedSize",
               "privacy": "private",
               "return": {
@@ -33559,7 +34413,7 @@
                   "text": "void"
                 }
               },
-              "description": "Observe the host while the width or the height comes from its box.",
+              "description": "Observe the drawing's frame while the width or the height comes from the\nhost's box: it is as wide as the host's content, and with `fit-height`\nas tall as the host leaves it, less a table shown under it. A frame the\nserver rendered is there before the first update.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -33666,6 +34520,19 @@
               "fieldName": "radius"
             },
             {
+              "name": "show-table",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Show the table of the chart's data under the drawing, for anyone who prefers the numbers. Without it, only assistive technology reads the table.",
+              "fieldName": "showTable",
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
               "name": "width",
               "type": {
                 "text": "number | undefined"
@@ -33722,7 +34589,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "The accessible name of the chart. Without it, the chart names itself by its kind and what its data covers, such as “Line chart, 2 series, Jan to Jun”, in English: a page in another language sets its own.",
+              "description": "The accessible name of the chart, and the caption of its data table. Without it, the chart names itself by its kind, and by what its data covers where it has a table, such as “Line chart, 2 series, Jan to Jun”, in English: a page in another language sets its own.",
               "fieldName": "label",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -33744,7 +34611,7 @@
             }
           ],
           "superclass": {
-            "name": "HmiSizedChart",
+            "name": "HmiDataChart",
             "module": "/src/elements/shared/sized-chart.js"
           },
           "tagName": "hmi-scatter-plot",
@@ -40417,7 +41284,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "The base of every chart: its name, its description and its size. A chart is\ndrawn at a size in px, since SVG coordinates need real numbers, not\npercentages.\n\nWithout `width`, the chart fills the width of its box and follows it, through\na `ResizeObserver` on the host. Its height is `height`, or `width / aspect`\nwith `aspect`, or, with `fit-height`, the height the page gives the host,\nsuch as `flex: 1`, a grid row or `height: 100%`, where it gives one. A\n`width`, `height` or `aspect` that is not a usable number counts as unset. A\nchart whose height follows from its data, such as the heatmap, sets\n`contentHeight()`, and `height` and `aspect` don't apply to it.\n\nBefore it has measured, as on the server, it draws at its class's\n`defaultSize`, stretched to the box it will have: the full width without\n`width`, and its height, so the page doesn't move when it measures. It draws\nagain at the measured size after its first update, which, for a chart the\nserver rendered, is the one hydration takes over. While hidden it keeps the\nlast size it measured.\n\nA subclass draws in `renderChart()`: its `<svg part=\"base\">`, styled with\n`frameStyle`, named with `aria-label` from `label` or a name of its own,\nand described with `describedBy` and `renderDescription()`.",
+          "description": "The base of every chart: its name, its description and its size. A chart is\ndrawn at a size in px, since SVG coordinates need real numbers, not\npercentages.\n\nWithout `width`, the chart fills the width of its box and follows it, through\na `ResizeObserver` on the host. Its height is `height`, or `width / aspect`\nwith `aspect`, or, with `fit-height`, the height the page gives the host,\nsuch as `flex: 1`, a grid row or `height: 100%`, where it gives one. A\n`width`, `height` or `aspect` that is not a usable number counts as unset. A\nchart whose height follows from its data, such as the heatmap, sets\n`contentHeight()`, and `height` and `aspect` don't apply to it.\n\nBefore it has measured, as on the server, it draws at its class's\n`defaultSize`, stretched to the box it will have: the full width without\n`width`, and its height, so the page doesn't move when it measures. It draws\nagain at the measured size after its first update, which, for a chart the\nserver rendered, is the one hydration takes over. While hidden it keeps the\nlast size it measured.\n\nTo assistive technology the chart is a figure, named by `label` or by\n`chartName()`, described by `description`, and holding the table of its\ndata that `dataTable()` gives, while the drawing is hidden from it. A chart\nthat is one value on a scale is a meter instead, from `meter()`.\n\nA subclass draws in `renderChart()`: its `<svg part=\"base\">`, styled with\n`frameStyle` and `aria-hidden`, and any HTML over it, placed against the\ndrawing's box.",
           "name": "HmiSizedChart",
           "members": [
             {
@@ -40487,7 +41354,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "The accessible name of the chart. Without it, the chart names itself by its kind and what its data covers, such as “Line chart, 2 series, Jan to Jun”, in English: a page in another language sets its own.",
+              "description": "The accessible name of the chart, and the caption of its data table. Without it, the chart names itself by its kind, and by what its data covers where it has a table, such as “Line chart, 2 series, Jan to Jun”, in English: a page in another language sets its own.",
               "attribute": "label"
             },
             {
@@ -40568,25 +41435,47 @@
               "description": "Where `x` across the drawing falls, for an HTML box placed over it\nagainst the host: in px with `width`, since the drawing then keeps its\nwidth in a wider host; else as a share of the host, which the drawing\nspans even before measuring."
             },
             {
+              "kind": "method",
+              "name": "chartName",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "description": "The name the chart gives itself without `label`, such as “Line chart, 2 series, Jan to Jun”."
+            },
+            {
+              "kind": "method",
+              "name": "dataTable",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "ChartTable | undefined"
+                }
+              },
+              "description": "The chart's data as a table, or `undefined` for a chart without one."
+            },
+            {
               "kind": "field",
-              "name": "describedBy",
+              "name": "tableShown",
               "type": {
-                "text": "string | undefined"
+                "text": "boolean"
               },
               "privacy": "protected",
-              "description": "The `aria-describedby` of the `<svg>`: its description, when it has one.",
+              "description": "Whether the table shows under the chart; else only assistive technology reads it.",
               "readonly": true
             },
             {
               "kind": "method",
-              "name": "renderDescription",
+              "name": "meter",
               "privacy": "protected",
               "return": {
                 "type": {
-                  "text": "unknown"
+                  "text": "ChartMeter | undefined"
                 }
               },
-              "description": "The `<desc>` to put in the `<svg>`, which `describedBy` points to."
+              "description": "The chart's value as a meter, for a chart that is one value on a scale; else `undefined`, and the chart is a figure."
             },
             {
               "kind": "method",
@@ -40620,6 +41509,25 @@
             },
             {
               "kind": "method",
+              "name": "#renderTable",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "unknown"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "caption",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "description": "The data table, under the chart with `tableShown`, else hidden from sight."
+            },
+            {
+              "kind": "method",
               "name": "#unfittedSize",
               "privacy": "private",
               "return": {
@@ -40638,7 +41546,7 @@
                   "text": "void"
                 }
               },
-              "description": "Observe the host while the width or the height comes from its box."
+              "description": "Observe the drawing's frame while the width or the height comes from the\nhost's box: it is as wide as the host's content, and with `fit-height`\nas tall as the host leaves it, less a table shown under it. A frame the\nserver rendered is there before the first update."
             },
             {
               "kind": "method",
@@ -40701,7 +41609,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "The accessible name of the chart. Without it, the chart names itself by its kind and what its data covers, such as “Line chart, 2 series, Jan to Jun”, in English: a page in another language sets its own.",
+              "description": "The accessible name of the chart, and the caption of its data table. Without it, the chart names itself by its kind, and by what its data covers where it has a table, such as “Line chart, 2 series, Jan to Jun”, in English: a page in another language sets its own.",
               "fieldName": "label"
             },
             {
@@ -40729,10 +41637,494 @@
           "name": "width"
         },
         {
+          "kind": "class",
+          "description": "A chart drawn from data, such as a line chart or a donut: with `show-table`\nthe table of its data, which assistive technology reads in any case, shows\nunder the drawing too.",
+          "name": "HmiDataChart",
+          "members": [
+            {
+              "kind": "field",
+              "name": "showTable",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Show the table of the chart's data under the drawing, for anyone who prefers the numbers. Without it, only assistive technology reads the table.",
+              "attribute": "show-table"
+            },
+            {
+              "kind": "field",
+              "name": "tableShown",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether the table shows under the chart; else only assistive technology reads it.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "defaultSize",
+              "type": {
+                "text": "ChartSize"
+              },
+              "static": true,
+              "default": "{ width: 520, height: 260 }",
+              "description": "The size drawn before the box is measured, and the height when `height` is not a number.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "defaultAspect",
+              "type": {
+                "text": "number | undefined"
+              },
+              "static": true,
+              "default": "undefined",
+              "description": "The `aspect` a chart has by default, such as 1 for a round chart.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "width",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The width in px. Unset, the chart fills the width of its box, and follows it.",
+              "attribute": "width",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "height",
+              "type": {
+                "text": "number"
+              },
+              "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 32 for `hmi-sparkline`",
+              "attribute": "height",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "aspect",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The width divided by the height: the height follows the width. Ignored where `fit-height` takes the page's height.",
+              "default": "unset, or the chart's own: 1 for `hmi-donut-chart` and `hmi-radar-chart`, 2 for `hmi-gauge`",
+              "attribute": "aspect",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "fitHeight",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Take the height from the box the page gives the chart, such as `flex: 1`, a grid row or `height: 100%`. Where the page sets none, the chart keeps the height it would have without it.",
+              "attribute": "fit-height",
+              "reflects": true,
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "The accessible name of the chart, and the caption of its data table. Without it, the chart names itself by its kind, and by what its data covers where it has a table, such as “Line chart, 2 series, Jan to Jun”, in English: a page in another language sets its own.",
+              "attribute": "label",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "description",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "A longer description of the chart for assistive technology, such as what its data shows.",
+              "attribute": "description",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "measured",
+              "type": {
+                "text": "ChartSize"
+              },
+              "privacy": "private",
+              "default": "{ width: 0, height: 0 }",
+              "description": "The host's content box, as last measured; 0 until then.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#observer",
+              "privacy": "private",
+              "type": {
+                "text": "ResizeObserver | undefined"
+              },
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#box",
+              "privacy": "private",
+              "type": {
+                "text": "ChartSize"
+              },
+              "description": "The box as measured, once the first update is done. The first update\ndraws what the server drew, since hydration takes over the server's\nnodes without writing its own values into them: a size measured before\nit would be recorded, never drawn.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "drawnSize",
+              "type": {
+                "text": "ChartSize"
+              },
+              "privacy": "protected",
+              "description": "The size to draw at, from the properties and the measured box.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "frameStyle",
+              "type": {
+                "text": "DirectiveResult<typeof StyleMapDirective>"
+              },
+              "privacy": "protected",
+              "description": "The `<svg part=\"base\">`'s style. Without `width` it spans its box and\nkeeps the height it will have, so a frame drawn before measuring, as on\nthe server, takes the room the measured one will.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "overlayX",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "x",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "Where `x` across the drawing falls, for an HTML box placed over it\nagainst the host: in px with `width`, since the drawing then keeps its\nwidth in a wider host; else as a share of the host, which the drawing\nspans even before measuring.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "chartName",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "description": "The name the chart gives itself without `label`, such as “Line chart, 2 series, Jan to Jun”.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "dataTable",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "ChartTable | undefined"
+                }
+              },
+              "description": "The chart's data as a table, or `undefined` for a chart without one.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "meter",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "ChartMeter | undefined"
+                }
+              },
+              "description": "The chart's value as a meter, for a chart that is one value on a scale; else `undefined`, and the chart is a figure.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "contentHeight",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "number | undefined"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "_width",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "The height the chart's data needs at `width`, for a chart whose height follows from its data; `undefined` for the rest.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "renderChart",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "unknown"
+                }
+              },
+              "description": "The chart's drawing: its `<svg part=\"base\">`, or nothing to draw.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#renderTable",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "unknown"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "caption",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "description": "The data table, under the chart with `tableShown`, else hidden from sight.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#unfittedSize",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "ChartSize & { byAspect: boolean }"
+                }
+              },
+              "description": "The size without `fit-height`, and whether `aspect` set its height.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#observe",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Observe the drawing's frame while the width or the height comes from the\nhost's box: it is as wide as the host's content, and with `fit-height`\nas tall as the host leaves it, less a table shown under it. A frame the\nserver rendered is there before the first update.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#measure",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "{ width, height }",
+                  "type": {
+                    "text": "DOMRectReadOnly"
+                  }
+                }
+              ],
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            }
+          ],
+          "attributes": [
+            {
+              "name": "show-table",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Show the table of the chart's data under the drawing, for anyone who prefers the numbers. Without it, only assistive technology reads the table.",
+              "fieldName": "showTable"
+            },
+            {
+              "name": "width",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The width in px. Unset, the chart fills the width of its box, and follows it.",
+              "fieldName": "width",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "name": "height",
+              "type": {
+                "text": "number"
+              },
+              "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 32 for `hmi-sparkline`",
+              "fieldName": "height",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "name": "aspect",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The width divided by the height: the height follows the width. Ignored where `fit-height` takes the page's height.",
+              "default": "unset, or the chart's own: 1 for `hmi-donut-chart` and `hmi-radar-chart`, 2 for `hmi-gauge`",
+              "fieldName": "aspect",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "name": "fit-height",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Take the height from the box the page gives the chart, such as `flex: 1`, a grid row or `height: 100%`. Where the page sets none, the chart keeps the height it would have without it.",
+              "fieldName": "fitHeight",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "The accessible name of the chart, and the caption of its data table. Without it, the chart names itself by its kind, and by what its data covers where it has a table, such as “Line chart, 2 series, Jan to Jun”, in English: a page in another language sets its own.",
+              "fieldName": "label",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "name": "description",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "A longer description of the chart for assistive technology, such as what its data shows.",
+              "fieldName": "description",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            }
+          ],
+          "superclass": {
+            "name": "HmiSizedChart",
+            "module": "src/elements/shared/sized-chart.ts"
+          }
+        },
+        {
           "kind": "variable",
           "name": "sizedChartStyles",
-          "default": "css` :host { display: block; } svg[part~='base'] { display: block; max-width: 100%; height: auto; } :host([fit-height]) { position: relative; min-block-size: 0; } :host([fit-height]) svg[part~='base'] { position: absolute; inset: 0; width: 100%; height: 100%; } .fit-height { display: block; } `",
-          "description": "The layout of a sized chart: a block whose `<svg>` never widens it, so a flex\nor grid track can shrink past the drawn width. With `fit-height` the drawing\ncovers the host and doesn't size it: the page's layout sets the height, and\nwhere it sets none, a spacer as tall as the chart would be without\n`fit-height` does."
+          "default": "css` ${visuallyHiddenStyles} :host { display: block; } .figure, .frame { display: block; } .frame { position: relative; } svg[part~='base'] { display: block; max-width: 100%; height: auto; } :host([fit-height]) { min-block-size: 0; } :host([fit-height]) .figure { display: flex; flex-direction: column; block-size: 100%; } :host([fit-height]) .frame { flex: 1 1 auto; min-block-size: 0; } :host([fit-height]) svg[part~='base'] { position: absolute; inset: 0; width: 100%; height: 100%; } .fit-height { display: block; } .data { display: block; margin-block-start: calc(var(--_base) * 1); } table[part~='table'] { border-collapse: collapse; font-family: var(--font-default); font-size: calc(var(--_base) * 1.75); line-height: 1.4; color: var(--on-surface); } caption { padding-block-end: calc(var(--_base) * 0.5); text-align: start; font-weight: 600; } th, td { padding-block: calc(var(--_base) * 0.5); padding-inline: calc(var(--_base) * 1); border-block-end: 1px solid var(--outline-variant); text-align: end; font-variant-numeric: tabular-nums; } th { font-weight: 600; color: var(--on-surface-variant); } th[scope='row'] { text-align: start; font-weight: 400; color: var(--on-surface); } `",
+          "description": "The layout of a sized chart: a block whose `<svg>` never widens it, so a flex\nor grid track can shrink past the drawn width. The drawing sits in a frame,\nwhich places any HTML over it, with a table shown under it. With\n`fit-height` the drawing covers its frame and doesn't size it: the page's\nlayout sets the height, which the frame takes less the table's, and where\nit sets none, a spacer as tall as the chart would be without `fit-height`\ndoes."
         }
       ],
       "exports": [
@@ -40741,6 +42133,14 @@
           "name": "HmiSizedChart",
           "declaration": {
             "name": "HmiSizedChart",
+            "module": "src/elements/shared/sized-chart.ts"
+          }
+        },
+        {
+          "kind": "js",
+          "name": "HmiDataChart",
+          "declaration": {
+            "name": "HmiDataChart",
             "module": "src/elements/shared/sized-chart.ts"
           }
         },
@@ -42488,12 +43888,16 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Compact, axis-less trend line for inline contexts: a table cell, a card. Pure\nSVG path math, the same approach the larger Cartesian charts take.\n\n`color` is any CSS colour, including a token such as `var(--primary)`. It sets\nthe `color` of the drawing, and the line, the area and the dot all use\n`currentColor`, because an SVG presentation attribute cannot resolve a CSS\ncustom property. A value that is `null` or `NaN` is a gap in the line, and a\ngap at the end leaves no dot. With no `data`, nothing is rendered.\n\nIt sits in the line of text, 120 by 32 px by default: it is as wide as `width`\nwhen set, and otherwise as wide as the page makes it, such as `width: 100%`\non the host, and 120 px where the page doesn't. The height is `height` in\npx, `width / aspect` with `aspect`, or the height the page gives it with\n`fit-height`. Without `label`, it names itself by how many values it has,\nsuch as “Sparkline, 12 values”.",
+          "description": "Compact, axis-less trend line for inline contexts: a table cell, a card. Pure\nSVG path math, the same approach the larger Cartesian charts take.\n\n`color` is any CSS colour, including a token such as `var(--primary)`. It sets\nthe `color` of the drawing, and the line, the area and the dot all use\n`currentColor`, because an SVG presentation attribute cannot resolve a CSS\ncustom property. A value that is `null` or `NaN` is a gap in the line, and a\ngap at the end leaves no dot. With no `data`, nothing is rendered.\n\nIt sits in the line of text, 120 by 32 px by default: it is as wide as `width`\nwhen set, and otherwise as wide as the page makes it, such as `width: 100%`\non the host, and 120 px where the page doesn't. The height is `height` in\npx, `width / aspect` with `aspect`, or the height the page gives it with\n`fit-height`. Without `label`, it names itself by how many values it has,\nsuch as “Sparkline, 12 values”.\n\nTo assistive technology it is a figure, named as above and described by\n`description`, that holds a table of its values, a row each by its place,\nin place of the drawing, the values written in the page's language, or\n`locale`, with `value-format`. `show-table` shows the table under it too.",
           "name": "HmiSparkline",
           "cssParts": [
             {
               "description": "The `<svg>`.",
               "name": "base"
+            },
+            {
+              "description": "The table of the values, shown under the sparkline with `show-table`.",
+              "name": "table"
             },
             {
               "description": "The trend line.",
@@ -42591,6 +43995,62 @@
               "attribute": "max"
             },
             {
+              "kind": "field",
+              "name": "locale",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "The language the values of its table are written in: a BCP 47 tag. Empty for the nearest `lang` on the page, else the browser's.",
+              "attribute": "locale"
+            },
+            {
+              "kind": "field",
+              "name": "valueFormat",
+              "type": {
+                "text": "Intl.NumberFormatOptions | undefined"
+              },
+              "description": "How the values of its table are written: `Intl.NumberFormat` options, such as `{ style: 'percent' }`, and JSON in the attribute.",
+              "attribute": "value-format"
+            },
+            {
+              "kind": "field",
+              "name": "#format",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new ChartFormat(this)"
+            },
+            {
+              "kind": "method",
+              "name": "chartName",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "description": "The name the chart gives itself without `label`, such as “Line chart, 2 series, Jan to Jun”.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "dataTable",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "ChartTable | undefined"
+                }
+              },
+              "description": "A row per value, headed by its place from 1.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
               "kind": "method",
               "name": "renderChart",
               "privacy": "protected",
@@ -42600,6 +44060,34 @@
                 }
               },
               "description": "The chart's drawing: its `<svg part=\"base\">`, or nothing to draw.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "showTable",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Show the table of the chart's data under the drawing, for anyone who prefers the numbers. Without it, only assistive technology reads the table.",
+              "attribute": "show-table",
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "tableShown",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether the table shows under the chart; else only assistive technology reads it.",
+              "readonly": true,
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -42682,7 +44170,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "The accessible name of the chart. Without it, the chart names itself by its kind and what its data covers, such as “Line chart, 2 series, Jan to Jun”, in English: a page in another language sets its own.",
+              "description": "The accessible name of the chart, and the caption of its data table. Without it, the chart names itself by its kind, and by what its data covers where it has a table, such as “Line chart, 2 series, Jan to Jun”, in English: a page in another language sets its own.",
               "attribute": "label",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -42795,29 +44283,15 @@
               }
             },
             {
-              "kind": "field",
-              "name": "describedBy",
-              "type": {
-                "text": "string | undefined"
-              },
-              "privacy": "protected",
-              "description": "The `aria-describedby` of the `<svg>`: its description, when it has one.",
-              "readonly": true,
-              "inheritedFrom": {
-                "name": "HmiSizedChart",
-                "module": "src/elements/shared/sized-chart.ts"
-              }
-            },
-            {
               "kind": "method",
-              "name": "renderDescription",
+              "name": "meter",
               "privacy": "protected",
               "return": {
                 "type": {
-                  "text": "unknown"
+                  "text": "ChartMeter | undefined"
                 }
               },
-              "description": "The `<desc>` to put in the `<svg>`, which `describedBy` points to.",
+              "description": "The chart's value as a meter, for a chart that is one value on a scale; else `undefined`, and the chart is a figure.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -42848,6 +44322,29 @@
             },
             {
               "kind": "method",
+              "name": "#renderTable",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "unknown"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "caption",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ],
+              "description": "The data table, under the chart with `tableShown`, else hidden from sight.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
               "name": "#unfittedSize",
               "privacy": "private",
               "return": {
@@ -42870,7 +44367,7 @@
                   "text": "void"
                 }
               },
-              "description": "Observe the host while the width or the height comes from its box.",
+              "description": "Observe the drawing's frame while the width or the height comes from the\nhost's box: it is as wide as the host's content, and with `fit-height`\nas tall as the host leaves it, less a table shown under it. A frame the\nserver rendered is there before the first update.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -42953,6 +44450,36 @@
               "fieldName": "max"
             },
             {
+              "name": "locale",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "The language the values of its table are written in: a BCP 47 tag. Empty for the nearest `lang` on the page, else the browser's.",
+              "fieldName": "locale"
+            },
+            {
+              "name": "value-format",
+              "type": {
+                "text": "Intl.NumberFormatOptions | undefined"
+              },
+              "description": "How the values of its table are written: `Intl.NumberFormat` options, such as `{ style: 'percent' }`, and JSON in the attribute.",
+              "fieldName": "valueFormat"
+            },
+            {
+              "name": "show-table",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Show the table of the chart's data under the drawing, for anyone who prefers the numbers. Without it, only assistive technology reads the table.",
+              "fieldName": "showTable",
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
               "name": "width",
               "type": {
                 "text": "number | undefined"
@@ -43009,7 +44536,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "The accessible name of the chart. Without it, the chart names itself by its kind and what its data covers, such as “Line chart, 2 series, Jan to Jun”, in English: a page in another language sets its own.",
+              "description": "The accessible name of the chart, and the caption of its data table. Without it, the chart names itself by its kind, and by what its data covers where it has a table, such as “Line chart, 2 series, Jan to Jun”, in English: a page in another language sets its own.",
               "fieldName": "label",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -43031,7 +44558,7 @@
             }
           ],
           "superclass": {
-            "name": "HmiSizedChart",
+            "name": "HmiDataChart",
             "module": "/src/elements/shared/sized-chart.js"
           },
           "tagName": "hmi-sparkline",
