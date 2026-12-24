@@ -173,6 +173,30 @@ rsx! {
 
 > Text children like `hmi-button { "Save" }` are captured from the rendered markup, but because Dioxus builds the DOM programmatically the timing can vary by renderer — if a label ever renders empty, pass the content via a property instead. Don't confuse this with the [`dioxus-web-component`](https://crates.io/crates/dioxus-web-component) crate, which does the *inverse* (exposes a Dioxus component as a web component).
 
+## Large chart data
+
+A chart shows about one value per pixel of its width, but it is sent and draws
+every value it gets. `@ninoverse/hmi-components/wc/chart-data` shrinks the data
+where it is, before it reaches the page: it has no Lit and no DOM, so a Server
+Component, a route handler or Node can run it.
+
+```tsx
+import { aggregate } from '@ninoverse/hmi-components/wc/chart-data';
+
+const { series, labels, index } = aggregate(
+    { series: [{ label: 'Load', data: load }], labels: times },
+    { buckets: 800 }, // about the plot's width in px
+);
+```
+
+`aggregate` takes a line, area or bar chart's `series` and `labels`,
+`aggregateValues` a sparkline's `data`, and `aggregatePoints` a scatter plot's
+`series`. The default method, `min-max`, keeps every peak and dip; `lttb`,
+`mean`, `sum` and `last` are the others. `index` holds where each kept value
+was in the source, to map a chart's `hmi-point-focus` back to the source row.
+The drop-in bundle has them as `HmiElements.chartData`. Storybook's
+*Charts/Large data* page has the details.
+
 ## Components
 
 | Category | Components |

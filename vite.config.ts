@@ -172,6 +172,10 @@ export default defineConfig({
                     dirname,
                     'src/elements/carousel-item/carousel-item.react.ts',
                 ),
+                'wc/chart-data': resolve(
+                    dirname,
+                    'src/elements/shared/chart-data.ts',
+                ),
                 'wc/chart-tooltip': resolve(
                     dirname,
                     'src/elements/chart-tooltip/chart-tooltip.ts',

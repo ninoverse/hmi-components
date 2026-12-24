@@ -848,6 +848,10 @@
             "types": "./dist/elements/carousel-item/carousel-item.d.ts",
             "import": "./dist/wc/carousel-item.js"
         },
+        "./wc/chart-data": {
+            "types": "./dist/elements/shared/chart-data.d.ts",
+            "import": "./dist/wc/chart-data.js"
+        },
         "./wc/chart-tooltip": {
             "types": "./dist/elements/chart-tooltip/chart-tooltip.d.ts",
             "import": "./dist/wc/chart-tooltip.js"

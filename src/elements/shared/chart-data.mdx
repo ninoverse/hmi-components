@@ -1,0 +1,102 @@
+import { Meta } from '@storybook/addon-docs/blocks';
+
+<Meta title="Charts/Large data" />
+
+# Large data
+
+A chart can only show about one value per pixel of its width. Every value
+past that is still sent to the browser, parsed and drawn, for nothing. With a
+year of readings taken every minute, that is about 500,000 values for a chart
+800 pixels wide.
+
+`@ninoverse/hmi-components/wc/chart-data` shrinks the data before it leaves
+the server. It has no Lit, no DOM and no side effects, so a Server Component,
+a route handler or plain Node can run it. Each function takes the data in the
+shape the charts take and returns it in that shape, with `index`: where each
+kept value was in the data it was given.
+
+- `aggregate({ series, labels }, { buckets, method })` for a line, area or
+  bar chart.
+- `aggregateValues(data, { buckets, method })` for a sparkline.
+- `aggregatePoints({ series }, { buckets, rows })` for a scatter plot.
+
+## In a Server Component
+
+The chart wrappers are Client Components, so whatever a Server Component hands
+them is serialized into the page. Shrink it first:
+
+```tsx
+// app/load/page.tsx: a Server Component
+import { aggregate } from '@ninoverse/hmi-components/wc/chart-data';
+import { LineChart } from '@ninoverse/hmi-components/react/line-chart';
+
+export default async function Page() {
+    const { times, load } = await readings(); // 500,000 of each
+    const { series, labels } = aggregate(
+        { series: [{ label: 'Load', data: load }], labels: times },
+        { buckets: 800 },
+    );
+    return <LineChart series={series} labels={labels} label="Load this year" />;
+}
+```
+
+Set `buckets` to about the plot's width in px. Data with no more categories
+than `buckets` comes back as it is.
+
+## The methods
+
+`method` says how a bucket of values becomes what the chart draws:
+
+- **`min-max`**, the default: the bucket's lowest and highest values, in their
+  order, so every peak and every dip stays. Up to two values a bucket.
+- **`lttb`**: Largest-Triangle-Three-Buckets, the one value a bucket that
+  keeps the line's shape best. Smoother, but a narrow peak can go.
+- **`mean`**: the bucket's average, named after its first category.
+- **`sum`**: the bucket's total, named after its first category, such as a
+  week's sales from daily ones.
+- **`last`**: the bucket's last value, named after its last category, such as
+  a closing price.
+
+With several series, they share the categories kept. Each series keeps its
+own peaks and shows its real value at every category kept, so no line gets a
+new break. A bucket where no series has a value stays a gap.
+
+## Scatter plots
+
+`aggregatePoints` lays a grid of `buckets` columns and `rows` rows, `buckets`
+by default, over every series' points, and keeps, in each series, the first
+point in each cell that has any. The cloud keeps its outline and its outliers;
+only how crowded a crowded area looks is lost. Set `buckets` to about the
+plot's width over a marker's.
+
+## Back to the source row
+
+`hmi-point-focus` reports a point's place in the data the chart received.
+`index` turns it back into the source:
+
+```js
+const { series, labels, index } = aggregate(data, { buckets: 800 });
+chart.addEventListener('hmi-point-focus', (event) => {
+    const row = rows[index[event.detail.index]];
+});
+```
+
+For a scatter plot, `index` holds a list per series:
+`index[event.detail.series][event.detail.index]`. For `mean` and `sum`,
+`index` points at the bucket's first category, and an app that wants other
+names for the buckets, such as “Week 1”, can make them from it.
+
+## Without a build step
+
+The drop-in bundle has the same functions as `HmiElements.chartData`:
+
+```html
+<script>
+    const { series, labels } = HmiElements.chartData.aggregate(
+        { series: [{ label: 'Load', data: load }], labels: times },
+        { buckets: 800 },
+    );
+    chart.series = series;
+    chart.labels = labels;
+</script>
+```
