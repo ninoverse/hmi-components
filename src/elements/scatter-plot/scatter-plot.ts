@@ -6,6 +6,7 @@ import {
     AXIS,
     axisLeft,
     ChartFormat,
+    type ChartPoint,
     cartesianGridStyles,
     chartStyles,
     counted,
@@ -20,8 +21,10 @@ import {
     seriesSummary,
 } from '../shared/chart.js';
 import {
+    type ChartHiddenSeriesChangeDetail,
+    type ChartPointFocusDetail,
     type ChartTable,
-    HmiDataChart,
+    HmiSeriesChart,
     sizedChartStyles,
 } from '../shared/sized-chart.js';
 import { styles } from './scatter-plot.styles.js';
@@ -46,6 +49,12 @@ export interface ScatterPlotSeries {
 const drawn = (p: ScatterPlotPoint): p is { x: number; y: number } =>
     isValue(p.x) && isValue(p.y);
 
+/** Detail of `hmi-point-focus`: the point the reader moved to. */
+export type ScatterPlotPointFocusDetail = ChartPointFocusDetail;
+
+/** Detail of `hmi-hidden-series-change`: the series now hidden, by index. */
+export type ScatterPlotHiddenSeriesChangeDetail = ChartHiddenSeriesChangeDetail;
+
 /**
  * Scatter plot: each series is a set of `{ x, y }` points drawn as markers over
  * a shared grid, with numeric ticks on both axes. A pure SVG, with no
@@ -69,9 +78,22 @@ const drawn = (p: ScatterPlotPoint): p is { x: number; y: number } =>
  * series, `x` and `y`, in place of the drawing. `show-table` shows the table
  * under the chart too.
  *
+ * A reader explores the chart a point at a time. It is one tab stop: the arrow
+ * keys move along a series and from one series to the next, Home and End go to
+ * the ends, and Escape puts the tooltip away. The pointer shows the point it is
+ * on. That point is ringed, its values show in the chart's own tooltip, a key's
+ * move is read out, and `hmi-point-focus` fires. With `legend`, a legend under
+ * the chart names each series, and a press on an entry hides or shows it:
+ * `hiddenSeries` holds the hidden series, which stay in the table, and
+ * `hmi-hidden-series-change` fires.
+ *
  * @tag hmi-scatter-plot
+ * @fires hmi-point-focus - The reader moved to a point, by keyboard or pointer: `{ series, index, value }`.
+ * @fires hmi-hidden-series-change - A press on the legend hid or showed a series: `{ hiddenSeries }`. Cancelable: `preventDefault()` puts it back.
  * @csspart base - The `<svg>`.
  * @csspart table - The table of the points, shown under the chart with `show-table`.
+ * @csspart tooltip - The `hmi-chart-tooltip` of the point the reader is at.
+ * @csspart legend - The `hmi-legend`, present with `legend`.
  * @csspart grid-line - A horizontal or vertical grid line.
  * @csspart axis-label - A y-axis or x-axis tick label.
  * @csspart point - One marker.
@@ -81,7 +103,7 @@ const drawn = (p: ScatterPlotPoint): p is { x: number; y: number } =>
  * plot.series = [{ label: 'Group A', data: [{ x: 12, y: 22 }, { x: 20, y: 35 }] }];
  */
 @customElement('hmi-scatter-plot')
-export class HmiScatterPlot extends HmiDataChart {
+export class HmiScatterPlot extends HmiSeriesChart {
     static override styles = [
         baseStyles,
         cartesianGridStyles,
@@ -151,11 +173,23 @@ export class HmiScatterPlot extends HmiDataChart {
         return rows.length > 0 ? { columns: ['x', 'y'], rows } : undefined;
     }
 
+    protected override legendItems() {
+        return this.series.map((s, i) => ({
+            label: s.label,
+            color: s.color ?? paletteColor(i),
+        }));
+    }
+
     protected override renderChart() {
         const { width, height } = this.drawnSize;
         const { xTicks, yTicks } = this;
-        const points = this.series.flatMap((s) => s.data.filter(drawn));
-        if (points.length === 0) return nothing;
+        const all = this.series.flatMap((s) => s.data.filter(drawn));
+        if (all.length === 0) return nothing;
+        // The ranges are the shown series', or every one's when none shows.
+        const shownPoints = this.series.flatMap((s, si) =>
+            this.shown(si) ? s.data.filter(drawn) : [],
+        );
+        const points = shownPoints.length > 0 ? shownPoints : all;
         const [xDataLo, xDataHi] = extent(points.map((p) => p.x));
         const [yDataLo, yDataHi] = extent(points.map((p) => p.y));
         const x = niceTicks(xDataLo, xDataHi, xTicks, this.xMin, this.xMax);
@@ -176,6 +210,27 @@ export class HmiScatterPlot extends HmiDataChart {
         const xAt = (v: number) => left + ((v - x.lo) / xSpan) * plotW;
         const yAt = (v: number) =>
             AXIS.top + plotH - ((v - y.lo) / ySpan) * plotH;
+        // A lane per series shown, its points from left to right.
+        const lanes: ChartPoint[][] = this.series.map((s, si) => {
+            if (!this.shown(si)) return [];
+            const color = s.color ?? paletteColor(si);
+            return s.data
+                .flatMap((p, index) => (drawn(p) ? [{ p, index }] : []))
+                .sort((a, b) => a.p.x - b.p.x)
+                .map(({ p, index }) => ({
+                    series: si,
+                    index,
+                    value: p.y,
+                    x: xAt(p.x),
+                    y: yAt(p.y),
+                    mark: { circle: this.radius, color },
+                    heading: s.label,
+                    rows: [
+                        { label: 'x', value: this.#format.format(p.x) },
+                        { label: 'y', value: this.#format.format(p.y) },
+                    ],
+                }));
+        });
         return html`<svg
             part="base"
             style=${this.frameStyle}
@@ -205,7 +260,7 @@ export class HmiScatterPlot extends HmiDataChart {
                 height,
             )}
             <g clip-path="url(#plot)">${this.series.flatMap((s, si) =>
-                s.data.filter(drawn).map(
+                (this.shown(si) ? s.data : []).filter(drawn).map(
                     (p) =>
                         svg`<circle
                             part="point"
@@ -217,6 +272,7 @@ export class HmiScatterPlot extends HmiDataChart {
                         />`,
                 ),
             )}</g>
+            ${this.explore(lanes)}
         </svg>`;
     }
 }

@@ -5,13 +5,19 @@ import { baseStyles } from '../shared/base.styles.js';
 import {
     ChartFormat,
     type ChartItem,
+    type ChartPoint,
     counted,
     isValue,
     itemTable,
     paletteColor,
 } from '../shared/chart.js';
 import { readSlots, toggleEmpty } from '../shared/dom.js';
-import { HmiDataChart, sizedChartStyles } from '../shared/sized-chart.js';
+import {
+    type ChartHiddenSeriesChangeDetail,
+    type ChartPointFocusDetail,
+    HmiSeriesChart,
+    sizedChartStyles,
+} from '../shared/sized-chart.js';
 import { styles } from './donut-chart.styles.js';
 
 /** One segment of a donut chart: its share of the total sets the arc size. */
@@ -30,6 +36,12 @@ const MAX_SWEEP = 359.99;
 // What an item counts for: a negative value, `null` or `NaN` counts as nothing.
 const amount = (s: DonutChartItem) =>
     isValue(s.value) ? Math.max(0, s.value) : 0;
+
+/** Detail of `hmi-point-focus`: the point the reader moved to. */
+export type DonutChartPointFocusDetail = ChartPointFocusDetail;
+
+/** Detail of `hmi-hidden-series-change`: the segments now hidden, by index. */
+export type DonutChartHiddenSeriesChangeDetail = ChartHiddenSeriesChangeDetail;
 
 /**
  * Donut (ring) chart: each segment is an arc sized by its share of the total,
@@ -53,10 +65,23 @@ const amount = (s: DonutChartItem) =>
  * values written in the page's language, or `locale`, with `value-format`.
  * `show-table` shows the table under the chart too.
  *
+ * A reader explores the chart a point at a time. It is one tab stop: the arrow
+ * keys move from segment to segment, Home and End go to the ends, and Escape
+ * puts the tooltip away. The pointer shows the point it is on. That point is
+ * ringed, its values show in the chart's own tooltip, a key's move is read out,
+ * and `hmi-point-focus` fires. With `legend`, a legend under the chart names
+ * each segment, and a press on an entry hides or shows it: `hiddenSeries` holds
+ * the hidden segments, which stay in the table, and `hmi-hidden-series-change`
+ * fires.
+ *
  * @tag hmi-donut-chart
+ * @fires hmi-point-focus - The reader moved to a point, by keyboard or pointer: `{ series, index, value }`.
+ * @fires hmi-hidden-series-change - A press on the legend hid or showed a segment: `{ hiddenSeries }`. Cancelable: `preventDefault()` puts it back.
  * @slot center - The content of the hole.
  * @csspart base - The `<svg>`.
  * @csspart table - The table of the segments, shown under the chart with `show-table`.
+ * @csspart tooltip - The `hmi-chart-tooltip` of the point the reader is at.
+ * @csspart legend - The `hmi-legend`, present with `legend`.
  * @csspart segment - One arc.
  * @csspart center - The box over the hole, present with something in `center`.
  *
@@ -65,7 +90,7 @@ const amount = (s: DonutChartItem) =>
  * donut.items = [{ label: 'Direct', value: 45 }, { label: 'Search', value: 30 }];
  */
 @customElement('hmi-donut-chart')
-export class HmiDonutChart extends HmiDataChart {
+export class HmiDonutChart extends HmiSeriesChart {
     static override styles = [baseStyles, sizedChartStyles, styles];
 
     static override defaultSize = { width: 220, height: 220 };
@@ -111,18 +136,30 @@ export class HmiDonutChart extends HmiDataChart {
         return this.items.reduce((sum, s) => sum + amount(s), 0);
     }
 
+    protected override legendItems() {
+        return this.items.map((s, i) => ({
+            label: s.label,
+            color: s.color ?? paletteColor(i),
+        }));
+    }
+
     protected override renderChart() {
         const { width, height } = this.drawnSize;
         const { thickness, gap, items } = this;
-        const total = this.#total();
+        // A hidden segment leaves the ring to the ones shown.
+        const counts = (s: DonutChartItem, i: number) =>
+            this.shown(i) ? amount(s) : 0;
+        const total = items.reduce((sum, s, i) => sum + counts(s, i), 0);
         if (items.length === 0 || total <= 0) return nothing;
         const cx = width / 2;
         const cy = height / 2;
         const r = Math.max(0, Math.min(width, height) / 2 - 2);
         const innerR = r * (1 - thickness);
         let cursor = 0;
+        const lane: ChartPoint[] = [];
         const arcs = items.map((s, i) => {
-            const sweep = (amount(s) / total) * 360;
+            const sweep = (counts(s, i) / total) * 360;
+            const from = cursor;
             const start = cursor + gap / 2;
             const end = Math.min(cursor + sweep - gap / 2, start + MAX_SWEEP);
             cursor += sweep;
@@ -138,7 +175,42 @@ export class HmiDonutChart extends HmiDataChart {
                 `A${innerR},${innerR} 0 ${large} 0 ${ix1},${iy1}`,
                 'Z',
             ].join(' ');
-            return { d, color: s.color ?? paletteColor(i) };
+            const color = s.color ?? paletteColor(i);
+            if (sweep > 0) {
+                const [x, y] = polar(
+                    cx,
+                    cy,
+                    (r + innerR) / 2,
+                    from + sweep / 2,
+                );
+                lane.push({
+                    series: i,
+                    index: i,
+                    value: amount(s),
+                    x,
+                    y,
+                    mark: { path: d },
+                    // On the ring, within the segment's sweep.
+                    hit: (px, py) => {
+                        const dist = Math.hypot(px - cx, py - cy);
+                        if (dist < innerR || dist > r) return false;
+                        const deg =
+                            ((Math.atan2(px - cx, cy - py) * 180) / Math.PI +
+                                360) %
+                            360;
+                        return deg >= from && deg < from + sweep;
+                    },
+                    heading: s.label,
+                    rows: [
+                        {
+                            label: '',
+                            value: `${this.#format.format(amount(s))} (${this.#format.percent(amount(s) / total)})`,
+                            color,
+                        },
+                    ],
+                });
+            }
+            return { d, color, shown: this.shown(i) };
         });
         // The hole's box, its height a share of the frame's, so it stays over
         // the hole while the drawing is stretched to its box before measuring.
@@ -153,15 +225,17 @@ export class HmiDonutChart extends HmiDataChart {
                 viewBox="0 0 ${width} ${height}"
                 aria-hidden="true"
             >
-                ${arcs.map(
-                    (a) =>
-                        svg`<path
+                ${arcs.map((a) =>
+                    !a.shown
+                        ? nothing
+                        : svg`<path
                             part="segment"
                             class="segment"
                             d=${a.d}
                             style=${styleMap({ fill: a.color })}
                         />`,
                 )}
+                ${this.explore([lane])}
             </svg>
             <div
                 part="center"

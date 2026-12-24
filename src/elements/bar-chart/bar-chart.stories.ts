@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
-import '../legend/legend.js';
 import './bar-chart.js';
 import type { BarChartSeries, HmiBarChart } from './bar-chart.js';
 
@@ -15,6 +14,7 @@ type Args = Pick<
     | 'yTicks'
     | 'label'
     | 'showTable'
+    | 'legend'
 >;
 
 const SERIES: BarChartSeries[] = [
@@ -28,6 +28,7 @@ const meta = {
     tags: ['autodocs'],
     args: {
         showTable: false,
+        legend: false,
         series: SERIES,
         labels: ['Q1', 'Q2', 'Q3', 'Q4'],
         width: 560,
@@ -39,6 +40,7 @@ const meta = {
     },
     argTypes: {
         showTable: { control: 'boolean' },
+        legend: { control: 'boolean' },
         series: { control: 'object' },
         labels: { control: 'object' },
         width: { control: 'number' },
@@ -51,6 +53,7 @@ const meta = {
     render: (args) =>
         html`<hmi-bar-chart
             ?show-table=${args.showTable}
+            ?legend=${args.legend}
             .series=${args.series}
             .labels=${args.labels}
             width=${args.width}
@@ -97,23 +100,5 @@ export const WithNegatives: Story = {
     },
 };
 
-/** A chart usually comes with a legend. */
-export const WithLegend: Story = {
-    render: (args) =>
-        html`<div>
-            <hmi-bar-chart
-                .series=${args.series}
-                .labels=${args.labels}
-                width=${args.width}
-                height=${args.height}
-                label=${args.label}
-            ></hmi-bar-chart>
-            <hmi-legend
-                align="start"
-                .items=${[
-                    { label: 'Product A', color: 'var(--primary)' },
-                    { label: 'Product B', color: 'var(--tertiary)' },
-                ]}
-            ></hmi-legend>
-        </div>`,
-};
+/** `legend` names each series under the chart, and a press on an entry hides or shows it. */
+export const WithLegend: Story = { args: { legend: true } };

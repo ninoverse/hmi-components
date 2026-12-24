@@ -34,6 +34,24 @@ export const styles = css`
         gap: var(--space-3);
     }
 
+    .toggle {
+        display: inline-flex;
+        align-items: center;
+        gap: var(--space-3);
+        margin: calc(var(--_base) * -0.5);
+        padding: calc(var(--_base) * 0.5);
+        border: 0;
+        border-radius: var(--corner-extra-small);
+        background: none;
+        color: inherit;
+        font: inherit;
+        cursor: pointer;
+    }
+
+    .toggle[aria-pressed='false'] .label {
+        text-decoration: line-through;
+    }
+
     .swatch {
         width: calc(var(--_base) * 1.5);
         height: calc(var(--_base) * 1.5);

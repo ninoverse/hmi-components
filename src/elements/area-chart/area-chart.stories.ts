@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
-import '../legend/legend.js';
 import './area-chart.js';
 import type { AreaChartSeries, HmiAreaChart } from './area-chart.js';
 
@@ -15,6 +14,7 @@ type Args = Pick<
     | 'yTicks'
     | 'label'
     | 'showTable'
+    | 'legend'
 >;
 
 const SERIES: AreaChartSeries[] = [
@@ -28,6 +28,7 @@ const meta = {
     tags: ['autodocs'],
     args: {
         showTable: false,
+        legend: false,
         series: SERIES,
         labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
         width: 560,
@@ -39,6 +40,7 @@ const meta = {
     },
     argTypes: {
         showTable: { control: 'boolean' },
+        legend: { control: 'boolean' },
         series: { control: 'object' },
         labels: { control: 'object' },
         width: { control: 'number' },
@@ -51,6 +53,7 @@ const meta = {
     render: (args) =>
         html`<hmi-area-chart
             ?show-table=${args.showTable}
+            ?legend=${args.legend}
             .series=${args.series}
             .labels=${args.labels}
             width=${args.width}
@@ -82,23 +85,5 @@ export const SingleSeries: Story = {
     args: { series: [SERIES[0] as AreaChartSeries] },
 };
 
-/** A chart usually comes with a legend. */
-export const WithLegend: Story = {
-    render: (args) =>
-        html`<div>
-            <hmi-area-chart
-                .series=${args.series}
-                .labels=${args.labels}
-                width=${args.width}
-                height=${args.height}
-                label=${args.label}
-            ></hmi-area-chart>
-            <hmi-legend
-                align="start"
-                .items=${[
-                    { label: 'Pro', color: 'var(--primary)' },
-                    { label: 'Free', color: 'var(--tertiary)' },
-                ]}
-            ></hmi-legend>
-        </div>`,
-};
+/** `legend` names each series under the chart, and a press on an entry hides or shows it. */
+export const WithLegend: Story = { args: { legend: true } };

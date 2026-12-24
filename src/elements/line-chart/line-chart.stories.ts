@@ -1,7 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
-import '../legend/legend.js';
 import './line-chart.js';
 import type { HmiLineChart, LineChartSeries } from './line-chart.js';
 
@@ -19,6 +18,7 @@ type Args = Pick<
     | 'label'
     | 'description'
     | 'showTable'
+    | 'legend'
 >;
 
 const SERIES: LineChartSeries[] = [
@@ -40,6 +40,7 @@ const meta = {
     tags: ['autodocs'],
     args: {
         showTable: false,
+        legend: false,
         series: SERIES,
         labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
         width: undefined,
@@ -54,6 +55,7 @@ const meta = {
     },
     argTypes: {
         showTable: { control: 'boolean' },
+        legend: { control: 'boolean' },
         series: { control: 'object' },
         labels: { control: 'object' },
         width: { control: 'number' },
@@ -69,6 +71,7 @@ const meta = {
     render: (args) =>
         html`<hmi-line-chart
             ?show-table=${args.showTable}
+            ?legend=${args.legend}
             .series=${args.series}
             .labels=${args.labels}
             width=${ifDefined(args.width)}
@@ -104,26 +107,8 @@ export const WithDots: Story = { args: { showDots: true } };
 /** `min` and `max` fix the value range. */
 export const FixedRange: Story = { args: { min: 0, max: 100, yTicks: 5 } };
 
-/** A chart usually comes with a legend. */
-export const WithLegend: Story = {
-    render: (args) =>
-        html`<div>
-            <hmi-line-chart
-                .series=${args.series}
-                .labels=${args.labels}
-                width=${ifDefined(args.width)}
-                height=${args.height}
-                label=${args.label}
-            ></hmi-line-chart>
-            <hmi-legend
-                align="start"
-                .items=${[
-                    { label: 'Revenue', color: 'var(--primary)' },
-                    { label: 'Costs', color: 'var(--tertiary)' },
-                ]}
-            ></hmi-legend>
-        </div>`,
-};
+/** `legend` names each series under the chart, and a press on an entry hides or shows it. */
+export const WithLegend: Story = { args: { legend: true } };
 
 /** A set `width` is drawn as it is; without one the chart fills its box. */
 export const FixedWidth: Story = { args: { width: 400 } };

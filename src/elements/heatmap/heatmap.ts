@@ -7,15 +7,18 @@ import {
     type CategorySeries,
     type CategoryValue,
     ChartFormat,
+    type ChartPoint,
     categoryData,
     categorySummary,
     chartStyles,
     counted,
     everyValue,
     extent,
+    inBox,
     isValue,
 } from '../shared/chart.js';
 import {
+    type ChartPointFocusDetail,
     type ChartTable,
     HmiDataChart,
     sizedChartStyles,
@@ -31,6 +34,9 @@ export type HeatmapValue = CategoryValue;
 // Room for the row labels on the left, and for the column labels below, in px.
 const Y_AXIS = 64;
 const X_AXIS = 24;
+
+/** Detail of `hmi-point-focus`: the point the reader moved to. */
+export type HeatmapPointFocusDetail = ChartPointFocusDetail;
 
 /**
  * Matrix heatmap: a grid of cells whose intensity maps to each value, with
@@ -62,9 +68,17 @@ const X_AXIS = 24;
  * are, in place of the drawing. `show-table` shows the table under the chart
  * too.
  *
+ * A reader explores the chart a point at a time. It is one tab stop: the arrow
+ * keys move along a row and from one row to the next, Home and End go to the
+ * ends, and Escape puts the tooltip away. The pointer shows the point it is on.
+ * That point is ringed, its values show in the chart's own tooltip, a key's
+ * move is read out, and `hmi-point-focus` fires.
+ *
  * @tag hmi-heatmap
+ * @fires hmi-point-focus - The reader moved to a point, by keyboard or pointer: `{ series, index, value }`.
  * @csspart base - The `<svg>`.
  * @csspart table - The table of the data, shown under the chart with `show-table`.
+ * @csspart tooltip - The `hmi-chart-tooltip` of the point the reader is at.
  * @csspart axis-label - A row or column label.
  * @csspart cell - One cell.
  * @csspart value - One cell's value, present with `show-values`.
@@ -187,6 +201,34 @@ export class HmiHeatmap extends HmiDataChart {
         const hi = this.max ?? dataHi;
         const span = hi - lo || 1;
         const step = cell + gap;
+        // A lane per row, a point per cell with a value.
+        const lanes: ChartPoint[][] = data.values.map((row, r) => {
+            const s = this.series[r];
+            return row.flatMap((v, c) => {
+                if (!isValue(v)) return [];
+                const x = left + c * step;
+                const y = r * step;
+                return [
+                    {
+                        series: r,
+                        index: c,
+                        value: v,
+                        x: x + cell / 2,
+                        y,
+                        mark: { rect: [x, y, cell, cell] as const },
+                        hit: inBox(x, y, cell, cell),
+                        heading: data.labels[c] || String(c + 1),
+                        rows: [
+                            {
+                                label: s?.label || String(r + 1),
+                                value: this.#format.format(v),
+                                color: s?.color ?? this.color,
+                            },
+                        ],
+                    },
+                ];
+            });
+        });
         return html`<svg
             part="base"
             style=${this.frameStyle}
@@ -251,6 +293,7 @@ export class HmiHeatmap extends HmiDataChart {
                         }`,
                 );
             })}
+            ${this.explore(lanes)}
         </svg>`;
     }
 }

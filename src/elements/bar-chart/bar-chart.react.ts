@@ -1,8 +1,17 @@
-import { createComponent } from '@lit/react';
+import { createComponent, type EventName } from '@lit/react';
 import * as React from 'react';
-import { HmiBarChart } from './bar-chart.js';
+import {
+    type BarChartHiddenSeriesChangeDetail,
+    type BarChartPointFocusDetail,
+    HmiBarChart,
+} from './bar-chart.js';
 
-export type { BarChartSeries, BarChartValue } from './bar-chart.js';
+export type {
+    BarChartHiddenSeriesChangeDetail,
+    BarChartPointFocusDetail,
+    BarChartSeries,
+    BarChartValue,
+} from './bar-chart.js';
 
 /**
  * React wrapper for `<hmi-bar-chart>`.
@@ -14,6 +23,12 @@ export type { BarChartSeries, BarChartValue } from './bar-chart.js';
  * in px, `width / aspect` with `aspect`, or the height the page gives it with
  * `fitHeight`.
  *
+ * `onPointFocus` receives `hmi-point-focus` when the reader moves to a point, by
+ * keyboard or pointer, its `detail` `{ series, index, value }`. With `legend`, a
+ * legend under the chart hides and shows each series: `hiddenSeries` holds the
+ * hidden ones, and `onHiddenSeriesChange` receives the cancelable
+ * `hmi-hidden-series-change`, its `detail` `{ hiddenSeries }`.
+ *
  * @example
  * <BarChart label="Quarterly units" labels={['Q1', 'Q2']} series={[{ label: 'Product A', data: [42, 55] }]} />
  */
@@ -22,4 +37,12 @@ export const BarChart = createComponent({
     elementClass: HmiBarChart,
     react: React,
     displayName: 'BarChart',
+    events: {
+        onPointFocus: 'hmi-point-focus' as EventName<
+            CustomEvent<BarChartPointFocusDetail>
+        >,
+        onHiddenSeriesChange: 'hmi-hidden-series-change' as EventName<
+            CustomEvent<BarChartHiddenSeriesChangeDetail>
+        >,
+    },
 });

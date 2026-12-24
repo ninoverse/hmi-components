@@ -6,6 +6,7 @@ import {
     type SVGTemplateResult,
     svg,
 } from 'lit';
+import type { ChartTooltipItem } from '../chart-tooltip/chart-tooltip.js';
 import type { ChartTable } from './sized-chart.js';
 
 /** What the grid needs to know about the plot area. */
@@ -261,6 +262,114 @@ export function itemTable(
             ],
         })),
     };
+}
+
+/** The mark a chart rings at the point a reader is at, in the drawing's coordinates. */
+export type ChartMark =
+    /** A dot of this radius at the point, in `color`: for a line or a scatter point. */
+    | { circle: number; color: string }
+    /** A box, `[x, y, width, height]`: a bar or a cell. */
+    | { rect: readonly [number, number, number, number] }
+    /** A shape: a segment, a band or a polygon's corner. */
+    | { path: string };
+
+/** A point a reader can be at, by keyboard or pointer, with what its tooltip says. */
+export interface ChartPoint {
+    /** The series, or the item, it belongs to, as an index. */
+    series: number;
+    /** Its place in its series: its category, or its place in the data. */
+    index: number;
+    value: number;
+    /** Where the tooltip points, in the drawing's coordinates. */
+    x: number;
+    y: number;
+    mark: ChartMark;
+    /** Whether the pointer at `x`, `y` is on it. Without it, the pointer is on it within `HIT_RADIUS` of its `x` and `y`. */
+    hit?: (x: number, y: number) => boolean;
+    /** The tooltip's heading, such as the category. */
+    heading: string;
+    /** The tooltip's rows, such as each series' value at the category. */
+    rows: ChartTooltipItem[];
+}
+
+/** How near a point the pointer is on it, in px: about a fingertip. */
+export const HIT_RADIUS = 24;
+
+/** Whether `x`, `y` is in the box at `left`, `top`, `width` wide and `height` tall. */
+export const inBox =
+    (left: number, top: number, width: number, height: number) =>
+    (x: number, y: number): boolean =>
+        x >= left && x <= left + width && y >= top && y <= top + height;
+
+/** The point the pointer at `x`, `y` is on: of those it is on, the one whose `x` and `y` are nearest. */
+export function pointAt(
+    lanes: readonly (readonly ChartPoint[])[],
+    x: number,
+    y: number,
+): ChartPoint | undefined {
+    let best: ChartPoint | undefined;
+    let nearest = Number.POSITIVE_INFINITY;
+    for (const lane of lanes) {
+        for (const point of lane) {
+            const distance = Math.hypot(point.x - x, point.y - y);
+            const on = point.hit ? point.hit(x, y) : distance <= HIT_RADIUS;
+            if (on && distance < nearest) {
+                best = point;
+                nearest = distance;
+            }
+        }
+    }
+    return best;
+}
+
+/** Where a category chart's value is drawn, and how it is ringed and hit. */
+export type CategoryPlace = (
+    series: number,
+    index: number,
+    value: number,
+) => Pick<ChartPoint, 'x' | 'y' | 'mark' | 'hit'>;
+
+/**
+ * A category chart's points: a lane per series it shows, a point per value
+ * it draws, placed by `place`. A point's tooltip is its category, with each
+ * shown series' value there, written by `write`.
+ */
+export function categoryLanes(
+    series: readonly CategorySeries[],
+    data: CategoryData,
+    shown: (series: number) => boolean,
+    write: (value: number) => string,
+    place: CategoryPlace,
+): ChartPoint[][] {
+    const rows = (index: number): ChartTooltipItem[] =>
+        series.flatMap((s, si) => {
+            const value = data.values[si]?.[index];
+            if (!shown(si) || !isValue(value)) return [];
+            return [
+                {
+                    label: s.label,
+                    value: write(value),
+                    color: s.color ?? paletteColor(si),
+                },
+            ];
+        });
+    return series.map((_, si) => {
+        if (!shown(si)) return [];
+        return (data.values[si] ?? []).flatMap((value, index) =>
+            isValue(value)
+                ? [
+                      {
+                          series: si,
+                          index,
+                          value,
+                          ...place(si, index, value),
+                          heading: data.labels[index] ?? String(index + 1),
+                          rows: rows(index),
+                      },
+                  ]
+                : [],
+        );
+    });
 }
 
 /** Every value of every row, in turn, for `extent()`. */

@@ -11,13 +11,15 @@ import { resetToasts, toast } from './toast.js';
    are decided, so a row asserts the state the review agreed. Colour contrast
    depends on the theme, which these tests don't load: themes.test.ts checks
    it in every look. */
-/* `off` turns rules off for one row, each with the reason beside it, and
-   `setup` runs before the row renders. */
+/* `off` turns rules off for one row, each with the reason beside it,
+   `setup` runs before the row renders, and `act` once it has, to put it in
+   the state axe checks. */
 const cases: ReadonlyArray<{
     name: string;
     template: TemplateResult;
     off?: readonly string[];
     setup?: () => void;
+    act?: (host: HTMLElement) => void;
 }> = [
     {
         name: 'hmi-alert',
@@ -300,6 +302,48 @@ const cases: ReadonlyArray<{
                 ><b slot="center">5</b></hmi-donut-chart
             >
         </div>`,
+    },
+    {
+        name: 'hmi-line-chart and hmi-donut-chart with legends, a series hidden, and a toggleable hmi-legend',
+        template: html`<div>
+            <hmi-line-chart
+                legend
+                .hiddenSeries=${[1]}
+                .labels=${['Jan', 'Feb']}
+                .series=${[
+                    { label: 'Revenue', data: [32, 40] },
+                    { label: 'Costs', data: [28, 30] },
+                ]}
+            ></hmi-line-chart>
+            <hmi-donut-chart
+                legend
+                .items=${[
+                    { label: 'Direct', value: 3 },
+                    { label: 'Search', value: 2 },
+                ]}
+            ></hmi-donut-chart>
+            <hmi-legend
+                toggleable
+                .items=${[
+                    { label: 'North', color: 'var(--chart-1)' },
+                    { label: 'South', color: 'var(--chart-2)', inactive: true },
+                ]}
+            ></hmi-legend>
+        </div>`,
+    },
+    {
+        name: 'hmi-bar-chart explored by keyboard, its point ringed and in its tooltip',
+        template: html`<div>
+            <hmi-bar-chart
+                .labels=${['Q1', 'Q2']}
+                .series=${[{ label: 'North', data: [4, 6] }]}
+            ></hmi-bar-chart>
+        </div>`,
+        act: (host) =>
+            host
+                .querySelector('hmi-bar-chart')
+                ?.shadowRoot?.querySelector<HTMLElement>('.figure')
+                ?.focus(),
     },
     {
         name: 'hmi-bar-chart and hmi-heatmap with their data tables shown, named by label',
@@ -1461,7 +1505,7 @@ afterEach(() => {
 });
 
 describe('axe finds no violation', () => {
-    for (const { name, template, off = [], setup } of cases) {
+    for (const { name, template, off = [], setup, act } of cases) {
         it(name, async () => {
             setup?.();
             const host = document.createElement('main');
@@ -1478,6 +1522,11 @@ describe('axe finds no violation', () => {
             for (let i = 0; i < 2; i++) {
                 await new Promise((resolve) => requestAnimationFrame(resolve));
                 await el.updateComplete;
+            }
+            if (act) {
+                act(host);
+                await el.updateComplete;
+                await new Promise((resolve) => requestAnimationFrame(resolve));
             }
 
             const { violations } = await axe.run(host, {

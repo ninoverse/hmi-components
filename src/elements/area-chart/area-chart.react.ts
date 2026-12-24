@@ -1,8 +1,17 @@
-import { createComponent } from '@lit/react';
+import { createComponent, type EventName } from '@lit/react';
 import * as React from 'react';
-import { HmiAreaChart } from './area-chart.js';
+import {
+    type AreaChartHiddenSeriesChangeDetail,
+    type AreaChartPointFocusDetail,
+    HmiAreaChart,
+} from './area-chart.js';
 
-export type { AreaChartSeries, AreaChartValue } from './area-chart.js';
+export type {
+    AreaChartHiddenSeriesChangeDetail,
+    AreaChartPointFocusDetail,
+    AreaChartSeries,
+    AreaChartValue,
+} from './area-chart.js';
 
 /**
  * React wrapper for `<hmi-area-chart>`.
@@ -14,6 +23,12 @@ export type { AreaChartSeries, AreaChartValue } from './area-chart.js';
  * in px, `width / aspect` with `aspect`, or the height the page gives it with
  * `fitHeight`.
  *
+ * `onPointFocus` receives `hmi-point-focus` when the reader moves to a point, by
+ * keyboard or pointer, its `detail` `{ series, index, value }`. With `legend`, a
+ * legend under the chart hides and shows each series: `hiddenSeries` holds the
+ * hidden ones, and `onHiddenSeriesChange` receives the cancelable
+ * `hmi-hidden-series-change`, its `detail` `{ hiddenSeries }`.
+ *
  * @example
  * <AreaChart label="Monthly active users" labels={['Jan', 'Feb']} series={[{ label: 'Pro', data: [20, 28] }]} />
  */
@@ -22,4 +37,12 @@ export const AreaChart = createComponent({
     elementClass: HmiAreaChart,
     react: React,
     displayName: 'AreaChart',
+    events: {
+        onPointFocus: 'hmi-point-focus' as EventName<
+            CustomEvent<AreaChartPointFocusDetail>
+        >,
+        onHiddenSeriesChange: 'hmi-hidden-series-change' as EventName<
+            CustomEvent<AreaChartHiddenSeriesChangeDetail>
+        >,
+    },
 });

@@ -135,6 +135,42 @@ describe('hmi-legend', () => {
         expect(edges().end).toBe(0);
         expect(edges().start).toBeGreaterThan(0);
     });
+
+    it('is a plain list without toggleable', async () => {
+        const el = await fixture(
+            html`<hmi-legend .items=${ITEMS}></hmi-legend>`,
+        );
+        expect(all(el, 'toggle')).toHaveLength(0);
+        expect(el.shadowRoot?.querySelector('button')).toBeNull();
+    });
+
+    it('makes each entry a button that hides and shows it with toggleable', async () => {
+        const el = await fixture(
+            html`<hmi-legend toggleable .items=${ITEMS}></hmi-legend>`,
+        );
+        const toggles = () => all(el, 'toggle');
+        expect(toggles().map((t) => t.getAttribute('aria-pressed'))).toEqual([
+            'true',
+            'true',
+            'false',
+        ]);
+        expect(toggles().map((t) => t.textContent?.trim())).toEqual([
+            'Revenue',
+            'Costs',
+            'Forecast',
+        ]);
+        const changes: unknown[] = [];
+        el.addEventListener('hmi-change', (e) =>
+            changes.push((e as CustomEvent).detail),
+        );
+        toggles()[2]?.click();
+        await el.updateComplete;
+        expect(changes).toEqual([{ index: 2, inactive: false }]);
+        expect(el.items[2]?.inactive).toBe(false);
+        expect(toggles()[2]?.getAttribute('aria-pressed')).toBe('true');
+        // The caller's array is not changed: the legend sets a new one.
+        expect(ITEMS[2]?.inactive).toBe(true);
+    });
 });
 
 describe('Legend (React wrapper)', () => {
@@ -149,6 +185,27 @@ describe('Legend (React wrapper)', () => {
         await el.updateComplete;
         expect(all(el, 'item')).toHaveLength(3);
         expect(el.getAttribute('align')).toBe('end');
+        await act(async () => root.unmount());
+    });
+
+    it('calls onChange when an entry is pressed', async () => {
+        const host = document.createElement('div');
+        document.body.append(host);
+        const root = createRoot(host);
+        const changes: unknown[] = [];
+        await act(async () => {
+            root.render(
+                createElement(Legend, {
+                    items: ITEMS,
+                    toggleable: true,
+                    onChange: (e: CustomEvent) => changes.push(e.detail),
+                }),
+            );
+        });
+        const el = host.querySelector('hmi-legend') as HmiLegend;
+        await el.updateComplete;
+        all(el, 'toggle')[0]?.click();
+        expect(changes).toEqual([{ index: 0, inactive: true }]);
         await act(async () => root.unmount());
     });
 });
