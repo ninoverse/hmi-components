@@ -5,19 +5,28 @@ import { baseStyles } from '../shared/base.styles.js';
 import {
     ChartFormat,
     type ChartItem,
+    type ChartPoint,
     categorySummary,
     chartStyles,
     counted,
     extent,
+    inBox,
     isValue,
     itemTable,
     paletteColor,
 } from '../shared/chart.js';
-import { HmiDataChart, sizedChartStyles } from '../shared/sized-chart.js';
+import {
+    type ChartPointFocusDetail,
+    HmiDataChart,
+    sizedChartStyles,
+} from '../shared/sized-chart.js';
 import { styles } from './funnel-chart.styles.js';
 
 /** One stage of a funnel chart, its name shown in the label column. */
 export type FunnelChartItem = ChartItem;
+
+/** Detail of `hmi-point-focus`: the point the reader moved to. */
+export type FunnelChartPointFocusDetail = ChartPointFocusDetail;
 
 /**
  * Funnel chart: centred trapezoid bands stacked from the widest stage down,
@@ -40,9 +49,17 @@ export type FunnelChartItem = ChartItem;
  * its share of the largest, in place of the drawing. `show-table` shows the
  * table under the chart too.
  *
+ * A reader explores the chart a point at a time. It is one tab stop: the arrow
+ * keys move from stage to stage, Home and End go to the ends, and Escape puts
+ * the tooltip away. The pointer shows the point it is on. That point is ringed,
+ * its values show in the chart's own tooltip, a key's move is read out, and
+ * `hmi-point-focus` fires.
+ *
  * @tag hmi-funnel-chart
+ * @fires hmi-point-focus - The reader moved to a point, by keyboard or pointer: `{ series, index, value }`.
  * @csspart base - The `<svg>`.
  * @csspart table - The table of the stages, shown under the chart with `show-table`.
+ * @csspart tooltip - The `hmi-chart-tooltip` of the point the reader is at.
  * @csspart band - One stage's trapezoid.
  * @csspart stage-label - One stage's label.
  *
@@ -111,6 +128,35 @@ export class HmiFunnelChart extends HmiDataChart {
         // A stage with no value to draw has no width.
         const wAt = (v: number | null) =>
             (isValue(v) ? Math.max(0, v / peak) : 0) * funnelW;
+        // A point per stage with a value, the pointer on it across its row.
+        const lane: ChartPoint[] = stages.flatMap((s, i) => {
+            if (!isValue(s.value)) return [];
+            const topY = i * (bandH + gap);
+            const next = stages[i + 1] ?? s;
+            const topW = wAt(s.value);
+            const bottomW = wAt(next.value);
+            return [
+                {
+                    series: i,
+                    index: i,
+                    value: s.value,
+                    x: cx,
+                    y: topY,
+                    mark: {
+                        path: `M${cx - topW / 2},${topY} L${cx + topW / 2},${topY} L${cx + bottomW / 2},${topY + bandH} L${cx - bottomW / 2},${topY + bandH} Z`,
+                    },
+                    hit: inBox(0, topY, width, bandH),
+                    heading: s.label,
+                    rows: [
+                        {
+                            label: '',
+                            value: `${this.#format.format(s.value)} (${this.#format.percent(s.value / peak)})`,
+                            color: s.color ?? paletteColor(i),
+                        },
+                    ],
+                },
+            ];
+        });
         return html`<svg
             part="base"
             style=${this.frameStyle}
@@ -150,6 +196,7 @@ export class HmiFunnelChart extends HmiDataChart {
                         dominant-baseline="middle"
                     >${this.showValues ? `${s.label}${values}` : s.label}</text>`;
             })}
+            ${this.explore([lane])}
         </svg>`;
     }
 }

@@ -1,6 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
-import '../legend/legend.js';
 import './radar-chart.js';
 import type { HmiRadarChart, RadarChartSeries } from './radar-chart.js';
 
@@ -14,6 +13,7 @@ type Args = Pick<
     | 'rings'
     | 'label'
     | 'showTable'
+    | 'legend'
 >;
 
 const SERIES: RadarChartSeries[] = [
@@ -35,6 +35,7 @@ const meta = {
     tags: ['autodocs'],
     args: {
         showTable: false,
+        legend: false,
         labels: ['Speed', 'Power', 'Range', 'Defense', 'Control', 'Stamina'],
         series: SERIES,
         width: 340,
@@ -45,6 +46,7 @@ const meta = {
     },
     argTypes: {
         showTable: { control: 'boolean' },
+        legend: { control: 'boolean' },
         labels: { control: 'object' },
         series: { control: 'object' },
         width: { control: 'number' },
@@ -56,6 +58,7 @@ const meta = {
     render: (args) =>
         html`<hmi-radar-chart
             ?show-table=${args.showTable}
+            ?legend=${args.legend}
             .labels=${args.labels}
             .series=${args.series}
             .width=${args.width}
@@ -123,22 +126,5 @@ export const ValuesWithTheirAxes: Story = {
     },
 };
 
-/** A chart usually comes with a legend. */
-export const WithLegend: Story = {
-    render: (args) =>
-        html`<div>
-            <hmi-radar-chart
-                .labels=${args.labels}
-                .series=${args.series}
-                .width=${args.width}
-                label=${args.label}
-            ></hmi-radar-chart>
-            <hmi-legend
-                align="start"
-                .items=${[
-                    { label: 'Alpha', color: 'var(--primary)' },
-                    { label: 'Beta', color: 'var(--tertiary)' },
-                ]}
-            ></hmi-legend>
-        </div>`,
-};
+/** `legend` names each series under the chart, and a press on an entry hides or shows it. */
+export const WithLegend: Story = { args: { legend: true } };

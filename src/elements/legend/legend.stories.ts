@@ -3,7 +3,7 @@ import { html } from 'lit';
 import './legend.js';
 import type { HmiLegend, LegendItem } from './legend.js';
 
-type Args = Pick<HmiLegend, 'items' | 'align'>;
+type Args = Pick<HmiLegend, 'items' | 'align' | 'toggleable'>;
 
 const ITEMS: LegendItem[] = [
     { label: 'Revenue', color: 'var(--primary)' },
@@ -15,13 +15,18 @@ const meta = {
     title: 'Charts/Legend',
     component: 'hmi-legend',
     tags: ['autodocs'],
-    args: { items: ITEMS, align: 'center' },
+    args: { items: ITEMS, align: 'center', toggleable: false },
     argTypes: {
         items: { control: 'object' },
         align: { control: 'inline-radio', options: ['start', 'center', 'end'] },
+        toggleable: { control: 'boolean' },
     },
     render: (args) =>
-        html`<hmi-legend .items=${args.items} align=${args.align}></hmi-legend>`,
+        html`<hmi-legend
+            .items=${args.items}
+            align=${args.align}
+            ?toggleable=${args.toggleable}
+        ></hmi-legend>`,
     parameters: {
         docs: {
             description: {
@@ -40,6 +45,9 @@ export const Default: Story = {};
 export const AlignStart: Story = { args: { align: 'start' } };
 
 export const AlignEnd: Story = { args: { align: 'end' } };
+
+/** `toggleable` makes each entry a button: a press flips its `inactive` and fires `hmi-change`. A chart's own `legend` is one. */
+export const Toggleable: Story = { args: { toggleable: true } };
 
 /** `inactive` draws a hollow swatch. */
 export const WithInactive: Story = {

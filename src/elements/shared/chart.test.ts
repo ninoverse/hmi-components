@@ -1,12 +1,17 @@
 import { describe, expect, it } from 'vitest';
 import {
     axisLeft,
+    type ChartPoint,
     categoryChartName,
     categoryData,
+    categoryLanes,
     categorySummary,
     extent,
+    HIT_RADIUS,
+    inBox,
     linePath,
     niceTicks,
+    pointAt,
     renderCartesianGrid,
     runs,
     seriesSummary,
@@ -235,5 +240,77 @@ describe('a chart’s own name', () => {
                 categoryData(series, ['Q1', 'Q2']),
             ),
         ).toBe('Line chart, 2 series, Q1 to Q2');
+    });
+});
+
+describe('pointAt', () => {
+    const point = (x: number, y: number, extra: Partial<ChartPoint> = {}) =>
+        ({
+            series: 0,
+            index: x,
+            value: 0,
+            x,
+            y,
+            mark: { path: '' },
+            heading: '',
+            rows: [],
+            ...extra,
+        }) as ChartPoint;
+
+    it('finds the nearest point within the hit radius', () => {
+        const lanes = [[point(0, 0), point(30, 0)], [point(10, 20)]];
+        expect(pointAt(lanes, 4, 0)?.index).toBe(0);
+        expect(pointAt(lanes, 9, 15)?.index).toBe(10);
+        expect(pointAt(lanes, 0, -HIT_RADIUS)?.index).toBe(0);
+        expect(pointAt(lanes, 0, -HIT_RADIUS - 1)).toBeUndefined();
+    });
+
+    it('takes a point’s own hit area over the radius', () => {
+        const bar = point(50, 0, { hit: inBox(40, 0, 20, 200) });
+        expect(pointAt([[bar]], 45, 180)).toBe(bar);
+        expect(pointAt([[bar]], 39, 0)).toBeUndefined();
+    });
+});
+
+describe('categoryLanes', () => {
+    const series = [
+        { label: 'A', data: [1, null, 3] },
+        { label: 'B', data: [4, 5, 6], color: 'red' },
+    ];
+    const data = categoryData(series, ['Jan', 'Feb']);
+    const place = (s: number, i: number) => ({
+        x: i,
+        y: s,
+        mark: { path: '' },
+    });
+
+    it('gives a lane per series and a point per value, with every series at its category', () => {
+        const lanes = categoryLanes(series, data, () => true, String, place);
+        expect(lanes.map((l) => l.map((p) => p.index))).toEqual([
+            [0, 2],
+            [0, 1, 2],
+        ]);
+        expect(lanes[1]?.[1]).toMatchObject({
+            series: 1,
+            index: 1,
+            value: 5,
+            heading: 'Feb',
+            rows: [{ label: 'B', value: '5', color: 'red' }],
+        });
+        // A category without a label is named by its place.
+        expect(lanes[0]?.[1]?.heading).toBe('3');
+        expect(lanes[0]?.[0]?.rows.map((r) => r.label)).toEqual(['A', 'B']);
+    });
+
+    it('leaves a hidden series out of the lanes and the tooltips', () => {
+        const lanes = categoryLanes(
+            series,
+            data,
+            (s) => s !== 0,
+            String,
+            place,
+        );
+        expect(lanes[0]).toEqual([]);
+        expect(lanes[1]?.[0]?.rows.map((r) => r.label)).toEqual(['B']);
     });
 });

@@ -1,6 +1,6 @@
 import { html, render } from 'lit';
 import { afterEach, describe, expect, it } from 'vitest';
-import { commands } from 'vitest/browser';
+import { commands, userEvent } from 'vitest/browser';
 import '../area-chart/area-chart.js';
 import '../bar-chart/bar-chart.js';
 import '../bullet-chart/bullet-chart.js';
@@ -624,5 +624,329 @@ describe('a chart’s table', () => {
         ).filter((n) => n.role === 'meter');
         expect(meter).toMatchObject({ name: 'Revenue', value: '270' });
         expect(el.label).toBe('');
+    });
+});
+
+type Step = [
+    key: string,
+    series: number,
+    index: number,
+    value: number,
+    heading: string,
+];
+
+/**
+ * The charts a reader explores, and where each key takes them from the point
+ * focus starts at: the point's series, place and value, and its tooltip's heading.
+ */
+const EXPLORED: { tag: string; steps: Step[] }[] = [
+    ...['hmi-line-chart', 'hmi-area-chart', 'hmi-heatmap'].map((tag) => ({
+        tag,
+        steps: [
+            ['', 0, 0, 10, 'Jan'],
+            ['ArrowRight', 0, 1, 20, 'Feb'],
+            ['ArrowDown', 1, 1, 15, 'Feb'],
+            ['End', 1, 2, 25, 'Mar'],
+            ['Home', 1, 0, 5, 'Jan'],
+            ['ArrowUp', 0, 0, 10, 'Jan'],
+            ['ArrowLeft', 0, 0, 10, 'Jan'],
+        ] as Step[],
+    })),
+    {
+        tag: 'hmi-radar-chart',
+        steps: [
+            ['', 0, 0, 10, 'Speed'],
+            ['ArrowRight', 0, 1, 20, 'Power'],
+            ['ArrowDown', 1, 1, 15, 'Power'],
+            ['End', 1, 2, 25, 'Range'],
+            ['ArrowUp', 0, 2, 30, 'Range'],
+        ],
+    },
+    {
+        // One series: up and down move along it too.
+        tag: 'hmi-bar-chart',
+        steps: [
+            ['', 0, 0, 10, 'Jan'],
+            ['ArrowRight', 0, 1, 20, 'Feb'],
+            ['ArrowDown', 0, 2, 30, 'Mar'],
+            ['ArrowRight', 0, 2, 30, 'Mar'],
+            ['ArrowUp', 0, 1, 20, 'Feb'],
+            ['Home', 0, 0, 10, 'Jan'],
+        ],
+    },
+    {
+        tag: 'hmi-scatter-plot',
+        steps: [
+            ['', 0, 0, 2, 'A'],
+            ['ArrowRight', 0, 1, 4, 'A'],
+            ['Home', 0, 0, 2, 'A'],
+            ['End', 0, 1, 4, 'A'],
+        ],
+    },
+    ...['hmi-donut-chart', 'hmi-funnel-chart'].map((tag) => ({
+        tag,
+        steps: [
+            ['', 0, 0, 20, 'Visited'],
+            ['ArrowRight', 1, 1, 5, 'Bought'],
+            ['ArrowUp', 0, 0, 20, 'Visited'],
+            ['End', 1, 1, 5, 'Bought'],
+        ] as Step[],
+    })),
+];
+
+/** `tag`'s entry in CHARTS, between two buttons, once it has measured. */
+async function explored(tag: string) {
+    const entry = CHARTS.find((c) => c.tag === tag) as (typeof CHARTS)[number];
+    const el = await chart(entry);
+    const before = document.createElement('button');
+    const after = document.createElement('button');
+    el.before(before);
+    el.after(after);
+    const events: CustomEvent[] = [];
+    el.addEventListener('hmi-point-focus', (e) =>
+        events.push(e as CustomEvent),
+    );
+    return { el, before, after, events };
+}
+
+const tooltipOf = (el: Element) =>
+    el.shadowRoot?.querySelector('[part~="tooltip"]') as
+        | (HTMLElement & { heading: string })
+        | null;
+
+const readOut = (el: Element) =>
+    el.shadowRoot?.querySelector('[aria-live]')?.textContent ?? '';
+
+/** The centre of the ring round the point the reader is at, on the screen. */
+const ringCentre = (el: Element) => {
+    const r = el.shadowRoot
+        ?.querySelector('.active-ring')
+        ?.getBoundingClientRect() as DOMRect;
+    return { clientX: r.x + r.width / 2, clientY: r.y + r.height / 2 };
+};
+
+const pointer = (
+    el: Element,
+    type: string,
+    at: { clientX: number; clientY: number },
+) =>
+    base(el).dispatchEvent(
+        new PointerEvent(type, {
+            ...at,
+            bubbles: true,
+            composed: true,
+            pointerType: 'mouse',
+        }),
+    );
+
+describe('exploring a chart', () => {
+    for (const { tag, steps } of EXPLORED) {
+        it(`is one tab stop, and the arrow keys move from point to point: ${tag}`, async () => {
+            const { el, before, after, events } = await explored(tag);
+            before.focus();
+            await userEvent.tab();
+            expect(el.shadowRoot?.activeElement).toBe(figure(el));
+            for (const [key, series, index, value, heading] of steps) {
+                if (key) await userEvent.keyboard(`{${key}}`);
+                await el.updateComplete;
+                expect(events.at(-1)?.detail, key).toEqual({
+                    series,
+                    index,
+                    value,
+                });
+                expect(tooltipOf(el)?.heading, key).toBe(heading);
+                expect(readOut(el).startsWith(`${heading}: `), key).toBe(true);
+                expect(
+                    el.shadowRoot?.querySelector('.active-ring'),
+                ).not.toBeNull();
+            }
+            // A key that stays put fires nothing more.
+            const fired = events.length;
+            await userEvent.keyboard(`{${steps.at(-1)?.[0]}}`);
+            expect(events.length).toBe(fired);
+            await userEvent.keyboard('{Escape}');
+            await el.updateComplete;
+            expect(tooltipOf(el)).toBeNull();
+            await userEvent.tab();
+            expect(document.activeElement).toBe(after);
+        });
+
+        it(`picks up where the keyboard left off: ${tag}`, async () => {
+            const { el, before, events } = await explored(tag);
+            figure(el).focus();
+            await userEvent.keyboard('{ArrowRight}');
+            before.focus();
+            await el.updateComplete;
+            expect(tooltipOf(el)).toBeNull();
+            figure(el).focus();
+            await el.updateComplete;
+            expect(events.at(-1)?.detail).toEqual(events[1]?.detail);
+        });
+
+        it(`shows the point the pointer is on, and puts it away when it leaves: ${tag}`, async () => {
+            const { el, before, events } = await explored(tag);
+            figure(el).focus();
+            await userEvent.keyboard('{ArrowRight}');
+            await el.updateComplete;
+            const at = ringCentre(el);
+            const { detail } = events.at(-1) as CustomEvent;
+            before.focus();
+            await el.updateComplete;
+            events.length = 0;
+            pointer(el, 'pointermove', at);
+            await el.updateComplete;
+            expect(events.map((e) => e.detail)).toEqual([detail]);
+            expect(tooltipOf(el)?.heading).toBe(steps[1]?.[4]);
+            // The pointer is not read out: only a key's move is.
+            expect(readOut(el)).toBe('');
+            base(el).dispatchEvent(
+                new PointerEvent('pointerleave', { pointerType: 'mouse' }),
+            );
+            el.dispatchEvent(
+                new PointerEvent('pointerleave', { pointerType: 'mouse' }),
+            );
+            await el.updateComplete;
+            expect(tooltipOf(el)).toBeNull();
+        });
+    }
+
+    it('keeps a touch’s point until a press elsewhere', async () => {
+        const { el, before, events } = await explored('hmi-bar-chart');
+        figure(el).focus();
+        await userEvent.keyboard('{ArrowRight}');
+        await el.updateComplete;
+        const at = ringCentre(el);
+        before.focus();
+        await el.updateComplete;
+        base(el).dispatchEvent(
+            new PointerEvent('pointerdown', {
+                ...at,
+                bubbles: true,
+                composed: true,
+                pointerType: 'touch',
+            }),
+        );
+        el.dispatchEvent(
+            new PointerEvent('pointerleave', { pointerType: 'touch' }),
+        );
+        await el.updateComplete;
+        expect(tooltipOf(el)?.heading).toBe('Feb');
+        expect(events.at(-1)?.detail).toEqual({
+            series: 0,
+            index: 1,
+            value: 20,
+        });
+        document.body.dispatchEvent(
+            new PointerEvent('pointerdown', { bubbles: true, composed: true }),
+        );
+        await el.updateComplete;
+        expect(tooltipOf(el)).toBeNull();
+    });
+
+    it('keeps the tooltip inside the chart at its edges', async () => {
+        const { el } = await explored('hmi-line-chart');
+        figure(el).focus();
+        await userEvent.keyboard('{End}');
+        await el.updateComplete;
+        await frames();
+        const tip = tooltipOf(el)?.getBoundingClientRect() as DOMRect;
+        const box = el.getBoundingClientRect();
+        expect(tip.right).toBeLessThanOrEqual(box.right);
+        expect(tip.left).toBeGreaterThanOrEqual(box.left);
+        expect(tip.top).toBeGreaterThanOrEqual(box.top);
+    });
+
+    for (const tag of ['hmi-sparkline', 'hmi-gauge', 'hmi-bullet-chart']) {
+        it(`is no tab stop when there is nothing to explore: ${tag}`, async () => {
+            const { el } = await explored(tag);
+            expect(figure(el).hasAttribute('tabindex')).toBe(false);
+        });
+    }
+
+    it('is no tab stop without data', async () => {
+        const { el } = await fixture(
+            html`<hmi-line-chart .series=${[]}></hmi-line-chart>`,
+        );
+        expect(figure(el).hasAttribute('tabindex')).toBe(false);
+    });
+});
+
+describe('a chart’s legend', () => {
+    const legendOf = (el: Element) =>
+        el.shadowRoot?.querySelector('[part~="legend"]') as HTMLElement | null;
+    const toggles = (el: Element) => [
+        ...(legendOf(el)?.shadowRoot?.querySelectorAll<HTMLButtonElement>(
+            '[part~="toggle"]',
+        ) ?? []),
+    ];
+
+    it('shows none without legend', async () => {
+        const el = await chart(CHARTS[0] as (typeof CHARTS)[number]);
+        expect(legendOf(el)).toBeNull();
+    });
+
+    for (const tag of [
+        'hmi-line-chart',
+        'hmi-area-chart',
+        'hmi-bar-chart',
+        'hmi-scatter-plot',
+        'hmi-radar-chart',
+        'hmi-donut-chart',
+    ]) {
+        it(`hides and shows a series from its legend, and the keys skip it: ${tag}`, async () => {
+            const entry = CHARTS.find(
+                (c) => c.tag === tag,
+            ) as (typeof CHARTS)[number];
+            const el = (await chart({
+                ...entry,
+                props: { ...entry.props, legend: true },
+            })) as Sized & { hiddenSeries: number[] };
+            const names = toggles(el).map((t) => t.textContent?.trim());
+            const count = names.length;
+            expect(count).toBeGreaterThan(0);
+            expect(
+                toggles(el).map((t) => t.getAttribute('aria-pressed')),
+            ).toEqual(names.map(() => 'true'));
+            const changes: unknown[] = [];
+            el.addEventListener('hmi-hidden-series-change', (e) =>
+                changes.push((e as CustomEvent).detail),
+            );
+            (toggles(el)[0] as HTMLButtonElement).click();
+            await el.updateComplete;
+            expect(el.hiddenSeries).toEqual([0]);
+            expect(changes).toEqual([{ hiddenSeries: [0] }]);
+            expect(toggles(el)[0]?.getAttribute('aria-pressed')).toBe('false');
+            // The data table keeps it.
+            const table = el.shadowRoot?.querySelector('[part~="table"]');
+            expect(table?.textContent).toContain(names[0]);
+            // The keyboard starts on a series that is shown.
+            const seen: { series: number }[] = [];
+            el.addEventListener('hmi-point-focus', (e) =>
+                seen.push((e as CustomEvent).detail),
+            );
+            if (count > 1) {
+                figure(el).focus();
+                await userEvent.keyboard('{End}{ArrowUp}{ArrowDown}');
+                expect(seen.length).toBeGreaterThan(0);
+                expect(seen.every((d) => d.series !== 0)).toBe(true);
+            }
+            (toggles(el)[0] as HTMLButtonElement).click();
+            await el.updateComplete;
+            expect(el.hiddenSeries).toEqual([]);
+        });
+    }
+
+    it('keeps the series when the change is cancelled', async () => {
+        const el = (await chart({
+            ...(CHARTS[0] as (typeof CHARTS)[number]),
+            props: { series: TWO, labels: LABELS, legend: true },
+        })) as Sized & { hiddenSeries: number[] };
+        el.addEventListener('hmi-hidden-series-change', (e) =>
+            e.preventDefault(),
+        );
+        (toggles(el)[1] as HTMLButtonElement).click();
+        await el.updateComplete;
+        expect(el.hiddenSeries).toEqual([]);
+        expect(toggles(el)[1]?.getAttribute('aria-pressed')).toBe('true');
     });
 });

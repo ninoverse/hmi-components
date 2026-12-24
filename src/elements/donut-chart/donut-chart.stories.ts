@@ -1,12 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
-import '../legend/legend.js';
 import './donut-chart.js';
 import type { DonutChartItem, HmiDonutChart } from './donut-chart.js';
 
 type Args = Pick<
     HmiDonutChart,
-    'items' | 'width' | 'thickness' | 'gap' | 'label' | 'showTable'
+    'items' | 'width' | 'thickness' | 'gap' | 'label' | 'showTable' | 'legend'
 >;
 
 const ITEMS: DonutChartItem[] = [
@@ -22,6 +21,7 @@ const meta = {
     tags: ['autodocs'],
     args: {
         showTable: false,
+        legend: false,
         items: ITEMS,
         width: 220,
         thickness: 0.32,
@@ -30,6 +30,7 @@ const meta = {
     },
     argTypes: {
         showTable: { control: 'boolean' },
+        legend: { control: 'boolean' },
         items: { control: 'object' },
         width: { control: 'number' },
         thickness: {
@@ -41,6 +42,7 @@ const meta = {
     render: (args) =>
         html`<hmi-donut-chart
             ?show-table=${args.showTable}
+            ?legend=${args.legend}
             .items=${args.items}
             .width=${args.width}
             thickness=${args.thickness}
@@ -97,25 +99,5 @@ export const FillsItsBox: Story = {
         </div>`,
 };
 
-/** A chart usually comes with a legend, in the colours of the default palette. */
-export const WithLegend: Story = {
-    render: (args) =>
-        html`<div style="display: flex; gap: 32px; align-items: center">
-            <hmi-donut-chart
-                .items=${args.items}
-                .width=${args.width}
-                label=${args.label}
-            >
-                <span slot="center">1.2k<br />visits</span>
-            </hmi-donut-chart>
-            <hmi-legend
-                align="start"
-                .items=${[
-                    { label: 'Direct', color: 'var(--chart-1)' },
-                    { label: 'Search', color: 'var(--chart-2)' },
-                    { label: 'Social', color: 'var(--chart-3)' },
-                    { label: 'Referral', color: 'var(--chart-4)' },
-                ]}
-            ></hmi-legend>
-        </div>`,
-};
+/** `legend` names each segment under the chart, and a press on an entry hides or shows it. */
+export const WithLegend: Story = { args: { legend: true } };

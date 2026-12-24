@@ -1,8 +1,17 @@
-import { createComponent } from '@lit/react';
+import { createComponent, type EventName } from '@lit/react';
 import * as React from 'react';
-import { HmiLineChart } from './line-chart.js';
+import {
+    HmiLineChart,
+    type LineChartHiddenSeriesChangeDetail,
+    type LineChartPointFocusDetail,
+} from './line-chart.js';
 
-export type { LineChartSeries, LineChartValue } from './line-chart.js';
+export type {
+    LineChartHiddenSeriesChangeDetail,
+    LineChartPointFocusDetail,
+    LineChartSeries,
+    LineChartValue,
+} from './line-chart.js';
 
 /**
  * React wrapper for `<hmi-line-chart>`.
@@ -13,6 +22,12 @@ export type { LineChartSeries, LineChartValue } from './line-chart.js';
  * of its box and follows it; the height is `height` in px, `width / aspect`
  * with `aspect`, or the height the page gives it with `fitHeight`.
  *
+ * `onPointFocus` receives `hmi-point-focus` when the reader moves to a point, by
+ * keyboard or pointer, its `detail` `{ series, index, value }`. With `legend`, a
+ * legend under the chart hides and shows each series: `hiddenSeries` holds the
+ * hidden ones, and `onHiddenSeriesChange` receives the cancelable
+ * `hmi-hidden-series-change`, its `detail` `{ hiddenSeries }`.
+ *
  * @example
  * <LineChart label="Monthly revenue" labels={['Jan', 'Feb']} series={[{ label: 'Revenue', data: [32, 40] }]} showDots />
  */
@@ -21,4 +36,12 @@ export const LineChart = createComponent({
     elementClass: HmiLineChart,
     react: React,
     displayName: 'LineChart',
+    events: {
+        onPointFocus: 'hmi-point-focus' as EventName<
+            CustomEvent<LineChartPointFocusDetail>
+        >,
+        onHiddenSeriesChange: 'hmi-hidden-series-change' as EventName<
+            CustomEvent<LineChartHiddenSeriesChangeDetail>
+        >,
+    },
 });

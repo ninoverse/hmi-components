@@ -252,6 +252,62 @@ const cases: readonly Row[] = [
         },
     },
     {
+        name: 'hmi-legend toggleable',
+        event: 'hmi-change',
+        template: html`<hmi-legend
+            toggleable
+            .items=${[
+                { label: 'Revenue', color: 'red' },
+                { label: 'Costs', color: 'blue' },
+            ]}
+        ></hmi-legend>`,
+        act: (el) => part(el, 'toggle', 1).click(),
+        read: (el) =>
+            (el as Host & { items: { inactive?: boolean }[] }).items.map(
+                (item) => !!item.inactive,
+            ),
+        detail: { index: 1, inactive: true },
+        other: {
+            set: (el) => {
+                (el as Host & { items: unknown[] }).items = [
+                    { label: 'Revenue', color: 'red', inactive: true },
+                    { label: 'Costs', color: 'blue' },
+                ];
+            },
+            state: [true, false],
+        },
+        program: (el) => {
+            (el as Host & { items: unknown[] }).items = [
+                { label: 'Revenue', color: 'red' },
+                { label: 'Costs', color: 'blue', inactive: true },
+            ];
+        },
+    },
+    {
+        name: 'hmi-line-chart legend',
+        event: 'hmi-hidden-series-change',
+        template: html`<hmi-line-chart
+            legend
+            .labels=${['Jan', 'Feb']}
+            .series=${[
+                { label: 'Revenue', data: [1, 2] },
+                { label: 'Costs', data: [2, 1] },
+            ]}
+        ></hmi-line-chart>`,
+        act: (el) => part(part(el, 'legend'), 'toggle', 1).click(),
+        read: (el) => (el as Host & { hiddenSeries: number[] }).hiddenSeries,
+        detail: { hiddenSeries: [1] },
+        other: {
+            set: (el) => {
+                (el as Host & { hiddenSeries: number[] }).hiddenSeries = [0];
+            },
+            state: [0],
+        },
+        program: (el) => {
+            (el as Host & { hiddenSeries: number[] }).hiddenSeries = [1];
+        },
+    },
+    {
         name: 'hmi-tree',
         event: 'hmi-expanded-change',
         template: tree,

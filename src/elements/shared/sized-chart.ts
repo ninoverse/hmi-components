@@ -5,11 +5,19 @@ import {
     LitElement,
     nothing,
     type PropertyValues,
+    svg,
 } from 'lit';
 import { property, state } from 'lit/decorators.js';
 import type { DirectiveResult } from 'lit/directive.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { type StyleMapDirective, styleMap } from 'lit/directives/style-map.js';
+import type { HmiChartTooltip } from '../chart-tooltip/chart-tooltip.js';
+import '../chart-tooltip/chart-tooltip.js';
+import '../legend/legend.js';
+import type { LegendChangeDetail } from '../legend/legend.js';
+import type { ChartPoint } from './chart.js';
+import { pointAt } from './chart.js';
+import { emit } from './events.js';
 import { visuallyHiddenStyles } from './visually-hidden.styles.js';
 
 /** A chart's drawn size, in px. */
@@ -182,15 +190,33 @@ export class HmiSizedChart extends LitElement {
         return nothing;
     }
 
+    /** The figure's `tabindex`, once the chart has drawn: a chart a reader can explore is one tab stop. */
+    protected figureTabIndex(): number | undefined {
+        return undefined;
+    }
+
+    /** HTML over the drawing, once the chart has drawn, such as its tooltip. */
+    protected renderOverlay(): unknown {
+        return nothing;
+    }
+
+    /** What follows the drawing in the figure, before the table, such as a legend. */
+    protected renderAfterDrawing(): unknown {
+        return nothing;
+    }
+
     override render() {
         const meter = this.meter();
         const labelledBy = meter?.labelledBy;
         const name = labelledBy ? undefined : this.label || this.chartName();
         const described = this.description ? 'description' : undefined;
+        // Drawn first: what the chart drew decides what goes around it.
+        const drawing = this.renderChart();
         // With fit-height the drawing doesn't size the host: where the page
         // sets no height, this is as tall as the chart would be without it.
         return html`<div
             class="figure"
+            tabindex=${ifDefined(this.figureTabIndex())}
             role=${meter ? 'meter' : 'figure'}
             aria-label=${ifDefined(name || undefined)}
             aria-labelledby=${ifDefined(labelledBy)}
@@ -200,7 +226,7 @@ export class HmiSizedChart extends LitElement {
             aria-valuemax=${ifDefined(meter?.max)}
             aria-valuetext=${ifDefined(meter?.text)}
         >
-            <div class="frame">${this.renderChart()}${
+            <div class="frame">${drawing}${this.renderOverlay()}${
                 this.fitHeight
                     ? html`<div
                           class="fit-height"
@@ -209,7 +235,7 @@ export class HmiSizedChart extends LitElement {
                           })}
                       ></div>`
                     : nothing
-            }</div>${
+            }</div>${this.renderAfterDrawing()}${
                 described
                     ? html`<p id="description" hidden>${this.description}</p>`
                     : nothing
@@ -329,19 +355,386 @@ export class HmiSizedChart extends LitElement {
     }
 }
 
+/** Detail of `hmi-point-focus`: the point the reader is now at. */
+export interface ChartPointFocusDetail {
+    /** The series, or the item, as an index. */
+    series: number;
+    /** The point's place in its series: its category, or its place in the data. */
+    index: number;
+    value: number;
+}
+
+/** Detail of `hmi-hidden-series-change`: the series now hidden, by index. */
+export interface ChartHiddenSeriesChangeDetail {
+    hiddenSeries: number[];
+}
+
+/** The point a reader is at, by its series and its place. */
+interface At {
+    series: number;
+    index: number;
+}
+
 /**
  * A chart drawn from data, such as a line chart or a donut: with `show-table`
  * the table of its data, which assistive technology reads in any case, shows
  * under the drawing too.
+ *
+ * A chart whose `renderChart()` calls `explore()` with its points can be
+ * explored. It is one tab stop: the arrow keys move along a series and from one
+ * series to the next, Home and End to a series' ends, and Escape puts the
+ * tooltip away. The pointer is at the point it is on. The point a reader is at
+ * is ringed, its values show in the chart's own `hmi-chart-tooltip`, a key's
+ * move is read out, and `hmi-point-focus` fires.
  */
 export class HmiDataChart extends HmiSizedChart {
     /** Show the table of the chart's data under the drawing, for anyone who prefers the numbers. Without it, only assistive technology reads the table. @default false */
     @property({ type: Boolean, attribute: 'show-table' }) accessor showTable =
         false;
 
+    /** The point the reader is at, by keyboard or pointer. */
+    @state() private accessor at: At | undefined;
+
+    /** What a key's move to a point reads out. */
+    @state() private accessor said = '';
+
+    /** The points the last drawing gave `explore()`, a lane per series. */
+    #lanes: ChartPoint[][] = [];
+
+    /** Where the keyboard last was, to start from on the next focus. */
+    #last: At | undefined;
+
+    #document: AbortController | undefined;
+
+    constructor() {
+        super();
+        if (isServer) return;
+        this.addEventListener('keydown', this.#onKey);
+        this.addEventListener('focusin', this.#onFocus);
+        this.addEventListener('focusout', this.#onBlur);
+        this.addEventListener('pointermove', this.#onPointer);
+        this.addEventListener('pointerdown', this.#onPointer);
+        this.addEventListener('pointerleave', this.#onLeave);
+    }
+
+    override connectedCallback(): void {
+        super.connectedCallback();
+        if (isServer) return;
+        this.#document = new AbortController();
+        // A press outside puts away what a touch showed.
+        document.addEventListener(
+            'pointerdown',
+            (e) => {
+                if (!e.composedPath().includes(this)) this.at = undefined;
+            },
+            { signal: this.#document.signal },
+        );
+    }
+
+    override disconnectedCallback(): void {
+        this.#document?.abort();
+        this.#document = undefined;
+        super.disconnectedCallback();
+    }
+
     protected override get tableShown(): boolean {
         return this.showTable;
     }
+
+    override render() {
+        // A drawing that doesn't call explore() has nothing to explore.
+        this.#lanes = [];
+        return super.render();
+    }
+
+    /**
+     * Records the points a reader can explore, a lane per series, each in the
+     * order the arrow keys move along it, and gives the ring for the point the
+     * reader is at, to draw last in the `<svg>`.
+     */
+    protected explore(lanes: ChartPoint[][]): unknown {
+        this.#lanes = lanes.filter((lane) => lane.length > 0);
+        const point = this.#point(this.at);
+        if (!point) return nothing;
+        const { mark } = point;
+        if ('circle' in mark) {
+            return svg`<g class="active" aria-hidden="true">
+                <circle class="active-dot" cx=${point.x} cy=${point.y} r=${mark.circle} style=${styleMap({ fill: mark.color })} />
+                <circle class="active-ring" cx=${point.x} cy=${point.y} r=${mark.circle + 4} />
+            </g>`;
+        }
+        const shape =
+            'rect' in mark
+                ? svg`<rect x=${mark.rect[0] - 2} y=${mark.rect[1] - 2} width=${mark.rect[2] + 4} height=${mark.rect[3] + 4} rx="3" />`
+                : svg`<path d=${mark.path} />`;
+        return svg`<g class="active" aria-hidden="true">
+            <g class="active-halo">${shape}</g>
+            <g class="active-ring">${shape}</g>
+        </g>`;
+    }
+
+    protected override figureTabIndex(): number | undefined {
+        return this.#lanes.length > 0 ? 0 : undefined;
+    }
+
+    protected override renderOverlay(): unknown {
+        const point = this.#point(this.at);
+        return html`${
+            point
+                ? html`<hmi-chart-tooltip
+                      part="tooltip"
+                      class="tooltip"
+                      aria-hidden="true"
+                      style=${styleMap({
+                          left: this.overlayX(point.x),
+                          top: `${(point.y / (this.drawnSize.height || 1)) * 100}%`,
+                      })}
+                      .heading=${point.heading}
+                      .items=${point.rows}
+                  ></hmi-chart-tooltip>`
+                : nothing
+        }<div class="visually-hidden" aria-live="polite">${this.said}</div>`;
+    }
+
+    protected override updated(changed: PropertyValues): void {
+        super.updated(changed);
+        void this.#placeTooltip();
+    }
+
+    /** Keeps the tooltip inside the frame, once it has drawn: shifted along, and under the point when there is no room above. */
+    async #placeTooltip(): Promise<void> {
+        const tip = this.renderRoot.querySelector<HmiChartTooltip>('.tooltip');
+        const frame = this.renderRoot.querySelector('.frame');
+        if (!tip || !frame) return;
+        await tip.updateComplete;
+        if (!tip.isConnected) return;
+        tip.style.removeProperty('--_shift');
+        tip.removeAttribute('data-below');
+        const box = frame.getBoundingClientRect();
+        const rect = tip.getBoundingClientRect();
+        let shift = 0;
+        if (rect.right > box.right) shift = box.right - rect.right;
+        if (rect.left + shift < box.left) shift = box.left - rect.left;
+        if (shift) tip.style.setProperty('--_shift', `${shift}px`);
+        if (rect.top < box.top) tip.setAttribute('data-below', '');
+    }
+
+    #point(at: At | undefined): ChartPoint | undefined {
+        if (!at) return undefined;
+        for (const lane of this.#lanes) {
+            for (const point of lane) {
+                if (point.series === at.series && point.index === at.index)
+                    return point;
+            }
+        }
+        return undefined;
+    }
+
+    /** The lane and the place in it of the point at `at`. */
+    #place(at: At | undefined): [number, number] | undefined {
+        if (!at) return undefined;
+        for (const [l, lane] of this.#lanes.entries()) {
+            const i = lane.findIndex(
+                (p) => p.series === at.series && p.index === at.index,
+            );
+            if (i >= 0) return [l, i];
+        }
+        return undefined;
+    }
+
+    /** Moves the reader to `point`: rings it, shows its tooltip, reads it out after a key, and says so. */
+    #go(point: ChartPoint, byKey: boolean): void {
+        const same =
+            this.at?.series === point.series && this.at?.index === point.index;
+        const at = { series: point.series, index: point.index };
+        this.at = at;
+        if (byKey) {
+            this.#last = at;
+            const rows = point.rows.map((r) =>
+                r.label ? `${r.label} ${r.value}` : r.value,
+            );
+            this.said = `${point.heading}: ${rows.join(', ')}`;
+        }
+        if (same) return;
+        emit<ChartPointFocusDetail>(this, 'hmi-point-focus', {
+            series: point.series,
+            index: point.index,
+            value: point.value,
+        });
+    }
+
+    #fromFigure(e: Event): boolean {
+        return (
+            (e.composedPath()[0] as Element | undefined)?.classList?.contains(
+                'figure',
+            ) === true
+        );
+    }
+
+    #onFocus = (e: FocusEvent): void => {
+        if (!this.#fromFigure(e) || this.#lanes.length === 0) return;
+        const point =
+            this.#point(this.at) ??
+            this.#point(this.#last) ??
+            this.#lanes[0]?.[0];
+        if (point) this.#go(point, true);
+    };
+
+    #onBlur = (e: FocusEvent): void => {
+        if (!this.#fromFigure(e)) return;
+        this.at = undefined;
+        // Read out afresh on the next focus.
+        this.said = '';
+    };
+
+    #onKey = (e: KeyboardEvent): void => {
+        if (!this.#fromFigure(e) || this.#lanes.length === 0) return;
+        const lanes = this.#lanes;
+        const [l, i] = this.#place(this.at ?? this.#last) ?? [0, 0];
+        const lane = lanes[l] ?? [];
+        const single = lanes.length === 1;
+        let target: ChartPoint | undefined;
+        switch (e.key) {
+            case 'ArrowRight':
+                target = lane[Math.min(i + 1, lane.length - 1)];
+                break;
+            case 'ArrowLeft':
+                target = lane[Math.max(i - 1, 0)];
+                break;
+            case 'ArrowDown':
+                target = single
+                    ? lane[Math.min(i + 1, lane.length - 1)]
+                    : this.#across(
+                          lane[i],
+                          lanes[Math.min(l + 1, lanes.length - 1)],
+                      );
+                break;
+            case 'ArrowUp':
+                target = single
+                    ? lane[Math.max(i - 1, 0)]
+                    : this.#across(lane[i], lanes[Math.max(l - 1, 0)]);
+                break;
+            case 'Home':
+                target = lane[0];
+                break;
+            case 'End':
+                target = lane[lane.length - 1];
+                break;
+            case 'Escape':
+                if (!this.at) return;
+                this.at = undefined;
+                e.preventDefault();
+                return;
+            default:
+                return;
+        }
+        e.preventDefault();
+        if (target) this.#go(target, true);
+    };
+
+    /** The point of `lane` across from `from`: at the same place, else the nearest across. */
+    #across(
+        from: ChartPoint | undefined,
+        lane: ChartPoint[] | undefined,
+    ): ChartPoint | undefined {
+        if (!from || !lane) return from;
+        const same = lane.find((p) => p.index === from.index);
+        if (same) return same;
+        let best = lane[0];
+        for (const p of lane) {
+            if (Math.abs(p.x - from.x) < Math.abs((best?.x ?? 0) - from.x))
+                best = p;
+        }
+        return best;
+    }
+
+    #onPointer = (e: PointerEvent): void => {
+        const svgEl =
+            this.renderRoot.querySelector<SVGSVGElement>('svg[part~="base"]');
+        const matrix = svgEl?.getScreenCTM();
+        if (!svgEl || !matrix || !e.composedPath().includes(svgEl)) {
+            if (e.type === 'pointermove' && e.pointerType !== 'touch')
+                this.#leave();
+            return;
+        }
+        const { x, y } = new DOMPoint(e.clientX, e.clientY).matrixTransform(
+            matrix.inverse(),
+        );
+        const point = pointAt(this.#lanes, x, y);
+        if (point) this.#go(point, false);
+        else if (e.pointerType !== 'touch') this.#leave();
+    };
+
+    #onLeave = (e: PointerEvent): void => {
+        if (e.pointerType !== 'touch') this.#leave();
+    };
+
+    /** The pointer left: what it showed goes, unless the keyboard is on the chart. */
+    #leave(): void {
+        const focused = this.renderRoot.querySelector('.figure:focus');
+        this.at = focused ? this.#last : undefined;
+    }
+}
+
+/**
+ * A chart of several series or items, such as a line chart or a donut, which
+ * can show a legend: with `legend`, an `hmi-legend` under the drawing names
+ * each, and a press on an entry hides or shows it.
+ */
+export class HmiSeriesChart extends HmiDataChart {
+    /** Show a legend under the drawing, whose entries hide and show the series. @default false */
+    @property({ type: Boolean }) accessor legend = false;
+
+    /** The series, or the items, hidden from the drawing, by index: the legend sets it, and a hidden one stays in the data table. A property only: there is no attribute. @default [] */
+    @property({ type: Array, attribute: false })
+    accessor hiddenSeries: number[] = [];
+
+    /** The legend's entries: a label and a colour per series or item. */
+    protected legendItems(): { label: string; color: string }[] {
+        return [];
+    }
+
+    /** Whether the series or item at `index` is drawn. */
+    protected shown(index: number): boolean {
+        return !this.hiddenSeries.includes(index);
+    }
+
+    protected override renderAfterDrawing(): unknown {
+        if (!this.legend) return nothing;
+        return html`<hmi-legend
+            part="legend"
+            class="legend"
+            toggleable
+            .items=${this.legendItems().map((item, i) => ({
+                ...item,
+                inactive: !this.shown(i),
+            }))}
+            @hmi-change=${this.#onLegend}
+        ></hmi-legend>`;
+    }
+
+    #onLegend = (e: CustomEvent<LegendChangeDetail>): void => {
+        // The chart's own event says it: the legend's goes no further.
+        e.stopPropagation();
+        const { index, inactive } = e.detail;
+        const before = this.hiddenSeries;
+        const next = inactive
+            ? [...before.filter((i) => i !== index), index].sort(
+                  (a, b) => a - b,
+              )
+            : before.filter((i) => i !== index);
+        this.hiddenSeries = next;
+        const proceed = emit<ChartHiddenSeriesChangeDetail>(
+            this,
+            'hmi-hidden-series-change',
+            { hiddenSeries: next },
+            { cancelable: true },
+        );
+        if (!proceed) {
+            if (this.hiddenSeries === next) this.hiddenSeries = before;
+            e.preventDefault();
+        }
+    };
 }
 
 /**
@@ -399,6 +792,56 @@ export const sizedChartStyles = css`
 
     .fit-height {
         display: block;
+    }
+
+    .tooltip {
+        position: absolute;
+        width: max-content;
+        max-width: calc(var(--_base) * 40);
+        transform: translate(
+            calc(-50% + var(--_shift, 0px)),
+            calc(-100% - var(--_base) * 1.5)
+        );
+    }
+
+    .tooltip[data-below] {
+        transform: translate(
+            calc(-50% + var(--_shift, 0px)),
+            calc(var(--_base) * 1.5)
+        );
+    }
+
+    .active {
+        pointer-events: none;
+    }
+
+    .active-dot {
+        stroke: var(--surface);
+        stroke-width: 2;
+    }
+
+    .active-halo {
+        fill: none;
+        stroke: var(--surface);
+        stroke-width: 6;
+    }
+
+    .active-ring {
+        fill: none;
+        stroke: var(--on-surface);
+        stroke-width: 2;
+    }
+
+    .figure:focus-visible {
+        outline-offset: calc(var(--_base) * 0.5);
+    }
+
+    .legend {
+        margin-block-start: calc(var(--_base) * 1.5);
+    }
+
+    :host([fit-height]) .legend {
+        flex: none;
     }
 
     .data {

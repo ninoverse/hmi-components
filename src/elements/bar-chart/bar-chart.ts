@@ -9,9 +9,11 @@ import {
     cartesianGridStyles,
     categoryChartName,
     categoryData,
+    categoryLanes,
     categoryScale,
     categoryTable,
     chartStyles,
+    inBox,
     isValue,
     paletteColor,
     renderCartesianGrid,
@@ -19,7 +21,12 @@ import {
     renderXAxisLabels,
     renderYAxisLabels,
 } from '../shared/chart.js';
-import { HmiDataChart, sizedChartStyles } from '../shared/sized-chart.js';
+import {
+    type ChartHiddenSeriesChangeDetail,
+    type ChartPointFocusDetail,
+    HmiSeriesChart,
+    sizedChartStyles,
+} from '../shared/sized-chart.js';
 import { styles } from './bar-chart.styles.js';
 
 /** One series of a bar chart. */
@@ -27,6 +34,12 @@ export type BarChartSeries = CategorySeries;
 
 /** A value of a bar chart with its category. */
 export type BarChartValue = CategoryValue;
+
+/** Detail of `hmi-point-focus`: the point the reader moved to. */
+export type BarChartPointFocusDetail = ChartPointFocusDetail;
+
+/** Detail of `hmi-hidden-series-change`: the series now hidden, by index. */
+export type BarChartHiddenSeriesChangeDetail = ChartHiddenSeriesChangeDetail;
 
 /**
  * Multi-series grouped bar chart: a group of bars per category, over a shared
@@ -59,9 +72,22 @@ export type BarChartValue = CategoryValue;
  * column per series, in place of the drawing. `show-table` shows the table
  * under the chart too.
  *
+ * A reader explores the chart a point at a time. It is one tab stop: the arrow
+ * keys move along a series and from one series to the next, Home and End go to
+ * the ends, and Escape puts the tooltip away. The pointer shows the point it is
+ * on. That point is ringed, its values show in the chart's own tooltip, a key's
+ * move is read out, and `hmi-point-focus` fires. With `legend`, a legend under
+ * the chart names each series, and a press on an entry hides or shows it:
+ * `hiddenSeries` holds the hidden series, which stay in the table, and
+ * `hmi-hidden-series-change` fires.
+ *
  * @tag hmi-bar-chart
+ * @fires hmi-point-focus - The reader moved to a point, by keyboard or pointer: `{ series, index, value }`.
+ * @fires hmi-hidden-series-change - A press on the legend hid or showed a series: `{ hiddenSeries }`. Cancelable: `preventDefault()` puts it back.
  * @csspart base - The `<svg>`.
  * @csspart table - The table of the data, shown under the chart with `show-table`.
+ * @csspart tooltip - The `hmi-chart-tooltip` of the point the reader is at.
+ * @csspart legend - The `hmi-legend`, present with `legend`.
  * @csspart grid-line - A horizontal grid line.
  * @csspart axis-label - A y-axis or x-axis label.
  * @csspart bar - One bar.
@@ -72,7 +98,7 @@ export type BarChartValue = CategoryValue;
  * chart.series = [{ label: 'Product A', data: [42, 55], color: 'var(--primary)' }];
  */
 @customElement('hmi-bar-chart')
-export class HmiBarChart extends HmiDataChart {
+export class HmiBarChart extends HmiSeriesChart {
     static override styles = [
         baseStyles,
         cartesianGridStyles,
@@ -120,12 +146,24 @@ export class HmiBarChart extends HmiDataChart {
         return categoryTable(this.series, data, (v) => this.#format.format(v));
     }
 
+    protected override legendItems() {
+        return this.series.map((s, i) => ({
+            label: s.label,
+            color: s.color ?? paletteColor(i),
+        }));
+    }
+
     protected override renderChart() {
         const { width, height } = this.drawnSize;
         const { yTicks } = this;
         const data = categoryData(this.series, this.labels);
+        // A hidden series leaves the range to the ones shown.
+        const shown = (si: number) => this.shown(si);
         const scale = categoryScale({
-            data,
+            data: {
+                ...data,
+                values: data.values.map((v, si) => (shown(si) ? v : [])),
+            },
             width,
             height,
             min: this.min,
@@ -142,9 +180,35 @@ export class HmiBarChart extends HmiDataChart {
         const slot = plotW / count;
         const groupPad = slot * 0.18;
         const groupW = slot - groupPad * 2;
-        const barGap = this.series.length > 1 ? groupW * 0.08 : 0;
-        const barW =
-            (groupW - barGap * (this.series.length - 1)) / this.series.length;
+        // The series shown share the group, each in its place among them.
+        const places = this.series
+            .map((_, si) => (shown(si) ? si : -1))
+            .filter((si) => si >= 0);
+        const bars = Math.max(1, places.length);
+        const barGap = bars > 1 ? groupW * 0.08 : 0;
+        const barW = (groupW - barGap * (bars - 1)) / bars;
+        const barX = (si: number, i: number) =>
+            left + slot * i + groupPad + places.indexOf(si) * (barW + barGap);
+        const lanes = categoryLanes(
+            this.series,
+            data,
+            shown,
+            (v) => this.#format.format(v),
+            (si, i, v) => {
+                const y = yAt(v);
+                const top = Math.min(y, zeroY);
+                const x = barX(si, i);
+                return {
+                    x: x + barW / 2,
+                    y: top,
+                    mark: {
+                        rect: [x, top, Math.max(0, barW), Math.abs(zeroY - y)],
+                    },
+                    // The pointer is on a bar anywhere over or under it.
+                    hit: inBox(x, scale.top, Math.max(0, barW), plotH),
+                };
+            },
+        );
         return html`<svg
             part="base"
             style=${this.frameStyle}
@@ -175,27 +239,24 @@ export class HmiBarChart extends HmiDataChart {
                 })),
                 height,
             )}
-            <g clip-path="url(#plot)">${Array.from(
-                { length: count },
-                (_, i) => {
-                    const groupX = left + slot * i + groupPad;
-                    return this.series.map((s, si) => {
-                        const value = data.values[si]?.[i];
-                        if (!isValue(value)) return nothing;
-                        const y = yAt(value);
-                        return svg`<rect
+            <g clip-path="url(#plot)">${Array.from({ length: count }, (_, i) =>
+                this.series.map((s, si) => {
+                    const value = data.values[si]?.[i];
+                    if (!shown(si) || !isValue(value)) return nothing;
+                    const y = yAt(value);
+                    return svg`<rect
                         part="bar"
                         class="bar"
-                        x=${groupX + si * (barW + barGap)}
+                        x=${barX(si, i)}
                         y=${Math.min(y, zeroY)}
                         width=${Math.max(0, barW)}
                         height=${Math.abs(zeroY - y)}
                         rx="2"
                         style=${styleMap({ fill: s.color ?? paletteColor(si) })}
                     />`;
-                    });
-                },
+                }),
             )}</g>
+            ${this.explore(lanes)}
         </svg>`;
     }
 }

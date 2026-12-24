@@ -7,6 +7,7 @@ import {
     type CategoryValue,
     ChartFormat,
     categoryData,
+    categoryLanes,
     categoryTable,
     chartStyles,
     counted,
@@ -17,7 +18,12 @@ import {
     seriesSummary,
     wholeCount,
 } from '../shared/chart.js';
-import { HmiDataChart, sizedChartStyles } from '../shared/sized-chart.js';
+import {
+    type ChartHiddenSeriesChangeDetail,
+    type ChartPointFocusDetail,
+    HmiSeriesChart,
+    sizedChartStyles,
+} from '../shared/sized-chart.js';
 import { styles } from './radar-chart.styles.js';
 
 /** One series of a radar chart. */
@@ -35,6 +41,12 @@ const polar = (cx: number, cy: number, r: number, i: number, n: number) => {
     const angle = (i / n) * 2 * Math.PI - Math.PI / 2;
     return [cx + r * Math.cos(angle), cy + r * Math.sin(angle)] as const;
 };
+
+/** Detail of `hmi-point-focus`: the point the reader moved to. */
+export type RadarChartPointFocusDetail = ChartPointFocusDetail;
+
+/** Detail of `hmi-hidden-series-change`: the series now hidden, by index. */
+export type RadarChartHiddenSeriesChangeDetail = ChartHiddenSeriesChangeDetail;
 
 /**
  * Radar (spider) chart: each series is a closed polygon over a polar grid of
@@ -62,9 +74,22 @@ const polar = (cx: number, cy: number, r: number, i: number, n: number) => {
  * page's language, or `locale`, with `value-format`. `show-table` shows the
  * table under the chart too.
  *
+ * A reader explores the chart a point at a time. It is one tab stop: the arrow
+ * keys move along a series and from one series to the next, Home and End go to
+ * the ends, and Escape puts the tooltip away. The pointer shows the point it is
+ * on. That point is ringed, its values show in the chart's own tooltip, a key's
+ * move is read out, and `hmi-point-focus` fires. With `legend`, a legend under
+ * the chart names each series, and a press on an entry hides or shows it:
+ * `hiddenSeries` holds the hidden series, which stay in the table, and
+ * `hmi-hidden-series-change` fires.
+ *
  * @tag hmi-radar-chart
+ * @fires hmi-point-focus - The reader moved to a point, by keyboard or pointer: `{ series, index, value }`.
+ * @fires hmi-hidden-series-change - A press on the legend hid or showed a series: `{ hiddenSeries }`. Cancelable: `preventDefault()` puts it back.
  * @csspart base - The `<svg>`.
  * @csspart table - The table of the data, shown under the chart with `show-table`.
+ * @csspart tooltip - The `hmi-chart-tooltip` of the point the reader is at.
+ * @csspart legend - The `hmi-legend`, present with `legend`.
  * @csspart ring - One concentric grid ring.
  * @csspart spoke - One radial spoke.
  * @csspart axis-label - One axis label.
@@ -76,7 +101,7 @@ const polar = (cx: number, cy: number, r: number, i: number, n: number) => {
  * radar.series = [{ label: 'Alpha', data: [80, 65, 70] }];
  */
 @customElement('hmi-radar-chart')
-export class HmiRadarChart extends HmiDataChart {
+export class HmiRadarChart extends HmiSeriesChart {
     static override styles = [
         baseStyles,
         chartStyles,
@@ -124,6 +149,13 @@ export class HmiRadarChart extends HmiDataChart {
         return categoryTable(this.series, data, (v) => this.#format.format(v));
     }
 
+    protected override legendItems() {
+        return this.series.map((s, i) => ({
+            label: s.label,
+            color: s.color ?? paletteColor(i),
+        }));
+    }
+
     protected override renderChart() {
         const { width, height } = this.drawnSize;
         const data = categoryData(this.series, this.labels);
@@ -132,11 +164,34 @@ export class HmiRadarChart extends HmiDataChart {
         const cx = width / 2;
         const cy = height / 2;
         const radius = Math.max(0, Math.min(width, height) / 2 - PAD);
-        const [dataLo, dataHi] = extent(everyValue(data.values));
+        // A hidden series leaves the range to the ones shown.
+        const shown = (si: number) => this.shown(si);
+        const [dataLo, dataHi] = extent(
+            everyValue(data.values.filter((_, si) => shown(si))),
+        );
         const lo = this.min ?? Math.min(0, dataLo);
         const hi = this.max ?? Math.max(0, dataHi);
         const span = hi - lo || 1;
         const rings = wholeCount(this.rings, 4);
+        const at = (v: number, i: number) =>
+            polar(cx, cy, ((v - lo) / span) * radius, i, n);
+        const lanes = categoryLanes(
+            this.series,
+            data,
+            shown,
+            (v) => this.#format.format(v),
+            (si, i, v) => {
+                const [x, y] = at(v, i);
+                return {
+                    x,
+                    y,
+                    mark: {
+                        circle: 4,
+                        color: this.series[si]?.color ?? paletteColor(si),
+                    },
+                };
+            },
+        );
         const ringPoints = (r: number) =>
             Array.from({ length: n }, (_, i) =>
                 polar(cx, cy, r, i, n).join(','),
@@ -170,22 +225,11 @@ export class HmiRadarChart extends HmiDataChart {
                     >${text}</text>`;
             })}
             ${this.series.map((s, si) => {
+                if (!shown(si)) return nothing;
                 const color = s.color ?? paletteColor(si);
                 // An axis with no value to draw is left out of the polygon.
                 const points = (data.values[si] ?? [])
-                    .flatMap((v, i) =>
-                        isValue(v)
-                            ? [
-                                  polar(
-                                      cx,
-                                      cy,
-                                      ((v - lo) / span) * radius,
-                                      i,
-                                      n,
-                                  ).join(','),
-                              ]
-                            : [],
-                    )
+                    .flatMap((v, i) => (isValue(v) ? [at(v, i).join(',')] : []))
                     .join(' ');
                 return svg`<polygon
                     part="area"
@@ -194,6 +238,7 @@ export class HmiRadarChart extends HmiDataChart {
                     style=${styleMap({ fill: color, stroke: color })}
                 />`;
             })}
+            ${this.explore(lanes)}
         </svg>`;
     }
 }

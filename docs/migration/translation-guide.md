@@ -339,7 +339,9 @@ Wrapper prop = `on` + PascalCase of the event minus `hmi-`.
 | list | `onReorder(items)` | `hmi-reorder` (cancelable: `preventDefault()` keeps the old order) | `{ items: ListItem[] }` |
 | table | (internal sort state) | `hmi-sort` (cancelable: `preventDefault()` keeps the old sort) | `{ key: string \| null, dir: 'asc' \| 'desc' }`, `key` `null` once a third click puts back the order of `rows` |
 | image | `onLoad` / `onError` (and those a `renderImage` was handed) | `hmi-load` / `hmi-error` | `{ src: string }` |
-| charts (14) | none | none | — |
+| line, area, bar, scatter, radar, heatmap, donut and funnel charts | none in v5 (new) | `hmi-point-focus`, when the reader moves to a point by keyboard or pointer (reports only) | `{ series: number, index: number, value: number }` |
+| line, area, bar, scatter, radar and donut charts (`legend`) | none in v5 (new) | `hmi-hidden-series-change`, when a press on the legend hides or shows a series (cancelable: `preventDefault()` keeps it as it was) | `{ hiddenSeries: number[] }` |
+| legend (`toggleable`) | none in v5 (new) | `hmi-change`, when a press on an entry flips its `inactive` (cancelable: `preventDefault()` puts it back) | `{ index: number, inactive: boolean }` |
 
 Emitting:
 
