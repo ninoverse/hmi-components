@@ -67,6 +67,13 @@ export type BarChartHiddenSeriesChangeDetail = ChartHiddenSeriesChangeDetail;
  * `label`, the chart names itself by its series and categories, such as “Bar
  * chart, 2 series, Jan to Jun”.
  *
+ * The x-axis shows only the labels that fit side by side, the first and the
+ * last among them. The chart draws a bar for every value, which an SVG does
+ * comfortably up to about 2,000: past that, sum or average the categories
+ * where the data is, with `aggregate()` from
+ * `@ninoverse/hmi-components/wc/chart-data` and its `sum` or `mean` method, and
+ * pass the chart what it returns.
+ *
  * To assistive technology the chart is a figure, named as above and described
  * by `description`, that holds a table of its data, a row per category and a
  * column per series, in place of the drawing. `show-table` shows the table
@@ -238,6 +245,7 @@ export class HmiBarChart extends HmiSeriesChart {
                     text,
                 })),
                 height,
+                width,
             )}
             <g clip-path="url(#plot)">${Array.from({ length: count }, (_, i) =>
                 this.series.map((s, si) => {

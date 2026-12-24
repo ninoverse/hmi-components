@@ -73,6 +73,12 @@ export type ScatterPlotHiddenSeriesChangeDetail = ChartHiddenSeriesChangeDetail;
  * `label`, the chart names itself by its series and points, such as “Scatter
  * plot, 2 series, 40 points”.
  *
+ * The chart draws every point, since leaving one out would change what the
+ * cloud shows, and an SVG does it comfortably up to about 2,000 points: past
+ * that, shrink the points where the data is, with `aggregatePoints()` from
+ * `@ninoverse/hmi-components/wc/chart-data`, which keeps a point in each cell of
+ * a grid, and pass the chart what it returns.
+ *
  * To assistive technology the chart is a figure, named as above and described
  * by `description`, that holds a table of its points, a row each with its
  * series, `x` and `y`, in place of the drawing. `show-table` shows the table
@@ -258,6 +264,7 @@ export class HmiScatterPlot extends HmiSeriesChart {
             ${renderXAxisLabels(
                 x.values.map((v) => ({ x: xAt(v), text: tick(v, x.step) })),
                 height,
+                width,
             )}
             <g clip-path="url(#plot)">${this.series.flatMap((s, si) =>
                 (this.shown(si) ? s.data : []).filter(drawn).map(

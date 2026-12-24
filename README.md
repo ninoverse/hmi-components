@@ -175,10 +175,14 @@ rsx! {
 
 ## Large chart data
 
-A chart shows about one value per pixel of its width, but it is sent and draws
-every value it gets. `@ninoverse/hmi-components/wc/chart-data` shrinks the data
-where it is, before it reaches the page: it has no Lit and no DOM, so a Server
-Component, a route handler or Node can run it.
+A chart shows about one value per pixel of its width. Line and area charts and
+the sparkline draw no more than that: past it they decimate, keeping each
+pixel's lowest and highest value, and `no-decimate` turns that off. The x-axis
+of every chart with one shows only the labels that fit. But every value is
+still sent to the page and parsed, and a chart is comfortable with about 2,000.
+`@ninoverse/hmi-components/wc/chart-data` shrinks the data where it is, before
+it reaches the page: it has no Lit and no DOM, so a Server Component, a route
+handler or Node can run it.
 
 ```tsx
 import { aggregate } from '@ninoverse/hmi-components/wc/chart-data';

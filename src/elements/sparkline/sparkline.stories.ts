@@ -12,6 +12,7 @@ type Args = Pick<
     | 'strokeWidth'
     | 'area'
     | 'showDot'
+    | 'noDecimate'
     | 'min'
     | 'max'
     | 'label'
@@ -31,6 +32,7 @@ const meta = {
         strokeWidth: 2,
         area: false,
         showDot: false,
+        noDecimate: false,
         label: 'Upward trend',
     },
     argTypes: {
@@ -42,6 +44,7 @@ const meta = {
         strokeWidth: { control: 'number' },
         area: { control: 'boolean' },
         showDot: { control: 'boolean' },
+        noDecimate: { control: 'boolean' },
         min: { control: 'number' },
         max: { control: 'number' },
         label: { control: 'text' },
@@ -56,6 +59,7 @@ const meta = {
             stroke-width=${args.strokeWidth}
             ?area=${args.area}
             ?show-dot=${args.showDot}
+            ?no-decimate=${args.noDecimate}
             .min=${args.min}
             .max=${args.max}
             label=${args.label ?? ''}

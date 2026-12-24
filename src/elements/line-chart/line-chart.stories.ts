@@ -15,6 +15,7 @@ type Args = Pick<
     | 'max'
     | 'yTicks'
     | 'showDots'
+    | 'noDecimate'
     | 'label'
     | 'description'
     | 'showTable'
@@ -50,6 +51,7 @@ const meta = {
         max: undefined,
         yTicks: 4,
         showDots: false,
+        noDecimate: false,
         label: 'Monthly revenue and costs',
         description: '',
     },
@@ -65,6 +67,7 @@ const meta = {
         max: { control: 'number' },
         yTicks: { control: 'number' },
         showDots: { control: 'boolean' },
+        noDecimate: { control: 'boolean' },
         label: { control: 'text' },
         description: { control: 'text' },
     },
@@ -81,6 +84,7 @@ const meta = {
             .max=${args.max}
             y-ticks=${args.yTicks}
             ?show-dots=${args.showDots}
+            ?no-decimate=${args.noDecimate}
             label=${args.label}
             description=${args.description}
         ></hmi-line-chart>`,
@@ -178,6 +182,39 @@ export const ValuesWithTheirCategories: Story = {
                     { label: 'May', value: 36 },
                     { label: 'Jun', value: 38 },
                 ],
+            },
+        ],
+    },
+};
+
+const READINGS = 100_000;
+
+/**
+ * 100,000 readings, one every five minutes for about a year, with one spike
+ * and one dip. The chart decimates: it draws about one reading a pixel, each
+ * pixel's column keeping its lowest and highest, so the spike and the dip stay,
+ * and the x-axis shows only the labels that fit. Turn `noDecimate` on to draw
+ * every reading. Past about 2,000 values, shrink the data where it is with
+ * `./wc/chart-data`, as *Charts/Large data* shows.
+ */
+export const LargeData: Story = {
+    args: {
+        label: 'Load, every five minutes for a year',
+        labels: Array.from({ length: READINGS }, (_, i) => {
+            const day = Math.floor(i / 288) + 1;
+            return `Day ${day}`;
+        }),
+        series: [
+            {
+                label: 'Load',
+                data: Array.from({ length: READINGS }, (_, i) =>
+                    i === 41_000
+                        ? 98
+                        : i === 73_500
+                          ? 2
+                          : 50 + 20 * Math.sin(i / 1500) + 8 * Math.sin(i / 37),
+                ),
+                color: 'var(--primary)',
             },
         ],
     },

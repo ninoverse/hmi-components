@@ -6,13 +6,19 @@ import {
     categoryData,
     categoryLanes,
     categorySummary,
+    columnSpans,
+    drawnCategories,
+    drawnValues,
     extent,
+    fittingLabels,
     HIT_RADIUS,
     inBox,
+    lastResult,
     linePath,
     niceTicks,
     pointAt,
     renderCartesianGrid,
+    renderXAxisLabels,
     runs,
     seriesSummary,
     wholeCount,
@@ -312,5 +318,144 @@ describe('categoryLanes', () => {
         );
         expect(lanes[0]).toEqual([]);
         expect(lanes[1]?.[0]?.rows.map((r) => r.label)).toEqual(['B']);
+    });
+});
+
+describe('drawnCategories', () => {
+    const data = (n: number) =>
+        categoryData(
+            [
+                {
+                    label: 'A',
+                    data: Array.from({ length: n }, (_, i) =>
+                        i === 7 ? 999 : i % 10,
+                    ),
+                },
+                { label: 'B', data: Array.from({ length: n }, () => 1) },
+            ],
+            Array.from({ length: n }, (_, i) => `c${i}`),
+        );
+
+    it('draws every category with no more than one a pixel, or without decimate', () => {
+        const few = data(50);
+        expect(drawnCategories(few, 50, true).data).toBe(few);
+        const many = data(5000);
+        const all = drawnCategories(many, 100, false);
+        expect(all.data).toBe(many);
+        expect(all.index).toHaveLength(5000);
+    });
+
+    it('keeps up to two categories a pixel, shared by the series, with each one’s place', () => {
+        const { data: drawn, index } = drawnCategories(data(5000), 100, true);
+        expect(drawn.count).toBe(index.length);
+        expect(index.length).toBeLessThanOrEqual(2 * 2 * 100 + 2);
+        expect(index[0]).toBe(0);
+        expect(index.at(-1)).toBe(4999);
+        expect(index).toContain(7);
+        expect(drawn.values).toHaveLength(2);
+        expect(drawn.values[0]?.[index.indexOf(7)]).toBe(999);
+        expect(drawn.labels[index.indexOf(7)]).toBe('c7');
+    });
+
+    it('names a category the labels leave unnamed by its place from 1', () => {
+        const source = categoryData(
+            [{ label: 'A', data: Array.from({ length: 300 }, (_, i) => i) }],
+            [],
+        );
+        const { data: drawn, index } = drawnCategories(source, 10, true);
+        expect(drawn.labels.at(-1)).toBe('300');
+        expect(drawn.labels[1]).toBe(String((index[1] as number) + 1));
+    });
+});
+
+describe('drawnValues', () => {
+    it('keeps a sparkline’s lowest and highest value, and its ends', () => {
+        const values = Array.from({ length: 1000 }, (_, i) =>
+            i === 400 ? -5 : i === 600 ? 50 : i % 3,
+        );
+        const { data, index } = drawnValues(values, 20, true);
+        expect(data.length).toBeLessThanOrEqual(42);
+        expect(data).toContain(-5);
+        expect(data).toContain(50);
+        expect(index[0]).toBe(0);
+        expect(index.at(-1)).toBe(999);
+        expect(drawnValues(values, 20, false).data).toBe(values);
+    });
+});
+
+describe('fittingLabels', () => {
+    const at = (texts: string[], step: number) =>
+        texts.map((text, i) => ({ x: i * step, text }));
+
+    it('keeps every label that fits', () => {
+        const items = at(['Jan', 'Feb', 'Mar'], 60);
+        expect(fittingLabels(items)).toEqual(items);
+    });
+
+    it('keeps every nth label of crowded ones, and the first and the last', () => {
+        const texts = Array.from({ length: 101 }, (_, i) => `L${i}`);
+        const kept = fittingLabels(at(texts, 4)).map((l) => l.text);
+        expect(kept[0]).toBe('L0');
+        expect(kept.at(-1)).toBe('L100');
+        // L100's 4 characters take 26px, and 8 more between: every 9th.
+        expect(kept.slice(0, 3)).toEqual(['L0', 'L9', 'L18']);
+        const xs = fittingLabels(at(texts, 4)).map((l) => l.x);
+        for (let i = 1; i < xs.length; i++) {
+            expect(
+                (xs[i] as number) - (xs[i - 1] as number),
+            ).toBeGreaterThanOrEqual(34);
+        }
+    });
+
+    it('keeps one or two labels as they are', () => {
+        expect(fittingLabels([])).toEqual([]);
+        const two = at(['A long label', 'Another one'], 2);
+        expect(fittingLabels(two)).toEqual(two);
+    });
+});
+
+describe('columnSpans', () => {
+    it('reaches halfway to each neighbour, and as far past the ends', () => {
+        expect(columnSpans([0, 10, 30], 5)).toEqual([
+            [-5, 5],
+            [5, 20],
+            [20, 40],
+        ]);
+        expect(columnSpans([50], 25)).toEqual([[25, 75]]);
+    });
+});
+
+describe('lastResult', () => {
+    it('returns the last result while the arguments are the same', () => {
+        let calls = 0;
+        const sum = lastResult((list: number[], n: number) => {
+            calls++;
+            return list.reduce((a, b) => a + b, n);
+        });
+        const list = [1, 2, 3];
+        expect(sum(list, 0)).toBe(6);
+        expect(sum(list, 0)).toBe(6);
+        expect(calls).toBe(1);
+        expect(sum([1, 2, 3], 0)).toBe(6);
+        expect(sum(list, 1)).toBe(7);
+        expect(calls).toBe(3);
+    });
+});
+
+describe('renderXAxisLabels', () => {
+    const xs = (items: { x: number; text: string }[], width: number) =>
+        renderXAxisLabels(items, 100, width).map((t) => t.values[0]);
+
+    it('centres each label on its x, moving one in that would cross the edge', () => {
+        expect(
+            xs(
+                [
+                    { x: 2, text: 'Day 1' },
+                    { x: 100, text: 'Jan' },
+                    { x: 198, text: 'Day 500' },
+                ],
+                200,
+            ),
+        ).toEqual([16.25, 100, 200 - 22.75]);
     });
 });

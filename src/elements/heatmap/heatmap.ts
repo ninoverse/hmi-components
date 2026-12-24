@@ -63,6 +63,12 @@ export type HeatmapPointFocusDetail = ChartPointFocusDetail;
  * chart names itself by its rows and columns, such as “Heatmap, 3 rows, Mon to
  * Fri”.
  *
+ * The chart draws every cell, since leaving one out would change what the
+ * grid shows, and an SVG does it comfortably up to about 2,000 cells: past
+ * that, merge rows or columns where the data is, such as days into weeks with
+ * `aggregate()` from `@ninoverse/hmi-components/wc/chart-data` and its `sum` or
+ * `mean` method, and pass the chart what it returns.
+ *
  * To assistive technology the chart is a figure, named as above and described
  * by `description`, that holds a table of its data, laid out as the cells
  * are, in place of the drawing. `show-table` shows the table under the chart
