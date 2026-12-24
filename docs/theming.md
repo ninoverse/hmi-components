@@ -5,10 +5,10 @@ properties (design tokens). Theming means swapping the values behind those token
 no per-component configuration, and the same mechanism works in React, in the Lit
 elements and in plain HTML.
 
-## The four theme axes
+## The theme axes
 
-Themes are split into four independent axes, each driven by a `data-*` attribute on
-an ancestor element (usually `<html>`; `data-scheme` only on `<html>`):
+Themes are split into five independent axes, each driven by a `data-*` attribute on
+an ancestor element (usually `<html>`; `data-scheme` and `data-vision` only on `<html>`):
 
 | Axis | Attribute | What it controls | Values |
 |------|-----------|------------------|--------|
@@ -16,8 +16,9 @@ an ancestor element (usually `<html>`; `data-scheme` only on `<html>`):
 | **Structure** | `html[data-structure]` | Shape (corner radii), density (spacing), motion (easing/duration) and typography. | `default`, `rounded`, `sharp`, `pixel`, `journal` |
 | **Material** | `html[data-material]` | Surface treatment of panels: flat, frosted glass, or liquid refraction. | `solid`, `glass`, `liquid` |
 | **Scheme** | `html[data-scheme]` | Light or dark. Absent, or `system`, follows `prefers-color-scheme`; `light` and `dark` draw that scheme whatever the system's, native controls and scrollbars included. | `system`, `light`, `dark` |
+| **Vision** | `html[data-vision]` | The chart colours. Absent, or `default`, draws the theme's own; the others swap in colours a reader with that colour-vision deficiency tells apart, or, with `colorblind`, colours safe for all three when the page doesn't know which. | `default`, `protanopia`, `deuteranopia`, `tritanopia`, `colorblind` |
 
-The axes combine freely (4 × 5 × 3 = 60 looks, each light and dark). The canonical value
+The axes combine freely (4 × 5 × 3 = 60 looks, each light and dark, with its chart colours for any vision). The canonical value
 lists are exported from the package so you don't have to hardcode them:
 
 ```ts
@@ -25,13 +26,15 @@ import { colorThemes, materials, structures } from '@ninoverse/hmi-components';
 // colorThemes → ['default', 'ocean', 'forest', 'black']
 // structures  → ['default', 'rounded', 'sharp', 'pixel', 'journal']
 // materials   → ['solid', 'glass', 'liquid']
-import { schemes } from '@ninoverse/hmi-components/wc/theme';
+import { schemes, visions } from '@ninoverse/hmi-components/wc/theme';
 // schemes     → ['system', 'light', 'dark']
+// visions     → ['default', 'protanopia', 'deuteranopia', 'tritanopia', 'colorblind']
 ```
 
 Persistence keys in `localStorage`: `hmi-theme`, `hmi-structure`, `hmi-material`, and
-`hmi-scheme` for the v6 module. v5's `ThemeProvider` has no scheme: set `data-scheme`
-yourself, or with `setTheme({ scheme })` from the v6 module.
+`hmi-scheme` and `hmi-vision` for the v6 module. v5's `ThemeProvider` has no scheme or
+vision: set `data-scheme` and `data-vision` yourself, or with `setTheme({ scheme, vision })`
+from the v6 module.
 
 ## React: `ThemeProvider` + `useTheme` (v5)
 
@@ -109,7 +112,7 @@ import {
 ```
 
 The drop-in bundle has the same functions as `HmiElements.theme`. In React, `useTheme()`
-returns the four axes and `set`, which is `setTheme`, and re-renders when anything
+returns the five axes and `set`, which is `setTheme`, and re-renders when anything
 changes them:
 
 ```tsx
@@ -127,12 +130,12 @@ function ThemeSwitcher() {
 ```
 
 - **Defaults** are the attributes on `<html>` in your HTML shell. With none, the state
-  is `default`, `default`, `solid` and `system`. `data-theme` is read as it stands, and
-  a missing, empty or unknown `data-structure`, `data-material` or `data-scheme` reads
-  as `default`, `solid` or `system`.
+  is `default`, `default`, `solid`, `system` and `default`. `data-theme` is read as it
+  stands, and a missing, empty or unknown `data-structure`, `data-material`,
+  `data-scheme` or `data-vision` reads as `default`, `solid`, `system` or `default`.
 - **`setTheme()`** changes the axes it is given and leaves the others. Each axis is
   checked on its own, and one that is not a known value is left alone, with no error:
-  `structure`, `material` and `scheme` must be built in, and `theme` in
+  `structure`, `material`, `scheme` and `vision` must be built in, and `theme` in
   `getColorThemes()`. `setTheme({ scheme: 'system' })` sets `data-scheme="system"`,
   which follows the system as a missing attribute does, and saves that choice.
 - **Saved choices** are applied by `restoreTheme()`, which you call once at startup, and
@@ -828,23 +831,35 @@ colour theme is kept as CSS in the repository: to change one, change its seed.
   grey, and tertiary takes a slate blue, so info keeps a colour.
   `black` is this theme.
 - **Charts get eight colours of their own.** `--chart-1` is `--primary`. The other
-  seven come from a pool of 13 hues around the circle, each at three tones in light
-  (32, 42 and 52) and three in dark (64, 74 and 84), all at 3:1 or more on every
-  surface. The generator leaves out those too close to the primary, then orders seven
-  of them, one per hue, trying first the colour furthest from those already taken,
-  until each colour and the next, and any two of the first three, stand apart: 15 or
-  more in OKLab ×100 for full colour vision, and 8 or more under protanopia,
-  deuteranopia and tritanopia, simulated after Machado, Oliveira and Fernandes (2009).
-  Light and dark keep the same hues in the same order, so a series keeps its colour
-  across schemes. A chart of more than three series in a scatter plot, where any two
-  can sit side by side, or of more than eight, needs labels or a table as well as
-  colour.
+  seven are clear, familiar hues: blue, orange, teal, pink, violet, green, amber and
+  red in OKLCH (hues 255, 55, 185, 350, 295, 140, 80 and 25, chroma 0.17), less the
+  one nearest the primary, which it stands for, or amber in a monochrome theme. They
+  share one lightness in each scheme, 0.61 in light and 0.78 in dark, moved away from
+  the surfaces only as far as a hue needs to hold 3:1 on every one. The generator
+  orders them so each colour and the next, and any two of the first three, stand as
+  far apart for full colour vision as they can, at least 15 in OKLab ×100. Light and
+  dark keep the same hues in the same order, so a series keeps its colour across
+  schemes. A chart of more than three series in a scatter plot, where any two can sit
+  side by side, or of more than eight, needs labels or a table as well as colour.
+- **Colour-blind readers get chart colours of their own, on request.** The default
+  palette is chosen for how it looks, not for colour blindness. `<html data-vision>`
+  swaps in another for the whole page, each from the same theme, starting from
+  `--primary` and holding 3:1 on every surface. For `protanopia`, `deuteranopia` and
+  `tritanopia`, the generator picks seven colours from a pool of every 10° of hue at
+  four chromas and seven lightnesses, so that every pair, not only neighbours, stands
+  8 or more apart as that reader sees them, simulated after Machado, Oliveira and
+  Fernandes (2009), while staying as far apart as it can for everyone else. For
+  `colorblind`, when the page doesn't know the reader's deficiency, it picks from 13
+  hues at three tones per scheme until each colour and the next, and any two of the
+  first three, stand 15 apart for full colour vision and 8 under all three
+  deficiencies at once, the palette every chart used before. Let your readers choose
+  it, with `setTheme({ vision })`, rather than guess.
 - **Shadows follow the theme.** `--shadow` is a dark tone of the neutral in light, so
   the elevations carry the theme's tint, and black in dark.
 - **It checks WCAG AA before writing.** Every text role, the link, placeholder and
   accent tones included, must reach 4.5:1 on every surface, and each `--on-*` role on
-  its own fill, in both schemes; and every chart colour 3:1 on every surface, its
-  neighbours apart as above. A pair below that fails the command, and nothing is
+  its own fill, in both schemes; and every chart colour, in each palette, 3:1 on every
+  surface, its pairs apart as above. A pair below that fails the command, and nothing is
   written, and a built-in seed that fails stops the build.
   `src/elements/shared/themes.test.ts` also paints the built-in themes in every
   structure and material, light and dark, so a change to an element that breaks

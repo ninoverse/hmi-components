@@ -7,12 +7,14 @@ import {
     type Structure,
     schemes,
     structures,
+    type Vision,
+    visions,
 } from '../../configs/themes.js';
 
-export type { ColorTheme, Material, Scheme, Structure };
-export { colorThemes, materials, schemes, structures };
+export type { ColorTheme, Material, Scheme, Structure, Vision };
+export { colorThemes, materials, schemes, structures, visions };
 
-/** The four theme axes, as `<html>` carries them. */
+/** The five theme axes, as `<html>` carries them. */
 export interface ThemeState {
     /** Colour theme, `data-theme`: one of `colorThemes`, or a name added with `registerColorTheme()`. */
     readonly theme: ColorTheme | (string & {});
@@ -22,6 +24,8 @@ export interface ThemeState {
     readonly material: Material;
     /** Colour scheme, `data-scheme`: `light` or `dark`, or `system` to follow the system's, as a page with no `data-scheme` does. */
     readonly scheme: Scheme;
+    /** Chart colours, `data-vision`: `default`, or colours for `protanopia`, `deuteranopia` or `tritanopia`, or `colorblind`, safe for all three. */
+    readonly vision: Vision;
 }
 
 /** What `setTheme()` takes: the axes to change, the others stay as they are. */
@@ -34,6 +38,8 @@ export interface ThemeChange {
     material?: Material | undefined;
     /** One of `schemes`. */
     scheme?: Scheme | undefined;
+    /** One of `visions`. */
+    vision?: Vision | undefined;
 }
 
 /** Called with the new state after any axis changes. */
@@ -41,13 +47,20 @@ export type ThemeListener = (state: ThemeState) => void;
 
 type Axis = keyof ThemeState;
 
-const AXES: readonly Axis[] = ['theme', 'structure', 'material', 'scheme'];
+const AXES: readonly Axis[] = [
+    'theme',
+    'structure',
+    'material',
+    'scheme',
+    'vision',
+];
 
 const ATTRIBUTE: Record<Axis, string> = {
     theme: 'data-theme',
     structure: 'data-structure',
     material: 'data-material',
     scheme: 'data-scheme',
+    vision: 'data-vision',
 };
 
 // The keys v5's `ThemeProvider` saved to, unchanged.
@@ -56,6 +69,7 @@ const STORAGE_KEY: Record<Axis, string> = {
     structure: 'hmi-structure',
     material: 'hmi-material',
     scheme: 'hmi-scheme',
+    vision: 'hmi-vision',
 };
 
 /** The state of a page whose `<html>` carries no theme attribute, and what the server reports. */
@@ -64,6 +78,7 @@ export const defaultTheme: ThemeState = Object.freeze({
     structure: 'default',
     material: 'solid',
     scheme: 'system',
+    vision: 'default',
 });
 
 let snapshot: ThemeState = defaultTheme;
@@ -89,7 +104,9 @@ function allowed(axis: Axis): readonly string[] {
           ? structures
           : axis === 'material'
             ? materials
-            : schemes;
+            : axis === 'scheme'
+              ? schemes
+              : visions;
 }
 
 function accepts(axis: Axis, value: unknown): value is string {
@@ -121,6 +138,7 @@ function read(root: HTMLElement): ThemeState {
     const structure = root.getAttribute(ATTRIBUTE.structure);
     const material = root.getAttribute(ATTRIBUTE.material);
     const scheme = root.getAttribute(ATTRIBUTE.scheme);
+    const vision = root.getAttribute(ATTRIBUTE.vision);
     return {
         theme: root.getAttribute(ATTRIBUTE.theme) || defaultTheme.theme,
         structure: accepts('structure', structure)
@@ -132,19 +150,23 @@ function read(root: HTMLElement): ThemeState {
         scheme: accepts('scheme', scheme)
             ? (scheme as Scheme)
             : defaultTheme.scheme,
+        vision: accepts('vision', vision)
+            ? (vision as Vision)
+            : defaultTheme.vision,
     };
 }
 
 /**
  * The theme now on `<html>`. `data-theme` is read as it stands, empty or missing
- * meaning `'default'`; `data-structure`, `data-material` and `data-scheme` read
- * as `'default'`, `'solid'` and `'system'` unless they name a built-in. The same
+ * meaning `'default'`; `data-structure`, `data-material`, `data-scheme` and
+ * `data-vision` read as `'default'`, `'solid'`, `'system'` and `'default'` unless
+ * they name a built-in. The same
  * object comes back until an axis changes, so it can be a
  * `useSyncExternalStore` snapshot. Without a document (on the server) it is
  * `defaultTheme`.
  *
  * @example
- * const { theme, structure, material, scheme } = getTheme();
+ * const { theme, structure, material, scheme, vision } = getTheme();
  */
 export function getTheme(): ThemeState {
     const root = documentRoot();
@@ -172,16 +194,18 @@ function onStorage(event: StorageEvent): void {
 
 /**
  * Changes the axes it is given: sets `data-theme`, `data-structure`,
- * `data-material` and `data-scheme` on `<html>` and saves each to
- * `localStorage` under `hmi-theme`, `hmi-structure`, `hmi-material` and
- * `hmi-scheme`. Each axis is checked on its own, and one that is not a known
- * value is left alone, with no error: `structure`, `material` and `scheme` must
- * be in `structures`, `materials` and `schemes`, and `theme` in
- * `getColorThemes()`. Does nothing without a document.
+ * `data-material`, `data-scheme` and `data-vision` on `<html>` and saves each
+ * to `localStorage` under `hmi-theme`, `hmi-structure`, `hmi-material`,
+ * `hmi-scheme` and `hmi-vision`. Each axis is checked on its own, and one that
+ * is not a known value is left alone, with no error: `structure`, `material`,
+ * `scheme` and `vision` must be in `structures`, `materials`, `schemes` and
+ * `visions`, and `theme` in `getColorThemes()`. Does nothing without a
+ * document.
  *
  * @example
  * setTheme({ theme: 'ocean', material: 'glass' });
  * setTheme({ scheme: 'dark' }); // `'system'` follows the system again
+ * setTheme({ vision: 'deuteranopia' }); // chart colours for deuteranopia
  */
 export function setTheme(change: ThemeChange): void {
     const root = documentRoot();
@@ -218,7 +242,7 @@ export function restoreTheme(): void {
 
 /**
  * Calls `listener` with the new state whenever `data-theme`, `data-structure`,
- * `data-material` or `data-scheme` changes on `<html>`, whoever changed it: `setTheme()`, another
+ * `data-material`, `data-scheme` or `data-vision` changes on `<html>`, whoever changed it: `setTheme()`, another
  * script, or another tab. While anything is subscribed the module also applies a
  * choice that another tab saves. Returns the function that stops listening.
  * Without a document it listens to nothing.

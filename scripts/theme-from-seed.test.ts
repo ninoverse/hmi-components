@@ -7,6 +7,7 @@ import {
     CHART_CVD,
     CHART_NORMAL,
     CHART_SLOTS,
+    CHART_VISIONS,
     checkChart,
     checkContrast,
     contrast,
@@ -39,9 +40,17 @@ const seeds = [
     ...Object.values(colorThemeSeeds),
 ];
 
+// Each seed's theme, made once: the chart palettes take a moment.
+const themes = new Map<string, ReturnType<typeof generateTheme>>();
+const themeOf = (seed: string) => {
+    const theme = themes.get(seed) ?? generateTheme(seed);
+    themes.set(seed, theme);
+    return theme;
+};
+
 describe('generateTheme', () => {
     it.each(seeds)('%s meets AA in every pair, light and dark', (seed) => {
-        expect(checkContrast(generateTheme(seed))).toEqual([]);
+        expect(checkContrast(themeOf(seed))).toEqual([]);
     });
 
     it('defines every colour role, the two reference tones the elements read, and no other', () => {
@@ -226,28 +235,76 @@ describe('the chart palette', () => {
 
     it.each(
         seeds,
-    )('%s holds 3:1 on every surface, and keeps neighbours apart in every vision, light and dark', (seed) => {
-        expect(checkChart(generateTheme(seed))).toEqual([]);
+    )("%s holds 3:1 on every surface and keeps its pairs apart, in the default palette and each vision's, light and dark", (seed) => {
+        expect(checkChart(themeOf(seed))).toEqual([]);
     });
 
-    it('starts with the primary, light and dark', () => {
+    it('starts with the primary, light and dark, in every palette', () => {
         for (const seed of Object.values(colorThemeSeeds)) {
-            const { light, dark } = generateTheme(seed);
+            const { light, dark, visions } = themeOf(seed);
             expect(light['--chart-1']).toBe(light['--primary']);
             expect(dark['--chart-1']).toBe(dark['--primary']);
+            for (const vision of CHART_VISIONS) {
+                expect(visions?.[vision].light[0]).toBe(light['--primary']);
+                expect(visions?.[vision].dark[0]).toBe(dark['--primary']);
+            }
         }
     });
 
-    it('gives eight different colours, each apart from the primary, and keeps each hue in its place in dark', () => {
+    it('takes the curated hues, less the one nearest the primary, or amber in a monochrome theme', () => {
+        // OKLCH hues: blue, orange, teal, pink, violet, green, amber, red.
+        const curated = [255, 55, 185, 350, 295, 140, 80, 25];
+        const nearest = (hue: number) =>
+            curated.reduce((a, b) => {
+                const off = (h: number) => {
+                    const d = Math.abs(h - hue) % 360;
+                    return Math.min(d, 360 - d);
+                };
+                return off(b) < off(a) ? b : a;
+            });
+        for (const seed of [...Object.values(colorThemeSeeds), '#3a6ea5']) {
+            const theme = themeOf(seed);
+            const hues = chart(theme.light)
+                .slice(1)
+                .map((hex) => nearest(toPalette(hex).hue));
+            const dropped = curated.filter((h) => !hues.includes(h));
+            expect(new Set(hues).size).toBe(7);
+            expect(dropped).toEqual([
+                isMonochrome(seed)
+                    ? 80
+                    : nearest(
+                          toPalette(theme.light['--primary'] as string).hue,
+                      ),
+            ]);
+        }
+    });
+
+    it('gives each vision a palette of its own, tuned to it', () => {
+        const theme = themeOf(colorThemeSeeds.default);
+        const palettes = [
+            chart(theme.light).join(),
+            ...CHART_VISIONS.map((v) => theme.visions?.[v].light.join()),
+        ];
+        expect(new Set(palettes).size).toBe(CHART_VISIONS.length + 1);
+        // The default is not held to colour blindness; deuteranopia's palette
+        // keeps every pair apart as its reader sees them.
+        const all = (colours: string[], vision: 'deuteranopia') =>
+            Math.min(
+                ...colours.flatMap((a, i) =>
+                    colours.slice(i + 1).map((b) => distance(a, b, vision)),
+                ),
+            );
+        expect(
+            all(theme.visions?.deuteranopia.light ?? [], 'deuteranopia'),
+        ).toBeGreaterThanOrEqual(CHART_CVD);
+        expect(all(chart(theme.light), 'deuteranopia')).toBeLessThan(CHART_CVD);
+    });
+
+    it('gives eight different colours, and keeps each hue in its place in dark', () => {
         for (const seed of Object.values(colorThemeSeeds)) {
-            const theme = generateTheme(seed);
+            const theme = themeOf(seed);
             const [light, dark] = [chart(theme.light), chart(theme.dark)];
             expect(new Set(light).size).toBe(CHART_SLOTS);
-            for (const hex of light.slice(1)) {
-                expect(
-                    distance(hex, light[0] as string, 'normal'),
-                ).toBeGreaterThanOrEqual(CHART_NORMAL);
-            }
             // The same hue, light and dark, past the primary.
             light.slice(1).forEach((hex, i) => {
                 const [a, b] = [
@@ -275,6 +332,7 @@ describe('the chart palette', () => {
         const failures = checkChart(theme);
         expect(failures).toContainEqual(
             expect.objectContaining({
+                palette: 'default',
                 scheme: 'light',
                 tokens: ['--chart-2', '--chart-3'],
                 check: 'normal',
@@ -282,9 +340,24 @@ describe('the chart palette', () => {
         );
         expect(failures).toContainEqual(
             expect.objectContaining({
+                palette: 'default',
                 scheme: 'dark',
                 tokens: ['--chart-5', '--surface'],
                 check: 'contrast',
+            }),
+        );
+    });
+
+    it("reports any two colours of a deficiency's palette too close for its reader, not only neighbours", () => {
+        const theme = generateTheme('#3a6ea5');
+        const tritan = theme.visions?.tritanopia.dark as string[];
+        tritan[6] = tritan[1] as string;
+        expect(checkChart(theme)).toContainEqual(
+            expect.objectContaining({
+                palette: 'tritanopia',
+                scheme: 'dark',
+                tokens: ['--chart-2', '--chart-7'],
+                check: 'tritanopia',
             }),
         );
     });
@@ -309,6 +382,41 @@ describe('themeCss', () => {
         );
         expect(chosen).toContain(`--primary: ${theme.dark['--primary']};`);
         expect(css).toContain('pnpm generate:theme #3a6ea5 --name brand');
+    });
+
+    it("writes each vision's chart colours under data-vision, light then dark, after the theme's own", () => {
+        const theme = generateTheme('#3A6EA5');
+        const css = themeCss('brand', '#3A6EA5', theme);
+        const colours = theme.visions?.deuteranopia as {
+            light: string[];
+            dark: string[];
+        };
+        const on = "[data-vision='deuteranopia']";
+        const block = (selector: string) => {
+            const at = css.indexOf(`${selector} {`);
+            expect(at).toBeGreaterThan(-1);
+            return css.slice(at, css.indexOf('}', at));
+        };
+        const light = block(
+            `[data-theme='brand']:where(:root${on}, :root${on} *)`,
+        );
+        const system = block(
+            `[data-theme='brand']:where(:root:not([data-scheme='light'])${on}, :root:not([data-scheme='light'])${on} *)`,
+        );
+        const chosen = block(
+            `[data-theme='brand']:where(:root[data-scheme='dark']${on}, :root[data-scheme='dark']${on} *)`,
+        );
+        expect(light).toContain(`--chart-2: ${colours.light[1]};`);
+        expect(system).toContain(`--chart-2: ${colours.dark[1]};`);
+        expect(chosen).toContain(`--chart-8: ${colours.dark[7]};`);
+        // Only the chart colours change.
+        expect(light).not.toContain('--primary');
+        // After the theme's own dark block, so they win where both apply.
+        expect(css.indexOf(light)).toBeGreaterThan(
+            css.indexOf(
+                "[data-theme='brand']:where(:root[data-scheme='dark'], :root[data-scheme='dark'] *) {",
+            ),
+        );
     });
 
     it('refuses a name that is no data-theme value', () => {
