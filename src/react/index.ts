@@ -11,6 +11,7 @@ export { Alert, type AlertVariant } from '../elements/alert/alert.react.js';
 export {
     AreaChart,
     type AreaChartSeries,
+    type AreaChartValue,
 } from '../elements/area-chart/area-chart.react.js';
 export { AspectRatio } from '../elements/aspect-ratio/aspect-ratio.react.js';
 export {
@@ -28,6 +29,7 @@ export {
 export {
     BarChart,
     type BarChartSeries,
+    type BarChartValue,
 } from '../elements/bar-chart/bar-chart.react.js';
 export { Blockquote } from '../elements/blockquote/blockquote.react.js';
 export {
@@ -59,7 +61,6 @@ export {
     type CarouselVariant,
 } from '../elements/carousel/carousel.react.js';
 export { CarouselItem } from '../elements/carousel-item/carousel-item.react.js';
-export { CartesianGrid } from '../elements/cartesian-grid/cartesian-grid.react.js';
 export {
     ChartTooltip,
     type ChartTooltipItem,
@@ -129,7 +130,7 @@ export {
 } from '../elements/divider/divider.react.js';
 export {
     DonutChart,
-    type DonutChartSegment,
+    type DonutChartItem,
 } from '../elements/donut-chart/donut-chart.react.js';
 export {
     Drawer,
@@ -154,7 +155,7 @@ export {
 export { FormControl } from '../elements/form-control/form-control.react.js';
 export {
     FunnelChart,
-    type FunnelChartStage,
+    type FunnelChartItem,
 } from '../elements/funnel-chart/funnel-chart.react.js';
 export { Gauge } from '../elements/gauge/gauge.react.js';
 export {
@@ -168,7 +169,11 @@ export {
     type HeadingSize,
     type HeadingTone,
 } from '../elements/heading/heading.react.js';
-export { Heatmap } from '../elements/heatmap/heatmap.react.js';
+export {
+    Heatmap,
+    type HeatmapSeries,
+    type HeatmapValue,
+} from '../elements/heatmap/heatmap.react.js';
 export {
     HoverCard,
     type HoverCardAlign,
@@ -196,6 +201,7 @@ export {
 export {
     LineChart,
     type LineChartSeries,
+    type LineChartValue,
 } from '../elements/line-chart/line-chart.react.js';
 export {
     Link,
@@ -257,6 +263,7 @@ export { Progress } from '../elements/progress/progress.react.js';
 export {
     RadarChart,
     type RadarChartSeries,
+    type RadarChartValue,
 } from '../elements/radar-chart/radar-chart.react.js';
 export {
     Radio,

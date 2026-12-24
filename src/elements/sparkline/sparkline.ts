@@ -1,8 +1,10 @@
-import { html, LitElement, nothing, svg } from 'lit';
+import { html, nothing, svg } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
+import { ifDefined } from 'lit/directives/if-defined.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { baseStyles } from '../shared/base.styles.js';
-import { extent, isValue, linePath, runs } from '../shared/chart.js';
+import { counted, extent, isValue, linePath, runs } from '../shared/chart.js';
+import { HmiSizedChart, sizedChartStyles } from '../shared/sized-chart.js';
 import { styles } from './sparkline.styles.js';
 
 /**
@@ -10,11 +12,17 @@ import { styles } from './sparkline.styles.js';
  * SVG path math, the same approach the larger Cartesian charts take.
  *
  * `color` is any CSS colour, including a token such as `var(--primary)`. It sets
- * the `color` of the SVG, and the line, the area and the dot all use
+ * the `color` of the drawing, and the line, the area and the dot all use
  * `currentColor`, because an SVG presentation attribute cannot resolve a CSS
  * custom property. A value that is `null` or `NaN` is a gap in the line, and a
- * gap at the end leaves no dot. With no `data`, nothing is rendered. The chart is an image
- * with no accessible name of its own: set `label` to give it one.
+ * gap at the end leaves no dot. With no `data`, nothing is rendered.
+ *
+ * It sits in the line of text, 120 by 32 px by default: it is as wide as `width`
+ * when set, and otherwise as wide as the page makes it, such as `width: 100%`
+ * on the host, and 120 px where the page doesn't. The height is `height` in
+ * px, `width / aspect` with `aspect`, or the height the page gives it with
+ * `fit-height`. Without `label`, it names itself by how many values it has,
+ * such as “Sparkline, 12 values”.
  *
  * @tag hmi-sparkline
  * @csspart base - The `<svg>`.
@@ -27,20 +35,16 @@ import { styles } from './sparkline.styles.js';
  * spark.data = [4, 8, 5, 10, 7, 12, 9, 14];
  */
 @customElement('hmi-sparkline')
-export class HmiSparkline extends LitElement {
-    static override styles = [baseStyles, styles];
+export class HmiSparkline extends HmiSizedChart {
+    static override styles = [baseStyles, sizedChartStyles, styles];
+
+    static override defaultSize = { width: 120, height: 32 };
 
     /** The values to plot, in order. A property only: there is no attribute. @default [] */
     @property({ type: Array, attribute: false }) accessor data: (
         | number
         | null
     )[] = [];
-
-    /** SVG width in px. @default 120 */
-    @property({ type: Number }) accessor width = 120;
-
-    /** SVG height in px. @default 32 */
-    @property({ type: Number }) accessor height = 32;
 
     /** Line and area colour: any CSS colour. @default 'var(--primary)' */
     @property() accessor color = 'var(--primary)';
@@ -62,11 +66,9 @@ export class HmiSparkline extends LitElement {
     /** The upper bound of the value range. Defaults to the data's maximum. */
     @property({ type: Number }) accessor max: number | undefined;
 
-    /** The accessible name of the chart. */
-    @property() accessor label: string | undefined;
-
-    override render() {
-        const { data, width, height, strokeWidth } = this;
+    protected override renderChart() {
+        const { width, height } = this.drawnSize;
+        const { data, strokeWidth } = this;
         if (data.length === 0) return nothing;
         const pad = strokeWidth + (this.showDot ? 2 : 0);
         const [dataLo, dataHi] = extent(data);
@@ -103,9 +105,12 @@ export class HmiSparkline extends LitElement {
             height=${height}
             viewBox="0 0 ${width} ${height}"
             role="img"
-            aria-label=${this.label ?? nothing}
-            style=${styleMap({ color: this.color })}
+            aria-label=${this.label || `Sparkline, ${counted(data.length, 'value', 'values')}`}
+            aria-describedby=${ifDefined(this.describedBy)}
+            style=${this.frameStyle}
         >
+            ${this.renderDescription()}
+            <g style=${styleMap({ color: this.color })}>
             ${
                 this.area
                     ? svg`<path part="area" class="area" d=${areaPath} fill="currentColor" />`
@@ -126,6 +131,7 @@ export class HmiSparkline extends LitElement {
                     ? svg`<circle part="dot" class="dot" cx=${last[0]} cy=${last[1]} r=${strokeWidth + 1} fill="currentColor" />`
                     : nothing
             }
+            </g>
         </svg>`;
     }
 }

@@ -2,13 +2,18 @@ import { createComponent } from '@lit/react';
 import * as React from 'react';
 import { HmiHeatmap } from './heatmap.js';
 
+export type { HeatmapSeries, HeatmapValue } from './heatmap.js';
+
 /**
  * React wrapper for `<hmi-heatmap>`.
  *
- * `data`, `xLabels` and `yLabels` are properties. `aria-label` is now `label`.
+ * `series`, the rows, and `labels`, the columns, are properties: v5's `data`
+ * rows are now series, `{ label, data }`, with `yLabels` as their labels and
+ * `xLabels` as `labels`. `aria-label` is now `label`. Without `width` it fills
+ * the width of its box, the cells shrinking to fit, up to `cellSize`.
  *
  * @example
- * <Heatmap label="Weekly activity" showValues xLabels={['Mon', 'Tue']} yLabels={['Morning', 'Evening']} data={[[4, 8], [14, 18]]} />
+ * <Heatmap label="Weekly activity" showValues labels={['Mon', 'Tue']} series={[{ label: 'Morning', data: [4, 8] }, { label: 'Evening', data: [14, 18] }]} />
  */
 export const Heatmap = createComponent({
     tagName: 'hmi-heatmap',

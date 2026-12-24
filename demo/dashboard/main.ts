@@ -85,12 +85,12 @@ const columns: TableColumn[] = [
 ];
 
 const lineSeries = () => [
-    { name: 'Actual', data: throughput, color: 'var(--primary)' },
-    { name: 'Target', data: THROUGHPUT.target, color: 'var(--outline)' },
+    { label: 'Actual', data: throughput, color: 'var(--primary)' },
+    { label: 'Target', data: THROUGHPUT.target, color: 'var(--outline)' },
 ];
 
 const scrapSeries = [
-    { name: 'Scrap', data: OUTPUT.scrap, color: 'var(--error)' },
+    { label: 'Scrap', data: OUTPUT.scrap, color: 'var(--error)' },
 ];
 
 const formatUnits = (value: number) => value.toLocaleString('en-GB');
@@ -176,7 +176,7 @@ const view = () => {
                 ></hmi-line-chart>
                 <hmi-legend
                     slot="footer"
-                    .items=${lineSeries().map(({ name, color }) => ({ label: name, color }))}
+                    .items=${lineSeries().map(({ label, color }) => ({ label, color }))}
                 ></hmi-legend>
             </hmi-card>
 
@@ -188,7 +188,7 @@ const view = () => {
                             value=${gauges.temperature}
                             min="0"
                             max="250"
-                            size="120"
+                            width="120"
                             color=${gauges.temperature > 200 ? 'var(--warning)' : 'var(--primary)'}
                             label="Oven temperature"
                             ><span slot="caption">${gauges.temperature} °C</span></hmi-gauge
@@ -200,7 +200,7 @@ const view = () => {
                             value=${gauges.pressure}
                             min="0"
                             max="6"
-                            size="120"
+                            width="120"
                             color="var(--tertiary)"
                             label="Line pressure"
                             ><span slot="caption">${gauges.pressure.toFixed(1)} bar</span></hmi-gauge
@@ -212,7 +212,7 @@ const view = () => {
                             value=${gauges.load}
                             min="0"
                             max="100"
-                            size="120"
+                            width="120"
                             color=${gauges.load > 85 ? 'var(--error)' : 'var(--success)'}
                             label="Spindle load"
                             ><span slot="caption">${gauges.load}%</span></hmi-gauge

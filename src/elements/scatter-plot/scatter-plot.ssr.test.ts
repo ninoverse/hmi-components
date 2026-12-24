@@ -12,7 +12,7 @@ it('renders declarative shadow DOM with the markers on the server', async () => 
                 label="Height versus weight"
                 .series=${[
                     {
-                        name: 'A',
+                        label: 'A',
                         color: 'var(--primary)',
                         data: [
                             { x: 1, y: 2 },

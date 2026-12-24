@@ -11,7 +11,7 @@ it('renders declarative shadow DOM with the chart on the server', async () => {
             html`<hmi-area-chart
                 label="Monthly active users"
                 .labels=${['Jan', 'Feb', 'Mar']}
-                .series=${[{ name: 'Pro', data: [20, 28, 26], color: 'var(--primary)' }]}
+                .series=${[{ label: 'Pro', data: [20, 28, 26], color: 'var(--primary)' }]}
             ></hmi-area-chart>`,
         ),
     );

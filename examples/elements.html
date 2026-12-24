@@ -1236,18 +1236,10 @@ export function Example() {
             <h2>Chart primitives</h2>
             <div style="max-width: 70rem; display: flex; flex-direction: column; gap: 2rem">
                 <div>
-                    <!-- Draws its own <svg>: layer it over or under other content. -->
-                    <hmi-cartesian-grid width="560" height="160" rows="4" cols="6" padding="16" style="background: var(--surface-container-high); border-radius: 0.75rem"></hmi-cartesian-grid>
-                </div>
-                <div>
                     <hmi-legend id="legend-live" align="start"></hmi-legend>
                 </div>
                 <div>
                     <hmi-chart-tooltip id="tooltip-live" heading="Jan 2026"></hmi-chart-tooltip>
-                </div>
-                <div>
-                    <!-- Without width it fills its box and follows it; aspect sets the height from the width. -->
-                    <hmi-cartesian-grid aspect="5" rows="4" cols="6" padding="16" style="background: var(--surface-container-high); border-radius: 0.75rem"></hmi-cartesian-grid>
                 </div>
                 <div style="display: flex; gap: 2rem; align-items: center; flex-wrap: wrap">
                     <hmi-sparkline id="spark-up" label="Upward trend"></hmi-sparkline>
@@ -1293,17 +1285,18 @@ export function Example() {
         <section>
             <h2>BulletChart</h2>
             <div style="display: flex; flex-direction: column; gap: 1.5rem; max-width: 46rem; padding-bottom: 2rem">
-                <hmi-bullet-chart id="bullet-revenue" caption="Revenue" value="78" target="85" max="100"></hmi-bullet-chart>
-                <hmi-bullet-chart id="bullet-profit" caption="Profit" value="62" target="55" max="100" color="var(--success)"></hmi-bullet-chart>
-                <hmi-bullet-chart id="bullet-cost" caption="Cost" value="92" target="70" max="100" color="var(--error)"></hmi-bullet-chart>
+                <hmi-bullet-chart id="bullet-revenue" label="Revenue" value="78" target="85" max="100"><span slot="caption">Revenue</span></hmi-bullet-chart>
+                <hmi-bullet-chart id="bullet-profit" label="Profit" value="62" target="55" max="100" color="var(--success)"><span slot="caption">Profit</span></hmi-bullet-chart>
+                <hmi-bullet-chart id="bullet-cost" label="Cost" value="92" target="70" max="100" color="var(--error)"><span slot="caption">Cost</span></hmi-bullet-chart>
             </div>
         </section>
 
         <section>
             <h2>DonutChart</h2>
             <div style="display: flex; gap: 4rem; align-items: center; flex-wrap: wrap; padding-bottom: 2rem">
-                <hmi-donut-chart id="donut-live" label="Traffic by source">
-                    <span slot="center-label">1.2k<br>visits</span>
+                <!-- Without width it fills its box, drawn square. -->
+                <hmi-donut-chart id="donut-live" label="Traffic by source" width="220">
+                    <span slot="center">1.2k<br>visits</span>
                 </hmi-donut-chart>
                 <hmi-legend id="donut-legend" align="start"></hmi-legend>
             </div>
@@ -1312,7 +1305,7 @@ export function Example() {
         <section>
             <h2>RadarChart</h2>
             <div style="padding-bottom: 2rem">
-                <hmi-radar-chart id="radar-live" label="Skill assessment by candidate" size="340"></hmi-radar-chart>
+                <hmi-radar-chart id="radar-live" label="Skill assessment by candidate" width="340"></hmi-radar-chart>
                 <hmi-legend id="radar-legend" align="start" style="margin-top: 1rem"></hmi-legend>
             </div>
         </section>
@@ -1334,9 +1327,9 @@ export function Example() {
         <section>
             <h2>Gauge</h2>
             <div style="display: flex; gap: 4rem; align-items: flex-end; flex-wrap: wrap; padding-bottom: 2rem">
-                <hmi-gauge value="72"><span slot="caption">72%</span></hmi-gauge>
-                <hmi-gauge value="45" color="var(--success)" size="160"></hmi-gauge>
-                <hmi-gauge value="88" color="var(--error)" thickness="0.34" size="160"></hmi-gauge>
+                <hmi-gauge value="72" width="200"><span slot="caption">72%</span></hmi-gauge>
+                <hmi-gauge value="45" color="var(--success)" width="160"></hmi-gauge>
+                <hmi-gauge value="88" color="var(--error)" thickness="0.34" width="160"></hmi-gauge>
             </div>
         </section>
 
@@ -2051,8 +2044,8 @@ export function Example() {
             const lineChart = document.getElementById('line-live');
             lineChart.labels = monthly;
             lineChart.series = [
-                { name: 'Revenue', data: [32, 40, 38, 50, 47, 60], color: 'var(--primary)' },
-                { name: 'Costs', data: [28, 30, 33, 31, 36, 38], color: 'var(--tertiary)' },
+                { label: 'Revenue', data: [32, 40, 38, 50, 47, 60], color: 'var(--primary)' },
+                { label: 'Costs', data: [28, 30, 33, 31, 36, 38], color: 'var(--tertiary)' },
             ];
             document.getElementById('line-legend').items = [
                 { label: 'Revenue', color: 'var(--primary)' },
@@ -2061,8 +2054,8 @@ export function Example() {
             const areaChart = document.getElementById('area-live');
             areaChart.labels = monthly;
             areaChart.series = [
-                { name: 'Pro', data: [20, 28, 26, 35, 40, 52], color: 'var(--primary)' },
-                { name: 'Free', data: [12, 15, 18, 16, 22, 25], color: 'var(--tertiary)' },
+                { label: 'Pro', data: [20, 28, 26, 35, 40, 52], color: 'var(--primary)' },
+                { label: 'Free', data: [12, 15, 18, 16, 22, 25], color: 'var(--tertiary)' },
             ];
             document.getElementById('area-legend').items = [
                 { label: 'Pro', color: 'var(--primary)' },
@@ -2071,8 +2064,8 @@ export function Example() {
             const barChart = document.getElementById('bar-live');
             barChart.labels = ['Q1', 'Q2', 'Q3', 'Q4'];
             barChart.series = [
-                { name: 'Product A', data: [42, 55, 48, 63], color: 'var(--primary)' },
-                { name: 'Product B', data: [30, 38, 44, 40], color: 'var(--tertiary)' },
+                { label: 'Product A', data: [42, 55, 48, 63], color: 'var(--primary)' },
+                { label: 'Product B', data: [30, 38, 44, 40], color: 'var(--tertiary)' },
             ];
             document.getElementById('bar-legend').items = [
                 { label: 'Product A', color: 'var(--primary)' },
@@ -2080,7 +2073,7 @@ export function Example() {
             ];
             document.getElementById('scatter-live').series = [
                 {
-                    name: 'Group A',
+                    label: 'Group A',
                     color: 'var(--primary)',
                     data: [
                         { x: 12, y: 22 }, { x: 20, y: 35 }, { x: 28, y: 30 },
@@ -2088,7 +2081,7 @@ export function Example() {
                     ],
                 },
                 {
-                    name: 'Group B',
+                    label: 'Group B',
                     color: 'var(--tertiary)',
                     data: [
                         { x: 15, y: 12 }, { x: 24, y: 18 }, { x: 30, y: 16 },
@@ -2103,41 +2096,40 @@ export function Example() {
             document.getElementById('bullet-revenue').ranges = [50, 75];
             document.getElementById('bullet-profit').ranges = [40, 70];
             document.getElementById('bullet-cost').ranges = [60, 80];
-            document.getElementById('donut-live').segments = [
+            document.getElementById('donut-live').items = [
                 { label: 'Direct', value: 45 },
                 { label: 'Search', value: 30 },
                 { label: 'Social', value: 15 },
                 { label: 'Referral', value: 10 },
             ];
             document.getElementById('donut-legend').items = [
-                { label: 'Direct', color: 'var(--primary)' },
-                { label: 'Search', color: 'var(--tertiary)' },
-                { label: 'Social', color: 'var(--secondary)' },
-                { label: 'Referral', color: 'var(--success)' },
+                { label: 'Direct', color: 'var(--chart-1)' },
+                { label: 'Search', color: 'var(--chart-2)' },
+                { label: 'Social', color: 'var(--chart-3)' },
+                { label: 'Referral', color: 'var(--chart-4)' },
             ];
             const radar = document.getElementById('radar-live');
-            radar.axes = ['Speed', 'Power', 'Range', 'Defense', 'Control', 'Stamina'];
+            radar.labels = ['Speed', 'Power', 'Range', 'Defense', 'Control', 'Stamina'];
             radar.series = [
-                { name: 'Alpha', data: [80, 65, 70, 55, 90, 60], color: 'var(--primary)' },
-                { name: 'Beta', data: [55, 80, 45, 75, 60, 85], color: 'var(--tertiary)' },
+                { label: 'Alpha', data: [80, 65, 70, 55, 90, 60], color: 'var(--primary)' },
+                { label: 'Beta', data: [55, 80, 45, 75, 60, 85], color: 'var(--tertiary)' },
             ];
             document.getElementById('radar-legend').items = [
                 { label: 'Alpha', color: 'var(--primary)' },
                 { label: 'Beta', color: 'var(--tertiary)' },
             ];
-            document.getElementById('funnel-live').stages = [
+            document.getElementById('funnel-live').items = [
                 { label: 'Visited', value: 1200 },
                 { label: 'Signed up', value: 820 },
                 { label: 'Activated', value: 540 },
                 { label: 'Subscribed', value: 210 },
             ];
             const heatmap = document.getElementById('heatmap-live');
-            heatmap.xLabels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
-            heatmap.yLabels = ['Morning', 'Midday', 'Evening'];
-            heatmap.data = [
-                [4, 8, 6, 12, 9],
-                [14, 18, 22, 20, 16],
-                [7, 11, 9, 15, 24],
+            heatmap.labels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+            heatmap.series = [
+                { label: 'Morning', data: [4, 8, 6, 12, 9] },
+                { label: 'Midday', data: [14, 18, 22, 20, 16] },
+                { label: 'Evening', data: [7, 11, 9, 15, 24] },
             ];
             const modalMedium = document.getElementById('modal-medium');
             const modalLarge = document.getElementById('modal-large');

@@ -1,11 +1,15 @@
 import { html, nothing, svg } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
+import { ifDefined } from 'lit/directives/if-defined.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { baseStyles } from '../shared/base.styles.js';
 import {
     type CategorySeries,
+    type CategoryValue,
     ChartFormat,
     cartesianGridStyles,
+    categoryChartName,
+    categoryData,
     categoryScale,
     chartStyles,
     isValue,
@@ -22,11 +26,19 @@ import { styles } from './line-chart.styles.js';
 /** One series of a line chart. */
 export type LineChartSeries = CategorySeries;
 
+/** A value of a line chart with its category. */
+export type LineChartValue = CategoryValue;
+
 /**
  * Multi-series Cartesian line chart: each series is a polyline over a shared
  * horizontal grid, with y-axis value ticks and x-axis category labels. A pure
  * SVG, with no dependencies. With no `series`, or only empty ones, nothing is
  * rendered.
+ *
+ * A series' `data` is one value per category, in the order of `labels`, or a
+ * list of `{ label, value }`, each placed by its category: the categories are
+ * then `labels` followed by any the values name that `labels` doesn't, so
+ * `labels` is only needed for their order or for a category with no value.
  *
  * The value range takes in zero and every value, widened to round ticks, unless
  * `min` and `max` say otherwise, and a mark past them is cut at the plot's
@@ -38,7 +50,8 @@ export type LineChartSeries = CategorySeries;
  * legend beside the chart has to list the same colours. Without `width` it
  * fills the width of its box and follows it; the height is `height` in px,
  * `width / aspect` with `aspect`, or the height the page gives it with
- * `fit-height`.
+ * `fit-height`. Without `label`, the chart names itself by its series and
+ * categories, such as “Line chart, 2 series, Jan to Jun”.
  *
  * @tag hmi-line-chart
  * @csspart base - The `<svg>`.
@@ -50,7 +63,7 @@ export type LineChartSeries = CategorySeries;
  * @example
  * const chart = document.querySelector('hmi-line-chart');
  * chart.labels = ['Jan', 'Feb', 'Mar'];
- * chart.series = [{ name: 'Revenue', data: [32, 40, 38], color: 'var(--primary)' }];
+ * chart.series = [{ label: 'Revenue', data: [32, 40, 38], color: 'var(--primary)' }];
  */
 @customElement('hmi-line-chart')
 export class HmiLineChart extends HmiSizedChart {
@@ -66,7 +79,7 @@ export class HmiLineChart extends HmiSizedChart {
     @property({ type: Array, attribute: false })
     accessor series: LineChartSeries[] = [];
 
-    /** The x-axis category labels. A property only: there is no attribute. Their number should match the data's. @default [] */
+    /** The categories, the x-axis labels, in order. A property only: there is no attribute. Optional where the values carry their own. @default [] */
     @property({ type: Array, attribute: false }) accessor labels: string[] = [];
 
     /** The lower end of the value range. Defaults to the smallest value or 0, whichever is lower, taken down to a round tick. A mark below it is cut at the plot's edge. */
@@ -91,14 +104,12 @@ export class HmiLineChart extends HmiSizedChart {
     @property({ type: Boolean, attribute: 'show-dots' }) accessor showDots =
         false;
 
-    /** The accessible name of the chart. @default 'Line chart' */
-    @property() accessor label = 'Line chart';
-
     protected override renderChart() {
         const { width, height } = this.drawnSize;
         const { yTicks } = this;
+        const data = categoryData(this.series, this.labels);
         const scale = categoryScale({
-            series: this.series,
+            data,
             width,
             height,
             min: this.min,
@@ -118,8 +129,10 @@ export class HmiLineChart extends HmiSizedChart {
             height=${height}
             viewBox="0 0 ${width} ${height}"
             role="img"
-            aria-label=${this.label}
+            aria-label=${this.label || categoryChartName('Line chart', this.series, data)}
+            aria-describedby=${ifDefined(this.describedBy)}
         >
+            ${this.renderDescription()}
             <defs>${renderPlotClip(left, top, plotW, plotH)}</defs>
             <g transform=${`translate(${left}, ${top})`}>
                 ${renderCartesianGrid({
@@ -135,12 +148,12 @@ export class HmiLineChart extends HmiSizedChart {
             </g>
             ${renderYAxisLabels(scale.ticks.values, scale.yLabels, yAt, left)}
             ${renderXAxisLabels(
-                this.labels.map((text, i) => ({ x: xAt(i), text })),
+                data.labels.map((text, i) => ({ x: xAt(i), text })),
                 height,
             )}
             <g clip-path="url(#plot)">${this.series.map((s, si) => {
                 const colour = s.color ?? paletteColor(si);
-                const points = s.data.map((v, i) =>
+                const points = (data.values[si] ?? []).map((v, i) =>
                     isValue(v) ? ([xAt(i), yAt(v)] as const) : undefined,
                 );
                 return svg`<g>

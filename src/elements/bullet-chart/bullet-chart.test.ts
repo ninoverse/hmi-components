@@ -8,9 +8,14 @@ import { BulletChart } from './bullet-chart.react.js';
 
 async function fixture(template: ReturnType<typeof html>) {
     const host = document.createElement('div');
+    // The width it fills: its default width.
+    host.style.width = '360px';
     document.body.append(host);
     render(template, host);
     const el = host.querySelector('hmi-bullet-chart') as HmiBulletChart;
+    await el.updateComplete;
+    // Give the slot's `slotchange` a turn, and the re-render it causes.
+    await new Promise((resolve) => setTimeout(resolve, 0));
     await el.updateComplete;
     return el;
 }
@@ -38,22 +43,26 @@ describe('hmi-bullet-chart', () => {
         );
         const svg = all(el, 'base')[0] as SVGElement;
         expect(svg.getAttribute('role')).toBe('img');
-        expect(svg.getAttribute('aria-label')).toBe('Bullet chart');
+        expect(svg.getAttribute('aria-label')).toBe(
+            'Bullet chart, 50, from 0 to 50',
+        );
         expect(svg.getAttribute('viewBox')).toBe('0 0 360 48');
     });
 
-    it('names the image from label, then from caption', async () => {
+    it('names the image from label, else from its value, target and scale', async () => {
         const named = await fixture(
-            html`<hmi-bullet-chart label="Revenue against target" caption="Revenue"></hmi-bullet-chart>`,
+            html`<hmi-bullet-chart label="Revenue against target"><span slot="caption">Revenue</span></hmi-bullet-chart>`,
         );
         expect(all(named, 'base')[0]?.getAttribute('aria-label')).toBe(
             'Revenue against target',
         );
-        const captioned = await fixture(
-            html`<hmi-bullet-chart caption="Revenue"></hmi-bullet-chart>`,
+        const unnamed = await fixture(
+            html`<hmi-bullet-chart locale="it" value="1250.5" target="1300" min="10" max="2000"
+                ><span slot="caption">Revenue</span></hmi-bullet-chart
+            >`,
         );
-        expect(all(captioned, 'base')[0]?.getAttribute('aria-label')).toBe(
-            'Revenue',
+        expect(all(unnamed, 'base')[0]?.getAttribute('aria-label')).toBe(
+            'Bullet chart, 1250,5, target 1300, from 10 to 2000',
         );
     });
 
@@ -64,22 +73,39 @@ describe('hmi-bullet-chart', () => {
         expect(all(el, 'base')[0]?.getAttribute('viewBox')).toBe('0 0 200 40');
     });
 
-    it('draws the caption as visible text, and none without it', async () => {
+    it('shows the slotted caption left of the track, and no box without it', async () => {
         const el = await fixture(
-            html`<hmi-bullet-chart caption="Revenue" value="50"></hmi-bullet-chart>`,
+            html`<hmi-bullet-chart value="50"><span slot="caption">Revenue</span></hmi-bullet-chart>`,
         );
-        const caption = all(el, 'caption')[0];
-        expect(caption?.textContent?.trim()).toBe('Revenue');
-        expect(caption?.getAttribute('text-anchor')).toBe('end');
+        const caption = el.shadowRoot?.querySelector(
+            '[part~="caption"]',
+        ) as HTMLElement;
+        expect(caption.hidden).toBe(false);
+        expect(caption.localName).toBe('div');
+        const slot = caption.querySelector('slot') as HTMLSlotElement;
+        expect(slot.assignedNodes()).toHaveLength(1);
+        // Its column is the 96px left of the track, the text ending at its edge.
+        const box = caption.getBoundingClientRect();
+        const host = el.getBoundingClientRect();
+        expect(box.left - host.left).toBe(0);
+        expect(box.width).toBe(96);
+        expect(box.height).toBe(48);
+        const text = (
+            el.querySelector('span') as HTMLElement
+        ).getBoundingClientRect();
+        expect(text.right - host.left).toBeCloseTo(96, 0);
         const bare = await fixture(
             html`<hmi-bullet-chart value="50"></hmi-bullet-chart>`,
         );
-        expect(all(bare, 'caption')).toHaveLength(0);
+        expect(
+            (bare.shadowRoot?.querySelector('[part~="caption"]') as HTMLElement)
+                .hidden,
+        ).toBe(true);
     });
 
     it('makes room for the caption: the track starts at 100 with it, 4 without', async () => {
         const withCaption = await fixture(
-            html`<hmi-bullet-chart caption="Revenue" value="50" max="100"></hmi-bullet-chart>`,
+            html`<hmi-bullet-chart value="50" max="100"><span slot="caption">Revenue</span></hmi-bullet-chart>`,
         );
         const measure = all(withCaption, 'measure')[0];
         expect(num(measure, 'x')).toBe(100);
@@ -94,7 +120,7 @@ describe('hmi-bullet-chart', () => {
 
     it('sizes the measure bar from the value and rounds it', async () => {
         const el = await fixture(
-            html`<hmi-bullet-chart value="78" max="100" caption="R"></hmi-bullet-chart>`,
+            html`<hmi-bullet-chart value="78" max="100"><span slot="caption">R</span></hmi-bullet-chart>`,
         );
         const measure = all(el, 'measure')[0];
         expect(num(measure, 'width')).toBeCloseTo(0.78 * 256, 3);
@@ -134,10 +160,9 @@ describe('hmi-bullet-chart', () => {
     it('draws a band per range, from min to max', async () => {
         const el = await fixture(
             html`<hmi-bullet-chart
-                caption="R"
                 max="100"
                 .ranges=${[50, 75]}
-            ></hmi-bullet-chart>`,
+            ><span slot="caption">R</span></hmi-bullet-chart>`,
         );
         const bands = all(el, 'band');
         expect(bands).toHaveLength(3);
@@ -208,11 +233,10 @@ describe('hmi-bullet-chart', () => {
         expect(all(none, 'target')).toHaveLength(0);
         const el = await fixture(
             html`<hmi-bullet-chart
-                caption="R"
                 style="--on-background: rgb(9, 9, 9)"
                 max="100"
                 target="85"
-            ></hmi-bullet-chart>`,
+            ><span slot="caption">R</span></hmi-bullet-chart>`,
         );
         const tick = all(el, 'target')[0];
         expect(num(tick, 'x1')).toBeCloseTo(100 + 0.85 * 256, 3);
@@ -249,18 +273,26 @@ describe('BulletChart (React wrapper)', () => {
         const root = createRoot(host);
         await act(async () => {
             root.render(
-                createElement(BulletChart, {
-                    caption: 'Revenue',
-                    value: 78,
-                    target: 85,
-                    max: 100,
-                    ranges: [50, 75],
-                }),
+                createElement(
+                    BulletChart,
+                    {
+                        label: 'Revenue',
+                        value: 78,
+                        target: 85,
+                        max: 100,
+                        ranges: [50, 75],
+                    },
+                    createElement('span', { slot: 'caption' }, 'Revenue'),
+                ),
             );
         });
         const el = host.querySelector('hmi-bullet-chart') as HmiBulletChart;
         await el.updateComplete;
+        await new Promise((resolve) => setTimeout(resolve, 0));
+        await el.updateComplete;
         expect(el.value).toBe(78);
+        // The caption makes room: the track starts at 100.
+        expect(num(all(el, 'measure')[0], 'x')).toBe(100);
         expect(all(el, 'band')).toHaveLength(3);
         expect(all(el, 'base')[0]?.getAttribute('aria-label')).toBe('Revenue');
         await act(async () => root.unmount());

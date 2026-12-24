@@ -12,9 +12,8 @@ it('renders declarative shadow DOM with the cells on the server', async () => {
                 show-values
                 label="Weekly activity"
                 color="var(--primary)"
-                .xLabels=${['Mon', 'Tue']}
-                .yLabels=${['Morning']}
-                .data=${[[4, 8]]}
+                .labels=${['Mon', 'Tue']}
+                .series=${[{ label: 'Morning', data: [4, 8] }]}
             ></hmi-heatmap>`,
         ),
     );

@@ -21,7 +21,7 @@ type Args = Pick<
 
 const SERIES: ScatterPlotSeries[] = [
     {
-        name: 'Group A',
+        label: 'Group A',
         color: 'var(--primary)',
         data: [
             { x: 12, y: 22 },
@@ -33,7 +33,7 @@ const SERIES: ScatterPlotSeries[] = [
         ],
     },
     {
-        name: 'Group B',
+        label: 'Group B',
         color: 'var(--tertiary)',
         data: [
             { x: 15, y: 12 },

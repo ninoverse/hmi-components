@@ -1,46 +1,59 @@
-import { html, LitElement, nothing, svg } from 'lit';
+import { html, nothing, svg } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
+import { ifDefined } from 'lit/directives/if-defined.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { baseStyles } from '../shared/base.styles.js';
 import {
+    type CategorySeries,
+    type CategoryValue,
+    categoryData,
     chartStyles,
+    counted,
+    everyValue,
     extent,
     isValue,
     paletteColor,
+    seriesSummary,
     wholeCount,
 } from '../shared/chart.js';
+import { HmiSizedChart, sizedChartStyles } from '../shared/sized-chart.js';
 import { styles } from './radar-chart.styles.js';
 
 /** One series of a radar chart. */
-export interface RadarChartSeries {
-    /** The series name. */
-    name: string;
-    /** One value per axis: its length should match the axes'. */
-    data: readonly (number | null)[];
-    /** The series colour: any CSS colour, including a token such as `var(--primary)`. Defaults to the next colour of the default palette. */
-    color?: string;
-}
+export type RadarChartSeries = CategorySeries;
+
+/** A value of a radar chart with its axis. */
+export type RadarChartValue = CategoryValue;
 
 // Space left around the polygon for the axis labels, in px.
 const PAD = 36;
 
-// The point on spoke `i` of `n` at distance `r` from the centre, `c`: the first
-// spoke points up, and they follow clockwise.
-const polar = (c: number, r: number, i: number, n: number) => {
+// The point on spoke `i` of `n` at distance `r` from the centre, `cx`, `cy`:
+// the first spoke points up, and they follow clockwise.
+const polar = (cx: number, cy: number, r: number, i: number, n: number) => {
     const angle = (i / n) * 2 * Math.PI - Math.PI / 2;
-    return [c + r * Math.cos(angle), c + r * Math.sin(angle)] as const;
+    return [cx + r * Math.cos(angle), cy + r * Math.sin(angle)] as const;
 };
 
 /**
  * Radar (spider) chart: each series is a closed polygon over a polar grid of
  * concentric rings and radial spokes, one spoke per axis. A pure SVG, with no
- * dependencies. With fewer than three `axes`, or no values, nothing is rendered.
+ * dependencies. With fewer than three axes, or no values, nothing is rendered.
+ *
+ * The axes are `labels`, one per spoke. A series' `data` is one value per
+ * axis, in the order of `labels`, or a list of `{ label, value }`, each placed
+ * on its axis: the axes are then `labels` followed by any the values name that
+ * `labels` doesn't.
  *
  * The value range takes in zero and every value, unless `min` and `max` say
  * otherwise. A value that is `null`, `NaN` or missing is left out of its
  * series' polygon. Series with no `color` take the theme's chart colours,
  * `--chart-1` to `--chart-8`, in turn, so a legend beside the chart has to list
- * the same colours. The size is `size` in px, the width and the height both.
+ * the same colours. Without `width` it fills the width of its box and follows
+ * it, drawn square by default, `aspect` being 1; the height is `height` in px
+ * without `aspect`, or the height the page gives it with `fit-height`, the
+ * chart centred in its box. Without `label`, the chart names itself by its
+ * series and axes, such as “Radar chart, 2 series, 5 axes”.
  *
  * @tag hmi-radar-chart
  * @csspart base - The `<svg>`.
@@ -51,22 +64,28 @@ const polar = (c: number, r: number, i: number, n: number) => {
  *
  * @example
  * const radar = document.querySelector('hmi-radar-chart');
- * radar.axes = ['Speed', 'Power', 'Range'];
- * radar.series = [{ name: 'Alpha', data: [80, 65, 70] }];
+ * radar.labels = ['Speed', 'Power', 'Range'];
+ * radar.series = [{ label: 'Alpha', data: [80, 65, 70] }];
  */
 @customElement('hmi-radar-chart')
-export class HmiRadarChart extends LitElement {
-    static override styles = [baseStyles, chartStyles, styles];
+export class HmiRadarChart extends HmiSizedChart {
+    static override styles = [
+        baseStyles,
+        chartStyles,
+        sizedChartStyles,
+        styles,
+    ];
 
-    /** The axis labels, one per spoke. A property only: there is no attribute. @default [] */
-    @property({ type: Array, attribute: false }) accessor axes: string[] = [];
+    static override defaultSize = { width: 300, height: 300 };
+
+    static override defaultAspect = 1;
+
+    /** The axes, one per spoke, in order. A property only: there is no attribute. Optional where the values carry their own. @default [] */
+    @property({ type: Array, attribute: false }) accessor labels: string[] = [];
 
     /** The series to plot. A property only: there is no attribute. @default [] */
     @property({ type: Array, attribute: false })
     accessor series: RadarChartSeries[] = [];
-
-    /** The width and height in px. @default 300 */
-    @property({ type: Number }) accessor size = 300;
 
     /** The value at the centre. Defaults to 0, or the smallest value if lower. */
     @property({ type: Number }) accessor min: number | undefined;
@@ -77,43 +96,45 @@ export class HmiRadarChart extends LitElement {
     /** The number of concentric grid rings. @default 4 */
     @property({ type: Number }) accessor rings = 4;
 
-    /** The accessible name of the chart. @default 'Radar chart' */
-    @property() accessor label = 'Radar chart';
-
-    override render() {
-        const { size, axes } = this;
-        const n = axes.length;
-        const values = this.series.flatMap((s) => s.data);
-        if (n < 3 || values.length === 0) return nothing;
-        const c = size / 2;
-        const radius = c - PAD;
-        const [dataLo, dataHi] = extent(values);
+    protected override renderChart() {
+        const { width, height } = this.drawnSize;
+        const data = categoryData(this.series, this.labels);
+        const n = data.count;
+        if (n < 3 || data.empty) return nothing;
+        const cx = width / 2;
+        const cy = height / 2;
+        const radius = Math.max(0, Math.min(width, height) / 2 - PAD);
+        const [dataLo, dataHi] = extent(everyValue(data.values));
         const lo = this.min ?? Math.min(0, dataLo);
         const hi = this.max ?? Math.max(0, dataHi);
         const span = hi - lo || 1;
         const rings = wholeCount(this.rings, 4);
         const ringPoints = (r: number) =>
             Array.from({ length: n }, (_, i) =>
-                polar(c, r, i, n).join(','),
+                polar(cx, cy, r, i, n).join(','),
             ).join(' ');
         return html`<svg
             part="base"
+            style=${this.frameStyle}
             class="chart"
-            width=${size}
-            height=${size}
-            viewBox="0 0 ${size} ${size}"
+            width=${width}
+            height=${height}
+            viewBox="0 0 ${width} ${height}"
             role="img"
-            aria-label=${this.label}
+            aria-label=${this.label || `Radar chart, ${seriesSummary(this.series)}, ${counted(n, 'axis', 'axes')}`}
+            aria-describedby=${ifDefined(this.describedBy)}
         >
+            ${this.renderDescription()}
             ${Array.from(
                 { length: rings },
                 (_, i) =>
                     svg`<polygon part="ring" class="ring" points=${ringPoints((radius * (i + 1)) / rings)} />`,
             )}
-            ${axes.map((text, i) => {
-                const [x, y] = polar(c, radius, i, n);
-                const [lx, ly] = polar(c, radius + 16, i, n);
-                return svg`<line part="spoke" class="spoke" x1=${c} y1=${c} x2=${x} y2=${y} />
+            ${Array.from({ length: n }, (_, i) => {
+                const [x, y] = polar(cx, cy, radius, i, n);
+                const [lx, ly] = polar(cx, cy, radius + 16, i, n);
+                const text = data.labels[i] ?? '';
+                return svg`<line part="spoke" class="spoke" x1=${cx} y1=${cy} x2=${x} y2=${y} />
                     <text
                         part="axis-label"
                         class="axis-label"
@@ -126,12 +147,13 @@ export class HmiRadarChart extends LitElement {
             ${this.series.map((s, si) => {
                 const color = s.color ?? paletteColor(si);
                 // An axis with no value to draw is left out of the polygon.
-                const points = s.data
+                const points = (data.values[si] ?? [])
                     .flatMap((v, i) =>
                         isValue(v)
                             ? [
                                   polar(
-                                      c,
+                                      cx,
+                                      cy,
                                       ((v - lo) / span) * radius,
                                       i,
                                       n,

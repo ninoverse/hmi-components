@@ -713,7 +713,7 @@ describe('chart colours reach 3:1 and stay apart in every look', () => {
     const host = document.createElement('div');
     host.id = 'charts';
     const series = Array.from({ length: 8 }, (_, i) => ({
-        name: `Series ${i + 1}`,
+        label: `Series ${i + 1}`,
         data: [10],
     }));
     const chart = (where: string) =>

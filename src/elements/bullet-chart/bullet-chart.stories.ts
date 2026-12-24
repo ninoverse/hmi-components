@@ -3,7 +3,7 @@ import { html } from 'lit';
 import './bullet-chart.js';
 import type { HmiBulletChart } from './bullet-chart.js';
 
-type Args = Pick<
+type Args = { caption: string } & Pick<
     HmiBulletChart,
     | 'value'
     | 'target'
@@ -11,7 +11,6 @@ type Args = Pick<
     | 'max'
     | 'ranges'
     | 'color'
-    | 'caption'
     | 'label'
     | 'width'
     | 'height'
@@ -40,7 +39,10 @@ const meta = {
         max: { control: 'number' },
         ranges: { control: 'object' },
         color: { control: 'text' },
-        caption: { control: 'text' },
+        caption: {
+            control: 'text',
+            description: 'The text of the `caption` slot.',
+        },
         label: { control: 'text' },
         width: { control: 'number' },
         height: { control: 'number' },
@@ -53,16 +55,16 @@ const meta = {
             .max=${args.max}
             .ranges=${args.ranges}
             color=${args.color}
-            caption=${args.caption}
             label=${args.label}
             width=${args.width}
             height=${args.height}
-        ></hmi-bullet-chart>`,
+            >${args.caption ? html`<span slot="caption">${args.caption}</span>` : ''}</hmi-bullet-chart
+        >`,
     parameters: {
         docs: {
             description: {
                 component:
-                    'React: `import { BulletChart } from \'@ninoverse/hmi-components/react/bullet-chart\'` — `<BulletChart caption="Revenue" value={78} target={85} ranges={[50, 75]} />`. `ranges` is a property. The visible text left of the track is `caption`; `label` is the accessible name.',
+                    'React: `import { BulletChart } from \'@ninoverse/hmi-components/react/bullet-chart\'` — `<BulletChart value={78} target={85} ranges={[50, 75]}><span slot="caption">Revenue</span></BulletChart>`. `ranges` is a property. The visible text left of the track is the `caption` slot; `label` is the accessible name.',
             },
         },
     },
@@ -85,8 +87,8 @@ export const NoCaption: Story = {
 export const Colours: Story = {
     render: () =>
         html`<div style="display: flex; flex-direction: column; gap: 16px">
-            <hmi-bullet-chart caption="Revenue" value="78" target="85" max="100" .ranges=${[50, 75]}></hmi-bullet-chart>
-            <hmi-bullet-chart caption="Profit" value="62" target="55" max="100" .ranges=${[40, 70]} color="var(--success)"></hmi-bullet-chart>
-            <hmi-bullet-chart caption="Cost" value="92" target="70" max="100" .ranges=${[60, 80]} color="var(--error)"></hmi-bullet-chart>
+            <hmi-bullet-chart label="Revenue" value="78" target="85" max="100" .ranges=${[50, 75]}><span slot="caption">Revenue</span></hmi-bullet-chart>
+            <hmi-bullet-chart label="Profit" value="62" target="55" max="100" .ranges=${[40, 70]} color="var(--success)"><span slot="caption">Profit</span></hmi-bullet-chart>
+            <hmi-bullet-chart label="Cost" value="92" target="70" max="100" .ranges=${[60, 80]} color="var(--error)"><span slot="caption">Cost</span></hmi-bullet-chart>
         </div>`,
 };

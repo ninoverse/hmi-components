@@ -11,7 +11,7 @@ type Args = Pick<
     | 'color'
     | 'trackColor'
     | 'thickness'
-    | 'size'
+    | 'width'
     | 'hideValue'
     | 'label'
 >;
@@ -27,7 +27,7 @@ const meta = {
         color: 'var(--primary)',
         trackColor: 'var(--surface-container-highest)',
         thickness: 0.22,
-        size: 200,
+        width: 200,
         hideValue: false,
         label: '',
     },
@@ -40,7 +40,7 @@ const meta = {
         thickness: {
             control: { type: 'range', min: 0.05, max: 0.6, step: 0.01 },
         },
-        size: { control: 'number' },
+        width: { control: 'number' },
         hideValue: { control: 'boolean' },
         label: { control: 'text' },
     },
@@ -52,7 +52,7 @@ const meta = {
             color=${args.color}
             track-color=${args.trackColor}
             thickness=${args.thickness}
-            size=${args.size}
+            .width=${args.width}
             ?hide-value=${args.hideValue}
             label=${args.label}
         ></hmi-gauge>`,
@@ -60,7 +60,7 @@ const meta = {
         docs: {
             description: {
                 component:
-                    'React: `import { Gauge } from \'@ninoverse/hmi-components/react/gauge\'` — `<Gauge value={72}><span slot="caption">72%</span></Gauge>`. The text under the dial is the `caption` slot, and the value when nothing is slotted; `hideValue` shows just the dial.',
+                    'React: `import { Gauge } from \'@ninoverse/hmi-components/react/gauge\'` — `<Gauge value={72}><span slot="caption">72%</span></Gauge>`. The text under the dial is the `caption` slot, and the value when nothing is slotted; `hideValue` shows just the dial. Without `width` it fills the width of its box, twice as wide as tall.',
             },
         },
     },
@@ -75,7 +75,7 @@ export const Default: Story = {};
 /** The `caption` slot replaces the value: a unit, a percent sign, a word. */
 export const WithCaption: Story = {
     render: (args) =>
-        html`<hmi-gauge value=${args.value} size=${args.size}>
+        html`<hmi-gauge value=${args.value} .width=${args.width}>
             <span slot="caption">${args.value}%</span>
         </hmi-gauge>`,
 };
@@ -88,8 +88,8 @@ export const DialOnly: Story = {
 export const Colours: Story = {
     render: () =>
         html`<div style="display: flex; gap: 32px; align-items: flex-end">
-            <hmi-gauge value="72"><span slot="caption">72%</span></hmi-gauge>
-            <hmi-gauge value="45" color="var(--success)" size="160"></hmi-gauge>
-            <hmi-gauge value="88" color="var(--error)" thickness="0.34" size="160"></hmi-gauge>
+            <hmi-gauge value="72" width="200"><span slot="caption">72%</span></hmi-gauge>
+            <hmi-gauge value="45" color="var(--success)" width="160"></hmi-gauge>
+            <hmi-gauge value="88" color="var(--error)" thickness="0.34" width="160"></hmi-gauge>
         </div>`,
 };

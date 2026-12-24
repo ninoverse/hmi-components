@@ -1,8 +1,10 @@
 import { html, nothing, svg } from 'lit';
-import { customElement, property } from 'lit/decorators.js';
+import { customElement, property, state } from 'lit/decorators.js';
+import { ifDefined } from 'lit/directives/if-defined.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { baseStyles } from '../shared/base.styles.js';
-import { chartStyles } from '../shared/chart.js';
+import { ChartFormat, chartStyles } from '../shared/chart.js';
+import { readSlots, toggleEmpty } from '../shared/dom.js';
 import { HmiSizedChart, sizedChartStyles } from '../shared/sized-chart.js';
 import { styles } from './bullet-chart.styles.js';
 
@@ -13,6 +15,9 @@ const BAND_SHADES = [
     'var(--outline-variant)',
 ];
 
+// The width of the caption's column, left of the track, in px.
+const CAPTION_W = 96;
+
 /**
  * Bullet chart (bullet graph): a compact horizontal KPI gauge. Qualitative
  * range bands sit behind a measure bar, with a target tick for comparison. A
@@ -22,22 +27,25 @@ const BAND_SHADES = [
  * three bands, from `min` to 40, 40 to 75 and 75 to `max`, shaded from light to
  * dark; a threshold outside `min` to `max` is ignored. `max` defaults to the
  * largest of `value`, `target`, `ranges` and 1. The measure bar and the target
- * tick stop at the ends of the scale. `caption` is visible text to the left of
- * the track; `label` is the accessible name, and falls back to `caption`. Without
- * `width` it fills the width of its box and follows it; the height is `height`
- * in px, `width / aspect` with `aspect`, or the height the page gives it with
- * `fit-height`.
+ * tick stop at the ends of the scale. The `caption` slot is visible text to
+ * the left of the track, such as the metric's name, in a column of its own.
+ * Without `width` it fills the width of its box and follows it; the height is
+ * `height` in px, `width / aspect` with `aspect`, or the height the page gives
+ * it with `fit-height`. Without `label`, the chart names itself by its value,
+ * target and scale, such as “Bullet chart, 270, target 250, from 0 to 300”,
+ * the numbers written in the page's language, or `locale`.
  *
  * @tag hmi-bullet-chart
+ * @slot caption - The text left of the track, such as the metric's name.
  * @csspart base - The `<svg>`.
- * @csspart caption - The text left of the track, present with `caption`.
+ * @csspart caption - The box left of the track, present with something in `caption`.
  * @csspart band - One qualitative range band.
  * @csspart measure - The bar for `value`.
  * @csspart target - The tick for `target`, present with `target`.
  *
  * @example
- * const bullet = document.querySelector('hmi-bullet-chart');
- * bullet.ranges = [50, 75];
+ * <hmi-bullet-chart value="68" target="80"><span slot="caption">Revenue</span></hmi-bullet-chart>
+ * <script>document.querySelector('hmi-bullet-chart').ranges = [50, 75];</script>
  */
 @customElement('hmi-bullet-chart')
 export class HmiBulletChart extends HmiSizedChart {
@@ -68,17 +76,27 @@ export class HmiBulletChart extends HmiSizedChart {
     /** The measure bar's colour: any CSS colour, including a token. @default 'var(--primary)' */
     @property() accessor color = 'var(--primary)';
 
-    /** Visible text to the left of the track, such as the metric's name. */
-    @property() accessor caption = '';
+    /** The language the numbers of its name are written in: a BCP 47 tag. Empty for the nearest `lang` on the page, else the browser's. @default '' */
+    @property() accessor locale = '';
 
-    /** The accessible name of the chart. Falls back to `caption`, then 'Bullet chart'. */
-    @property() accessor label = '';
+    /** How the numbers of its name are written: `Intl.NumberFormat` options, such as `{ style: 'currency', currency: 'EUR' }`, and JSON in the attribute. */
+    @property({ type: Object, attribute: 'value-format' })
+    accessor valueFormat: Intl.NumberFormatOptions | undefined;
+
+    readonly #format = new ChartFormat(this);
+
+    @state() private accessor hasCaption = false;
+
+    /* A hydrated root fires no slotchange for the slots the server filled. */
+    protected override firstUpdated(): void {
+        readSlots(this.renderRoot);
+    }
 
     protected override renderChart() {
         const { width, height } = this.drawnSize;
-        const { min, value, target, caption } = this;
+        const { min, value, target } = this;
         const ranges = this.ranges;
-        const captionW = caption ? 96 : 0;
+        const captionW = this.hasCaption ? CAPTION_W : 0;
         const padX = 4;
         const trackLeft = captionW + padX;
         const trackW = width - trackLeft - padX;
@@ -103,20 +121,10 @@ export class HmiBulletChart extends HmiSizedChart {
             height=${height}
             viewBox="0 0 ${width} ${height}"
             role="img"
-            aria-label=${this.label || caption || 'Bullet chart'}
+            aria-label=${this.label || this.#name(hi)}
+            aria-describedby=${ifDefined(this.describedBy)}
         >
-            ${
-                caption
-                    ? svg`<text
-                          part="caption"
-                          class="caption"
-                          x=${captionW}
-                          y=${height / 2}
-                          text-anchor="end"
-                          dominant-baseline="middle"
-                      >${caption}</text>`
-                    : nothing
-            }
+            ${this.renderDescription()}
             ${bounds.slice(0, -1).map((start, i) => {
                 const end = bounds[i + 1] ?? hi;
                 return svg`<rect
@@ -151,7 +159,30 @@ export class HmiBulletChart extends HmiSizedChart {
                           y2=${trackTop + trackH + 2}
                       />`
             }
-        </svg>`;
+        </svg>
+        <div
+            part="caption"
+            class="caption"
+            hidden
+            style=${styleMap({ width: `${CAPTION_W}px` })}
+        >
+            <slot
+                name="caption"
+                @slotchange=${(e: Event) => {
+                    this.hasCaption =
+                        (e.target as HTMLSlotElement).assignedNodes().length >
+                        0;
+                    toggleEmpty(e, false);
+                }}
+            ></slot>
+        </div>`;
+    }
+
+    /** The name without `label`: the value, the target and the scale. */
+    #name(hi: number): string {
+        const f = (v: number) => this.#format.format(v);
+        const target = this.target == null ? '' : `, target ${f(this.target)}`;
+        return `Bullet chart, ${f(this.value)}${target}, from ${f(this.min)} to ${f(hi)}`;
     }
 }
 

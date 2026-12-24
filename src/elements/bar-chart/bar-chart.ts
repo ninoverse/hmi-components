@@ -1,11 +1,15 @@
 import { html, nothing, svg } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
+import { ifDefined } from 'lit/directives/if-defined.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { baseStyles } from '../shared/base.styles.js';
 import {
     type CategorySeries,
+    type CategoryValue,
     ChartFormat,
     cartesianGridStyles,
+    categoryChartName,
+    categoryData,
     categoryScale,
     chartStyles,
     isValue,
@@ -21,11 +25,19 @@ import { styles } from './bar-chart.styles.js';
 /** One series of a bar chart. */
 export type BarChartSeries = CategorySeries;
 
+/** A value of a bar chart with its category. */
+export type BarChartValue = CategoryValue;
+
 /**
  * Multi-series grouped bar chart: a group of bars per category, over a shared
  * horizontal grid, with y-axis value ticks and x-axis category labels. A pure
  * SVG, with no dependencies. With no `series`, or only empty ones, nothing is
  * rendered.
+ *
+ * A series' `data` is one value per category, in the order of `labels`, or a
+ * list of `{ label, value }`, each placed by its category: the categories are
+ * then `labels` followed by any the values name that `labels` doesn't, so
+ * `labels` is only needed for their order or for a category with no value.
  *
  * Each category has an equal slot, which its bars share, with a gap around the
  * group and a smaller one between the series' bars. The value range takes in
@@ -38,7 +50,9 @@ export type BarChartSeries = CategorySeries;
  * chart colours, `--chart-1` to `--chart-8`, in turn, so a legend beside the
  * chart has to list the same colours. Without `width` it fills the width of its
  * box and follows it; the height is `height` in px, `width / aspect` with
- * `aspect`, or the height the page gives it with `fit-height`.
+ * `aspect`, or the height the page gives it with `fit-height`. Without
+ * `label`, the chart names itself by its series and categories, such as “Bar
+ * chart, 2 series, Jan to Jun”.
  *
  * @tag hmi-bar-chart
  * @csspart base - The `<svg>`.
@@ -49,7 +63,7 @@ export type BarChartSeries = CategorySeries;
  * @example
  * const chart = document.querySelector('hmi-bar-chart');
  * chart.labels = ['Q1', 'Q2'];
- * chart.series = [{ name: 'Product A', data: [42, 55], color: 'var(--primary)' }];
+ * chart.series = [{ label: 'Product A', data: [42, 55], color: 'var(--primary)' }];
  */
 @customElement('hmi-bar-chart')
 export class HmiBarChart extends HmiSizedChart {
@@ -65,7 +79,7 @@ export class HmiBarChart extends HmiSizedChart {
     @property({ type: Array, attribute: false })
     accessor series: BarChartSeries[] = [];
 
-    /** The x-axis category labels. A property only: there is no attribute. Their number should match the data's. @default [] */
+    /** The categories, the x-axis labels, in order. A property only: there is no attribute. Optional where the values carry their own. @default [] */
     @property({ type: Array, attribute: false }) accessor labels: string[] = [];
 
     /** The lower end of the value range. Defaults to the smallest value or 0, whichever is lower, taken down to a round tick. A mark below it is cut at the plot's edge. */
@@ -86,14 +100,12 @@ export class HmiBarChart extends HmiSizedChart {
 
     readonly #format = new ChartFormat(this);
 
-    /** The accessible name of the chart. @default 'Bar chart' */
-    @property() accessor label = 'Bar chart';
-
     protected override renderChart() {
         const { width, height } = this.drawnSize;
         const { yTicks } = this;
+        const data = categoryData(this.series, this.labels);
         const scale = categoryScale({
-            series: this.series,
+            data,
             width,
             height,
             min: this.min,
@@ -121,8 +133,10 @@ export class HmiBarChart extends HmiSizedChart {
             height=${height}
             viewBox="0 0 ${width} ${height}"
             role="img"
-            aria-label=${this.label}
+            aria-label=${this.label || categoryChartName('Bar chart', this.series, data)}
+            aria-describedby=${ifDefined(this.describedBy)}
         >
+            ${this.renderDescription()}
             <defs>${renderPlotClip(left, top, plotW, plotH, 0)}</defs>
             <g transform=${`translate(${left}, ${top})`}>
                 ${renderCartesianGrid({
@@ -138,7 +152,7 @@ export class HmiBarChart extends HmiSizedChart {
             </g>
             ${renderYAxisLabels(scale.ticks.values, scale.yLabels, yAt, left)}
             ${renderXAxisLabels(
-                this.labels.map((text, i) => ({
+                data.labels.map((text, i) => ({
                     x: left + slot * i + slot / 2,
                     text,
                 })),
@@ -149,7 +163,7 @@ export class HmiBarChart extends HmiSizedChart {
                 (_, i) => {
                     const groupX = left + slot * i + groupPad;
                     return this.series.map((s, si) => {
-                        const value = s.data[i];
+                        const value = data.values[si]?.[i];
                         if (!isValue(value)) return nothing;
                         const y = yAt(value);
                         return svg`<rect

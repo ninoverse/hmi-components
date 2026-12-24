@@ -7,8 +7,8 @@ import type { AreaChartSeries, HmiAreaChart } from './area-chart.js';
 import { AreaChart } from './area-chart.react.js';
 
 const SERIES: AreaChartSeries[] = [
-    { name: 'Pro', data: [0, 50, 100], color: 'rgb(255, 0, 0)' },
-    { name: 'Free', data: [20, 40, 60] },
+    { label: 'Pro', data: [0, 50, 100], color: 'rgb(255, 0, 0)' },
+    { label: 'Free', data: [20, 40, 60] },
 ];
 const LABELS = ['Jan', 'Feb', 'Mar'];
 
@@ -39,7 +39,7 @@ describe('hmi-area-chart', () => {
         const none = await fixture(html`<hmi-area-chart></hmi-area-chart>`);
         expect(none.shadowRoot?.querySelector('svg')).toBeNull();
         const empty = await fixture(
-            html`<hmi-area-chart .series=${[{ name: 'A', data: [] }]}></hmi-area-chart>`,
+            html`<hmi-area-chart .series=${[{ label: 'A', data: [] }]}></hmi-area-chart>`,
         );
         expect(empty.shadowRoot?.querySelector('svg')).toBeNull();
     });
@@ -60,7 +60,9 @@ describe('hmi-area-chart', () => {
         );
         const svg = all(el, 'base')[0] as SVGElement;
         expect(svg.getAttribute('role')).toBe('img');
-        expect(svg.getAttribute('aria-label')).toBe('Area chart');
+        expect(svg.getAttribute('aria-label')).toBe(
+            'Area chart, 2 series, Jan to Mar',
+        );
         expect(svg.getAttribute('viewBox')).toBe('0 0 520 260');
     });
 
@@ -97,7 +99,7 @@ describe('hmi-area-chart', () => {
             html`<hmi-area-chart
                 min="50"
                 max="100"
-                .series=${[{ name: 'A', data: [60, 80] }]}
+                .series=${[{ label: 'A', data: [60, 80] }]}
             ></hmi-area-chart>`,
         );
         expect(all(el, 'area')[0]?.getAttribute('d')).toMatch(
@@ -151,7 +153,7 @@ describe('hmi-area-chart', () => {
         const el = await fixture(
             html`<hmi-area-chart .series=${SERIES}></hmi-area-chart>`,
         );
-        el.series = [{ name: 'A', data: [1, 2] }];
+        el.series = [{ label: 'A', data: [1, 2] }];
         await el.updateComplete;
         expect(all(el, 'area')).toHaveLength(1);
     });
@@ -191,7 +193,7 @@ describe('hmi-area-chart scales', () => {
 
     it('keeps an all-negative area inside the plot, filled up to zero at its top', async () => {
         const el = await fixture(
-            html`<hmi-area-chart .series=${[{ name: 'A', data: [-40, -5, -20] }]}></hmi-area-chart>`,
+            html`<hmi-area-chart .series=${[{ label: 'A', data: [-40, -5, -20] }]}></hmi-area-chart>`,
         );
         const y = ys(all(el, 'area')[0]?.getAttribute('d'));
         expect(Math.min(...y)).toBeCloseTo(12, 6);
@@ -200,7 +202,7 @@ describe('hmi-area-chart scales', () => {
 
     it('closes an area for each run between gaps', async () => {
         const el = await fixture(
-            html`<hmi-area-chart .series=${[{ name: 'A', data: [10, 20, null, 30, 40] }]}></hmi-area-chart>`,
+            html`<hmi-area-chart .series=${[{ label: 'A', data: [10, 20, null, 30, 40] }]}></hmi-area-chart>`,
         );
         const d = all(el, 'area')[0]?.getAttribute('d') ?? '';
         expect(d).not.toContain('NaN');

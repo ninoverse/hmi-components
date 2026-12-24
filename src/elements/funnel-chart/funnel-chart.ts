@@ -1,10 +1,14 @@
 import { html, nothing, svg } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
+import { ifDefined } from 'lit/directives/if-defined.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { baseStyles } from '../shared/base.styles.js';
 import {
     ChartFormat,
+    type ChartItem,
+    categorySummary,
     chartStyles,
+    counted,
     extent,
     isValue,
     paletteColor,
@@ -12,21 +16,14 @@ import {
 import { HmiSizedChart, sizedChartStyles } from '../shared/sized-chart.js';
 import { styles } from './funnel-chart.styles.js';
 
-/** One stage of a funnel chart. */
-export interface FunnelChartStage {
-    /** The stage name, shown in the label column. */
-    label: string;
-    /** The stage's magnitude: its band's width relative to the largest stage. */
-    value: number;
-    /** The stage colour: any CSS colour, including a token such as `var(--primary)`. Defaults to the next colour of the default palette. */
-    color?: string;
-}
+/** One stage of a funnel chart, its name shown in the label column. */
+export type FunnelChartItem = ChartItem;
 
 /**
  * Funnel chart: centred trapezoid bands stacked from the widest stage down,
  * each narrowing towards the next, so a band's width maps to its value. The
  * stage labels sit in a column on the right, so they stay legible whatever the
- * band's width. A pure SVG, with no dependencies. With no `stages`, nothing is
+ * band's width. A pure SVG, with no dependencies. With no `items`, nothing is
  * rendered.
  *
  * `show-values` adds each stage's value and its share of the largest stage to
@@ -35,6 +32,8 @@ export interface FunnelChartStage {
  * `--chart-8`, in turn. Without `width` it fills the width of its box, the
  * label column included, and follows it; the height is `height` in px, `width /
  * aspect` with `aspect`, or the height the page gives it with `fit-height`.
+ * Without `label`, the chart names itself by its stages, such as “Funnel
+ * chart, 4 stages, Visited to Purchased”.
  *
  * @tag hmi-funnel-chart
  * @csspart base - The `<svg>`.
@@ -43,7 +42,7 @@ export interface FunnelChartStage {
  *
  * @example
  * const funnel = document.querySelector('hmi-funnel-chart');
- * funnel.stages = [{ label: 'Visited', value: 1200 }, { label: 'Signed up', value: 820 }];
+ * funnel.items = [{ label: 'Visited', value: 1200 }, { label: 'Signed up', value: 820 }];
  */
 @customElement('hmi-funnel-chart')
 export class HmiFunnelChart extends HmiSizedChart {
@@ -58,7 +57,7 @@ export class HmiFunnelChart extends HmiSizedChart {
 
     /** The stages, from the widest at the top down. A property only: there is no attribute. @default [] */
     @property({ type: Array, attribute: false })
-    accessor stages: FunnelChartStage[] = [];
+    accessor items: FunnelChartItem[] = [];
 
     /** The vertical gap between the bands in px. @default 4 */
     @property({ type: Number }) accessor gap = 4;
@@ -80,12 +79,9 @@ export class HmiFunnelChart extends HmiSizedChart {
 
     readonly #format = new ChartFormat(this);
 
-    /** The accessible name of the chart. @default 'Funnel chart' */
-    @property() accessor label = 'Funnel chart';
-
     protected override renderChart() {
         const { width, height } = this.drawnSize;
-        const { gap, stages } = this;
+        const { gap, items: stages } = this;
         const n = stages.length;
         if (n === 0) return nothing;
         const peak = extent(stages.map((s) => s.value))[1] || 1;
@@ -93,7 +89,7 @@ export class HmiFunnelChart extends HmiSizedChart {
         const cx = funnelW / 2;
         const bandH = (height - gap * (n - 1)) / n;
         // A stage with no value to draw has no width.
-        const wAt = (v: number) =>
+        const wAt = (v: number | null) =>
             (isValue(v) ? Math.max(0, v / peak) : 0) * funnelW;
         return html`<svg
             part="base"
@@ -103,8 +99,16 @@ export class HmiFunnelChart extends HmiSizedChart {
             height=${height}
             viewBox="0 0 ${width} ${height}"
             role="img"
-            aria-label=${this.label}
+            aria-label=${
+                this.label ||
+                `Funnel chart, ${counted(n, 'stage', 'stages')}, ${categorySummary(
+                    stages.map((s) => s.label),
+                    n,
+                )}`
+            }
+            aria-describedby=${ifDefined(this.describedBy)}
         >
+            ${this.renderDescription()}
             ${stages.map((s, i) => {
                 const topY = i * (bandH + gap);
                 const bottomY = topY + bandH;

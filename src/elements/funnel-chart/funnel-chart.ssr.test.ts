@@ -11,7 +11,7 @@ it('renders declarative shadow DOM with the bands and labels on the server', asy
             html`<hmi-funnel-chart
                 show-values
                 label="Signup funnel"
-                .stages=${[
+                .items=${[
                     { label: 'Visited', value: 1200, color: 'var(--primary)' },
                     { label: 'Signed up', value: 600 },
                 ]}

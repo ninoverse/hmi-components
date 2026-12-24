@@ -12,7 +12,7 @@ it('renders declarative shadow DOM with the chart on the server', async () => {
                 show-dots
                 label="Monthly revenue"
                 .labels=${['Jan', 'Feb', 'Mar']}
-                .series=${[{ name: 'Revenue', data: [32, 40, 38], color: 'var(--primary)' }]}
+                .series=${[{ label: 'Revenue', data: [32, 40, 38], color: 'var(--primary)' }]}
             ></hmi-line-chart>`,
         ),
     );

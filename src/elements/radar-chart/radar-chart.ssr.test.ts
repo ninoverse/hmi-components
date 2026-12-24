@@ -10,10 +10,10 @@ it('renders declarative shadow DOM with the polygons on the server', async () =>
         render(
             html`<hmi-radar-chart
                 label="Skills"
-                .axes=${['Speed', 'Power', 'Range']}
+                .labels=${['Speed', 'Power', 'Range']}
                 .series=${[
                     {
-                        name: 'Alpha',
+                        label: 'Alpha',
                         data: [80, 65, 70],
                         color: 'var(--primary)',
                     },

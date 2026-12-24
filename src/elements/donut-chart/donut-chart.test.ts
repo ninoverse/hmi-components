@@ -3,16 +3,18 @@ import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, describe, expect, it } from 'vitest';
 import './donut-chart.js';
-import type { DonutChartSegment, HmiDonutChart } from './donut-chart.js';
+import type { DonutChartItem, HmiDonutChart } from './donut-chart.js';
 import { DonutChart } from './donut-chart.react.js';
 
-const SEGMENTS: DonutChartSegment[] = [
+const ITEMS: DonutChartItem[] = [
     { label: 'A', value: 50, color: 'rgb(255, 0, 0)' },
     { label: 'B', value: 50 },
 ];
 
 async function fixture(template: ReturnType<typeof html>) {
     const host = document.createElement('div');
+    // The width it fills: square, it is drawn 220 by 220.
+    host.style.width = '220px';
     document.body.append(host);
     render(template, host);
     const el = host.querySelector('hmi-donut-chart') as HmiDonutChart;
@@ -39,38 +41,37 @@ describe('hmi-donut-chart', () => {
         expect(customElements.get('hmi-donut-chart')).toBeDefined();
     });
 
-    it('renders nothing without segments, or with a total of zero', async () => {
+    it('renders nothing without items, or with a total of zero', async () => {
         const none = await fixture(html`<hmi-donut-chart></hmi-donut-chart>`);
         expect(none.shadowRoot?.querySelector('svg')).toBeNull();
         const zero = await fixture(
-            html`<hmi-donut-chart .segments=${[{ label: 'A', value: 0 }]}></hmi-donut-chart>`,
+            html`<hmi-donut-chart .items=${[{ label: 'A', value: 0 }]}></hmi-donut-chart>`,
         );
         expect(zero.shadowRoot?.querySelector('svg')).toBeNull();
     });
 
-    it('takes segments as a property only: the attribute is ignored', async () => {
+    it('takes items as a property only: the attribute is ignored', async () => {
         const el = await fixture(
-            html`<hmi-donut-chart segments='[{"label":"A","value":1}]'></hmi-donut-chart>`,
+            html`<hmi-donut-chart items='[{"label":"A","value":1}]'></hmi-donut-chart>`,
         );
         expect(el.shadowRoot?.querySelector('svg')).toBeNull();
     });
 
-    it('draws a named image of the default size', async () => {
+    it('draws a named image, square in the width of its box', async () => {
         const el = await fixture(
-            html`<hmi-donut-chart .segments=${SEGMENTS}></hmi-donut-chart>`,
+            html`<hmi-donut-chart .items=${ITEMS}></hmi-donut-chart>`,
         );
         const svg = el.shadowRoot?.querySelector('svg') as SVGElement;
+        expect(all(el, 'base')[0]).toBe(svg);
         expect(svg.getAttribute('role')).toBe('img');
-        expect(svg.getAttribute('aria-label')).toBe('Donut chart');
+        expect(svg.getAttribute('aria-label')).toBe('Donut chart, 2 segments');
         expect(svg.getAttribute('viewBox')).toBe('0 0 220 220');
-        const base = all(el, 'base')[0] as HTMLElement;
-        expect(base.style.width).toBe('220px');
-        expect(base.style.height).toBe('220px');
+        expect(el.getBoundingClientRect().height).toBe(220);
     });
 
-    it('names the image from label and takes a size', async () => {
+    it('names the image from label and takes a width', async () => {
         const el = await fixture(
-            html`<hmi-donut-chart label="Traffic" size="120" .segments=${SEGMENTS}></hmi-donut-chart>`,
+            html`<hmi-donut-chart label="Traffic" width="120" .items=${ITEMS}></hmi-donut-chart>`,
         );
         const svg = el.shadowRoot?.querySelector('svg') as SVGElement;
         expect(svg.getAttribute('aria-label')).toBe('Traffic');
@@ -79,14 +80,14 @@ describe('hmi-donut-chart', () => {
 
     it('draws one arc per segment', async () => {
         const el = await fixture(
-            html`<hmi-donut-chart .segments=${SEGMENTS}></hmi-donut-chart>`,
+            html`<hmi-donut-chart .items=${ITEMS}></hmi-donut-chart>`,
         );
         expect(all(el, 'segment')).toHaveLength(2);
     });
 
     it('sizes the ring from the radius and the thickness', async () => {
         const el = await fixture(
-            html`<hmi-donut-chart .segments=${SEGMENTS}></hmi-donut-chart>`,
+            html`<hmi-donut-chart .items=${ITEMS}></hmi-donut-chart>`,
         );
         const d = all(el, 'segment')[0]?.getAttribute('d') ?? '';
         // Outer radius 108 (110 - 2), inner radius 108 * (1 - 0.32).
@@ -96,14 +97,14 @@ describe('hmi-donut-chart', () => {
 
     it('leaves a gap between segments, in degrees', async () => {
         const el = await fixture(
-            html`<hmi-donut-chart gap="0" .segments=${SEGMENTS}></hmi-donut-chart>`,
+            html`<hmi-donut-chart gap="0" .items=${ITEMS}></hmi-donut-chart>`,
         );
         const [a, b] = all(el, 'segment').map((s) => nums(s.getAttribute('d')));
         // With no gap, the first arc ends where the second starts: the bottom.
         expect(a?.[7]).toBeCloseTo(b?.[0] ?? Number.NaN, 3);
         expect(a?.[8]).toBeCloseTo(b?.[1] ?? Number.NaN, 3);
         const gapped = await fixture(
-            html`<hmi-donut-chart gap="10" .segments=${SEGMENTS}></hmi-donut-chart>`,
+            html`<hmi-donut-chart gap="10" .items=${ITEMS}></hmi-donut-chart>`,
         );
         const [c, d] = all(gapped, 'segment').map((s) =>
             nums(s.getAttribute('d')),
@@ -114,10 +115,7 @@ describe('hmi-donut-chart', () => {
     it('draws the large-arc flag for a segment over half the ring', async () => {
         const el = await fixture(
             html`<hmi-donut-chart
-                .segments=${[
-                    { label: 'A', value: 75 },
-                    { label: 'B', value: 25 },
-                ]}
+                .items=${[{ label: 'A', value: 75 }, { label: 'B', value: 25 }]}
             ></hmi-donut-chart>`,
         );
         const [big, small] = all(el, 'segment');
@@ -127,7 +125,7 @@ describe('hmi-donut-chart', () => {
 
     it('draws a lone full segment even with no gap', async () => {
         const el = await fixture(
-            html`<hmi-donut-chart gap="0" .segments=${[{ label: 'A', value: 10 }]}></hmi-donut-chart>`,
+            html`<hmi-donut-chart gap="0" .items=${[{ label: 'A', value: 10 }]}></hmi-donut-chart>`,
         );
         const d = nums(all(el, 'segment')[0]?.getAttribute('d') ?? '');
         // The arc's end is off its start, and it is a large arc.
@@ -138,10 +136,7 @@ describe('hmi-donut-chart', () => {
     it('ignores a negative value', async () => {
         const el = await fixture(
             html`<hmi-donut-chart
-                .segments=${[
-                    { label: 'A', value: 10 },
-                    { label: 'B', value: -5 },
-                ]}
+                .items=${[{ label: 'A', value: 10 }, { label: 'B', value: -5 }]}
             ></hmi-donut-chart>`,
         );
         expect(all(el, 'segment')).toHaveLength(2);
@@ -152,7 +147,7 @@ describe('hmi-donut-chart', () => {
         const el = await fixture(
             html`<hmi-donut-chart
                 style="--chart-1: rgb(1, 1, 1); --chart-2: rgb(2, 2, 2); --chart-3: rgb(3, 3, 3)"
-                .segments=${[
+                .items=${[
                     { label: 'A', value: 1, color: 'rgb(255, 0, 0)' },
                     { label: 'B', value: 1 },
                     { label: 'C', value: 1 },
@@ -167,39 +162,52 @@ describe('hmi-donut-chart', () => {
 
     it('hides the centre until something is slotted', async () => {
         const el = await fixture(
-            html`<hmi-donut-chart .segments=${SEGMENTS}></hmi-donut-chart>`,
+            html`<hmi-donut-chart .items=${ITEMS}></hmi-donut-chart>`,
         );
         expect((all(el, 'center')[0] as HTMLElement).hidden).toBe(true);
     });
 
     it('shows the slotted centre label over the hole', async () => {
         const el = await fixture(
-            html`<hmi-donut-chart .segments=${SEGMENTS}>
-                <span slot="center-label">1.2k</span>
+            html`<hmi-donut-chart .items=${ITEMS}>
+                <span slot="center">1.2k</span>
             </hmi-donut-chart>`,
         );
         const center = all(el, 'center')[0] as HTMLElement;
         expect(center.hidden).toBe(false);
         // The hole is a square of twice the inner radius, centred.
         const inner = 108 * (1 - 0.32);
-        expect(Number.parseFloat(center.style.left)).toBeCloseTo(
-            110 - inner,
-            3,
-        );
-        expect(Number.parseFloat(center.style.top)).toBeCloseTo(110 - inner, 3);
-        expect(Number.parseFloat(center.style.width)).toBeCloseTo(inner * 2, 3);
-        expect(Number.parseFloat(center.style.height)).toBeCloseTo(
-            inner * 2,
-            3,
-        );
+        const box = center.getBoundingClientRect();
+        const host = el.getBoundingClientRect();
+        expect(box.left - host.left).toBeCloseTo(110 - inner, 1);
+        expect(box.top - host.top).toBeCloseTo(110 - inner, 1);
+        expect(box.width).toBeCloseTo(inner * 2, 1);
+        expect(box.height).toBeCloseTo(inner * 2, 1);
         const slot = center.querySelector('slot') as HTMLSlotElement;
         expect(slot.assignedNodes()).toHaveLength(1);
     });
 
+    it('keeps the centre label over the hole when the drawing is narrower than its box', async () => {
+        const el = await fixture(
+            html`<hmi-donut-chart .items=${ITEMS} width="160">
+                <span slot="center">1.2k</span>
+            </hmi-donut-chart>`,
+        );
+        const svg = (all(el, 'base')[0] as Element).getBoundingClientRect();
+        const box = (
+            all(el, 'center')[0] as HTMLElement
+        ).getBoundingClientRect();
+        expect(el.getBoundingClientRect().width).toBe(220);
+        expect(svg.width).toBe(160);
+        const inner = 78 * (1 - 0.32);
+        expect(box.left - svg.left).toBeCloseTo(80 - inner, 1);
+        expect(box.width).toBeCloseTo(inner * 2, 1);
+    });
+
     it('lays the centre label out in the middle, in the display font', async () => {
         const el = await fixture(
-            html`<hmi-donut-chart .segments=${SEGMENTS}>
-                <span slot="center-label">1.2k</span>
+            html`<hmi-donut-chart .items=${ITEMS}>
+                <span slot="center">1.2k</span>
             </hmi-donut-chart>`,
         );
         const style = getComputedStyle(all(el, 'center')[0] as Element);
@@ -208,11 +216,43 @@ describe('hmi-donut-chart', () => {
         expect(style.fontWeight).toBe('700');
     });
 
-    it('updates when the segments change', async () => {
+    it('keeps the centre over the hole in a box wider than tall', async () => {
         const el = await fixture(
-            html`<hmi-donut-chart .segments=${SEGMENTS}></hmi-donut-chart>`,
+            html`<hmi-donut-chart aspect="2" .items=${ITEMS}>
+                <span slot="center">1.2k</span>
+            </hmi-donut-chart>`,
         );
-        el.segments = [{ label: 'A', value: 1 }];
+        // 220 by 110: the ring's outer radius is 53, centred at 110, 55.
+        const inner = 53 * (1 - 0.32);
+        const box = (
+            all(el, 'center')[0] as HTMLElement
+        ).getBoundingClientRect();
+        const host = el.getBoundingClientRect();
+        expect(box.left - host.left).toBeCloseTo(110 - inner, 1);
+        expect(box.top - host.top).toBeCloseTo(55 - inner, 1);
+        expect(box.width).toBeCloseTo(inner * 2, 1);
+    });
+
+    it('counts a value that is null or NaN as nothing', async () => {
+        const el = await fixture(
+            html`<hmi-donut-chart
+                .items=${[
+                    { label: 'A', value: 10 },
+                    { label: 'B', value: null },
+                    { label: 'C', value: Number.NaN },
+                ]}
+            ></hmi-donut-chart>`,
+        );
+        expect(all(el, 'segment')).toHaveLength(3);
+        expect(all(el, 'segment')[0]?.getAttribute('d')).toContain('0 1 1');
+        expect(all(el, 'segment')[1]?.getAttribute('d')).not.toContain('NaN');
+    });
+
+    it('updates when the items change', async () => {
+        const el = await fixture(
+            html`<hmi-donut-chart .items=${ITEMS}></hmi-donut-chart>`,
+        );
+        el.items = [{ label: 'A', value: 1 }];
         await el.updateComplete;
         expect(all(el, 'segment')).toHaveLength(1);
     });
@@ -227,15 +267,15 @@ describe('DonutChart (React wrapper)', () => {
             root.render(
                 createElement(
                     DonutChart,
-                    { segments: SEGMENTS, label: 'Traffic', size: 160 },
-                    createElement('span', { slot: 'center-label' }, '1.2k'),
+                    { items: ITEMS, label: 'Traffic', width: 160 },
+                    createElement('span', { slot: 'center' }, '1.2k'),
                 ),
             );
         });
         const el = host.querySelector('hmi-donut-chart') as HmiDonutChart;
         await el.updateComplete;
         await new Promise((resolve) => setTimeout(resolve, 0));
-        expect(el.size).toBe(160);
+        expect(el.width).toBe(160);
         expect(
             el.shadowRoot?.querySelector('svg')?.getAttribute('aria-label'),
         ).toBe('Traffic');

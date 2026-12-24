@@ -172,14 +172,6 @@ export default defineConfig({
                     dirname,
                     'src/elements/carousel-item/carousel-item.react.ts',
                 ),
-                'wc/cartesian-grid': resolve(
-                    dirname,
-                    'src/elements/cartesian-grid/cartesian-grid.ts',
-                ),
-                'react/cartesian-grid': resolve(
-                    dirname,
-                    'src/elements/cartesian-grid/cartesian-grid.react.ts',
-                ),
                 'wc/chart-tooltip': resolve(
                     dirname,
                     'src/elements/chart-tooltip/chart-tooltip.ts',

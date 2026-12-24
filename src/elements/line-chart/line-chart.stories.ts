@@ -17,15 +17,20 @@ type Args = Pick<
     | 'yTicks'
     | 'showDots'
     | 'label'
+    | 'description'
 >;
 
 const SERIES: LineChartSeries[] = [
     {
-        name: 'Revenue',
+        label: 'Revenue',
         data: [32, 40, 38, 50, 47, 60],
         color: 'var(--primary)',
     },
-    { name: 'Costs', data: [28, 30, 33, 31, 36, 38], color: 'var(--tertiary)' },
+    {
+        label: 'Costs',
+        data: [28, 30, 33, 31, 36, 38],
+        color: 'var(--tertiary)',
+    },
 ];
 
 const meta = {
@@ -43,6 +48,7 @@ const meta = {
         yTicks: 4,
         showDots: false,
         label: 'Monthly revenue and costs',
+        description: '',
     },
     argTypes: {
         series: { control: 'object' },
@@ -55,6 +61,7 @@ const meta = {
         yTicks: { control: 'number' },
         showDots: { control: 'boolean' },
         label: { control: 'text' },
+        description: { control: 'text' },
     },
     render: (args) =>
         html`<hmi-line-chart
@@ -68,12 +75,13 @@ const meta = {
             y-ticks=${args.yTicks}
             ?show-dots=${args.showDots}
             label=${args.label}
+            description=${args.description}
         ></hmi-line-chart>`,
     parameters: {
         docs: {
             description: {
                 component:
-                    'React: `import { LineChart } from \'@ninoverse/hmi-components/react/line-chart\'` — `<LineChart label="Monthly revenue" labels={labels} series={series} showDots />`. `series` and `labels` are properties. Without `width` it fills the width of its box; the height is `height`, `aspect` or `fit-height`.',
+                    'React: `import { LineChart } from \'@ninoverse/hmi-components/react/line-chart\'` — `<LineChart label="Monthly revenue" labels={labels} series={series} showDots />`. `series` and `labels` are properties: each series’ `data` is a list of numbers, or of `{ label, value }`, which brings its categories with it. Without `label` the chart names itself by its data. Without `width` it fills the width of its box; the height is `height`, `aspect` or `fit-height`.',
             },
         },
     },
@@ -145,4 +153,40 @@ export const FitHeight: Story = {
                 label=${args.label}
             ></hmi-line-chart>
         </div>`,
+};
+
+/**
+ * Each value can carry its category, `{ label, value }`: the categories then
+ * come from the data, in the order they first appear, and a category a series
+ * has no value for is a gap. Here `labels` only sets the order, and Revenue
+ * has no value for May. Without `label`, the chart names itself: “Line chart,
+ * 2 series, Jan to Jun”.
+ */
+export const ValuesWithTheirCategories: Story = {
+    args: {
+        label: '',
+        labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+        series: [
+            {
+                label: 'Revenue',
+                data: [
+                    { label: 'Mar', value: 38 },
+                    { label: 'Jan', value: 32 },
+                    { label: 'Feb', value: 40 },
+                    { label: 'Apr', value: 50 },
+                    { label: 'Jun', value: 60 },
+                ],
+            },
+            {
+                label: 'Costs',
+                data: [
+                    { label: 'Jan', value: 28 },
+                    { label: 'Feb', value: 30 },
+                    { label: 'Apr', value: 31 },
+                    { label: 'May', value: 36 },
+                    { label: 'Jun', value: 38 },
+                ],
+            },
+        ],
+    },
 };
