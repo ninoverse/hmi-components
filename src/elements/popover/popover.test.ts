@@ -406,7 +406,6 @@ describe('hmi-popover', () => {
             (el.querySelector('#apply') as HTMLElement).focus();
             el.open = false;
             await el.updateComplete;
-            await new Promise((resolve) => setTimeout(resolve, 0));
             expect(document.activeElement).toBe(trigger(el));
         });
 
