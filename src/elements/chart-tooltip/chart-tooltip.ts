@@ -4,6 +4,10 @@ import { styleMap } from 'lit/directives/style-map.js';
 import type { LegendMarker } from '../legend/legend.js';
 import { baseStyles } from '../shared/base.styles.js';
 import { readSlots, toggleEmpty } from '../shared/dom.js';
+import {
+    type FillPattern,
+    fillPatternKeyStyles,
+} from '../shared/fill-pattern.js';
 import { type LineDash, lineDashKeyStyles } from '../shared/line-dash.js';
 import { renderLiquidFilter } from '../shared/panel.js';
 import { styles } from './chart-tooltip.styles.js';
@@ -20,6 +24,8 @@ export interface ChartTooltipItem {
     marker?: LegendMarker;
     /** The pattern of a `line` swatch, as the chart draws the line. @default 'solid' */
     dash?: LineDash;
+    /** The texture of a `square` swatch, as the chart fills its bars. @default 'solid' */
+    pattern?: FillPattern;
     /** The row of the series the reader is on: its name is bold. @default false */
     current?: boolean;
 }
@@ -31,7 +37,7 @@ export interface ChartTooltipItem {
  * page. A long label wraps; the value stays on one line, in the body font with
  * digits of one width. With no heading and no rows, nothing is drawn.
  * A row marked `current`, the series the reader is on, has its label in bold.
- * A `line` key draws the row's `dash` pattern.
+ * A `line` key draws the row's `dash` pattern, a square its `pattern` texture.
  *
  * It only renders the content. Positioning it on hover is the consumer's job: it
  * ignores the pointer, so it never gets in the way of what it points at. The
@@ -50,7 +56,7 @@ export interface ChartTooltipItem {
  * @csspart heading - The heading.
  * @csspart list - The list of rows.
  * @csspart row - One row. `data-current` marks the series the reader is on.
- * @csspart swatch - A row's colour swatch. `data-marker` names its shape, `data-dash` a line's pattern.
+ * @csspart swatch - A row's colour swatch. `data-marker` names its shape, `data-dash` a line's pattern, `data-pattern` a square's texture.
  * @csspart label - A row's label.
  * @csspart value - A row's value.
  *
@@ -61,7 +67,12 @@ export interface ChartTooltipItem {
  */
 @customElement('hmi-chart-tooltip')
 export class HmiChartTooltip extends LitElement {
-    static override styles = [baseStyles, styles, lineDashKeyStyles];
+    static override styles = [
+        baseStyles,
+        styles,
+        lineDashKeyStyles,
+        fillPatternKeyStyles,
+    ];
 
     /** The heading, such as the hovered category: plain text, or the fallback of the `heading` slot. */
     @property() accessor heading: string | undefined;
@@ -99,6 +110,7 @@ export class HmiChartTooltip extends LitElement {
                                       class="swatch"
                                       data-marker=${item.marker ?? 'square'}
                                       data-dash=${item.dash ?? 'solid'}
+                                      data-pattern=${item.pattern ?? 'solid'}
                                       style=${styleMap({ color: item.color })}
                                   ></span>`
                                 : nothing

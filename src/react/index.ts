@@ -30,7 +30,9 @@ export {
 } from '../elements/banner/banner.react.js';
 export {
     BarChart,
+    type BarChartPattern,
     type BarChartSeries,
+    type BarChartStack,
     type BarChartValue,
 } from '../elements/bar-chart/bar-chart.react.js';
 export { Blockquote } from '../elements/blockquote/blockquote.react.js';

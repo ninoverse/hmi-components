@@ -8,8 +8,10 @@ import {
 
 export type {
     BarChartHiddenSeriesChangeDetail,
+    BarChartPattern,
     BarChartPointFocusDetail,
     BarChartSeries,
+    BarChartStack,
     BarChartValue,
 } from './bar-chart.js';
 
@@ -21,7 +23,12 @@ export type {
  * `aria-label` is now `label`. Without
  * `width` it fills the width of its box and follows it; the height is `height`
  * in px, `width / aspect` with `aspect`, or the height the page gives it with
- * `fitHeight`.
+ * `fitHeight`. The series stand side by side, or pile up with `stack`:
+ * `normal`, so the bar's end is the total, or `percent`, each series' share.
+ * `horizontal` runs the bars across, the categories down the side. A series'
+ * `pattern` fills its bars with stripes, dots or a cross-hatch, and
+ * `patterns` hands the series those textures in turn. Past 2px a bar,
+ * neighbouring categories merge into their peak; `noDecimate` draws every bar.
  *
  * `onPointFocus` receives `hmi-point-focus` when the reader moves to a point, by
  * keyboard or pointer, its `detail` `{ series, index, value }`. With `legend`, a

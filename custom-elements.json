@@ -1137,6 +1137,36 @@
             },
             {
               "kind": "field",
+              "name": "categoriesDown",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether the categories run down the drawing, as in a horizontal bar\nchart: Up and Down then move along a series, and Left and Right across\nthe series, following the drawing.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#turned",
+              "privacy": "private",
+              "type": {
+                "text": "Record<string, string>"
+              },
+              "static": true,
+              "readonly": true,
+              "default": "{ ArrowDown: 'ArrowRight', ArrowUp: 'ArrowLeft', ArrowRight: 'ArrowDown', ArrowLeft: 'ArrowUp', }",
+              "description": "The arrow keys turned a quarter, for a chart whose categories run down.",
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "#onKey",
               "privacy": "private",
               "inheritedFrom": {
@@ -2478,7 +2508,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Multi-series grouped bar chart: a group of bars per category, over a shared\nhorizontal grid, with y-axis value ticks and x-axis category labels. A pure\nSVG, with no dependencies. With no `series`, or only empty ones, nothing is\nrendered.\n\nA series' `data` is one value per category, in the order of `labels`, or a\nlist of `{ label, value }`, each placed by its category: the categories are\nthen `labels` followed by any the values name that `labels` doesn't, so\n`labels` is only needed for their order or for a category with no value.\n\nEach category has an equal slot, which its bars share, with a gap around the\ngroup and a smaller one between the series' bars. The value range takes in\nzero and every value, widened to round ticks, unless `min` and `max` say\notherwise, and a negative value's bar hangs below zero. A value that is\n`null`, `NaN` or missing has no bar, and a bar past `min` or `max` is cut at\nthe plot's edge. The tick labels are written in the page's language, or\n`locale`, with `value-format`. Series colours are any CSS colour, including\ntokens such as `var(--primary)`; a series with no `color` takes the theme's\nchart colours, `--chart-1` to `--chart-8`, in turn, so a legend beside the\nchart has to list the same colours. Without `width` it fills the width of its\nbox and follows it; the height is `height` in px, `width / aspect` with\n`aspect`, or the height the page gives it with `fit-height`. Without\n`label`, the chart names itself by its series and categories, such as “Bar\nchart, 2 series, Jan to Jun”.\n\nThe x-axis shows only the labels that fit side by side, the first and the\nlast among them. The chart draws a bar for every value, which an SVG does\ncomfortably up to about 2,000: past that, sum or average the categories\nwhere the data is, with `aggregate()` from\n`@ninoverse/hmi-components/wc/chart-data` and its `sum` or `mean` method, and\npass the chart what it returns.\n\nTo assistive technology the chart is a figure, named as above and described\nby `description`, that holds a table of its data, a row per category and a\ncolumn per series, in place of the drawing. `show-table` shows the table\nunder the chart too.\n\nA reader explores the chart a point at a time. It is one tab stop: the arrow\nkeys move along a series and from one series to the next, Home and End go to\nthe ends, and Escape puts the tooltip away. The pointer shows the point it is\non. That point is ringed, its values show in the chart's own tooltip, a key's\nmove is read out, and `hmi-point-focus` fires. With `legend`, a legend under\nthe chart names each series, and a press on an entry hides or shows it:\n`hiddenSeries` holds the hidden series, which stay in the table, and\n`hmi-hidden-series-change` fires.",
+          "description": "Multi-series bar chart: a group of bars per category, over a shared grid,\nwith value ticks on one axis and the categories on the other. A pure SVG,\nwith no dependencies. With no `series`, or only empty ones, nothing is\nrendered.\n\nA series' `data` is one value per category, in the order of `labels`, or a\nlist of `{ label, value }`, each placed by its category: the categories are\nthen `labels` followed by any the values name that `labels` doesn't, so\n`labels` is only needed for their order or for a category with no value.\n\nEach category has an equal slot, which its bars share, with room around the\ngroup and a little between its bars, however many series there are; a bar\nis at most 12 base wide, the group centred in its slot. The value range\ntakes in zero and every value, widened to round ticks, unless `min` and\n`max` say otherwise, and a mark past them is cut at the plot's edge. A bar\ngrows from zero, drawn a little stronger than the grid, or from the edge of\na range that leaves zero out, and a negative value's bar hangs below zero.\nA bar's corners follow the theme's `--corner-extra-small`, at its far end\nonly. A value that is `null`, `NaN` or missing has no bar. The tick labels\nare written in the page's language, or `locale`, with `value-format`; from\n10,000 on they take the language's compact form, such as “4B”, while the\ntooltip and the table write each value in full.\n\nWith `horizontal`, the categories run down the side and the bars grow\nacross, the values along the bottom: a category's name then reads in full\nup to about a third of the width. Without it, a name too long for its slot\ntakes two lines, then ends in an ellipsis; only where a slot can't hold a\nfew characters do the names thin out to those that fit, the first and the\nlast among them. A name cut short is whole in the tooltip and the table.\n\nThe series stand side by side. With `stack`, they pile up instead, in\norder: with `normal`, each category is one bar, each series a segment on\nthose before it, positives up and negatives down, so the bar's end is the\ntotal; with `percent`, each category's bar is 100%, so each segment is its\nseries' share. The tooltip, the readout and the table still give each\nseries' own value, and the tooltip ends with the total, named by\n`total-label`.\n\nA series with no `color` takes the theme's chart colours, `--chart-1` to\n`--chart-8`, in turn; any CSS colour works. Besides colour, a series'\n`pattern` draws its bars as stripes, dots or a cross-hatch in its colour,\noutlined in it and open between its lines, where whatever the chart sits\non shows, and `patterns` gives the series those textures in turn,\nso series past the eighth, where the colours start again, stay apart, and so\ndoes a page printed in grey. With `legend`, the legend's keys show the same\ncolours and textures. Without `width` it fills the width of its box and\nfollows it; the height is `height` in px, `width / aspect` with `aspect`, or\nthe height the page gives it with `fit-height`. Without `label`, the chart\nnames itself by its series and categories, such as “Bar chart, 2 series, Jan\nto Jun”, or “Stacked bar chart” with `stack`.\n\nWith more categories than leave each bar 2px, it thins: neighbouring\ncategories merge, each run of them drawn as the one holding the value\nfurthest from zero, or the largest pile with `stack`, so every peak stays.\nThe data table, the keyboard and the pointer go through the categories\ndrawn, and `hmi-point-focus` still gives a point's place in `series`.\n`no-decimate` draws every bar. Every value still reaches the page, though,\nand past about 2,000 values that costs: sum or average the categories where\nthe data is, with `aggregate()` from\n`@ninoverse/hmi-components/wc/chart-data` and its `sum` or `mean` method,\nand pass the chart what it returns.\n\nTo assistive technology the chart is a figure, named as above and described\nby `description`, that holds a table of its data, a row per category and a\ncolumn per series, in place of the drawing. `show-table` shows the table\nunder the chart too.\n\nA reader explores the chart a point at a time. It is one tab stop: the arrow\nkeys move along a series and from one series to the next, Right and Left\nalong and Up and Down across, or the other way round with `horizontal`;\nHome and End go to the ends, and Escape puts the tooltip away. The pointer\nshows the point it is on. That point is ringed, its values show in the\nchart's own tooltip, a key's move is read out, leading with the reader's\nseries, and `hmi-point-focus` fires. With `legend`, a legend under the chart\nnames each series, and a press on an entry hides or shows it:\n`hiddenSeries` holds the hidden series, which stay in the table, and\n`hmi-hidden-series-change` fires. The value range follows the series shown;\nwith every series hidden it is the one they all have.",
           "name": "HmiBarChart",
           "cssParts": [
             {
@@ -2498,15 +2528,19 @@
               "name": "legend"
             },
             {
-              "description": "A horizontal grid line.",
+              "description": "A grid line, at a value tick.",
               "name": "grid-line"
             },
             {
-              "description": "A y-axis or x-axis label.",
+              "description": "The line at zero, which the bars grow from.",
+              "name": "baseline"
+            },
+            {
+              "description": "A value tick's label, or a category's name.",
               "name": "axis-label"
             },
             {
-              "description": "One bar.",
+              "description": "One bar, or one series' segment of a stacked bar: a `<rect>`, its far end rounded by `--corner-extra-small`.",
               "name": "bar"
             }
           ],
@@ -2554,7 +2588,7 @@
                 "text": "number"
               },
               "default": "4",
-              "description": "About how many bands the y-axis ticks cut the range into: the ticks fall on round numbers, 1, 2 or 5 times a power of ten, so their count can differ by one or two.",
+              "description": "About how many bands the value ticks cut the range into, up the side or, with `horizontal`, along the bottom: the ticks fall on round numbers, 1, 2 or 5 times a power of ten, so their count can differ by one or two.",
               "attribute": "y-ticks"
             },
             {
@@ -2578,10 +2612,85 @@
             },
             {
               "kind": "field",
+              "name": "horizontal",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Run the categories down the side and the bars across, the values along the bottom.",
+              "attribute": "horizontal"
+            },
+            {
+              "kind": "field",
+              "name": "stack",
+              "type": {
+                "text": "BarChartStack | undefined"
+              },
+              "description": "Pile the series up, in order, instead of standing them side by side: `normal`, each segment on those before it, so the bar's end is the total, or `percent`, each category's bar 100%, so each segment is its series' share. Any other value stands them side by side.",
+              "default": "undefined",
+              "attribute": "stack"
+            },
+            {
+              "kind": "field",
+              "name": "totalLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Total'",
+              "description": "The name of the tooltip's last row with `stack`, the total of the series shown.",
+              "attribute": "total-label"
+            },
+            {
+              "kind": "field",
+              "name": "patterns",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Give the series without a `pattern` the textures in turn: solid, stripes, dots, then cross.",
+              "attribute": "patterns"
+            },
+            {
+              "kind": "field",
+              "name": "noDecimate",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Turn off thinning: draw every bar, and list every category in the data table, however many there are.",
+              "attribute": "no-decimate"
+            },
+            {
+              "kind": "field",
               "name": "#format",
               "privacy": "private",
               "readonly": true,
               "default": "new ChartFormat(this)"
+            },
+            {
+              "kind": "field",
+              "name": "categoriesDown",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether the categories run down the drawing, as in a horizontal bar\nchart: Up and Down then move along a series, and Left and Right across\nthe series, following the drawing.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#stack",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "ChartStack | undefined"
+                }
+              },
+              "description": "The stack drawn, or `undefined` for bars side by side."
             },
             {
               "kind": "method",
@@ -2599,6 +2708,51 @@
               }
             },
             {
+              "kind": "field",
+              "name": "#categories",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "#stacked",
+              "privacy": "private",
+              "readonly": true,
+              "description": "The stack of every category, kept while the data, the series shown and the stack stay."
+            },
+            {
+              "kind": "field",
+              "name": "#peaks",
+              "privacy": "private",
+              "readonly": true,
+              "description": "The categories drawn in `buckets` groups, kept while the data, the series shown and the stack stay."
+            },
+            {
+              "kind": "field",
+              "name": "#edits",
+              "privacy": "private",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "Goes up on an update no property asked for, as `requestUpdate()` after the data was changed in place, so the data is read again."
+            },
+            {
+              "kind": "method",
+              "name": "#data",
+              "privacy": "private",
+              "description": "The categories and each series' values there."
+            },
+            {
+              "kind": "field",
+              "name": "#lastDrawn",
+              "privacy": "private",
+              "type": {
+                "text": "DrawnCategories | undefined"
+              },
+              "description": "What the last drawing drew, which the table lists."
+            },
+            {
               "kind": "method",
               "name": "dataTable",
               "privacy": "protected",
@@ -2612,6 +2766,36 @@
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
               }
+            },
+            {
+              "kind": "method",
+              "name": "#pattern",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "FillPattern"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "index",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "The texture of the series at `index`."
+            },
+            {
+              "kind": "method",
+              "name": "#patterned",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "Whether any series' bars have a texture: the keys then show it."
             },
             {
               "kind": "method",
@@ -2642,6 +2826,94 @@
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
               }
+            },
+            {
+              "kind": "method",
+              "name": "#wrappedLabels",
+              "privacy": "private",
+              "parameters": [
+                {
+                  "name": "labels",
+                  "type": {
+                    "text": "readonly string[]"
+                  }
+                },
+                {
+                  "name": "left",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "slot",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "chars",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "height",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "width",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "charWidth",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "The categories' names under the plot, each on up to two lines in its\nslot, cut with an ellipsis past that, kept inside the drawing."
+            },
+            {
+              "kind": "method",
+              "name": "#sideLabels",
+              "privacy": "private",
+              "parameters": [
+                {
+                  "name": "labels",
+                  "type": {
+                    "text": "readonly string[]"
+                  }
+                },
+                {
+                  "name": "left",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "top",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "slot",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "charWidth",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "The categories' names down the side of a horizontal chart, each ending\nagainst the plot and cut with an ellipsis past the room there: every\none while the slots are a line tall, else every nth."
             },
             {
               "kind": "field",
@@ -2988,6 +3260,22 @@
               "kind": "field",
               "name": "#onBlur",
               "privacy": "private",
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#turned",
+              "privacy": "private",
+              "type": {
+                "text": "Record<string, string>"
+              },
+              "static": true,
+              "readonly": true,
+              "default": "{ ArrowDown: 'ArrowRight', ArrowUp: 'ArrowLeft', ArrowRight: 'ArrowDown', ArrowLeft: 'ArrowUp', }",
+              "description": "The arrow keys turned a quarter, for a chart whose categories run down.",
               "inheritedFrom": {
                 "name": "HmiDataChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -3470,7 +3758,7 @@
                 "text": "number"
               },
               "default": "4",
-              "description": "About how many bands the y-axis ticks cut the range into: the ticks fall on round numbers, 1, 2 or 5 times a power of ten, so their count can differ by one or two.",
+              "description": "About how many bands the value ticks cut the range into, up the side or, with `horizontal`, along the bottom: the ticks fall on round numbers, 1, 2 or 5 times a power of ten, so their count can differ by one or two.",
               "fieldName": "yTicks"
             },
             {
@@ -3489,6 +3777,51 @@
               },
               "description": "How the values are written: `Intl.NumberFormat` options, such as `{ style: 'percent' }`, and JSON in the attribute. The axis labels take the decimals their step needs unless it sets them.",
               "fieldName": "valueFormat"
+            },
+            {
+              "name": "horizontal",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Run the categories down the side and the bars across, the values along the bottom.",
+              "fieldName": "horizontal"
+            },
+            {
+              "name": "stack",
+              "type": {
+                "text": "BarChartStack | undefined"
+              },
+              "description": "Pile the series up, in order, instead of standing them side by side: `normal`, each segment on those before it, so the bar's end is the total, or `percent`, each category's bar 100%, so each segment is its series' share. Any other value stands them side by side.",
+              "default": "undefined",
+              "fieldName": "stack"
+            },
+            {
+              "name": "total-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Total'",
+              "description": "The name of the tooltip's last row with `stack`, the total of the series shown.",
+              "fieldName": "totalLabel"
+            },
+            {
+              "name": "patterns",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Give the series without a `pattern` the textures in turn: solid, stripes, dots, then cross.",
+              "fieldName": "patterns"
+            },
+            {
+              "name": "no-decimate",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Turn off thinning: draw every bar, and list every category in the data table, however many there are.",
+              "fieldName": "noDecimate"
             },
             {
               "name": "legend",
@@ -6386,7 +6719,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Presentational tooltip card for charts: a heading and one row per series, each\nwith a colour swatch, a label and a right-aligned value. A panel-like element,\non the panel surface, so the chart colours keep the contrast they have on the\npage. A long label wraps; the value stays on one line, in the body font with\ndigits of one width. With no heading and no rows, nothing is drawn.\nA row marked `current`, the series the reader is on, has its label in bold.\nA `line` key draws the row's `dash` pattern.\n\nIt only renders the content. Positioning it on hover is the consumer's job: it\nignores the pointer, so it never gets in the way of what it points at. The\ncharts show their own, in the top layer, against the mark the reader is on.\n\nA `heading`, a row's `label` and a row's `value` are text. For richer content,\nslot an element named `heading`, `label-<index>` or `value-<index>` (the row's\nposition, from 0), which replaces that text.",
+          "description": "Presentational tooltip card for charts: a heading and one row per series, each\nwith a colour swatch, a label and a right-aligned value. A panel-like element,\non the panel surface, so the chart colours keep the contrast they have on the\npage. A long label wraps; the value stays on one line, in the body font with\ndigits of one width. With no heading and no rows, nothing is drawn.\nA row marked `current`, the series the reader is on, has its label in bold.\nA `line` key draws the row's `dash` pattern, a square its `pattern` texture.\n\nIt only renders the content. Positioning it on hover is the consumer's job: it\nignores the pointer, so it never gets in the way of what it points at. The\ncharts show their own, in the top layer, against the mark the reader is on.\n\nA `heading`, a row's `label` and a row's `value` are text. For richer content,\nslot an element named `heading`, `label-<index>` or `value-<index>` (the row's\nposition, from 0), which replaces that text.",
           "name": "HmiChartTooltip",
           "cssParts": [
             {
@@ -6410,7 +6743,7 @@
               "name": "row"
             },
             {
-              "description": "A row's colour swatch. `data-marker` names its shape, `data-dash` a line's pattern.",
+              "description": "A row's colour swatch. `data-marker` names its shape, `data-dash` a line's pattern, `data-pattern` a square's texture.",
               "name": "swatch"
             },
             {
@@ -16090,6 +16423,36 @@
             },
             {
               "kind": "field",
+              "name": "categoriesDown",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether the categories run down the drawing, as in a horizontal bar\nchart: Up and Down then move along a series, and Left and Right across\nthe series, following the drawing.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#turned",
+              "privacy": "private",
+              "type": {
+                "text": "Record<string, string>"
+              },
+              "static": true,
+              "readonly": true,
+              "default": "{ ArrowDown: 'ArrowRight', ArrowUp: 'ArrowLeft', ArrowRight: 'ArrowDown', ArrowLeft: 'ArrowUp', }",
+              "description": "The arrow keys turned a quarter, for a chart whose categories run down.",
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "#onKey",
               "privacy": "private",
               "inheritedFrom": {
@@ -19439,6 +19802,36 @@
             },
             {
               "kind": "field",
+              "name": "categoriesDown",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether the categories run down the drawing, as in a horizontal bar\nchart: Up and Down then move along a series, and Left and Right across\nthe series, following the drawing.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#turned",
+              "privacy": "private",
+              "type": {
+                "text": "Record<string, string>"
+              },
+              "static": true,
+              "readonly": true,
+              "default": "{ ArrowDown: 'ArrowRight', ArrowUp: 'ArrowLeft', ArrowRight: 'ArrowDown', ArrowLeft: 'ArrowUp', }",
+              "description": "The arrow keys turned a quarter, for a chart whose categories run down.",
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "#onKey",
               "privacy": "private",
               "inheritedFrom": {
@@ -21598,6 +21991,36 @@
               "kind": "field",
               "name": "#onBlur",
               "privacy": "private",
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "categoriesDown",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether the categories run down the drawing, as in a horizontal bar\nchart: Up and Down then move along a series, and Left and Right across\nthe series, following the drawing.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#turned",
+              "privacy": "private",
+              "type": {
+                "text": "Record<string, string>"
+              },
+              "static": true,
+              "readonly": true,
+              "default": "{ ArrowDown: 'ArrowRight', ArrowUp: 'ArrowLeft', ArrowRight: 'ArrowDown', ArrowLeft: 'ArrowUp', }",
+              "description": "The arrow keys turned a quarter, for a chart whose categories run down.",
               "inheritedFrom": {
                 "name": "HmiDataChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -24895,7 +25318,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Chart legend: a row of colour keys with series names. The key colours are\nconsumer data; everything else is themed. Each key takes the entry's\n`marker`, so it matches what the chart draws: a square, a short line or a\ndot, a line key in its line's `dash` pattern. An `inactive` entry's key is hollow and its name crossed out; without\n`toggleable`, a screen reader hears `hidden-text` after its name.\n\nWith `toggleable`, each entry is a toggle button, pressed while its series\nshows: a press flips its `inactive`, replacing `items`, then fires a\ncancelable `hmi-change`. The legend is then one Tab stop: the arrow keys\nmove between entries, following the text's direction, Home and End go to\nthe ends, and Space or Enter presses one. A chart's own `legend` is one,\nwhich shows and hides its series.\n\nA `label` is text. For richer content, slot an element named `label-<index>`\n(the entry's position, from 0), which replaces that text. Inside a toggle it\nis part of a button: it must not hold a link or another control.\n\nIn forced colours each key keeps its series colour, as a chart's drawing\ndoes, with an outline in the text colour.",
+          "description": "Chart legend: a row of colour keys with series names. The key colours are\nconsumer data; everything else is themed. Each key takes the entry's\n`marker`, so it matches what the chart draws: a square, a short line or a\ndot, a line key in its line's `dash` pattern, a square in its bars' `pattern` texture. An `inactive` entry's key is hollow and its name crossed out; without\n`toggleable`, a screen reader hears `hidden-text` after its name.\n\nWith `toggleable`, each entry is a toggle button, pressed while its series\nshows: a press flips its `inactive`, replacing `items`, then fires a\ncancelable `hmi-change`. The legend is then one Tab stop: the arrow keys\nmove between entries, following the text's direction, Home and End go to\nthe ends, and Space or Enter presses one. A chart's own `legend` is one,\nwhich shows and hides its series.\n\nA `label` is text. For richer content, slot an element named `label-<index>`\n(the entry's position, from 0), which replaces that text. Inside a toggle it\nis part of a button: it must not hold a link or another control.\n\nIn forced colours each key keeps its series colour, as a chart's drawing\ndoes, with an outline in the text colour.",
           "name": "HmiLegend",
           "cssParts": [
             {
@@ -24911,7 +25334,7 @@
               "name": "toggle"
             },
             {
-              "description": "An entry's colour key. `data-marker` names its shape, `data-dash` a line's pattern, and `data-inactive` marks a hollow one.",
+              "description": "An entry's colour key. `data-marker` names its shape, `data-dash` a line's pattern, `data-pattern` a square's texture, and `data-inactive` marks a hollow one.",
               "name": "swatch"
             },
             {
@@ -25746,6 +26169,36 @@
               "kind": "field",
               "name": "#onBlur",
               "privacy": "private",
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "categoriesDown",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether the categories run down the drawing, as in a horizontal bar\nchart: Up and Down then move along a series, and Left and Right across\nthe series, following the drawing.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#turned",
+              "privacy": "private",
+              "type": {
+                "text": "Record<string, string>"
+              },
+              "static": true,
+              "readonly": true,
+              "default": "{ ArrowDown: 'ArrowRight', ArrowUp: 'ArrowLeft', ArrowRight: 'ArrowDown', ArrowLeft: 'ArrowUp', }",
+              "description": "The arrow keys turned a quarter, for a chart whose categories run down.",
               "inheritedFrom": {
                 "name": "HmiDataChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -35274,6 +35727,36 @@
             },
             {
               "kind": "field",
+              "name": "categoriesDown",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether the categories run down the drawing, as in a horizontal bar\nchart: Up and Down then move along a series, and Left and Right across\nthe series, following the drawing.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#turned",
+              "privacy": "private",
+              "type": {
+                "text": "Record<string, string>"
+              },
+              "static": true,
+              "readonly": true,
+              "default": "{ ArrowDown: 'ArrowRight', ArrowUp: 'ArrowLeft', ArrowRight: 'ArrowDown', ArrowLeft: 'ArrowUp', }",
+              "description": "The arrow keys turned a quarter, for a chart whose categories run down.",
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "#onKey",
               "privacy": "private",
               "inheritedFrom": {
@@ -38369,6 +38852,36 @@
               "kind": "field",
               "name": "#onBlur",
               "privacy": "private",
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "categoriesDown",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether the categories run down the drawing, as in a horizontal bar\nchart: Up and Down then move along a series, and Left and Right across\nthe series, following the drawing.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#turned",
+              "privacy": "private",
+              "type": {
+                "text": "Record<string, string>"
+              },
+              "static": true,
+              "readonly": true,
+              "default": "{ ArrowDown: 'ArrowRight', ArrowUp: 'ArrowLeft', ArrowRight: 'ArrowDown', ArrowLeft: 'ArrowUp', }",
+              "description": "The arrow keys turned a quarter, for a chart whose categories run down.",
               "inheritedFrom": {
                 "name": "HmiDataChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -46335,6 +46848,28 @@
             },
             {
               "kind": "field",
+              "name": "categoriesDown",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether the categories run down the drawing, as in a horizontal bar\nchart: Up and Down then move along a series, and Left and Right across\nthe series, following the drawing.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "#turned",
+              "privacy": "private",
+              "type": {
+                "text": "Record<string, string>"
+              },
+              "static": true,
+              "readonly": true,
+              "default": "{ ArrowDown: 'ArrowRight', ArrowUp: 'ArrowLeft', ArrowRight: 'ArrowDown', ArrowLeft: 'ArrowUp', }",
+              "description": "The arrow keys turned a quarter, for a chart whose categories run down."
+            },
+            {
+              "kind": "field",
               "name": "#onKey",
               "privacy": "private"
             },
@@ -47255,6 +47790,36 @@
               "kind": "field",
               "name": "#onBlur",
               "privacy": "private",
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "categoriesDown",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether the categories run down the drawing, as in a horizontal bar\nchart: Up and Down then move along a series, and Left and Right across\nthe series, following the drawing.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#turned",
+              "privacy": "private",
+              "type": {
+                "text": "Record<string, string>"
+              },
+              "static": true,
+              "readonly": true,
+              "default": "{ ArrowDown: 'ArrowRight', ArrowUp: 'ArrowLeft', ArrowRight: 'ArrowDown', ArrowLeft: 'ArrowUp', }",
+              "description": "The arrow keys turned a quarter, for a chart whose categories run down.",
               "inheritedFrom": {
                 "name": "HmiDataChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -50114,6 +50679,36 @@
               "kind": "field",
               "name": "#onBlur",
               "privacy": "private",
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "categoriesDown",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether the categories run down the drawing, as in a horizontal bar\nchart: Up and Down then move along a series, and Left and Right across\nthe series, following the drawing.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#turned",
+              "privacy": "private",
+              "type": {
+                "text": "Record<string, string>"
+              },
+              "static": true,
+              "readonly": true,
+              "default": "{ ArrowDown: 'ArrowRight', ArrowUp: 'ArrowLeft', ArrowRight: 'ArrowDown', ArrowLeft: 'ArrowUp', }",
+              "description": "The arrow keys turned a quarter, for a chart whose categories run down.",
               "inheritedFrom": {
                 "name": "HmiDataChart",
                 "module": "src/elements/shared/sized-chart.ts"

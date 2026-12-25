@@ -11,7 +11,7 @@ it('renders declarative shadow DOM with the bars on the server', async () => {
             html`<hmi-bar-chart
                 label="Quarterly units"
                 .labels=${['Q1', 'Q2']}
-                .series=${[{ label: 'A', data: [42, 55], color: 'var(--primary)' }]}
+                .series=${[{ label: 'A', data: [42, 55] }]}
             ></hmi-bar-chart>`,
         ),
     );
@@ -19,7 +19,7 @@ it('renders declarative shadow DOM with the bars on the server', async () => {
     expect(out).toContain('role="figure"');
     expect(out).toContain('aria-label="Quarterly units"');
     expect((out.match(/part="bar"/g) ?? []).length).toBe(2);
-    expect(out).toContain('fill:var(--primary)');
+    expect(out).toContain('fill:var(--chart-1, var(--primary))');
     expect(out).toContain('Q1');
 });
 
