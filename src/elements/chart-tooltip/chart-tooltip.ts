@@ -1,6 +1,7 @@
 import { html, LitElement, nothing } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { styleMap } from 'lit/directives/style-map.js';
+import type { LegendMarker } from '../legend/legend.js';
 import { baseStyles } from '../shared/base.styles.js';
 import { readSlots, toggleEmpty } from '../shared/dom.js';
 import { renderLiquidFilter } from '../shared/panel.js';
@@ -12,16 +13,22 @@ export interface ChartTooltipItem {
     label: string;
     /** The value at the hovered point: plain text, or the fallback of the `value-<index>` slot. */
     value: string;
-    /** The series colour: any CSS colour, including a token such as `var(--primary)`. Without it, no swatch is drawn. */
+    /** The series colour: any CSS colour, including a token such as `var(--chart-1)`. Without it, no swatch is drawn. */
     color?: string;
+    /** The swatch's shape, as the chart's legend draws it: a square, a short line or a dot. @default 'square' */
+    marker?: LegendMarker;
 }
 
 /**
  * Presentational tooltip card for charts: a heading and one row per series, each
- * with a colour swatch, a label and a right-aligned value. A panel-like element.
+ * with a colour swatch, a label and a right-aligned value. A panel-like element,
+ * on the panel surface, so the chart colours keep the contrast they have on the
+ * page. A long label wraps; the value stays on one line, in the body font with
+ * digits of one width. With no heading and no rows, nothing is drawn.
  *
  * It only renders the content. Positioning it on hover is the consumer's job: it
- * ignores the pointer, so it never gets in the way of what it points at.
+ * ignores the pointer, so it never gets in the way of what it points at. The
+ * charts show their own, in the top layer, against the mark the reader is on.
  *
  * A `heading`, a row's `label` and a row's `value` are text. For richer content,
  * slot an element named `heading`, `label-<index>` or `value-<index>` (the row's
@@ -36,14 +43,14 @@ export interface ChartTooltipItem {
  * @csspart heading - The heading.
  * @csspart list - The list of rows.
  * @csspart row - One row.
- * @csspart swatch - A row's colour swatch.
+ * @csspart swatch - A row's colour swatch. `data-marker` names its shape.
  * @csspart label - A row's label.
  * @csspart value - A row's value.
  *
  * @example
  * const tip = document.querySelector('hmi-chart-tooltip');
  * tip.heading = 'Jan 2026';
- * tip.items = [{ label: 'Revenue', value: '$48.2k', color: 'var(--primary)' }];
+ * tip.items = [{ label: 'Revenue', value: '$48.2k', color: 'var(--chart-1)', marker: 'line' }];
  */
 @customElement('hmi-chart-tooltip')
 export class HmiChartTooltip extends LitElement {
@@ -79,6 +86,7 @@ export class HmiChartTooltip extends LitElement {
                                 ? html`<span
                                       part="swatch"
                                       class="swatch"
+                                      data-marker=${item.marker ?? 'square'}
                                       style=${styleMap({ color: item.color })}
                                   ></span>`
                                 : nothing

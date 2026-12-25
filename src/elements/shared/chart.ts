@@ -256,7 +256,8 @@ export type CategoryPlace = (
 /**
  * A category chart's points: a lane per series it shows, a point per value
  * it draws, placed by `place`. A point's tooltip is its category, with each
- * shown series' value there, written by `write`. `index` gives each
+ * shown series' value there, written by `write`, keyed by `marker`, the
+ * shape the chart's legend draws. `index` gives each
  * category's place in the data the chart was given, where it draws only some
  * of them: a point's `index`, and what `place` takes, is that place.
  */
@@ -267,6 +268,7 @@ export function categoryLanes(
     write: (value: number) => string,
     place: CategoryPlace,
     index?: readonly number[],
+    marker?: ChartTooltipItem['marker'],
 ): ChartPoint[][] {
     const rows = (index: number): ChartTooltipItem[] =>
         series.flatMap((s, si) => {
@@ -277,6 +279,7 @@ export function categoryLanes(
                     label: s.label,
                     value: write(value),
                     color: s.color ?? paletteColor(si),
+                    ...(marker ? { marker } : {}),
                 },
             ];
         });

@@ -245,6 +245,7 @@ export class HmiLineChart extends HmiSeriesChart {
                 };
             },
             index,
+            'line',
         );
         return html`<svg
             part="base"
