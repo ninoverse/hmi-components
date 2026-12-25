@@ -1,8 +1,10 @@
 import { html, nothing, type PropertyValues, svg } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
+import { ifDefined } from 'lit/directives/if-defined.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { baseStyles } from '../shared/base.styles.js';
 import {
+    axisCharWidth,
     type CategorySeries,
     type CategoryValue,
     ChartFormat,
@@ -25,7 +27,9 @@ import {
     renderPlotClip,
     renderXAxisLabels,
     renderYAxisLabels,
+    shownValues,
 } from '../shared/chart.js';
+import { dashArray, dashAt, type LineDash } from '../shared/line-dash.js';
 import {
     type ChartHiddenSeriesChangeDetail,
     type ChartPointFocusDetail,
@@ -34,8 +38,17 @@ import {
 } from '../shared/sized-chart.js';
 import { styles } from './line-chart.styles.js';
 
-/** One series of a line chart. */
-export type LineChartSeries = CategorySeries;
+/** One series of a line chart: with `dash`, its line is drawn in that pattern. */
+export type LineChartSeries = CategorySeries & {
+    /** How the line is drawn. @default 'solid', or the series' pattern in turn with `patterns` */
+    dash?: LineDash;
+};
+
+/** A line's pattern: `solid`, `dashed`, `dotted` or `dash-dot`. */
+export type LineChartDash = LineDash;
+
+/** The least room between two points for `show-dots` to draw their dots, in px: two dots' widths. */
+const DOT_ROOM = 12;
 
 /** A value of a line chart with its category. */
 export type LineChartValue = CategoryValue;
@@ -50,21 +63,27 @@ export type LineChartHiddenSeriesChangeDetail = ChartHiddenSeriesChangeDetail;
  * Multi-series Cartesian line chart: each series is a polyline over a shared
  * horizontal grid, with y-axis value ticks and x-axis category labels. A pure
  * SVG, with no dependencies. With no `series`, or only empty ones, nothing is
- * rendered.
+ * rendered. A value with no value beside it, as with a single category or
+ * between two gaps, is drawn as a dot.
  *
  * A series' `data` is one value per category, in the order of `labels`, or a
  * list of `{ label, value }`, each placed by its category: the categories are
  * then `labels` followed by any the values name that `labels` doesn't, so
  * `labels` is only needed for their order or for a category with no value.
  *
- * The value range takes in zero and every value, widened to round ticks, unless
- * `min` and `max` say otherwise, and a mark past them is cut at the plot's
- * edge. A value that is `null`, `NaN` or missing is a gap: the line stops
- * before it and starts again after it. The tick labels are written in the
- * page's language, or `locale`, with `value-format`. Series colours are any CSS
- * colour, including tokens such as `var(--primary)`; a series with no `color`
- * takes the theme's chart colours, `--chart-1` to `--chart-8`, in turn, so a
- * legend beside the chart has to list the same colours. Without `width` it
+ * The value range takes in every value, widened to round ticks, and zero too
+ * with `zero`, unless `min` and `max` say otherwise, and a mark past them is
+ * cut at the plot's edge. A value that is `null`, `NaN` or missing is a gap:
+ * the line stops before it and starts again after it. The tick labels are
+ * written in the page's language, or `locale`, with `value-format`; from
+ * 10,000 on they take the language's compact form, such as “4B”, while the
+ * tooltip and the table write each value in full. A series with no `color`
+ * takes the theme's chart colours, `--chart-1` to `--chart-8`, in turn; any
+ * CSS colour works. Besides colour, a series' `dash` draws its line dashed,
+ * dotted or dash-dot, and `patterns` gives the series those patterns in turn,
+ * so lines stay apart without colour, and past the eighth series, where the
+ * colours start again. With `legend`, the legend's keys show the same
+ * colours and patterns. Without `width` it
  * fills the width of its box and follows it; the height is `height` in px,
  * `width / aspect` with `aspect`, or the height the page gives it with
  * `fit-height`. Without `label`, the chart names itself by its series and
@@ -94,7 +113,11 @@ export type LineChartHiddenSeriesChangeDetail = ChartHiddenSeriesChangeDetail;
  * move is read out, and `hmi-point-focus` fires. With `legend`, a legend under
  * the chart names each series, and a press on an entry hides or shows it:
  * `hiddenSeries` holds the hidden series, which stay in the table, and
- * `hmi-hidden-series-change` fires.
+ * `hmi-hidden-series-change` fires. The value range follows the series shown;
+ * with every series hidden it is the one they all have.
+ *
+ * A key's move reads the series the reader is on first, then the others at
+ * that category, and the tooltip lists that series first, in bold.
  *
  * @tag hmi-line-chart
  * @fires hmi-point-focus - The reader moved to a point, by keyboard or pointer: `{ series, index, value }`.
@@ -106,12 +129,12 @@ export type LineChartHiddenSeriesChangeDetail = ChartHiddenSeriesChangeDetail;
  * @csspart grid-line - A horizontal grid line.
  * @csspart axis-label - A y-axis or x-axis label.
  * @csspart line - A series' polyline.
- * @csspart dot - A data point, present with `show-dots`.
+ * @csspart dot - A data point, present with `show-dots` where the points are 12px apart or more, and for a value with no value beside it.
  *
  * @example
  * const chart = document.querySelector('hmi-line-chart');
  * chart.labels = ['Jan', 'Feb', 'Mar'];
- * chart.series = [{ label: 'Revenue', data: [32, 40, 38], color: 'var(--primary)' }];
+ * chart.series = [{ label: 'Revenue', data: [32, 40, 38] }, { label: 'Forecast', data: [30, 38, 41], dash: 'dashed' }];
  */
 @customElement('hmi-line-chart')
 export class HmiLineChart extends HmiSeriesChart {
@@ -148,7 +171,13 @@ export class HmiLineChart extends HmiSeriesChart {
 
     readonly #format = new ChartFormat(this);
 
-    /** Draw a dot at each data point. @default false */
+    /** Take zero into the value range, so the axis starts, or ends, at zero. @default false */
+    @property({ type: Boolean }) accessor zero = false;
+
+    /** Give the series without a `dash` the line patterns in turn: solid, dashed, dotted, then dash-dot. @default false */
+    @property({ type: Boolean }) accessor patterns = false;
+
+    /** Draw a dot at each data point, where the points are 12px apart or more. @default false */
     @property({ type: Boolean, attribute: 'show-dots' }) accessor showDots =
         false;
 
@@ -189,11 +218,20 @@ export class HmiLineChart extends HmiSeriesChart {
         return categoryTable(this.series, data, (v) => this.#format.format(v));
     }
 
+    /** The pattern of the series at `index`. */
+    #dash(index: number): LineDash {
+        return (
+            this.series[index]?.dash ??
+            (this.patterns ? dashAt(index) : 'solid')
+        );
+    }
+
     protected override legendItems() {
         return this.series.map((s, i) => ({
             label: s.label,
             color: s.color ?? paletteColor(i),
             marker: 'line' as const,
+            dash: this.#dash(i),
         }));
     }
 
@@ -203,17 +241,17 @@ export class HmiLineChart extends HmiSeriesChart {
         const all = this.#data();
         // A hidden series leaves the range to the ones shown.
         const shown = (si: number) => this.shown(si);
+        const charWidth = axisCharWidth(this.base);
         const scale = categoryScale({
-            data: {
-                ...all,
-                values: all.values.map((v, si) => (shown(si) ? v : [])),
-            },
+            data: { ...all, values: shownValues(all.values, shown) },
             width,
             height,
             min: this.min,
             max: this.max,
             yTicks,
-            format: (value, step) => this.#format.format(value, step),
+            zero: this.zero,
+            charWidth,
+            format: (value, step, top) => this.#format.format(value, step, top),
         });
         this.#lastDrawn = undefined;
         if (!scale) return nothing;
@@ -246,7 +284,14 @@ export class HmiLineChart extends HmiSeriesChart {
             },
             index,
             'line',
+            (si) => this.#dash(si),
         );
+        // Dots only where they stand apart: on dense data they would merge.
+        let room = Number.POSITIVE_INFINITY;
+        for (let i = 1; i < xs.length; i++) {
+            room = Math.min(room, (xs[i] ?? 0) - (xs[i - 1] ?? 0));
+        }
+        const dotted = this.showDots && room >= DOT_ROOM;
         return html`<svg
             part="base"
             style=${this.frameStyle}
@@ -274,6 +319,7 @@ export class HmiLineChart extends HmiSeriesChart {
                 data.labels.map((text, i) => ({ x: xs[i] ?? xAt(i), text })),
                 height,
                 width,
+                charWidth,
             )}
             <g clip-path="url(#plot)">${this.series.map((s, si) => {
                 if (!shown(si)) return nothing;
@@ -283,17 +329,18 @@ export class HmiLineChart extends HmiSeriesChart {
                         ? ([xs[i] ?? xAt(i), yAt(v)] as const)
                         : undefined,
                 );
+                // A value with none beside it has no line to show it.
+                const lone = (i: number) =>
+                    points[i] !== undefined &&
+                    points[i - 1] === undefined &&
+                    points[i + 1] === undefined;
                 return svg`<g>
-                    <path part="line" class="line" d=${linePath(points)} fill="none" style=${styleMap({ stroke: colour })} />
-                    ${
-                        this.showDots
-                            ? points.map((p) =>
-                                  p
-                                      ? svg`<circle part="dot" class="dot" cx=${p[0]} cy=${p[1]} r="3" style=${styleMap({ fill: colour })} />`
-                                      : nothing,
-                              )
-                            : nothing
-                    }
+                    <path part="line" class="line" d=${linePath(points)} fill="none" stroke-dasharray=${ifDefined(dashArray(this.#dash(si)))} style=${styleMap({ stroke: colour })} />
+                    ${points.map((p, i) =>
+                        p && (dotted || lone(i))
+                            ? svg`<circle part="dot" class="dot" cx=${p[0]} cy=${p[1]} r="3" style=${styleMap({ fill: colour })} />`
+                            : nothing,
+                    )}
                 </g>`;
             })}</g>
             ${this.explore(lanes)}

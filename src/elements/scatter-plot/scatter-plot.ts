@@ -4,6 +4,7 @@ import { styleMap } from 'lit/directives/style-map.js';
 import { baseStyles } from '../shared/base.styles.js';
 import {
     AXIS,
+    axisCharWidth,
     axisLeft,
     ChartFormat,
     type ChartPoint,
@@ -209,7 +210,8 @@ export class HmiScatterPlot extends HmiSeriesChart {
         );
         const tick = (v: number, step: number) => this.#format.format(v, step);
         const yLabels = y.values.map((v) => tick(v, y.step));
-        const left = axisLeft(yLabels);
+        const charWidth = axisCharWidth(this.base);
+        const left = axisLeft(yLabels, charWidth);
         const plotW = width - left - AXIS.right;
         const plotH = height - AXIS.top - AXIS.bottom;
         const xSpan = x.hi - x.lo || 1;
@@ -266,6 +268,7 @@ export class HmiScatterPlot extends HmiSeriesChart {
                 x.values.map((v) => ({ x: xAt(v), text: tick(v, x.step) })),
                 height,
                 width,
+                charWidth,
             )}
             <g clip-path="url(#plot)">${this.series.flatMap((s, si) =>
                 (this.shown(si) ? s.data : []).filter(drawn).map(

@@ -262,6 +262,31 @@ describe('hmi-chart-tooltip', () => {
         expect(getComputedStyle(circle).borderTopLeftRadius).toBe('50%');
     });
 
+    it('draws a line key in its dash pattern, and the current row in bold', async () => {
+        const el = await fixture(
+            html`<hmi-chart-tooltip
+                .items=${[
+                    {
+                        label: 'A',
+                        value: '1',
+                        color: 'red',
+                        marker: 'line',
+                        dash: 'dashed',
+                        current: true,
+                    },
+                    { label: 'B', value: '2', color: 'red', marker: 'line' },
+                ]}
+            ></hmi-chart-tooltip>`,
+        );
+        const [dashed, solid] = all(el, 'swatch') as [HTMLElement, HTMLElement];
+        expect(dashed.dataset.dash).toBe('dashed');
+        expect(getComputedStyle(dashed).backgroundImage).toContain('gradient');
+        expect(getComputedStyle(solid).backgroundImage).toBe('none');
+        const [current, other] = all(el, 'label');
+        expect(getComputedStyle(current as Element).fontWeight).toBe('700');
+        expect(getComputedStyle(other as Element).fontWeight).not.toBe('700');
+    });
+
     it('draws nothing with no heading and no rows', async () => {
         const empty = await fixture(
             html`<hmi-chart-tooltip></hmi-chart-tooltip>`,

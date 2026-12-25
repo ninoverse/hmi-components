@@ -56,7 +56,8 @@ describe('niceTicks', () => {
 
     it('gives a flat range a band of its own', () => {
         expect(ticks(0, 0)).toEqual([0, 0.2, 0.4, 0.6, 0.8, 1]);
-        expect(ticks(5, 5)).toEqual([5, 5.5, 6, 6.5, 7, 7.5]);
+        // The value in the middle of its band.
+        expect(ticks(5, 5)).toEqual([3, 4, 5, 6, 7]);
     });
 
     it('takes a count below 1 as 1', () => {
@@ -397,13 +398,14 @@ describe('fittingLabels', () => {
         const kept = fittingLabels(at(texts, 4)).map((l) => l.text);
         expect(kept[0]).toBe('L0');
         expect(kept.at(-1)).toBe('L100');
-        // L100's 4 characters take 26px, and 8 more between: every 9th.
-        expect(kept.slice(0, 3)).toEqual(['L0', 'L9', 'L18']);
+        // L100's 4 characters take 29.76px at 12px, and 8 more between:
+        // every 10th.
+        expect(kept.slice(0, 3)).toEqual(['L0', 'L10', 'L20']);
         const xs = fittingLabels(at(texts, 4)).map((l) => l.x);
         for (let i = 1; i < xs.length; i++) {
             expect(
                 (xs[i] as number) - (xs[i - 1] as number),
-            ).toBeGreaterThanOrEqual(34);
+            ).toBeGreaterThanOrEqual(37.76);
         }
     });
 
@@ -456,6 +458,6 @@ describe('renderXAxisLabels', () => {
                 ],
                 200,
             ),
-        ).toEqual([16.25, 100, 200 - 22.75]);
+        ).toEqual([18.6, 100, 200 - 26.04].map((x) => expect.closeTo(x, 6)));
     });
 });

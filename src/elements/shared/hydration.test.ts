@@ -352,14 +352,14 @@ describe('a chart rendered on the server, in a page in another language', () => 
             '<hmi-line-chart width="360" .series=',
             '></hmi-line-chart>',
         ];
-        const series = [{ name: 'A', data: [0, 15_000, 30_000] }];
+        const series = [{ name: 'A', data: [0, 1500, 3000] }];
         const sent = await commands.renderOnServer(
             strings,
             [series],
             ['src/elements/index.ts'],
         );
         const server = document.createElement('div');
-        server.lang = 'it';
+        server.lang = 'de';
         server.setHTMLUnsafe(sent);
         stage.append(server);
         const labels = () =>
@@ -370,7 +370,7 @@ describe('a chart rendered on the server, in a page in another language', () => 
                     [],
                 (l) => l.textContent?.trim(),
             );
-        expect(labels()).toEqual(['0', '10,000', '20,000', '30,000']);
+        expect(labels()).toEqual(['0', '1,000', '2,000', '3,000']);
         hydrate(
             html(Object.assign([...strings], { raw: [...strings] }), series),
             server,
@@ -378,6 +378,6 @@ describe('a chart rendered on the server, in a page in another language', () => 
         await settle(server);
         await new Promise((resolve) => setTimeout(resolve, 0));
         await settle(server);
-        expect(labels()).toEqual(['0', '10.000', '20.000', '30.000']);
+        expect(labels()).toEqual(['0', '1.000', '2.000', '3.000']);
     });
 });

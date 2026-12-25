@@ -2038,8 +2038,8 @@ export function Example() {
             const lineChart = document.getElementById('line-live');
             lineChart.labels = monthly;
             lineChart.series = [
-                { label: 'Revenue', data: [32, 40, 38, 50, 47, 60], color: 'var(--primary)' },
-                { label: 'Costs', data: [28, 30, 33, 31, 36, 38], color: 'var(--tertiary)' },
+                { label: 'Revenue', data: [32, 40, 38, 50, 47, 60] },
+                { label: 'Costs', data: [28, 30, 33, 31, 36, 38], dash: 'dashed' },
             ];
             const areaChart = document.getElementById('area-live');
             areaChart.labels = monthly;

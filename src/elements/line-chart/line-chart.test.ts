@@ -2,6 +2,7 @@ import { html, render } from 'lit';
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, describe, expect, it } from 'vitest';
+import { userEvent } from 'vitest/browser';
 import './line-chart.js';
 import type { HmiLineChart, LineChartSeries } from './line-chart.js';
 import { LineChart } from './line-chart.react.js';
@@ -266,18 +267,18 @@ describe('hmi-line-chart scales and numbers', () => {
 
     it('writes the tick labels in the language of the nearest lang', async () => {
         const el = await fixture(
-            html`<div lang="it"><hmi-line-chart .series=${[{ label: 'A', data: [0, 15_000, 30_000] }]}></hmi-line-chart></div>`,
+            html`<div lang="de"><hmi-line-chart zero .series=${[{ label: 'A', data: [0, 1_500, 3_000] }]}></hmi-line-chart></div>`,
         );
         await settled(el);
-        expect(texts(el)).toEqual(['0', '10.000', '20.000', '30.000']);
+        expect(texts(el)).toEqual(['0', '1.000', '2.000', '3.000']);
     });
 
     it('writes them in locale over the page language', async () => {
         const el = await fixture(
-            html`<div lang="en"><hmi-line-chart locale="it" .series=${[{ label: 'A', data: [0, 15_000, 30_000] }]}></hmi-line-chart></div>`,
+            html`<div lang="en"><hmi-line-chart locale="de" zero .series=${[{ label: 'A', data: [0, 1_500, 3_000] }]}></hmi-line-chart></div>`,
         );
         await settled(el);
-        expect(texts(el)).toEqual(['0', '10.000', '20.000', '30.000']);
+        expect(texts(el)).toEqual(['0', '1.000', '2.000', '3.000']);
     });
 
     it('writes them with value-format, at the decimals the step needs', async () => {
@@ -293,7 +294,7 @@ describe('hmi-line-chart scales and numbers', () => {
 
     it('makes room for long tick labels inside the chart', async () => {
         const el = await fixture(
-            html`<hmi-line-chart .series=${[{ label: 'A', data: [0, 1_234_567] }]}></hmi-line-chart>`,
+            html`<hmi-line-chart value-format='{"notation":"standard"}' .series=${[{ label: 'A', data: [0, 1_234_567] }]}></hmi-line-chart>`,
         );
         const labels = all(el, 'axis-label') as SVGTextElement[];
         expect(labels.map((l) => l.textContent?.trim())).toContain('1,500,000');
@@ -331,5 +332,196 @@ describe('hmi-line-chart scales and numbers', () => {
         );
         expect(ys.length).toBeGreaterThan(1);
         expect(ys.every(Number.isFinite)).toBe(true);
+    });
+});
+
+describe('hmi-line-chart review fixes', () => {
+    const ticks = (el: HmiLineChart) =>
+        (all(el, 'axis-label') as SVGTextElement[])
+            .filter((t) => t.getAttribute('text-anchor') === 'end')
+            .map((t) => t.textContent?.trim());
+
+    it('draws a value with no value beside it as a dot', async () => {
+        const one = await fixture(
+            html`<hmi-line-chart .labels=${['Jan']} .series=${[{ label: 'A', data: [32] }]}></hmi-line-chart>`,
+        );
+        expect(all(one, 'dot')).toHaveLength(1);
+        const gaps = await fixture(
+            html`<hmi-line-chart .series=${[{ label: 'A', data: [5, null, 7, null, null, 4, 6] }]}></hmi-line-chart>`,
+        );
+        // The 5 and the 7 stand alone; the 4 and the 6 have their line.
+        const dots = all(gaps, 'dot');
+        expect(dots).toHaveLength(2);
+        const line = all(gaps, 'line')[0]?.getAttribute('d') ?? '';
+        const xs = line.match(/M([\d.]+)/g)?.map((m) => Number(m.slice(1)));
+        expect(dots.map((d) => Number(d.getAttribute('cx')))).toEqual(
+            xs?.slice(0, 2),
+        );
+    });
+
+    it('draws show-dots only where the points stand 12px apart', async () => {
+        const dense = await fixture(
+            html`<hmi-line-chart show-dots width="520" .series=${[{ label: 'A', data: Array.from({ length: 400 }, (_, i) => i % 7) }]}></hmi-line-chart>`,
+        );
+        expect(all(dense, 'dot')).toHaveLength(0);
+        const sparse = await fixture(
+            html`<hmi-line-chart show-dots width="520" .series=${SERIES}></hmi-line-chart>`,
+        );
+        expect(all(sparse, 'dot')).toHaveLength(6);
+    });
+
+    it('fits the value axis to the data, and takes zero in with zero', async () => {
+        const data = [{ label: 'Index', data: [985, 1002, 996, 1018] }];
+        const fitted = await fixture(
+            html`<hmi-line-chart .series=${data}></hmi-line-chart>`,
+        );
+        expect(ticks(fitted)).toEqual([
+            '980',
+            '990',
+            '1,000',
+            '1,010',
+            '1,020',
+        ]);
+        const zero = await fixture(
+            html`<hmi-line-chart zero .series=${data}></hmi-line-chart>`,
+        );
+        expect(ticks(zero)[0]).toBe('0');
+        const negative = await fixture(
+            html`<hmi-line-chart .series=${[{ label: 'T', data: [-12, -3] }]}></hmi-line-chart>`,
+        );
+        expect(ticks(negative).at(-1)).not.toBe('0');
+    });
+
+    it('keeps the axis of every series when every series is hidden', async () => {
+        const shown = await fixture(
+            html`<hmi-line-chart legend .series=${SERIES}></hmi-line-chart>`,
+        );
+        const hidden = await fixture(
+            html`<hmi-line-chart legend .hiddenSeries=${[0, 1]} .series=${SERIES}></hmi-line-chart>`,
+        );
+        expect(all(hidden, 'line')).toHaveLength(0);
+        expect(ticks(hidden)).toEqual(ticks(shown));
+    });
+
+    it('keeps the y-axis labels left of the plot right to left', async () => {
+        const el = await fixture(
+            html`<div dir="rtl"><hmi-line-chart .series=${[{ label: 'A', data: [120_000, 600_000] }]}></hmi-line-chart></div>`,
+        );
+        const plot = (
+            all(el, 'grid-line')[0] as SVGElement
+        ).getBoundingClientRect();
+        const labels = (all(el, 'axis-label') as SVGTextElement[]).filter(
+            (t) => t.getAttribute('text-anchor') === 'end',
+        );
+        expect(labels.length).toBeGreaterThan(0);
+        for (const label of labels)
+            expect(label.getBoundingClientRect().right).toBeLessThanOrEqual(
+                plot.left,
+            );
+    });
+
+    it('centres the legend under a chart of a set width', async () => {
+        const el = await fixture(
+            html`<div style="width: 900px"><hmi-line-chart legend width="520" .series=${SERIES}></hmi-line-chart></div>`,
+        );
+        const svg = (all(el, 'base')[0] as SVGElement).getBoundingClientRect();
+        const legend = (
+            all(el, 'legend')[0] as Element
+        ).getBoundingClientRect();
+        expect(legend.left + legend.width / 2).toBeCloseTo(
+            svg.left + svg.width / 2,
+            0,
+        );
+    });
+
+    it('writes the tick labels in the body font, with digits of one width, at 1.5 base units', async () => {
+        const el = await fixture(
+            html`<hmi-line-chart style="--font-default: monospace" .series=${SERIES}></hmi-line-chart>`,
+        );
+        const style = getComputedStyle(all(el, 'axis-label')[0] as SVGElement);
+        expect(style.fontFamily).toBe('monospace');
+        expect(style.fontVariantNumeric).toBe('tabular-nums');
+        expect(style.fontSize).toBe('12px');
+    });
+
+    it('writes ticks from 10,000 on in compact form, the tooltip and the table in full', async () => {
+        const el = await fixture(
+            html`<hmi-line-chart .labels=${['Jan', 'Feb']} .series=${[{ label: 'Bytes', data: [1_200_000_000, 4_000_000_000] }]}></hmi-line-chart>`,
+        );
+        expect(ticks(el)).toEqual(['1B', '2B', '3B', '4B']);
+        const cells = Array.from(
+            el.shadowRoot?.querySelectorAll('tbody td') ?? [],
+        ).map((c) => c.textContent?.trim());
+        expect(cells).toEqual(['1,200,000,000', '4,000,000,000']);
+        const fine = await fixture(
+            html`<hmi-line-chart .series=${[{ label: 'A', data: [10_000, 12_000] }]}></hmi-line-chart>`,
+        );
+        expect(ticks(fine)).toEqual(['10K', '10.5K', '11K', '11.5K', '12K']);
+    });
+
+    it('reads the series the reader is on first, and marks its row in the tooltip', async () => {
+        const el = await fixture(
+            html`<hmi-line-chart .labels=${LABELS} .series=${SERIES}></hmi-line-chart>`,
+        );
+        figure(el).focus();
+        await el.updateComplete;
+        const said = () =>
+            el.shadowRoot?.querySelector('[aria-live]')?.textContent ?? '';
+        const rows = () =>
+            (
+                el.shadowRoot?.querySelector(
+                    '[part~="tooltip"]',
+                ) as HTMLElement & {
+                    items: { label: string; current?: boolean }[];
+                }
+            ).items;
+        expect(said()).toBe('Revenue, Jan: 0, Costs 20');
+        expect(rows()[0]).toMatchObject({ label: 'Revenue', current: true });
+        await userEvent.keyboard('{ArrowDown}');
+        await el.updateComplete;
+        expect(said()).toBe('Costs, Jan: 20, Revenue 0');
+        expect(rows()[0]).toMatchObject({ label: 'Costs', current: true });
+        expect(rows()[1]?.current).toBeUndefined();
+    });
+
+    it('draws a series in its dash pattern, and the legend and tooltip keys with it', async () => {
+        const el = await fixture(
+            html`<hmi-line-chart legend .labels=${LABELS} .series=${[
+                SERIES[0],
+                { ...SERIES[1], dash: 'dashed' },
+            ]}></hmi-line-chart>`,
+        );
+        const lines = all(el, 'line');
+        expect(lines[0]?.getAttribute('stroke-dasharray')).toBeNull();
+        expect(lines[1]?.getAttribute('stroke-dasharray')).toBe('6 5');
+        const legend = all(el, 'legend')[0] as unknown as {
+            items: { dash?: string }[];
+        };
+        expect(legend.items.map((i) => i.dash)).toEqual(['solid', 'dashed']);
+        figure(el).focus();
+        await el.updateComplete;
+        const tip = el.shadowRoot?.querySelector(
+            '[part~="tooltip"]',
+        ) as HTMLElement & {
+            items: { dash?: string }[];
+        };
+        expect(tip.items.map((i) => i.dash)).toEqual(['solid', 'dashed']);
+    });
+
+    it('hands out the patterns in turn with patterns, never the same colour and pattern twice', async () => {
+        const series = Array.from({ length: 10 }, (_, i) => ({
+            label: `S${i + 1}`,
+            data: [i, i + 1],
+        }));
+        const el = await fixture(
+            html`<hmi-line-chart patterns .series=${series}></hmi-line-chart>`,
+        );
+        const dashes = all(el, 'line').map((l) =>
+            l.getAttribute('stroke-dasharray'),
+        );
+        expect(dashes.slice(0, 4)).toEqual([null, '6 5', '0 4', '8 4 0 4']);
+        // Series 9 and 10 take the colours of 1 and 2, with another pattern.
+        expect(dashes[8]).not.toBe(dashes[0]);
+        expect(dashes[9]).not.toBe(dashes[1]);
     });
 });

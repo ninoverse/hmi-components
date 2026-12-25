@@ -13,6 +13,7 @@ import {
     type CategorySeries,
     isValue,
 } from './chart-values.js';
+import type { LineDash } from './line-dash.js';
 import type { ChartTable } from './sized-chart.js';
 
 export {
@@ -257,7 +258,9 @@ export type CategoryPlace = (
  * A category chart's points: a lane per series it shows, a point per value
  * it draws, placed by `place`. A point's tooltip is its category, with each
  * shown series' value there, written by `write`, keyed by `marker`, the
- * shape the chart's legend draws. `index` gives each
+ * shape the chart's legend draws, and `dash`, a line's pattern: the point's
+ * own series first and marked `current`, so the tooltip and what a key's
+ * move reads say which series the reader is on. `index` gives each
  * category's place in the data the chart was given, where it draws only some
  * of them: a point's `index`, and what `place` takes, is that place.
  */
@@ -269,9 +272,10 @@ export function categoryLanes(
     place: CategoryPlace,
     index?: readonly number[],
     marker?: ChartTooltipItem['marker'],
+    dash?: (series: number) => LineDash,
 ): ChartPoint[][] {
-    const rows = (index: number): ChartTooltipItem[] =>
-        series.flatMap((s, si) => {
+    const rows = (index: number, own: number): ChartTooltipItem[] => {
+        const all = series.flatMap((s, si) => {
             const value = data.values[si]?.[index];
             if (!shown(si) || !isValue(value)) return [];
             return [
@@ -280,9 +284,16 @@ export function categoryLanes(
                     value: write(value),
                     color: s.color ?? paletteColor(si),
                     ...(marker ? { marker } : {}),
+                    ...(dash ? { dash: dash(si) } : {}),
+                    ...(si === own ? { current: true } : {}),
                 },
             ];
         });
+        return [
+            ...all.filter((r) => r.current),
+            ...all.filter((r) => !r.current),
+        ];
+    };
     return series.map((_, si) => {
         if (!shown(si)) return [];
         return (data.values[si] ?? []).flatMap((value, at) => {
@@ -295,7 +306,7 @@ export function categoryLanes(
                     value,
                     ...place(si, source, value, at),
                     heading: data.labels[at] ?? String(source + 1),
-                    rows: rows(at),
+                    rows: rows(at, si),
                 },
             ];
         });
@@ -409,9 +420,13 @@ export function niceTicks(
     let to = isValue(max) ? max : hi;
     if (to < from) [from, to] = [to, from];
     if (to === from) {
-        // A flat range: a band around the value, or 0 to 1 for zeros.
+        // A flat range: a band around the value, the value in its middle
+        // where neither end is set, or 0 to 1 for zeros.
         const pad = Math.abs(from) / 2 || 1;
-        if (!isValue(max)) to = from + pad;
+        if (from !== 0 && !isValue(min) && !isValue(max)) {
+            from -= pad / 2;
+            to += pad / 2;
+        } else if (!isValue(max)) to = from + pad;
         else from = to - pad;
     }
     // Widen the ends to the ticks around them, and pick the step again for
@@ -478,16 +493,45 @@ export interface CategoryScaleOptions {
     /** Upper end of the range; defaults to 0, or the largest value if higher, on a round number. */
     max: number | undefined;
     yTicks: number;
-    /** Writes a tick's value as its label. */
-    format: (value: number, step: number) => string;
+    /** Take zero into the range, so a bar or an area grows from it. @default true */
+    zero?: boolean;
+    /** About how wide a character of the axis labels is, in px: {@link axisCharWidth}. */
+    charWidth?: number;
+    /** Writes a tick's value as its label, given the step between ticks and the largest tick's size. */
+    format: (value: number, step: number, top: number) => string;
 }
 
-/** The room the y-axis labels take left of the plot, from the longest of them. */
-export function axisLeft(labels: readonly string[]): number {
+/** The size of the axes' tick labels, in units of the base. */
+export const AXIS_FONT = 1.5;
+
+/**
+ * About how wide a character of the axes' tick labels is, in px, at `base`:
+ * 0.62em, the body fonts' digits with room to spare. A chart measures its
+ * base once it is on the page; before that, as on the server, it is 8px.
+ */
+export const axisCharWidth = (base = 8): number => base * AXIS_FONT * 0.62;
+
+/** The room the y-axis labels take left of the plot, from the longest of them, and 8px to the plot. */
+export function axisLeft(
+    labels: readonly string[],
+    charWidth = axisCharWidth(),
+): number {
     let longest = 0;
     for (const label of labels) longest = Math.max(longest, label.length);
-    // About 0.6em a character at the labels' 10px, and 8px to the plot.
-    return Math.max(AXIS.left, Math.ceil(longest * 6.5) + 12);
+    return Math.max(AXIS.left, Math.ceil(longest * charWidth) + 12);
+}
+
+/**
+ * The values a chart with a legend takes its range from: those of the series
+ * it shows, or, with every series hidden, of all of them, so the axes keep the
+ * numbers they have with every series shown.
+ */
+export function shownValues<T>(
+    values: readonly (readonly T[])[],
+    shown: (series: number) => boolean,
+): (readonly T[])[] {
+    const any = values.some((row, si) => shown(si) && row.some(isValue));
+    return values.map((row, si) => (!any || shown(si) ? row : []));
 }
 
 /**
@@ -501,25 +545,35 @@ export function categoryScale({
     min,
     max,
     yTicks,
+    zero = true,
+    charWidth,
     format,
 }: CategoryScaleOptions): CategoryScale | undefined {
     const { count, values, empty } = data;
     if (empty) return undefined;
     const plotH = height - AXIS.top - AXIS.bottom;
-    // The range takes in zero, so a bar or an area grows from it. It is
-    // read row by row: a generator over every value costs with large data.
-    let dataLo = 0;
-    let dataHi = 0;
+    // With `zero`, the range takes in zero, so a bar or an area grows from
+    // it. It is read row by row: a generator over every value costs with
+    // large data.
+    let dataLo = Number.POSITIVE_INFINITY;
+    let dataHi = Number.NEGATIVE_INFINITY;
     for (const row of values) {
+        if (!row.some(isValue)) continue;
         const [rowLo, rowHi] = extent(row);
         dataLo = Math.min(dataLo, rowLo);
         dataHi = Math.max(dataHi, rowHi);
     }
+    if (dataLo > dataHi) [dataLo, dataHi] = [0, 0];
+    if (zero) {
+        dataLo = Math.min(dataLo, 0);
+        dataHi = Math.max(dataHi, 0);
+    }
     const ticks = niceTicks(dataLo, dataHi, yTicks, min, max);
     const { lo, hi } = ticks;
     const span = hi - lo || 1;
-    const yLabels = ticks.values.map((v) => format(v, ticks.step));
-    const left = axisLeft(yLabels);
+    const top = Math.max(Math.abs(lo), Math.abs(hi));
+    const yLabels = ticks.values.map((v) => format(v, ticks.step, top));
+    const left = axisLeft(yLabels, charWidth);
     return {
         ticks,
         count,
@@ -708,15 +762,16 @@ export function renderYAxisLabels(
 ): SVGTemplateResult[] {
     return values.map(
         (v, i) =>
-            svg`<text part="axis-label" class="axis-label" x=${left - 8} y=${yAt(v)} text-anchor="end" dominant-baseline="middle">${labels[i]}</text>`,
+            svg`<text part="axis-label" class="axis-label axis-tick" x=${left - 8} y=${yAt(v)} text-anchor="end" dominant-baseline="middle">${labels[i]}</text>`,
     );
 }
 
 /** The room left between two x-axis labels, in px. */
 const LABEL_GAP = 8;
 
-/** About how wide an axis label is, in px: 0.6em a character at the labels' 10px, as `axisLeft()` has it. */
-const labelWidth = (text: string | number): number => String(text).length * 6.5;
+/** About how wide an axis label is, in px, as `axisLeft()` reckons it. */
+const labelWidth = (text: string | number, charWidth: number): number =>
+    String(text).length * charWidth;
 
 /**
  * The x-axis labels that fit side by side, `items` sorted along the axis:
@@ -727,13 +782,14 @@ const labelWidth = (text: string | number): number => String(text).length * 6.5;
  */
 export function fittingLabels<T extends { x: number; text: string | number }>(
     items: readonly T[],
+    charWidth = axisCharWidth(),
 ): T[] {
     const first = items[0];
     const last = items[items.length - 1];
     if (!first || !last || items.length <= 2) return [...items];
     let longest = 0;
     for (const { text } of items) {
-        longest = Math.max(longest, labelWidth(text));
+        longest = Math.max(longest, labelWidth(text, charWidth));
     }
     const room = longest + LABEL_GAP;
     const kept: T[] = [first];
@@ -758,20 +814,24 @@ export function renderXAxisLabels(
     items: readonly { x: number; text: string | number }[],
     height: number,
     width: number,
+    charWidth = axisCharWidth(),
 ): SVGTemplateResult[] {
     const inside = items.map(({ x, text }) => {
-        const half = labelWidth(text) / 2;
+        const half = labelWidth(text, charWidth) / 2;
         return { x: Math.max(half, Math.min(x, width - half)), text };
     });
-    return fittingLabels(inside).map(
+    return fittingLabels(inside, charWidth).map(
         ({ x, text }) =>
-            svg`<text part="axis-label" class="axis-label" x=${x} y=${height - AXIS.bottom + 18} text-anchor="middle">${text}</text>`,
+            svg`<text part="axis-label" class="axis-label axis-tick" x=${x} y=${height - AXIS.bottom + 18} text-anchor="middle">${text}</text>`,
     );
 }
 
 /**
  * What every chart's SVG shares: it fits its container's width, and the axis
- * labels use the display font and a quiet token colour.
+ * labels use the body font, with digits of one width, in a quiet token
+ * colour. The axes don't mirror right to left, so neither do their labels:
+ * an end-anchored label stays left of the plot. The Cartesian charts' tick
+ * labels are `AXIS_FONT` base units.
  */
 export const chartStyles = css`
     :host {
@@ -786,8 +846,14 @@ export const chartStyles = css`
 
     .axis-label {
         fill: var(--on-surface-variant);
-        font-family: var(--font-display);
+        font-family: var(--font-default);
         font-size: calc(var(--_base) * 1.25);
+        font-variant-numeric: tabular-nums;
+        direction: ltr;
+    }
+
+    .axis-tick {
+        font-size: calc(var(--_base) * ${AXIS_FONT});
     }
 `;
 
@@ -837,17 +903,43 @@ export class ChartFormat implements ReactiveController {
      * `value`, written with `valueFormat`. With `step`, the distance between
      * an axis's ticks, it has the decimals the step needs, unless
      * `valueFormat` sets them; a percentage's step is a fraction of one.
+     * With `top` too, the size of the axis's largest tick, from 10,000 on
+     * it is in the language's compact form, such as “4B”, to the digit the
+     * step needs, unless `valueFormat` sets a `notation` or a style.
      */
-    format(value: number, step?: number): string {
+    format(value: number, step?: number, top?: number): string {
         const options = this.#host.valueFormat ?? {};
         let digits: Intl.NumberFormatOptions = {};
-        // Compact numbers pick their own digits for each unit.
+        const own =
+            options.maximumFractionDigits !== undefined ||
+            options.minimumFractionDigits !== undefined ||
+            options.maximumSignificantDigits !== undefined;
         if (
             step !== undefined &&
+            top !== undefined &&
+            top >= 10_000 &&
+            step > 0 &&
+            !own &&
+            options.notation === undefined &&
+            options.style !== 'percent'
+        ) {
+            // A step is 1, 2 or 5 times a power of ten: its last digit is the
+            // last one the ticks need.
+            const significant =
+                Math.floor(Math.log10(top) + 1e-9) -
+                Math.floor(Math.log10(step) + 1e-9) +
+                1;
+            digits = {
+                notation: 'compact',
+                maximumSignificantDigits: Math.min(
+                    21,
+                    Math.max(1, significant),
+                ),
+            };
+        } else if (
+            step !== undefined &&
             options.notation !== 'compact' &&
-            options.maximumFractionDigits === undefined &&
-            options.minimumFractionDigits === undefined &&
-            options.maximumSignificantDigits === undefined
+            !own
         ) {
             const shift = options.style === 'percent' ? 2 : 0;
             const d = Math.min(20, Math.max(0, stepDecimals(step) - shift));

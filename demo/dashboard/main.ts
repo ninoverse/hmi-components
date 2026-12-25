@@ -85,7 +85,12 @@ const columns: TableColumn[] = [
 
 const lineSeries = () => [
     { label: 'Actual', data: throughput, color: 'var(--primary)' },
-    { label: 'Target', data: THROUGHPUT.target, color: 'var(--outline)' },
+    {
+        label: 'Target',
+        data: THROUGHPUT.target,
+        color: 'var(--outline)',
+        dash: 'dashed' as const,
+    },
 ];
 
 const scrapSeries = [
@@ -168,8 +173,6 @@ const view = () => {
                     label="Throughput per hour, actual against target"
                     height="240"
                     show-dots
-                    min="900"
-                    max="1350"
                     .labels=${HOURS}
                     .series=${lineSeries()}
                     legend
