@@ -21,6 +21,7 @@ import {
     renderXAxisLabels,
     runs,
     seriesSummary,
+    stackCategories,
     wholeCount,
 } from './chart.js';
 
@@ -459,5 +460,69 @@ describe('renderXAxisLabels', () => {
                 200,
             ),
         ).toEqual([18.6, 100, 200 - 26.04].map((x) => expect.closeTo(x, 6)));
+    });
+});
+
+describe('stackCategories', () => {
+    const all = () => true;
+
+    it('piles each series on those before it, a gap adding nothing', () => {
+        const { lower, upper, totals } = stackCategories(
+            [
+                [10, 20, null],
+                [5, null, 7],
+                [1, 2, 3],
+            ],
+            all,
+            'normal',
+        );
+        expect(lower).toEqual([
+            [0, 0, undefined],
+            [10, undefined, 0],
+            [15, 20, 7],
+        ]);
+        expect(upper).toEqual([
+            [10, 20, undefined],
+            [15, undefined, 7],
+            [16, 22, 10],
+        ]);
+        expect(totals).toEqual([16, 22, 10]);
+    });
+
+    it('piles a negative value down from zero, on those of its sign', () => {
+        const { lower, upper, totals } = stackCategories(
+            [[10], [-4], [-6], [5]],
+            all,
+            'normal',
+        );
+        expect(lower.map((r) => r[0])).toEqual([0, 0, -4, 10]);
+        expect(upper.map((r) => r[0])).toEqual([10, -4, -10, 15]);
+        expect(totals).toEqual([5]);
+    });
+
+    it('leaves out the series not shown', () => {
+        const { upper, totals } = stackCategories(
+            [[10], [5], [1]],
+            (si) => si !== 1,
+            'normal',
+        );
+        expect(upper.map((r) => r[0])).toEqual([10, undefined, 11]);
+        expect(totals).toEqual([11]);
+    });
+
+    it('scales each pile to 100 with percent, the totals still the values', () => {
+        const { upper, totals } = stackCategories(
+            [
+                [10, 0],
+                [30, 0],
+            ],
+            all,
+            'percent',
+        );
+        expect(upper).toEqual([
+            [25, 0],
+            [100, 0],
+        ]);
+        expect(totals).toEqual([40, 0]);
     });
 });

@@ -651,6 +651,72 @@ export function drawnValues(
 }
 
 /**
+ * How a chart stacks its series: `normal` piles each series on those before
+ * it, so the top of the pile is the total; `percent` scales each category's
+ * pile to 100, so each band is its series' share.
+ */
+export type ChartStack = 'normal' | 'percent';
+
+/** A chart's `stack`, or `undefined` for a value it doesn't know: the series then overlap. */
+export const chartStack = (value: unknown): ChartStack | undefined =>
+    value === 'normal' || value === 'percent' ? value : undefined;
+
+/** Each series' band in a stack, and each category's total. */
+export interface StackedCategories {
+    /** Each series' lower end at each category: `undefined` where it has no value or isn't shown. */
+    lower: (number | undefined)[][];
+    /** Each series' upper end at each category, the end its line is drawn at. */
+    upper: (number | undefined)[][];
+    /** Each category's total, the sum of the values of the series shown. */
+    totals: number[];
+}
+
+/**
+ * The series' `values` stacked, in order, the series shown alone: a positive
+ * value piles up from zero and a negative one down from it, each on those of
+ * its sign before it, and a series with no value at a category adds nothing
+ * there. With `percent`, each value is its share of the category's values,
+ * taken whole, in percent.
+ */
+export function stackCategories(
+    values: readonly (readonly (number | null)[])[],
+    shown: (series: number) => boolean,
+    stack: ChartStack,
+): StackedCategories {
+    let count = 0;
+    for (const row of values) count = Math.max(count, row.length);
+    const lower = values.map(() => new Array<number | undefined>(count));
+    const upper = values.map(() => new Array<number | undefined>(count));
+    const totals = new Array<number>(count);
+    for (let i = 0; i < count; i++) {
+        let total = 0;
+        let whole = 0;
+        values.forEach((row, si) => {
+            const v = row[i];
+            if (!shown(si) || !isValue(v)) return;
+            total += v;
+            whole += Math.abs(v);
+        });
+        totals[i] = total;
+        let up = 0;
+        let down = 0;
+        values.forEach((row, si) => {
+            const v = row[i];
+            if (!shown(si) || !isValue(v)) return;
+            const size =
+                stack === 'percent' ? (whole ? (v / whole) * 100 : 0) : v;
+            const from = size < 0 ? down : up;
+            const to = from + size;
+            if (size < 0) down = to;
+            else up = to;
+            (lower[si] as (number | undefined)[])[i] = from;
+            (upper[si] as (number | undefined)[])[i] = to;
+        });
+    }
+    return { lower, upper, totals };
+}
+
+/**
  * `fn`, keeping its last result: called again with the same arguments, the
  * same by identity, it returns that result. A chart reads its data several
  * times a render, and again on each move of the pointer; with large data,
