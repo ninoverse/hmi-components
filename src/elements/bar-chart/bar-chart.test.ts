@@ -620,6 +620,40 @@ describe('hmi-bar-chart textures', () => {
         ).toEqual(['solid', 'stripes', 'cross']);
     });
 
+    it('draws a texture in its series’ colour on a neutral ground, the bar outlined in that colour', async () => {
+        const el = await fixture(
+            html`<hmi-bar-chart
+                style="--surface-container-highest: rgb(1, 2, 3)"
+                .series=${[
+                    { label: 'A', data: [1], color: 'rgb(200, 0, 0)' },
+                    {
+                        label: 'B',
+                        data: [2],
+                        color: 'rgb(0, 0, 200)',
+                        pattern: 'stripes',
+                    },
+                ]}
+            ></hmi-bar-chart>`,
+        );
+        const [solid, textured] = all(el, 'bar') as SVGElement[];
+        expect(getComputedStyle(solid as Element).stroke).toBe('none');
+        expect(textured?.dataset.pattern).toBe('stripes');
+        expect(getComputedStyle(textured as Element).stroke).toBe(
+            'rgb(0, 0, 200)',
+        );
+        expect(
+            Number.parseFloat(
+                getComputedStyle(textured as Element).strokeWidth,
+            ),
+        ).toBeGreaterThan(1);
+        const pattern = el.shadowRoot?.querySelector('pattern#fill-1');
+        const ground = pattern?.querySelector('.fill-pattern__ground');
+        expect(getComputedStyle(ground as Element).fill).toBe('rgb(1, 2, 3)');
+        expect(
+            getComputedStyle(pattern?.querySelector('path') as Element).stroke,
+        ).toBe('rgb(0, 0, 200)');
+    });
+
     it('keys each tooltip row with its series’ texture', async () => {
         const el = await fixture(
             html`<hmi-bar-chart .series=${[

@@ -37,6 +37,7 @@ import {
 } from '../shared/chart.js';
 import {
     type FillPattern,
+    fillPatternStyles,
     patternAt,
     renderFillPattern,
 } from '../shared/fill-pattern.js';
@@ -125,8 +126,9 @@ const LINE = AXIS_FONT * 1.2;
  *
  * A series with no `color` takes the theme's chart colours, `--chart-1` to
  * `--chart-8`, in turn; any CSS colour works. Besides colour, a series'
- * `pattern` fills its bars with stripes, dots or a cross-hatch in a darker
- * tone of its colour, and `patterns` gives the series those textures in turn,
+ * `pattern` draws its bars as stripes, dots or a cross-hatch in its colour,
+ * on a neutral ground, `--surface-container-highest`, and outlined in its
+ * colour, and `patterns` gives the series those textures in turn,
  * so series past the eighth, where the colours start again, stay apart, and so
  * does a page printed in grey. With `legend`, the legend's keys show the same
  * colours and textures. Without `width` it fills the width of its box and
@@ -188,6 +190,7 @@ export class HmiBarChart extends HmiSeriesChart {
         cartesianGridStyles,
         chartStyles,
         sizedChartStyles,
+        fillPatternStyles,
         styles,
     ];
 
@@ -549,6 +552,7 @@ export class HmiBarChart extends HmiSeriesChart {
                 let [x, y, w, h] = box(si, at, from, to);
                 const round = outermost(at, from, to);
                 const up = to >= from;
+                const textured = fills[si]?.pattern !== 'solid';
                 if (round) {
                     if (horizontal) {
                         w += reach;
@@ -567,7 +571,8 @@ export class HmiBarChart extends HmiSeriesChart {
                         width=${w}
                         height=${h}
                         clip-path=${round ? `url(#${up ? 'up' : 'down'})` : nothing}
-                        style=${styleMap({ fill: fills[si]?.fill })}
+                        data-pattern=${textured ? (fills[si]?.pattern ?? nothing) : nothing}
+                        style=${styleMap({ fill: fills[si]?.fill, stroke: textured ? fills[si]?.color : undefined })}
                     />`;
             });
             return stackedAll ? segments.reverse() : segments;

@@ -25,13 +25,11 @@ export function patternAt(index: number): FillPattern {
     );
 }
 
-/** The texture's ink: the mark's colour, darkened, so it shows on a light colour and a dark one alike. */
-const ink = (color: string) => `color-mix(in oklab, ${color} 55%, black)`;
-
 /**
- * An SVG `<pattern>` with the `id`, for a mark's `fill: url(#id)`: `color`
- * under the texture. The tiles are in the drawing's own units, so the texture
- * runs on across neighbouring marks. `undefined` for `solid`, which needs none.
+ * An SVG `<pattern>` with the `id`, for a mark's `fill: url(#id)`: the
+ * texture in `color` on a neutral ground, which `fillPatternStyles` paints.
+ * The tiles are in the drawing's own units, so the texture runs on across
+ * neighbouring marks. `undefined` for `solid`, which needs none.
  */
 export function renderFillPattern(
     id: string,
@@ -39,12 +37,10 @@ export function renderFillPattern(
     color: string,
 ): SVGTemplateResult | undefined {
     if (pattern === 'solid') return undefined;
-    const ground = svg`<rect width="6" height="6" style=${styleMap({ fill: color })} />`;
-    const stroke = styleMap({ stroke: ink(color) });
     const texture =
         pattern === 'dots'
-            ? svg`<circle cx="3" cy="3" r="1.25" style=${styleMap({ fill: ink(color) })} />`
-            : svg`<path d=${pattern === 'cross' ? 'M0,3 H6 M3,0 V6' : 'M3,0 V6'} stroke-width="1.5" style=${stroke} />`;
+            ? svg`<circle cx="3" cy="3" r="1.5" style=${styleMap({ fill: color })} />`
+            : svg`<path d=${pattern === 'cross' ? 'M0,3 H6 M3,0 V6' : 'M3,0 V6'} stroke-width="2" style=${styleMap({ stroke: color })} />`;
     return svg`<pattern
         id=${id}
         class="fill-pattern"
@@ -53,49 +49,64 @@ export function renderFillPattern(
         height="6"
         patternUnits="userSpaceOnUse"
         patternTransform=${ifDefined(pattern === 'dots' ? undefined : 'rotate(45)')}
-    >${ground}${texture}</pattern>`;
+    ><rect class="fill-pattern__ground" width="6" height="6" />${texture}</pattern>`;
 }
 
+/** The neutral ground under a `renderFillPattern()` texture, for the chart's styles. */
+export const fillPatternStyles = css`
+    .fill-pattern__ground {
+        fill: var(--surface-container-highest);
+    }
+`;
+
 /**
- * A legend's or a tooltip's square key, `.swatch[data-pattern]`, drawn in
- * its series' texture: the key's colour, with the texture in its darkened
- * ink over it.
+ * A legend's or a tooltip's square key, `.swatch[data-pattern]`, drawn as
+ * its series' bars are: the texture in the key's colour on the neutral
+ * ground, outlined in that colour.
  */
 export const fillPatternKeyStyles = css`
+    .swatch[data-pattern='stripes'],
+    .swatch[data-pattern='dots'],
+    .swatch[data-pattern='cross'] {
+        --_ground: var(--surface-container-highest);
+        box-shadow: inset 0 0 0 calc(var(--_base) * 0.1875) currentColor;
+    }
+
     .swatch[data-pattern='stripes'] {
         background: repeating-linear-gradient(
                 45deg,
-                color-mix(in oklab, currentColor 55%, black) 0 1.5px,
-                transparent 1.5px 4.25px
+                currentColor 0 2px,
+                transparent 2px 4.25px
             ),
-            currentColor;
+            var(--_ground);
     }
 
     .swatch[data-pattern='dots'] {
         background: radial-gradient(
                 circle,
-                color-mix(in oklab, currentColor 55%, black) 1.25px,
-                transparent 1.5px
+                currentColor 1px,
+                transparent 1.25px
             )
-            0 0 / 5px 5px,
-            currentColor;
+            1.5px 1.5px / 4px 4px,
+            var(--_ground);
     }
 
     .swatch[data-pattern='cross'] {
         background: repeating-linear-gradient(
                 45deg,
-                color-mix(in oklab, currentColor 55%, black) 0 1.5px,
-                transparent 1.5px 4.25px
+                currentColor 0 2px,
+                transparent 2px 4.25px
             ),
             repeating-linear-gradient(
                 -45deg,
-                color-mix(in oklab, currentColor 55%, black) 0 1.5px,
-                transparent 1.5px 4.25px
+                currentColor 0 2px,
+                transparent 2px 4.25px
             ),
-            currentColor;
+            var(--_ground);
     }
 
     .swatch[data-pattern][data-inactive] {
         background: transparent;
+        box-shadow: none;
     }
 `;
