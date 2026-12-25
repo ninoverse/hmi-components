@@ -14,7 +14,7 @@ import { type StyleMapDirective, styleMap } from 'lit/directives/style-map.js';
 import type { HmiChartTooltip } from '../chart-tooltip/chart-tooltip.js';
 import '../chart-tooltip/chart-tooltip.js';
 import '../legend/legend.js';
-import type { LegendChangeDetail } from '../legend/legend.js';
+import type { LegendChangeDetail, LegendItem } from '../legend/legend.js';
 import type { ChartPoint } from './chart.js';
 import { pointAt } from './chart.js';
 import { emit } from './events.js';
@@ -691,8 +691,8 @@ export class HmiSeriesChart extends HmiDataChart {
     @property({ type: Array, attribute: false })
     accessor hiddenSeries: number[] = [];
 
-    /** The legend's entries: a label and a colour per series or item. */
-    protected legendItems(): { label: string; color: string }[] {
+    /** The legend's entries: a label, a colour and the key's shape per series or item, a square unless the chart draws a line or dots. */
+    protected legendItems(): Omit<LegendItem, 'inactive'>[] {
         return [];
     }
 

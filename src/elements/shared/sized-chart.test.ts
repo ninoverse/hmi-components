@@ -967,6 +967,36 @@ describe('a chart’s legend', () => {
         });
     }
 
+    it('draws each legend key in the shape the chart draws', async () => {
+        const shapes: Record<string, string> = {
+            'hmi-line-chart': 'line',
+            'hmi-area-chart': 'square',
+            'hmi-bar-chart': 'square',
+            'hmi-scatter-plot': 'circle',
+            'hmi-radar-chart': 'square',
+            'hmi-donut-chart': 'square',
+        };
+        for (const [tag, marker] of Object.entries(shapes)) {
+            const entry = CHARTS.find(
+                (c) => c.tag === tag,
+            ) as (typeof CHARTS)[number];
+            const el = await chart({
+                ...entry,
+                props: { ...entry.props, legend: true },
+            });
+            const keys = [
+                ...(legendOf(el)?.shadowRoot?.querySelectorAll<HTMLElement>(
+                    '[part~="swatch"]',
+                ) ?? []),
+            ];
+            expect(keys.length, tag).toBeGreaterThan(0);
+            expect(
+                keys.map((k) => k.dataset.marker),
+                tag,
+            ).toEqual(keys.map(() => marker));
+        }
+    });
+
     it('keeps the series when the change is cancelled', async () => {
         const el = (await chart({
             ...(CHARTS[0] as (typeof CHARTS)[number]),
