@@ -178,6 +178,46 @@ describe('hmi-legend', () => {
         expect(el.getAttribute('label')).toBeNull();
     });
 
+    it('draws a line key in its dash pattern', async () => {
+        const el = await fixture(
+            html`<hmi-legend
+                .items=${[
+                    { label: 'A', color: 'red', marker: 'line' },
+                    {
+                        label: 'B',
+                        color: 'red',
+                        marker: 'line',
+                        dash: 'dashed',
+                    },
+                    {
+                        label: 'C',
+                        color: 'red',
+                        marker: 'line',
+                        dash: 'dotted',
+                    },
+                    {
+                        label: 'D',
+                        color: 'red',
+                        marker: 'line',
+                        dash: 'dash-dot',
+                    },
+                ]}
+            ></hmi-legend>`,
+        );
+        const keys = all(el, 'swatch');
+        expect(keys.map((k) => k.dataset.dash)).toEqual([
+            'solid',
+            'dashed',
+            'dotted',
+            'dash-dot',
+        ]);
+        const images = keys.map((k) => getComputedStyle(k).backgroundImage);
+        expect(images[0]).toBe('none');
+        for (const image of images.slice(1))
+            expect(image).toContain('gradient');
+        expect(new Set(images.slice(1)).size).toBe(3);
+    });
+
     it('draws each key in the shape of its marker', async () => {
         const el = await fixture(
             html`<hmi-legend

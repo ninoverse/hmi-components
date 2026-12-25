@@ -3,6 +3,7 @@ import { customElement, property } from 'lit/decorators.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { baseStyles } from '../shared/base.styles.js';
 import {
+    axisCharWidth,
     type CategorySeries,
     type CategoryValue,
     ChartFormat,
@@ -26,6 +27,7 @@ import {
     renderXAxisLabels,
     renderYAxisLabels,
     runs,
+    shownValues,
 } from '../shared/chart.js';
 import {
     type ChartHiddenSeriesChangeDetail,
@@ -202,16 +204,14 @@ export class HmiAreaChart extends HmiSeriesChart {
         // A hidden series leaves the range to the ones shown.
         const shown = (si: number) => this.shown(si);
         const scale = categoryScale({
-            data: {
-                ...all,
-                values: all.values.map((v, si) => (shown(si) ? v : [])),
-            },
+            data: { ...all, values: shownValues(all.values, shown) },
             width,
             height,
             min: this.min,
             max: this.max,
             yTicks,
-            format: (value, step) => this.#format.format(value, step),
+            charWidth: axisCharWidth(this.base),
+            format: (value, step, top) => this.#format.format(value, step, top),
         });
         this.#lastDrawn = undefined;
         if (!scale) return nothing;
@@ -273,6 +273,7 @@ export class HmiAreaChart extends HmiSeriesChart {
                 data.labels.map((text, i) => ({ x: xs[i] ?? xAt(i), text })),
                 height,
                 width,
+                axisCharWidth(this.base),
             )}
             <g clip-path="url(#plot)">${this.series.map((s, si) => {
                 if (!shown(si)) return nothing;

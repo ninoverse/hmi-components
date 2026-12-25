@@ -7,6 +7,7 @@ import {
 } from './line-chart.js';
 
 export type {
+    LineChartDash,
     LineChartHiddenSeriesChangeDetail,
     LineChartPointFocusDetail,
     LineChartSeries,
@@ -20,7 +21,10 @@ export type {
  * or of `{ label, value }` that place themselves, and `name` is now `label`.
  * `aria-label` is now `label`, and `showDots` is `show-dots` as an attribute. Without `width` it fills the width
  * of its box and follows it; the height is `height` in px, `width / aspect`
- * with `aspect`, or the height the page gives it with `fitHeight`.
+ * with `aspect`, or the height the page gives it with `fitHeight`. The value
+ * axis fits the data; `zero` takes zero in. A series' `dash` draws its line
+ * dashed, dotted or dash-dot, and `patterns` hands the series those patterns
+ * in turn.
  *
  * `onPointFocus` receives `hmi-point-focus` when the reader moves to a point, by
  * keyboard or pointer, its `detail` `{ series, index, value }`. With `legend`, a

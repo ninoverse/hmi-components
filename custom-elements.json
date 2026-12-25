@@ -1264,6 +1264,62 @@
             },
             {
               "kind": "field",
+              "name": "#base",
+              "privacy": "private",
+              "type": {
+                "text": "number"
+              },
+              "default": "8",
+              "description": "`--_base` on the host, in px, as last read on the page; 8 until then, as on the server.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#baseRead",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "base",
+              "type": {
+                "text": "number"
+              },
+              "privacy": "protected",
+              "description": "The size of the base, `--hmi-base`, in px, once the chart is on the\npage; 8 before, as on the server. A chart reckons how wide its text is\nfrom it.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#readBase",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Reads the base again, and draws again if it changed.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "#box",
               "privacy": "private",
               "type": {
@@ -3039,6 +3095,62 @@
             },
             {
               "kind": "field",
+              "name": "#base",
+              "privacy": "private",
+              "type": {
+                "text": "number"
+              },
+              "default": "8",
+              "description": "`--_base` on the host, in px, as last read on the page; 8 until then, as on the server.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#baseRead",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "base",
+              "type": {
+                "text": "number"
+              },
+              "privacy": "protected",
+              "description": "The size of the base, `--hmi-base`, in px, once the chart is on the\npage; 8 before, as on the server. A chart reckons how wide its text is\nfrom it.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#readBase",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Reads the base again, and draws again if it changed.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "#box",
               "privacy": "private",
               "type": {
@@ -4237,6 +4349,62 @@
               "type": {
                 "text": "ResizeObserver | undefined"
               },
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#base",
+              "privacy": "private",
+              "type": {
+                "text": "number"
+              },
+              "default": "8",
+              "description": "`--_base` on the host, in px, as last read on the page; 8 until then, as on the server.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#baseRead",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "base",
+              "type": {
+                "text": "number"
+              },
+              "privacy": "protected",
+              "description": "The size of the base, `--hmi-base`, in px, once the chart is on the\npage; 8 before, as on the server. A chart reckons how wide its text is\nfrom it.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#readBase",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Reads the base again, and draws again if it changed.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -6109,7 +6277,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Presentational tooltip card for charts: a heading and one row per series, each\nwith a colour swatch, a label and a right-aligned value. A panel-like element,\non the panel surface, so the chart colours keep the contrast they have on the\npage. A long label wraps; the value stays on one line, in the body font with\ndigits of one width. With no heading and no rows, nothing is drawn.\n\nIt only renders the content. Positioning it on hover is the consumer's job: it\nignores the pointer, so it never gets in the way of what it points at. The\ncharts show their own, in the top layer, against the mark the reader is on.\n\nA `heading`, a row's `label` and a row's `value` are text. For richer content,\nslot an element named `heading`, `label-<index>` or `value-<index>` (the row's\nposition, from 0), which replaces that text.",
+          "description": "Presentational tooltip card for charts: a heading and one row per series, each\nwith a colour swatch, a label and a right-aligned value. A panel-like element,\non the panel surface, so the chart colours keep the contrast they have on the\npage. A long label wraps; the value stays on one line, in the body font with\ndigits of one width. With no heading and no rows, nothing is drawn.\nA row marked `current`, the series the reader is on, has its label in bold.\nA `line` key draws the row's `dash` pattern.\n\nIt only renders the content. Positioning it on hover is the consumer's job: it\nignores the pointer, so it never gets in the way of what it points at. The\ncharts show their own, in the top layer, against the mark the reader is on.\n\nA `heading`, a row's `label` and a row's `value` are text. For richer content,\nslot an element named `heading`, `label-<index>` or `value-<index>` (the row's\nposition, from 0), which replaces that text.",
           "name": "HmiChartTooltip",
           "cssParts": [
             {
@@ -6129,11 +6297,11 @@
               "name": "list"
             },
             {
-              "description": "One row.",
+              "description": "One row. `data-current` marks the series the reader is on.",
               "name": "row"
             },
             {
-              "description": "A row's colour swatch. `data-marker` names its shape.",
+              "description": "A row's colour swatch. `data-marker` names its shape, `data-dash` a line's pattern.",
               "name": "swatch"
             },
             {
@@ -15994,6 +16162,62 @@
             },
             {
               "kind": "field",
+              "name": "#base",
+              "privacy": "private",
+              "type": {
+                "text": "number"
+              },
+              "default": "8",
+              "description": "`--_base` on the host, in px, as last read on the page; 8 until then, as on the server.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#baseRead",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "base",
+              "type": {
+                "text": "number"
+              },
+              "privacy": "protected",
+              "description": "The size of the base, `--hmi-base`, in px, once the chart is on the\npage; 8 before, as on the server. A chart reckons how wide its text is\nfrom it.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#readBase",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Reads the base again, and draws again if it changed.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "#box",
               "privacy": "private",
               "type": {
@@ -19301,6 +19525,62 @@
             },
             {
               "kind": "field",
+              "name": "#base",
+              "privacy": "private",
+              "type": {
+                "text": "number"
+              },
+              "default": "8",
+              "description": "`--_base` on the host, in px, as last read on the page; 8 until then, as on the server.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#baseRead",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "base",
+              "type": {
+                "text": "number"
+              },
+              "privacy": "protected",
+              "description": "The size of the base, `--hmi-base`, in px, once the chart is on the\npage; 8 before, as on the server. A chart reckons how wide its text is\nfrom it.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#readBase",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Reads the base again, and draws again if it changed.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "#box",
               "privacy": "private",
               "type": {
@@ -20011,6 +20291,62 @@
               "type": {
                 "text": "ResizeObserver | undefined"
               },
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#base",
+              "privacy": "private",
+              "type": {
+                "text": "number"
+              },
+              "default": "8",
+              "description": "`--_base` on the host, in px, as last read on the page; 8 until then, as on the server.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#baseRead",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "base",
+              "type": {
+                "text": "number"
+              },
+              "privacy": "protected",
+              "description": "The size of the base, `--hmi-base`, in px, once the chart is on the\npage; 8 before, as on the server. A chart reckons how wide its text is\nfrom it.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#readBase",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Reads the base again, and draws again if it changed.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -21362,6 +21698,62 @@
               "type": {
                 "text": "ResizeObserver | undefined"
               },
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#base",
+              "privacy": "private",
+              "type": {
+                "text": "number"
+              },
+              "default": "8",
+              "description": "`--_base` on the host, in px, as last read on the page; 8 until then, as on the server.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#baseRead",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "base",
+              "type": {
+                "text": "number"
+              },
+              "privacy": "protected",
+              "description": "The size of the base, `--hmi-base`, in px, once the chart is on the\npage; 8 before, as on the server. A chart reckons how wide its text is\nfrom it.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#readBase",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Reads the base again, and draws again if it changed.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -24394,7 +24786,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Chart legend: a row of colour keys with series names. The key colours are\nconsumer data; everything else is themed. Each key takes the entry's\n`marker`, so it matches what the chart draws: a square, a short line or a\ndot. An `inactive` entry's key is hollow and its name crossed out; without\n`toggleable`, a screen reader hears `hidden-text` after its name.\n\nWith `toggleable`, each entry is a toggle button, pressed while its series\nshows: a press flips its `inactive`, replacing `items`, then fires a\ncancelable `hmi-change`. The legend is then one Tab stop: the arrow keys\nmove between entries, following the text's direction, Home and End go to\nthe ends, and Space or Enter presses one. A chart's own `legend` is one,\nwhich shows and hides its series.\n\nA `label` is text. For richer content, slot an element named `label-<index>`\n(the entry's position, from 0), which replaces that text. Inside a toggle it\nis part of a button: it must not hold a link or another control.\n\nIn forced colours each key keeps its series colour, as a chart's drawing\ndoes, with an outline in the text colour.",
+          "description": "Chart legend: a row of colour keys with series names. The key colours are\nconsumer data; everything else is themed. Each key takes the entry's\n`marker`, so it matches what the chart draws: a square, a short line or a\ndot, a line key in its line's `dash` pattern. An `inactive` entry's key is hollow and its name crossed out; without\n`toggleable`, a screen reader hears `hidden-text` after its name.\n\nWith `toggleable`, each entry is a toggle button, pressed while its series\nshows: a press flips its `inactive`, replacing `items`, then fires a\ncancelable `hmi-change`. The legend is then one Tab stop: the arrow keys\nmove between entries, following the text's direction, Home and End go to\nthe ends, and Space or Enter presses one. A chart's own `legend` is one,\nwhich shows and hides its series.\n\nA `label` is text. For richer content, slot an element named `label-<index>`\n(the entry's position, from 0), which replaces that text. Inside a toggle it\nis part of a button: it must not hold a link or another control.\n\nIn forced colours each key keeps its series colour, as a chart's drawing\ndoes, with an outline in the text colour.",
           "name": "HmiLegend",
           "cssParts": [
             {
@@ -24410,7 +24802,7 @@
               "name": "toggle"
             },
             {
-              "description": "An entry's colour key. `data-marker` names its shape, and `data-inactive` marks a hollow one.",
+              "description": "An entry's colour key. `data-marker` names its shape, `data-dash` a line's pattern, and `data-inactive` marks a hollow one.",
               "name": "swatch"
             },
             {
@@ -24635,7 +25027,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Multi-series Cartesian line chart: each series is a polyline over a shared\nhorizontal grid, with y-axis value ticks and x-axis category labels. A pure\nSVG, with no dependencies. With no `series`, or only empty ones, nothing is\nrendered.\n\nA series' `data` is one value per category, in the order of `labels`, or a\nlist of `{ label, value }`, each placed by its category: the categories are\nthen `labels` followed by any the values name that `labels` doesn't, so\n`labels` is only needed for their order or for a category with no value.\n\nThe value range takes in zero and every value, widened to round ticks, unless\n`min` and `max` say otherwise, and a mark past them is cut at the plot's\nedge. A value that is `null`, `NaN` or missing is a gap: the line stops\nbefore it and starts again after it. The tick labels are written in the\npage's language, or `locale`, with `value-format`. Series colours are any CSS\ncolour, including tokens such as `var(--primary)`; a series with no `color`\ntakes the theme's chart colours, `--chart-1` to `--chart-8`, in turn, so a\nlegend beside the chart has to list the same colours. Without `width` it\nfills the width of its box and follows it; the height is `height` in px,\n`width / aspect` with `aspect`, or the height the page gives it with\n`fit-height`. Without `label`, the chart names itself by its series and\ncategories, such as “Line chart, 2 series, Jan to Jun”.\n\nWith more categories than the plot is wide in px, it decimates: it draws\nabout one category a pixel, each pixel's column keeping its lowest and\nhighest value, so the line keeps its shape and every peak and dip, and the\nfirst and the last category stay. The data table, the keyboard and the\npointer go through the categories drawn, and `hmi-point-focus` still gives\na point's place in `series`. `no-decimate` draws every value. The x-axis shows only\nthe labels that fit side by side, the first and the last among them. Every\nvalue still reaches the page, though, and past about 2,000 values that\ncosts: shrink the data where it is, with `aggregate()` from\n`@ninoverse/hmi-components/wc/chart-data`, and pass the chart what it\nreturns.\n\nTo assistive technology the chart is a figure, named as above and described\nby `description`, that holds a table of its data, a row per category and a\ncolumn per series, in place of the drawing. `show-table` shows the table\nunder the chart too.\n\nA reader explores the chart a point at a time. It is one tab stop: the arrow\nkeys move along a series and from one series to the next, Home and End go to\nthe ends, and Escape puts the tooltip away. The pointer shows the point it is\non. That point is ringed, its values show in the chart's own tooltip, a key's\nmove is read out, and `hmi-point-focus` fires. With `legend`, a legend under\nthe chart names each series, and a press on an entry hides or shows it:\n`hiddenSeries` holds the hidden series, which stay in the table, and\n`hmi-hidden-series-change` fires.",
+          "description": "Multi-series Cartesian line chart: each series is a polyline over a shared\nhorizontal grid, with y-axis value ticks and x-axis category labels. A pure\nSVG, with no dependencies. With no `series`, or only empty ones, nothing is\nrendered. A value with no value beside it, as with a single category or\nbetween two gaps, is drawn as a dot.\n\nA series' `data` is one value per category, in the order of `labels`, or a\nlist of `{ label, value }`, each placed by its category: the categories are\nthen `labels` followed by any the values name that `labels` doesn't, so\n`labels` is only needed for their order or for a category with no value.\n\nThe value range takes in every value, widened to round ticks, and zero too\nwith `zero`, unless `min` and `max` say otherwise, and a mark past them is\ncut at the plot's edge. A value that is `null`, `NaN` or missing is a gap:\nthe line stops before it and starts again after it. The tick labels are\nwritten in the page's language, or `locale`, with `value-format`; from\n10,000 on they take the language's compact form, such as “4B”, while the\ntooltip and the table write each value in full. A series with no `color`\ntakes the theme's chart colours, `--chart-1` to `--chart-8`, in turn; any\nCSS colour works. Besides colour, a series' `dash` draws its line dashed,\ndotted or dash-dot, and `patterns` gives the series those patterns in turn,\nso lines stay apart without colour, and past the eighth series, where the\ncolours start again. With `legend`, the legend's keys show the same\ncolours and patterns. Without `width` it\nfills the width of its box and follows it; the height is `height` in px,\n`width / aspect` with `aspect`, or the height the page gives it with\n`fit-height`. Without `label`, the chart names itself by its series and\ncategories, such as “Line chart, 2 series, Jan to Jun”.\n\nWith more categories than the plot is wide in px, it decimates: it draws\nabout one category a pixel, each pixel's column keeping its lowest and\nhighest value, so the line keeps its shape and every peak and dip, and the\nfirst and the last category stay. The data table, the keyboard and the\npointer go through the categories drawn, and `hmi-point-focus` still gives\na point's place in `series`. `no-decimate` draws every value. The x-axis shows only\nthe labels that fit side by side, the first and the last among them. Every\nvalue still reaches the page, though, and past about 2,000 values that\ncosts: shrink the data where it is, with `aggregate()` from\n`@ninoverse/hmi-components/wc/chart-data`, and pass the chart what it\nreturns.\n\nTo assistive technology the chart is a figure, named as above and described\nby `description`, that holds a table of its data, a row per category and a\ncolumn per series, in place of the drawing. `show-table` shows the table\nunder the chart too.\n\nA reader explores the chart a point at a time. It is one tab stop: the arrow\nkeys move along a series and from one series to the next, Home and End go to\nthe ends, and Escape puts the tooltip away. The pointer shows the point it is\non. That point is ringed, its values show in the chart's own tooltip, a key's\nmove is read out, and `hmi-point-focus` fires. With `legend`, a legend under\nthe chart names each series, and a press on an entry hides or shows it:\n`hiddenSeries` holds the hidden series, which stay in the table, and\n`hmi-hidden-series-change` fires. The value range follows the series shown;\nwith every series hidden it is the one they all have.\n\nA key's move reads the series the reader is on first, then the others at\nthat category, and the tooltip lists that series first, in bold.",
           "name": "HmiLineChart",
           "cssParts": [
             {
@@ -24667,7 +25059,7 @@
               "name": "line"
             },
             {
-              "description": "A data point, present with `show-dots`.",
+              "description": "A data point, present with `show-dots` where the points are 12px apart or more, and for a value with no value beside it.",
               "name": "dot"
             }
           ],
@@ -24746,12 +25138,32 @@
             },
             {
               "kind": "field",
+              "name": "zero",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Take zero into the value range, so the axis starts, or ends, at zero.",
+              "attribute": "zero"
+            },
+            {
+              "kind": "field",
+              "name": "patterns",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Give the series without a `dash` the line patterns in turn: solid, dashed, dotted, then dash-dot.",
+              "attribute": "patterns"
+            },
+            {
+              "kind": "field",
               "name": "showDots",
               "type": {
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Draw a dot at each data point.",
+              "description": "Draw a dot at each data point, where the points are 12px apart or more.",
               "attribute": "show-dots"
             },
             {
@@ -24830,6 +25242,25 @@
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
               }
+            },
+            {
+              "kind": "method",
+              "name": "#dash",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "LineDash"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "index",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "The pattern of the series at `index`."
             },
             {
               "kind": "method",
@@ -25422,6 +25853,62 @@
             },
             {
               "kind": "field",
+              "name": "#base",
+              "privacy": "private",
+              "type": {
+                "text": "number"
+              },
+              "default": "8",
+              "description": "`--_base` on the host, in px, as last read on the page; 8 until then, as on the server.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#baseRead",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "base",
+              "type": {
+                "text": "number"
+              },
+              "privacy": "protected",
+              "description": "The size of the base, `--hmi-base`, in px, once the chart is on the\npage; 8 before, as on the server. A chart reckons how wide its text is\nfrom it.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#readBase",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Reads the base again, and draws again if it changed.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "#box",
               "privacy": "private",
               "type": {
@@ -25653,12 +26140,30 @@
               "fieldName": "valueFormat"
             },
             {
+              "name": "zero",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Take zero into the value range, so the axis starts, or ends, at zero.",
+              "fieldName": "zero"
+            },
+            {
+              "name": "patterns",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Give the series without a `dash` the line patterns in turn: solid, dashed, dotted, then dash-dot.",
+              "fieldName": "patterns"
+            },
+            {
               "name": "show-dots",
               "type": {
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Draw a dot at each data point.",
+              "description": "Draw a dot at each data point, where the points are 12px apart or more.",
               "fieldName": "showDots"
             },
             {
@@ -34841,6 +35346,62 @@
             },
             {
               "kind": "field",
+              "name": "#base",
+              "privacy": "private",
+              "type": {
+                "text": "number"
+              },
+              "default": "8",
+              "description": "`--_base` on the host, in px, as last read on the page; 8 until then, as on the server.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#baseRead",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "base",
+              "type": {
+                "text": "number"
+              },
+              "privacy": "protected",
+              "description": "The size of the base, `--hmi-base`, in px, once the chart is on the\npage; 8 before, as on the server. A chart reckons how wide its text is\nfrom it.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#readBase",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Reads the base again, and draws again if it changed.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "#box",
               "privacy": "private",
               "type": {
@@ -37908,6 +38469,62 @@
               "type": {
                 "text": "ResizeObserver | undefined"
               },
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#base",
+              "privacy": "private",
+              "type": {
+                "text": "number"
+              },
+              "default": "8",
+              "description": "`--_base` on the host, in px, as last read on the page; 8 until then, as on the server.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#baseRead",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "base",
+              "type": {
+                "text": "number"
+              },
+              "privacy": "protected",
+              "description": "The size of the base, `--hmi-base`, in px, once the chart is on the\npage; 8 before, as on the server. A chart reckons how wide its text is\nfrom it.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#readBase",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Reads the base again, and draws again if it changed.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -45060,6 +45677,46 @@
             },
             {
               "kind": "field",
+              "name": "#base",
+              "privacy": "private",
+              "type": {
+                "text": "number"
+              },
+              "default": "8",
+              "description": "`--_base` on the host, in px, as last read on the page; 8 until then, as on the server."
+            },
+            {
+              "kind": "field",
+              "name": "#baseRead",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "base",
+              "type": {
+                "text": "number"
+              },
+              "privacy": "protected",
+              "description": "The size of the base, `--hmi-base`, in px, once the chart is on the\npage; 8 before, as on the server. A chart reckons how wide its text is\nfrom it.",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "#readBase",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Reads the base again, and draws again if it changed."
+            },
+            {
+              "kind": "field",
               "name": "#box",
               "privacy": "private",
               "type": {
@@ -45751,6 +46408,62 @@
               "type": {
                 "text": "ResizeObserver | undefined"
               },
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#base",
+              "privacy": "private",
+              "type": {
+                "text": "number"
+              },
+              "default": "8",
+              "description": "`--_base` on the host, in px, as last read on the page; 8 until then, as on the server.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#baseRead",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "base",
+              "type": {
+                "text": "number"
+              },
+              "privacy": "protected",
+              "description": "The size of the base, `--hmi-base`, in px, once the chart is on the\npage; 8 before, as on the server. A chart reckons how wide its text is\nfrom it.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#readBase",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Reads the base again, and draws again if it changed.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -46642,6 +47355,62 @@
               "type": {
                 "text": "ResizeObserver | undefined"
               },
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#base",
+              "privacy": "private",
+              "type": {
+                "text": "number"
+              },
+              "default": "8",
+              "description": "`--_base` on the host, in px, as last read on the page; 8 until then, as on the server.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#baseRead",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "base",
+              "type": {
+                "text": "number"
+              },
+              "privacy": "protected",
+              "description": "The size of the base, `--hmi-base`, in px, once the chart is on the\npage; 8 before, as on the server. A chart reckons how wide its text is\nfrom it.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#readBase",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Reads the base again, and draws again if it changed.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -49431,6 +50200,62 @@
               "type": {
                 "text": "ResizeObserver | undefined"
               },
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#base",
+              "privacy": "private",
+              "type": {
+                "text": "number"
+              },
+              "default": "8",
+              "description": "`--_base` on the host, in px, as last read on the page; 8 until then, as on the server.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#baseRead",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "base",
+              "type": {
+                "text": "number"
+              },
+              "privacy": "protected",
+              "description": "The size of the base, `--hmi-base`, in px, once the chart is on the\npage; 8 before, as on the server. A chart reckons how wide its text is\nfrom it.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#readBase",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Reads the base again, and draws again if it changed.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"

@@ -95,6 +95,10 @@ export const styles = css`
         overflow-wrap: anywhere;
     }
 
+    .row[data-current] .label {
+        font-weight: 700;
+    }
+
     .value {
         flex: none;
         margin-inline-start: auto;

@@ -119,6 +119,30 @@ export class HmiSizedChart extends LitElement {
 
     #observer: ResizeObserver | undefined;
 
+    /** `--_base` on the host, in px, as last read on the page; 8 until then, as on the server. */
+    #base = 8;
+
+    #baseRead = false;
+
+    /**
+     * The size of the base, `--hmi-base`, in px, once the chart is on the
+     * page; 8 before, as on the server. A chart reckons how wide its text is
+     * from it.
+     */
+    protected get base(): number {
+        return this.#base;
+    }
+
+    /** Reads the base again, and draws again if it changed. */
+    #readBase(): void {
+        const base = Number.parseFloat(
+            getComputedStyle(this).getPropertyValue('--_base'),
+        );
+        if (!(base > 0) || base === this.#base) return;
+        this.#base = base;
+        void this.updateComplete.then(() => this.requestUpdate());
+    }
+
     /**
      * The box as measured, once the first update is done. The first update
      * draws what the server drew, since hydration takes over the server's
@@ -309,6 +333,11 @@ export class HmiSizedChart extends LitElement {
 
     protected override updated(changed: PropertyValues): void {
         super.updated(changed);
+        // Once on the page, the base is read: the server can't.
+        if (!this.#baseRead) {
+            this.#baseRead = true;
+            this.#readBase();
+        }
         // The first update renders the frame to observe.
         this.#observe();
     }
@@ -337,6 +366,7 @@ export class HmiSizedChart extends LitElement {
     }
 
     #measure({ width, height }: DOMRectReadOnly): void {
+        if (this.hasUpdated) this.#readBase();
         // A hidden box measures 0: keep the last size, so it shows as it left.
         const next = {
             width: width > 0 ? width : this.measured.width,
@@ -581,10 +611,18 @@ export class HmiDataChart extends HmiSizedChart {
         this.at = at;
         if (byKey) {
             this.#last = at;
-            const rows = point.rows.map((r) =>
-                r.label ? `${r.label} ${r.value}` : r.value,
-            );
-            this.said = `${point.heading}: ${rows.join(', ')}`;
+            // The series the reader is on first, so a move across series
+            // reads something new.
+            const [own, ...others] = point.rows;
+            const rest = (rows: typeof others) =>
+                rows.map((r) => (r.label ? `${r.label} ${r.value}` : r.value));
+            this.said =
+                own?.current && own.label
+                    ? [
+                          `${own.label}, ${point.heading}: ${own.value}`,
+                          ...rest(others),
+                      ].join(', ')
+                    : `${point.heading}: ${rest(point.rows).join(', ')}`;
         }
         if (same) return;
         emit<ChartPointFocusDetail>(this, 'hmi-point-focus', {
@@ -732,9 +770,12 @@ export class HmiSeriesChart extends HmiDataChart {
 
     protected override renderAfterDrawing(): unknown {
         if (!this.legend) return nothing;
+        // With `width`, the legend centres under the drawing, not the host.
+        const width = isPositive(this.width) ? this.width : undefined;
         return html`<hmi-legend
             part="legend"
             class="legend"
+            style=${styleMap(width ? { inlineSize: `${width}px`, maxInlineSize: '100%' } : {})}
             toggleable
             .items=${this.legendItems().map((item, i) => ({
                 ...item,

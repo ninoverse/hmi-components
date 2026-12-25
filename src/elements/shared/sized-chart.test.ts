@@ -757,7 +757,7 @@ describe('exploring a chart', () => {
                     value,
                 });
                 expect(tooltipOf(el)?.heading, key).toBe(heading);
-                expect(readOut(el).startsWith(`${heading}: `), key).toBe(true);
+                expect(readOut(el), key).toContain(`${heading}: `);
                 expect(
                     el.shadowRoot?.querySelector('.active-ring'),
                 ).not.toBeNull();

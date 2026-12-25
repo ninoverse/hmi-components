@@ -201,6 +201,7 @@ export {
 } from '../elements/legend/legend.react.js';
 export {
     LineChart,
+    type LineChartDash,
     type LineChartSeries,
     type LineChartValue,
 } from '../elements/line-chart/line-chart.react.js';

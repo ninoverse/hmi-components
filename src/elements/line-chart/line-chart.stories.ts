@@ -16,6 +16,8 @@ type Args = Pick<
     | 'yTicks'
     | 'showDots'
     | 'noDecimate'
+    | 'zero'
+    | 'patterns'
     | 'label'
     | 'description'
     | 'showTable'
@@ -23,16 +25,8 @@ type Args = Pick<
 >;
 
 const SERIES: LineChartSeries[] = [
-    {
-        label: 'Revenue',
-        data: [32, 40, 38, 50, 47, 60],
-        color: 'var(--primary)',
-    },
-    {
-        label: 'Costs',
-        data: [28, 30, 33, 31, 36, 38],
-        color: 'var(--tertiary)',
-    },
+    { label: 'Revenue', data: [32, 40, 38, 50, 47, 60] },
+    { label: 'Costs', data: [28, 30, 33, 31, 36, 38] },
 ];
 
 const meta = {
@@ -52,6 +46,8 @@ const meta = {
         yTicks: 4,
         showDots: false,
         noDecimate: false,
+        zero: false,
+        patterns: false,
         label: 'Monthly revenue and costs',
         description: '',
     },
@@ -68,6 +64,8 @@ const meta = {
         yTicks: { control: 'number' },
         showDots: { control: 'boolean' },
         noDecimate: { control: 'boolean' },
+        zero: { control: 'boolean' },
+        patterns: { control: 'boolean' },
         label: { control: 'text' },
         description: { control: 'text' },
     },
@@ -85,6 +83,8 @@ const meta = {
             y-ticks=${args.yTicks}
             ?show-dots=${args.showDots}
             ?no-decimate=${args.noDecimate}
+            ?zero=${args.zero}
+            ?patterns=${args.patterns}
             label=${args.label}
             description=${args.description}
         ></hmi-line-chart>`,
@@ -92,7 +92,7 @@ const meta = {
         docs: {
             description: {
                 component:
-                    'React: `import { LineChart } from \'@ninoverse/hmi-components/react/line-chart\'` — `<LineChart label="Monthly revenue" labels={labels} series={series} showDots />`. `series` and `labels` are properties: each series’ `data` is a list of numbers, or of `{ label, value }`, which brings its categories with it. Without `label` the chart names itself by its data. Without `width` it fills the width of its box; the height is `height`, `aspect` or `fit-height`.',
+                    'React: `import { LineChart } from \'@ninoverse/hmi-components/react/line-chart\'` — `<LineChart label="Monthly revenue" labels={labels} series={series} showDots />`. `series` and `labels` are properties: each series’ `data` is a list of numbers, or of `{ label, value }`, which brings its categories with it, and its `dash` a line pattern. The value axis fits the data; `zero` takes zero in. Without `label` the chart names itself by its data. Without `width` it fills the width of its box; the height is `height`, `aspect` or `fit-height`.',
             },
         },
     },
@@ -107,6 +107,57 @@ export const Default: Story = {};
 export const WithTable: Story = { args: { showTable: true } };
 
 export const WithDots: Story = { args: { showDots: true } };
+
+/** The value axis fits the data, so 985 to 1,018 fills the plot; `zero` takes zero in. */
+export const FarFromZero: Story = {
+    args: {
+        label: 'Index, first half',
+        series: [{ label: 'Index', data: [985, 1002, 996, 1018, 1009, 1012] }],
+    },
+};
+
+/** A value with no value beside it, alone between gaps or a single category, is drawn as a dot. */
+export const Gaps: Story = {
+    args: {
+        label: 'Sensor readings with gaps',
+        showDots: false,
+        series: [{ label: 'Sensor', data: [5, null, 7, null, null, 4, 6] }],
+        labels: ['A', 'B', 'C', 'D', 'E', 'F', 'G'],
+    },
+};
+
+/**
+ * A series' `dash` draws its line dashed, dotted or dash-dot, and `patterns`
+ * gives the series those patterns in turn, so the lines stay apart without
+ * colour, and past the eighth series, where the colours start again. The
+ * legend's keys draw the same patterns.
+ */
+export const ManySeries: Story = {
+    args: {
+        label: 'Ten series',
+        legend: true,
+        patterns: true,
+        series: Array.from({ length: 10 }, (_, k) => ({
+            label: `Series ${k + 1}`,
+            data: [0, 1, 2, 3, 4, 5].map(
+                (i) => 10 + k * 4 + ((i * (k + 3)) % 7),
+            ),
+        })),
+    },
+};
+
+/** The axes don't mirror right to left: the value labels stay left of the plot. */
+export const RightToLeft: Story = {
+    render: (args) =>
+        html`<div dir="rtl" lang="ar">
+            <hmi-line-chart
+                legend
+                .series=${args.series}
+                .labels=${args.labels}
+                label=${args.label}
+            ></hmi-line-chart>
+        </div>`,
+};
 
 /** `min` and `max` fix the value range. */
 export const FixedRange: Story = { args: { min: 0, max: 100, yTicks: 5 } };
@@ -214,7 +265,6 @@ export const LargeData: Story = {
                           ? 2
                           : 50 + 20 * Math.sin(i / 1500) + 8 * Math.sin(i / 37),
                 ),
-                color: 'var(--primary)',
             },
         ],
     },
