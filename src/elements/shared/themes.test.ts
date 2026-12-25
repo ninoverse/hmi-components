@@ -28,6 +28,7 @@ import {
 import '../bar-chart/bar-chart.js';
 import '../button/button.js';
 import '../card/card.js';
+import '../chart-tooltip/chart-tooltip.js';
 import '../checkbox/checkbox.js';
 import '../chip/chip.js';
 import '../color-picker/color-picker.js';
@@ -276,7 +277,8 @@ const fixtureCss = `
     #edges.hide-edges [data-edge] { visibility: hidden; }
     #edges.hide-all { visibility: hidden; }
     #charts { display: grid; gap: 16px; padding: 16px; width: 560px; }
-    #charts.hide-bars hmi-bar-chart { visibility: hidden; }
+    #charts.hide-bars hmi-bar-chart,
+    #charts.hide-bars hmi-chart-tooltip::part(swatch) { visibility: hidden; }
     #charts.hide-all { visibility: hidden; }
 `;
 
@@ -704,7 +706,8 @@ describe('control edges reach 3:1 in every look', () => {
 });
 
 /* A chart's colours are its series' marks: 3:1, WCAG 1.4.11, against what
-   is behind them in every look, on the page and in a card; and the pairs the
+   is behind them in every look, on the page, in a card and as the keys of a
+   chart's tooltip, on its card; and the pairs the
    generator checks stay apart as the page computes them, in the default
    palette and under each data-vision: the default's neighbours and first
    three for full colour vision, every pair for the reader of a deficiency's
@@ -719,16 +722,25 @@ describe('chart colours reach 3:1 and stay apart in every look and vision', () =
     }));
     const chart = (where: string) =>
         html`<hmi-bar-chart data-chart=${where} width="480" height="120" .series=${series}></hmi-bar-chart>`;
+    const keys = series.map((s, i) => ({
+        label: s.label,
+        value: '10',
+        color: `var(--chart-${i + 1})`,
+    }));
 
     beforeAll(async () => {
         root.style.display = 'none';
         document.body.append(host);
         render(
-            html`${renderLiquidFilter()}${chart('page')}<hmi-card>${chart('card')}</hmi-card>`,
+            html`${renderLiquidFilter()}${chart('page')}<hmi-card>${chart('card')}</hmi-card><hmi-chart-tooltip data-chart="tooltip" data-part="swatch" .items=${keys}></hmi-chart-tooltip>`,
             host,
         );
         await Promise.all(
-            [...host.querySelectorAll('hmi-card, hmi-bar-chart')].map(
+            [
+                ...host.querySelectorAll(
+                    'hmi-card, hmi-bar-chart, hmi-chart-tooltip',
+                ),
+            ].map(
                 (el) =>
                     (el as HTMLElement & { updateComplete: Promise<unknown> })
                         .updateComplete,
@@ -767,7 +779,7 @@ describe('chart colours reach 3:1 and stay apart in every look and vision', () =
                     ].flatMap((el) =>
                         [
                             ...(el.shadowRoot?.querySelectorAll<SVGElement>(
-                                '[part~="bar"]',
+                                `[part~="${el.dataset.part ?? 'bar'}"]`,
                             ) ?? []),
                         ].map((bar, i) => ({
                             target: `${el.dataset.chart} --chart-${i + 1}`,
@@ -775,7 +787,7 @@ describe('chart colours reach 3:1 and stay apart in every look and vision', () =
                             rect: bar.getBoundingClientRect(),
                         })),
                     );
-                    expect(bars).toHaveLength(16);
+                    expect(bars).toHaveLength(24);
                     host.classList.add('hide-bars');
                     await frame();
                     const bg = await pixels(host);
@@ -794,8 +806,12 @@ describe('chart colours reach 3:1 and stay apart in every look and vision', () =
                     ] as const) {
                         doc.setAttribute('data-vision', vision);
                         await frame();
+                        // A bar's colour is its fill, a key's its background.
                         const fills = bars.map(({ bar }) => ({
-                            fill: getComputedStyle(bar).fill,
+                            fill:
+                                bar.localName === 'rect'
+                                    ? getComputedStyle(bar).fill
+                                    : getComputedStyle(bar).backgroundColor,
                         }));
                         fills.forEach(({ fill }, i) => {
                             const { target, rect } = bars[

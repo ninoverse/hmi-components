@@ -17,7 +17,9 @@ import '../legend/legend.js';
 import type { LegendChangeDetail, LegendItem } from '../legend/legend.js';
 import type { ChartPoint } from './chart.js';
 import { pointAt } from './chart.js';
+import { supportsPopover } from './dom.js';
 import { emit } from './events.js';
+import { placement } from './positioning.js';
 import { visuallyHiddenStyles } from './visually-hidden.styles.js';
 
 /** A chart's drawn size, in px. */
@@ -387,7 +389,9 @@ interface At {
  * sideways along the drawing goes from point to point, while up and down
  * still scroll the page. The point a reader is at is ringed, its values show
  * in the chart's own `hmi-chart-tooltip`, a key's move is read out, and
- * `hmi-point-focus` fires.
+ * `hmi-point-focus` fires. The tooltip is a manual popover, in the top layer,
+ * so no box around the chart cuts it off: above the ringed mark, or below the
+ * whole mark when there is more room there, inside the window.
  */
 export class HmiDataChart extends HmiSizedChart {
     /** Show the table of the chart's data under the drawing, for anyone who prefers the numbers. Without it, only assistive technology reads the table. @default false */
@@ -431,6 +435,18 @@ export class HmiDataChart extends HmiSizedChart {
             },
             { signal: this.#document.signal },
         );
+        // The tooltip is fixed in the top layer: it follows its mark.
+        const follow = () => {
+            if (this.at) void this.#placeTooltip();
+        };
+        window.addEventListener('scroll', follow, {
+            capture: true,
+            passive: true,
+            signal: this.#document.signal,
+        });
+        window.addEventListener('resize', follow, {
+            signal: this.#document.signal,
+        });
     }
 
     override disconnectedCallback(): void {
@@ -486,11 +502,8 @@ export class HmiDataChart extends HmiSizedChart {
                 ? html`<hmi-chart-tooltip
                       part="tooltip"
                       class="tooltip"
+                      popover="manual"
                       aria-hidden="true"
-                      style=${styleMap({
-                          left: this.overlayX(point.x),
-                          top: `${(point.y / (this.drawnSize.height || 1)) * 100}%`,
-                      })}
                       .heading=${point.heading}
                       .items=${point.rows}
                   ></hmi-chart-tooltip>`
@@ -503,22 +516,38 @@ export class HmiDataChart extends HmiSizedChart {
         void this.#placeTooltip();
     }
 
-    /** Keeps the tooltip inside the frame, once it has drawn: shifted along, and under the point when there is no room above. */
+    /**
+     * Shows the tooltip in the top layer and places it against the ring round
+     * the mark the reader is on: the dot, or the whole bar, cell or slice.
+     * Above it, centred, or below the whole mark when there is more room
+     * there, and slid along to stay inside the window, so it never covers
+     * the mark it describes.
+     */
     async #placeTooltip(): Promise<void> {
         const tip = this.renderRoot.querySelector<HmiChartTooltip>('.tooltip');
-        const frame = this.renderRoot.querySelector('.frame');
-        if (!tip || !frame) return;
+        if (!tip) return;
+        if (supportsPopover() && !tip.matches(':popover-open'))
+            tip.showPopover();
         await tip.updateComplete;
-        if (!tip.isConnected) return;
-        tip.style.removeProperty('--_shift');
-        tip.removeAttribute('data-below');
-        const box = frame.getBoundingClientRect();
-        const rect = tip.getBoundingClientRect();
-        let shift = 0;
-        if (rect.right > box.right) shift = box.right - rect.right;
-        if (rect.left + shift < box.left) shift = box.left - rect.left;
-        if (shift) tip.style.setProperty('--_shift', `${shift}px`);
-        if (rect.top < box.top) tip.setAttribute('data-below', '');
+        const ring = this.renderRoot.querySelector('.active');
+        if (!tip.isConnected || !ring) return;
+        const base =
+            Number.parseFloat(
+                getComputedStyle(this).getPropertyValue('--_base'),
+            ) || 8;
+        const root = document.documentElement;
+        const at = placement({
+            anchor: ring.getBoundingClientRect(),
+            panel: { width: tip.offsetWidth, height: tip.offsetHeight },
+            viewport: { width: root.clientWidth, height: root.clientHeight },
+            side: 'top',
+            align: 'center',
+            offset: base,
+        });
+        tip.style.top = at.top;
+        tip.style.right = at.right;
+        tip.style.bottom = at.bottom;
+        tip.style.left = at.left;
     }
 
     #point(at: At | undefined): ChartPoint | undefined {
@@ -803,21 +832,19 @@ export const sizedChartStyles = css`
         display: block;
     }
 
+    /* A manual popover: the browser's own popover box goes, and the chart
+       writes its fixed insets. */
     .tooltip {
-        position: absolute;
+        position: fixed;
+        inset: auto;
         width: max-content;
-        max-width: calc(var(--_base) * 40);
-        transform: translate(
-            calc(-50% + var(--_shift, 0px)),
-            calc(-100% - var(--_base) * 1.5)
-        );
-    }
-
-    .tooltip[data-below] {
-        transform: translate(
-            calc(-50% + var(--_shift, 0px)),
-            calc(var(--_base) * 1.5)
-        );
+        max-width: min(calc(var(--_base) * 40), calc(100vw - 16px));
+        margin: 0;
+        padding: 0;
+        border: 0;
+        background: none;
+        color: inherit;
+        overflow: visible;
     }
 
     .active {

@@ -713,7 +713,7 @@ async function explored(tag: string) {
 
 const tooltipOf = (el: Element) =>
     el.shadowRoot?.querySelector('[part~="tooltip"]') as
-        | (HTMLElement & { heading: string })
+        | (HTMLElement & { heading: string; items: { marker?: string }[] })
         | null;
 
 const readOut = (el: Element) =>
@@ -874,17 +874,61 @@ describe('exploring a chart', () => {
         expect(indexes.at(-1)).toBe(2);
     });
 
-    it('keeps the tooltip inside the chart at its edges', async () => {
+    it('shows the tooltip in the top layer, inside the window, at the chart’s edges', async () => {
         const { el } = await explored('hmi-line-chart');
         figure(el).focus();
         await userEvent.keyboard('{End}');
         await el.updateComplete;
         await frames();
-        const tip = tooltipOf(el)?.getBoundingClientRect() as DOMRect;
-        const box = el.getBoundingClientRect();
-        expect(tip.right).toBeLessThanOrEqual(box.right);
-        expect(tip.left).toBeGreaterThanOrEqual(box.left);
-        expect(tip.top).toBeGreaterThanOrEqual(box.top);
+        const tip = tooltipOf(el) as HTMLElement;
+        expect(tip.matches(':popover-open')).toBe(true);
+        const box = tip.getBoundingClientRect();
+        expect(box.left).toBeGreaterThanOrEqual(0);
+        expect(box.right).toBeLessThanOrEqual(
+            document.documentElement.clientWidth,
+        );
+        expect(box.top).toBeGreaterThanOrEqual(0);
+    });
+
+    it('never covers the mark it describes, and a box that clips the chart doesn’t cut it off', async () => {
+        // A short bar chart in a clipping box at the top of the window: no
+        // room above its bars, and none below them inside the box.
+        const { el } = await fixture(
+            html`<hmi-bar-chart
+                height="120"
+                .series=${[TWO[0], TWO[1]]}
+                .labels=${LABELS}
+            ></hmi-bar-chart>`,
+            'position: fixed; top: 0; left: 0; width: 400px; overflow: hidden',
+        );
+        figure(el).focus();
+        await userEvent.keyboard('{End}');
+        await el.updateComplete;
+        await frames();
+        const tip = (tooltipOf(el) as HTMLElement).getBoundingClientRect();
+        const mark = el.shadowRoot
+            ?.querySelector('.active')
+            ?.getBoundingClientRect() as DOMRect;
+        const overlaps =
+            tip.left < mark.right &&
+            tip.right > mark.left &&
+            tip.top < mark.bottom &&
+            tip.bottom > mark.top;
+        expect(overlaps).toBe(false);
+        // In the top layer, past the box's edge and still drawn.
+        expect((tooltipOf(el) as HTMLElement).matches(':popover-open')).toBe(
+            true,
+        );
+        const clip = (el.parentElement as HTMLElement).getBoundingClientRect();
+        expect(tip.bottom).toBeGreaterThan(clip.bottom);
+    });
+
+    it('keys its tooltip’s rows as its legend does: a line chart with short lines', async () => {
+        const { el } = await explored('hmi-line-chart');
+        figure(el).focus();
+        await el.updateComplete;
+        const tip = tooltipOf(el);
+        expect(tip?.items.map((r) => r.marker)).toEqual(['line', 'line']);
     });
 
     for (const tag of ['hmi-sparkline', 'hmi-gauge', 'hmi-bullet-chart']) {

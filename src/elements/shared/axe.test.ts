@@ -342,6 +342,31 @@ const cases: ReadonlyArray<{
         ></hmi-legend>`,
     },
     {
+        name: 'hmi-chart-tooltip with a heading, keys of each shape and a long label, and an empty one',
+        template: html`<div>
+            <hmi-chart-tooltip
+                heading="Q3"
+                style="max-width: 320px"
+                .items=${[
+                    {
+                        label: 'Revenue from enterprise subscriptions in Europe',
+                        value: '$1,248,200',
+                        color: 'var(--chart-1)',
+                        marker: 'line',
+                    },
+                    {
+                        label: 'Costs',
+                        value: '$31.7k',
+                        color: 'var(--chart-2)',
+                        marker: 'circle',
+                    },
+                    { label: 'x', value: '12' },
+                ]}
+            ></hmi-chart-tooltip>
+            <hmi-chart-tooltip></hmi-chart-tooltip>
+        </div>`,
+    },
+    {
         name: 'hmi-bar-chart explored by keyboard, its point ringed and in its tooltip',
         template: html`<div>
             <hmi-bar-chart
