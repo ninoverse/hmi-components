@@ -152,6 +152,22 @@ describe('hmi-chart-tooltip', () => {
         expect(card.borderTopColor).toBe('rgb(40, 50, 60)');
     });
 
+    it('gives rich content the page’s colours, not those of an ink card around it', async () => {
+        const el = await fixture(
+            html`<div style="--on-panel: rgb(1, 2, 3)">
+                <hmi-chart-tooltip .items=${ITEMS}
+                    ><span
+                        slot="value-0"
+                        style="color: var(--on-panel, rgb(9, 9, 9))"
+                        >48k</span
+                    ></hmi-chart-tooltip
+                >
+            </div>`,
+        );
+        const rich = el.querySelector('span') as HTMLElement;
+        expect(getComputedStyle(rich).color).toBe('rgb(9, 9, 9)');
+    });
+
     it('keeps each key in its colour, outlined, in forced colors', async () => {
         const el = await fixture(
             html`<hmi-chart-tooltip .items=${ITEMS}></hmi-chart-tooltip>`,
