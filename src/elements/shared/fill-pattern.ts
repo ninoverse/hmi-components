@@ -27,7 +27,8 @@ export function patternAt(index: number): FillPattern {
 
 /**
  * An SVG `<pattern>` with the `id`, for a mark's `fill: url(#id)`: the
- * texture in `color`, open between its lines or dots.
+ * texture in `color` on the page's `--background`, which `fillPatternStyles`
+ * paints, so the grid behind the mark doesn't show through.
  * The tiles are in the drawing's own units, so the texture runs on across
  * neighbouring marks. `undefined` for `solid`, which needs none.
  */
@@ -49,12 +50,20 @@ export function renderFillPattern(
         height="6"
         patternUnits="userSpaceOnUse"
         patternTransform=${ifDefined(pattern === 'dots' ? undefined : 'rotate(45)')}
-    >${texture}</pattern>`;
+    ><rect class="fill-pattern__ground" width="6" height="6" />${texture}</pattern>`;
 }
+
+/** The ground under a `renderFillPattern()` texture, for the chart's styles. */
+export const fillPatternStyles = css`
+    .fill-pattern__ground {
+        fill: var(--background);
+    }
+`;
 
 /**
  * A legend's or a tooltip's square key, `.swatch[data-pattern]`, drawn as
- * its series' bars are: the texture in the key's colour, outlined in it.
+ * its series' bars are: the texture in the key's colour, outlined in it,
+ * on whatever the key sits on.
  */
 export const fillPatternKeyStyles = css`
     .swatch[data-pattern='stripes'],

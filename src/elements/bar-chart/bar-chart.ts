@@ -43,6 +43,7 @@ import {
 } from '../shared/chart.js';
 import {
     type FillPattern,
+    fillPatternStyles,
     patternAt,
     renderFillPattern,
 } from '../shared/fill-pattern.js';
@@ -132,8 +133,8 @@ const LINE = AXIS_FONT * 1.2;
  * A series with no `color` takes the theme's chart colours, `--chart-1` to
  * `--chart-8`, in turn; any CSS colour works. Besides colour, a series'
  * `pattern` draws its bars as stripes, dots or a cross-hatch in its colour,
- * open between them and outlined in its colour, and `patterns` gives the
- * series those textures in turn,
+ * on the page's `--background` and outlined in its colour, and `patterns`
+ * gives the series those textures in turn,
  * so series past the eighth, where the colours start again, stay apart, and so
  * does a page printed in grey. With `legend`, the legend's keys show the same
  * colours and textures. Without `width` it fills the width of its box and
@@ -195,6 +196,7 @@ export class HmiBarChart extends HmiSeriesChart {
         cartesianGridStyles,
         chartStyles,
         sizedChartStyles,
+        fillPatternStyles,
         styles,
     ];
 

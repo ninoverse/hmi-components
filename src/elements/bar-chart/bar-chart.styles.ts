@@ -1,8 +1,8 @@
 import { css } from 'lit';
 
 /* BarChart — a self-contained Cartesian bar chart SVG. The bars take the
-   consumer colour directly, or its texture in that colour, open between
-   its lines and outlined in it; their far end's corners follow
+   consumer colour directly, or its texture in that colour on the page's
+   --background, outlined in it; their far end's corners follow
    the theme's --corner-extra-small, the bar reaching past its base into the
    side of zero cut away, so that end stays square; an inner segment of a
    stacked bar is square.

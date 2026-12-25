@@ -627,9 +627,10 @@ describe('hmi-bar-chart textures', () => {
         ).toEqual(['solid', 'stripes', 'cross']);
     });
 
-    it('draws a texture in its series’ colour, open between its lines, the bar outlined in that colour', async () => {
+    it('draws a texture in its series’ colour on the page’s background, the bar outlined in that colour', async () => {
         const el = await fixture(
             html`<hmi-bar-chart
+                style="--background: rgb(1, 2, 3)"
                 .series=${[
                     { label: 'A', data: [1], color: 'rgb(200, 0, 0)' },
                     {
@@ -653,8 +654,9 @@ describe('hmi-bar-chart textures', () => {
             ),
         ).toBeGreaterThan(1);
         const pattern = el.shadowRoot?.querySelector('pattern#fill-1');
-        // Nothing under the texture: the page shows between its lines.
-        expect(pattern?.querySelectorAll('rect')).toHaveLength(0);
+        // The page's background under the texture, hiding the grid.
+        const ground = pattern?.querySelector('.fill-pattern__ground');
+        expect(getComputedStyle(ground as Element).fill).toBe('rgb(1, 2, 3)');
         expect(
             getComputedStyle(pattern?.querySelector('path') as Element).stroke,
         ).toBe('rgb(0, 0, 200)');
