@@ -193,6 +193,7 @@ export class HmiLineChart extends HmiSeriesChart {
         return this.series.map((s, i) => ({
             label: s.label,
             color: s.color ?? paletteColor(i),
+            marker: 'line' as const,
         }));
     }
 

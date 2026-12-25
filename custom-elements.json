@@ -679,10 +679,10 @@
               "privacy": "protected",
               "return": {
                 "type": {
-                  "text": "{ label: string; color: string }[]"
+                  "text": "Omit<LegendItem, 'inactive'>[]"
                 }
               },
-              "description": "The legend's entries: a label and a colour per series or item.",
+              "description": "The legend's entries: a label, a colour and the key's shape per series or item, a square unless the chart draws a line or dots.",
               "inheritedFrom": {
                 "name": "HmiSeriesChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -2454,10 +2454,10 @@
               "privacy": "protected",
               "return": {
                 "type": {
-                  "text": "{ label: string; color: string }[]"
+                  "text": "Omit<LegendItem, 'inactive'>[]"
                 }
               },
-              "description": "The legend's entries: a label and a colour per series or item.",
+              "description": "The legend's entries: a label, a colour and the key's shape per series or item, a square unless the chart draws a line or dots.",
               "inheritedFrom": {
                 "name": "HmiSeriesChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -15437,10 +15437,10 @@
               "privacy": "protected",
               "return": {
                 "type": {
-                  "text": "{ label: string; color: string }[]"
+                  "text": "Omit<LegendItem, 'inactive'>[]"
                 }
               },
-              "description": "The legend's entries: a label and a colour per series or item.",
+              "description": "The legend's entries: a label, a colour and the key's shape per series or item, a square unless the chart draws a line or dots.",
               "inheritedFrom": {
                 "name": "HmiSeriesChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -24394,7 +24394,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Chart legend: a row of colour swatches with series names. The swatch colours\nare consumer data; everything else is themed.\n\nWith `toggleable`, each entry is a toggle button, pressed while its series\nshows: a press flips its `inactive`, replacing `items`, then fires a\ncancelable `hmi-change`. A chart's own `legend` is one, which shows and\nhides its series.\n\nA `label` is text. For richer content, slot an element named `label-<index>`\n(the entry's position, from 0), which replaces that text.",
+          "description": "Chart legend: a row of colour keys with series names. The key colours are\nconsumer data; everything else is themed. Each key takes the entry's\n`marker`, so it matches what the chart draws: a square, a short line or a\ndot. An `inactive` entry's key is hollow and its name crossed out; without\n`toggleable`, a screen reader hears `hidden-text` after its name.\n\nWith `toggleable`, each entry is a toggle button, pressed while its series\nshows: a press flips its `inactive`, replacing `items`, then fires a\ncancelable `hmi-change`. The legend is then one Tab stop: the arrow keys\nmove between entries, following the text's direction, Home and End go to\nthe ends, and Space or Enter presses one. A chart's own `legend` is one,\nwhich shows and hides its series.\n\nA `label` is text. For richer content, slot an element named `label-<index>`\n(the entry's position, from 0), which replaces that text. Inside a toggle it\nis part of a button: it must not hold a link or another control.\n\nIn forced colours each key keeps its series colour, as a chart's drawing\ndoes, with an outline in the text colour.",
           "name": "HmiLegend",
           "cssParts": [
             {
@@ -24402,7 +24402,7 @@
               "name": "base"
             },
             {
-              "description": "One entry.",
+              "description": "One entry. `data-inactive` marks a hidden series.",
               "name": "item"
             },
             {
@@ -24410,7 +24410,7 @@
               "name": "toggle"
             },
             {
-              "description": "An entry's colour swatch. `data-inactive` marks a hollow one.",
+              "description": "An entry's colour key. `data-marker` names its shape, and `data-inactive` marks a hollow one.",
               "name": "swatch"
             },
             {
@@ -24456,6 +24456,36 @@
               "attribute": "toggleable"
             },
             {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Legend'",
+              "description": "The accessible name of the list, in English by default: a page in another language sets its own.",
+              "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "hiddenText",
+              "type": {
+                "text": "string"
+              },
+              "default": "'hidden'",
+              "description": "What a screen reader hears after the name of an `inactive` entry without `toggleable`, where a toggle's pressed state says it instead. In English by default.",
+              "attribute": "hidden-text"
+            },
+            {
+              "kind": "field",
+              "name": "current",
+              "type": {
+                "text": "number"
+              },
+              "privacy": "private",
+              "default": "0",
+              "description": "The entry that holds the legend's one Tab stop with `toggleable`."
+            },
+            {
               "kind": "method",
               "name": "#toggle",
               "privacy": "private",
@@ -24472,6 +24502,26 @@
                   }
                 }
               ]
+            },
+            {
+              "kind": "method",
+              "name": "#buttons",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "HTMLButtonElement[]"
+                }
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#onFocusin",
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "#onKeydown",
+              "privacy": "private"
             },
             {
               "kind": "method",
@@ -24494,6 +24544,12 @@
                   "name": "content",
                   "type": {
                     "text": "TemplateResult"
+                  }
+                },
+                {
+                  "name": "current",
+                  "type": {
+                    "text": "number"
                   }
                 }
               ]
@@ -24526,6 +24582,24 @@
               "default": "false",
               "description": "Make each entry a toggle button, pressed while its series shows.",
               "fieldName": "toggleable"
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Legend'",
+              "description": "The accessible name of the list, in English by default: a page in another language sets its own.",
+              "fieldName": "label"
+            },
+            {
+              "name": "hidden-text",
+              "type": {
+                "text": "string"
+              },
+              "default": "'hidden'",
+              "description": "What a screen reader hears after the name of an `inactive` entry without `toggleable`, where a toggle's pressed state says it instead. In English by default.",
+              "fieldName": "hiddenText"
             }
           ],
           "superclass": {
@@ -24763,10 +24837,10 @@
               "privacy": "protected",
               "return": {
                 "type": {
-                  "text": "{ label: string; color: string }[]"
+                  "text": "Omit<LegendItem, 'inactive'>[]"
                 }
               },
-              "description": "The legend's entries: a label and a colour per series or item.",
+              "description": "The legend's entries: a label, a colour and the key's shape per series or item, a square unless the chart draws a line or dots.",
               "inheritedFrom": {
                 "name": "HmiSeriesChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -34210,10 +34284,10 @@
               "privacy": "protected",
               "return": {
                 "type": {
-                  "text": "{ label: string; color: string }[]"
+                  "text": "Omit<LegendItem, 'inactive'>[]"
                 }
               },
-              "description": "The legend's entries: a label and a colour per series or item.",
+              "description": "The legend's entries: a label, a colour and the key's shape per series or item, a square unless the chart draws a line or dots.",
               "inheritedFrom": {
                 "name": "HmiSeriesChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -37256,10 +37330,10 @@
               "privacy": "protected",
               "return": {
                 "type": {
-                  "text": "{ label: string; color: string }[]"
+                  "text": "Omit<LegendItem, 'inactive'>[]"
                 }
               },
-              "description": "The legend's entries: a label and a colour per series or item.",
+              "description": "The legend's entries: a label, a colour and the key's shape per series or item, a square unless the chart draws a line or dots.",
               "inheritedFrom": {
                 "name": "HmiSeriesChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -46044,10 +46118,10 @@
               "privacy": "protected",
               "return": {
                 "type": {
-                  "text": "{ label: string; color: string }[]"
+                  "text": "Omit<LegendItem, 'inactive'>[]"
                 }
               },
-              "description": "The legend's entries: a label and a colour per series or item."
+              "description": "The legend's entries: a label, a colour and the key's shape per series or item, a square unless the chart draws a line or dots."
             },
             {
               "kind": "method",

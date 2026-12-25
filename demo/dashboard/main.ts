@@ -9,7 +9,6 @@ import '../../src/elements/button/button.js';
 import '../../src/elements/card/card.js';
 import '../../src/elements/gauge/gauge.js';
 import '../../src/elements/heading/heading.js';
-import '../../src/elements/legend/legend.js';
 import '../../src/elements/line-chart/line-chart.js';
 import '../../src/elements/list/list.js';
 import '../../src/elements/meter/meter.js';
@@ -173,11 +172,8 @@ const view = () => {
                     max="1350"
                     .labels=${HOURS}
                     .series=${lineSeries()}
+                    legend
                 ></hmi-line-chart>
-                <hmi-legend
-                    slot="footer"
-                    .items=${lineSeries().map(({ label, color }) => ({ label, color }))}
-                ></hmi-legend>
             </hmi-card>
 
             <hmi-card>

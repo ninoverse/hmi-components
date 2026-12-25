@@ -11,7 +11,11 @@ it('renders declarative shadow DOM with the entries on the server', async () => 
             html`<hmi-legend
                 align="start"
                 .items=${[
-                    { label: 'Revenue', color: 'var(--primary)' },
+                    {
+                        label: 'Revenue',
+                        color: 'var(--primary)',
+                        marker: 'line',
+                    },
                     {
                         label: 'Forecast',
                         color: 'var(--secondary)',
@@ -28,4 +32,7 @@ it('renders declarative shadow DOM with the entries on the server', async () => 
     expect(out).toContain('color:var(--primary)');
     expect(out).toContain('data-inactive');
     expect(out).toContain('name="label-1"');
+    expect(out).toContain('aria-label="Legend"');
+    expect(out).toContain('data-marker="line"');
+    expect(out).toContain('class="visually-hidden"');
 });

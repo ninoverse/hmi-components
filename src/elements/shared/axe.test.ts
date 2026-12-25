@@ -332,6 +332,16 @@ const cases: ReadonlyArray<{
         </div>`,
     },
     {
+        name: 'hmi-legend without toggleable, with markers and an inactive entry',
+        template: html`<hmi-legend
+            .items=${[
+                { label: 'North', color: 'var(--chart-1)', marker: 'line' },
+                { label: 'South', color: 'var(--chart-2)', marker: 'circle' },
+                { label: 'West', color: 'var(--chart-3)', inactive: true },
+            ]}
+        ></hmi-legend>`,
+    },
+    {
         name: 'hmi-bar-chart explored by keyboard, its point ringed and in its tooltip',
         template: html`<div>
             <hmi-bar-chart

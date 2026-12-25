@@ -1253,32 +1253,28 @@ export function Example() {
         <section>
             <h2>LineChart</h2>
             <div style="padding-bottom: 2rem">
-                <hmi-line-chart id="line-live" label="Monthly revenue and costs" width="560" height="280" show-dots></hmi-line-chart>
-                <hmi-legend id="line-legend" align="start" style="margin-top: 1rem"></hmi-legend>
+                <hmi-line-chart id="line-live" legend label="Monthly revenue and costs" width="560" height="280" show-dots></hmi-line-chart>
             </div>
         </section>
 
         <section>
             <h2>AreaChart</h2>
             <div style="padding-bottom: 2rem">
-                <hmi-area-chart id="area-live" label="Monthly active users by tier" width="560" height="280"></hmi-area-chart>
-                <hmi-legend id="area-legend" align="start" style="margin-top: 1rem"></hmi-legend>
+                <hmi-area-chart id="area-live" legend label="Monthly active users by tier" width="560" height="280"></hmi-area-chart>
             </div>
         </section>
 
         <section>
             <h2>BarChart</h2>
             <div style="padding-bottom: 2rem">
-                <hmi-bar-chart id="bar-live" label="Quarterly units by product" width="560" height="280"></hmi-bar-chart>
-                <hmi-legend id="bar-legend" align="start" style="margin-top: 1rem"></hmi-legend>
+                <hmi-bar-chart id="bar-live" legend label="Quarterly units by product" width="560" height="280"></hmi-bar-chart>
             </div>
         </section>
 
         <section>
             <h2>ScatterPlot</h2>
             <div style="padding-bottom: 2rem">
-                <hmi-scatter-plot id="scatter-live" label="Height versus weight by group" width="560" height="280"></hmi-scatter-plot>
-                <hmi-legend id="scatter-legend" align="start" style="margin-top: 1rem"></hmi-legend>
+                <hmi-scatter-plot id="scatter-live" legend label="Height versus weight by group" width="560" height="280"></hmi-scatter-plot>
             </div>
         </section>
 
@@ -1295,18 +1291,16 @@ export function Example() {
             <h2>DonutChart</h2>
             <div style="display: flex; gap: 4rem; align-items: center; flex-wrap: wrap; padding-bottom: 2rem">
                 <!-- Without width it fills its box, drawn square. -->
-                <hmi-donut-chart id="donut-live" label="Traffic by source" width="220">
+                <hmi-donut-chart id="donut-live" legend label="Traffic by source" width="220">
                     <span slot="center">1.2k<br>visits</span>
                 </hmi-donut-chart>
-                <hmi-legend id="donut-legend" align="start"></hmi-legend>
             </div>
         </section>
 
         <section>
             <h2>RadarChart</h2>
             <div style="padding-bottom: 2rem">
-                <hmi-radar-chart id="radar-live" label="Skill assessment by candidate" width="340"></hmi-radar-chart>
-                <hmi-legend id="radar-legend" align="start" style="margin-top: 1rem"></hmi-legend>
+                <hmi-radar-chart id="radar-live" legend label="Skill assessment by candidate" width="340"></hmi-radar-chart>
             </div>
         </section>
 
@@ -2029,9 +2023,9 @@ export function Example() {
             });
 
             document.getElementById('legend-live').items = [
-                { label: 'Revenue', color: 'var(--primary)' },
-                { label: 'Costs', color: 'var(--tertiary)' },
-                { label: 'Forecast', color: 'var(--secondary)', inactive: true },
+                { label: 'Revenue', color: 'var(--chart-1)', marker: 'line' },
+                { label: 'Costs', color: 'var(--chart-2)' },
+                { label: 'Forecast', color: 'var(--chart-3)', inactive: true },
             ];
             document.getElementById('tooltip-live').items = [
                 { label: 'Revenue', value: '$48.2k', color: 'var(--primary)' },
@@ -2047,29 +2041,17 @@ export function Example() {
                 { label: 'Revenue', data: [32, 40, 38, 50, 47, 60], color: 'var(--primary)' },
                 { label: 'Costs', data: [28, 30, 33, 31, 36, 38], color: 'var(--tertiary)' },
             ];
-            document.getElementById('line-legend').items = [
-                { label: 'Revenue', color: 'var(--primary)' },
-                { label: 'Costs', color: 'var(--tertiary)' },
-            ];
             const areaChart = document.getElementById('area-live');
             areaChart.labels = monthly;
             areaChart.series = [
                 { label: 'Pro', data: [20, 28, 26, 35, 40, 52], color: 'var(--primary)' },
                 { label: 'Free', data: [12, 15, 18, 16, 22, 25], color: 'var(--tertiary)' },
             ];
-            document.getElementById('area-legend').items = [
-                { label: 'Pro', color: 'var(--primary)' },
-                { label: 'Free', color: 'var(--tertiary)' },
-            ];
             const barChart = document.getElementById('bar-live');
             barChart.labels = ['Q1', 'Q2', 'Q3', 'Q4'];
             barChart.series = [
                 { label: 'Product A', data: [42, 55, 48, 63], color: 'var(--primary)' },
                 { label: 'Product B', data: [30, 38, 44, 40], color: 'var(--tertiary)' },
-            ];
-            document.getElementById('bar-legend').items = [
-                { label: 'Product A', color: 'var(--primary)' },
-                { label: 'Product B', color: 'var(--tertiary)' },
             ];
             document.getElementById('scatter-live').series = [
                 {
@@ -2089,10 +2071,6 @@ export function Example() {
                     ],
                 },
             ];
-            document.getElementById('scatter-legend').items = [
-                { label: 'Group A', color: 'var(--primary)' },
-                { label: 'Group B', color: 'var(--tertiary)' },
-            ];
             document.getElementById('bullet-revenue').ranges = [50, 75];
             document.getElementById('bullet-profit').ranges = [40, 70];
             document.getElementById('bullet-cost').ranges = [60, 80];
@@ -2102,21 +2080,11 @@ export function Example() {
                 { label: 'Social', value: 15 },
                 { label: 'Referral', value: 10 },
             ];
-            document.getElementById('donut-legend').items = [
-                { label: 'Direct', color: 'var(--chart-1)' },
-                { label: 'Search', color: 'var(--chart-2)' },
-                { label: 'Social', color: 'var(--chart-3)' },
-                { label: 'Referral', color: 'var(--chart-4)' },
-            ];
             const radar = document.getElementById('radar-live');
             radar.labels = ['Speed', 'Power', 'Range', 'Defense', 'Control', 'Stamina'];
             radar.series = [
                 { label: 'Alpha', data: [80, 65, 70, 55, 90, 60], color: 'var(--primary)' },
                 { label: 'Beta', data: [55, 80, 45, 75, 60, 85], color: 'var(--tertiary)' },
-            ];
-            document.getElementById('radar-legend').items = [
-                { label: 'Alpha', color: 'var(--primary)' },
-                { label: 'Beta', color: 'var(--tertiary)' },
             ];
             document.getElementById('funnel-live').items = [
                 { label: 'Visited', value: 1200 },

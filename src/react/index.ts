@@ -197,6 +197,7 @@ export {
     Legend,
     type LegendAlign,
     type LegendItem,
+    type LegendMarker,
 } from '../elements/legend/legend.react.js';
 export {
     LineChart,
