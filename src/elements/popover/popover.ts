@@ -189,13 +189,14 @@ export class HmiPopover extends LitElement {
             this.#listeners?.abort();
             this.#listeners = undefined;
             if (native) {
-                // Its beforetoggle notes whether focus was inside, and its
-                // toggle gives focus back.
+                // Its beforetoggle, which fires at once, notes whether focus
+                // was inside, so focus goes back now rather than a task later
+                // at its toggle, which then finds nothing to do.
                 if (panel.matches(':popover-open')) panel.hidePopover();
             } else {
                 this.#focusWasInside = this.#focusInside();
-                this.#restoreFocus();
             }
+            this.#restoreFocus();
             this.#position.stop();
         }
     }
@@ -302,7 +303,8 @@ export class HmiPopover extends LitElement {
     }
 
     // The browser closed the panel by itself: an outside click, Escape, or
-    // another popover opening. When the element closed it, `open` is already false.
+    // another popover opening. When the element closed it, `open` is already
+    // false and focus is already back.
     #onToggle(event: ToggleEvent): void {
         if (event.newState !== 'closed') return;
         this.#setOpen(false);
@@ -336,8 +338,8 @@ export class HmiPopover extends LitElement {
         }
     }
 
-    // An item chosen in a menu inside closes the panel; its toggle gives focus
-    // back to the trigger.
+    // An item chosen in a menu inside closes the panel, which gives focus back
+    // to the trigger.
     #onAction(event: Event): void {
         const source = event.composedPath()[0];
         if (source instanceof Element && source.localName === 'hmi-menu') {
