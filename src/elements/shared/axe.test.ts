@@ -324,6 +324,33 @@ const cases: ReadonlyArray<{
         </div>`,
     },
     {
+        name: 'hmi-area-chart right to left, with patterns, a lone value and a series hidden in a legend, beside a stacked one',
+        template: html`<div dir="rtl" lang="ar">
+            <hmi-area-chart
+                legend
+                patterns
+                width="400"
+                .hiddenSeries=${[2]}
+                .labels=${['A', 'B', 'C', 'D']}
+                .series=${[
+                    { label: 'North', data: [5, null, 7, 8] },
+                    { label: 'South', data: [4, 6, 5, 7] },
+                    { label: 'East', data: [2, 3, 2, 4] },
+                ]}
+            ></hmi-area-chart>
+            <hmi-area-chart
+                legend
+                stack="percent"
+                show-table
+                .labels=${['Q1', 'Q2']}
+                .series=${[
+                    { label: 'Web', data: [12_000, 48_000] },
+                    { label: 'Apps', data: [8_000, 30_000] },
+                ]}
+            ></hmi-area-chart>
+        </div>`,
+    },
+    {
         name: 'hmi-line-chart and hmi-donut-chart with legends, a series hidden, and a toggleable hmi-legend',
         template: html`<div>
             <hmi-line-chart

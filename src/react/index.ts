@@ -10,7 +10,9 @@ export {
 export { Alert, type AlertVariant } from '../elements/alert/alert.react.js';
 export {
     AreaChart,
+    type AreaChartDash,
     type AreaChartSeries,
+    type AreaChartStack,
     type AreaChartValue,
 } from '../elements/area-chart/area-chart.react.js';
 export { AspectRatio } from '../elements/aspect-ratio/aspect-ratio.react.js';

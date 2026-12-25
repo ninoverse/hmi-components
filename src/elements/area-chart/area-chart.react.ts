@@ -7,9 +7,11 @@ import {
 } from './area-chart.js';
 
 export type {
+    AreaChartDash,
     AreaChartHiddenSeriesChangeDetail,
     AreaChartPointFocusDetail,
     AreaChartSeries,
+    AreaChartStack,
     AreaChartValue,
 } from './area-chart.js';
 
@@ -21,7 +23,10 @@ export type {
  * `aria-label` is now `label`. Without
  * `width` it fills the width of its box and follows it; the height is `height`
  * in px, `width / aspect` with `aspect`, or the height the page gives it with
- * `fitHeight`.
+ * `fitHeight`. The series overlap from zero, or pile up with `stack`:
+ * `normal`, so the top line is the total, or `percent`, each series' share. A
+ * series' `dash` draws its line dashed, dotted or dash-dot, and `patterns`
+ * hands the series those patterns in turn.
  *
  * `onPointFocus` receives `hmi-point-focus` when the reader moves to a point, by
  * keyboard or pointer, its `detail` `{ series, index, value }`. With `legend`, a
