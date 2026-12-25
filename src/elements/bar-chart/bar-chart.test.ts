@@ -482,6 +482,13 @@ describe('hmi-bar-chart stacks', () => {
         expect(shownSpan(marB)[0]).toBeCloseTo(12, 3);
         // The top of the pile is rounded; the segment under it isn't.
         expect(marB?.hasAttribute('data-flat')).toBe(false);
+        // Its reach past its base is cut there, at 30, not at zero, so it
+        // never shows over A.
+        const cutId = marB?.getAttribute('clip-path')?.match(/#([^)]+)/)?.[1];
+        const cut = el.shadowRoot?.querySelector(`clipPath#${cutId} rect`);
+        expect(
+            num(cut ?? undefined, 'y') + num(cut ?? undefined, 'height'),
+        ).toBeCloseTo(232 - (220 * 30) / 80, 3);
         // Feb has only A: its one segment is the far end.
         expect(bars[2]?.hasAttribute('data-flat')).toBe(false);
     });
@@ -620,10 +627,9 @@ describe('hmi-bar-chart textures', () => {
         ).toEqual(['solid', 'stripes', 'cross']);
     });
 
-    it('draws a texture in its series’ colour on a neutral ground, the bar outlined in that colour', async () => {
+    it('draws a texture in its series’ colour, open between its lines, the bar outlined in that colour', async () => {
         const el = await fixture(
             html`<hmi-bar-chart
-                style="--surface-container-highest: rgb(1, 2, 3)"
                 .series=${[
                     { label: 'A', data: [1], color: 'rgb(200, 0, 0)' },
                     {
@@ -647,8 +653,8 @@ describe('hmi-bar-chart textures', () => {
             ),
         ).toBeGreaterThan(1);
         const pattern = el.shadowRoot?.querySelector('pattern#fill-1');
-        const ground = pattern?.querySelector('.fill-pattern__ground');
-        expect(getComputedStyle(ground as Element).fill).toBe('rgb(1, 2, 3)');
+        // Nothing under the texture: the page shows between its lines.
+        expect(pattern?.querySelectorAll('rect')).toHaveLength(0);
         expect(
             getComputedStyle(pattern?.querySelector('path') as Element).stroke,
         ).toBe('rgb(0, 0, 200)');

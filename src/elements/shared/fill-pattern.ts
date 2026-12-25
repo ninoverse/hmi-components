@@ -27,7 +27,7 @@ export function patternAt(index: number): FillPattern {
 
 /**
  * An SVG `<pattern>` with the `id`, for a mark's `fill: url(#id)`: the
- * texture in `color` on a neutral ground, which `fillPatternStyles` paints.
+ * texture in `color`, open between its lines or dots.
  * The tiles are in the drawing's own units, so the texture runs on across
  * neighbouring marks. `undefined` for `solid`, which needs none.
  */
@@ -49,26 +49,17 @@ export function renderFillPattern(
         height="6"
         patternUnits="userSpaceOnUse"
         patternTransform=${ifDefined(pattern === 'dots' ? undefined : 'rotate(45)')}
-    ><rect class="fill-pattern__ground" width="6" height="6" />${texture}</pattern>`;
+    >${texture}</pattern>`;
 }
-
-/** The neutral ground under a `renderFillPattern()` texture, for the chart's styles. */
-export const fillPatternStyles = css`
-    .fill-pattern__ground {
-        fill: var(--surface-container-highest);
-    }
-`;
 
 /**
  * A legend's or a tooltip's square key, `.swatch[data-pattern]`, drawn as
- * its series' bars are: the texture in the key's colour on the neutral
- * ground, outlined in that colour.
+ * its series' bars are: the texture in the key's colour, outlined in it.
  */
 export const fillPatternKeyStyles = css`
     .swatch[data-pattern='stripes'],
     .swatch[data-pattern='dots'],
     .swatch[data-pattern='cross'] {
-        --_ground: var(--surface-container-highest);
         box-shadow: inset 0 0 0 calc(var(--_base) * 0.1875) currentColor;
     }
 
@@ -77,8 +68,7 @@ export const fillPatternKeyStyles = css`
                 45deg,
                 currentColor 0 2px,
                 transparent 2px 4.25px
-            ),
-            var(--_ground);
+            );
     }
 
     .swatch[data-pattern='dots'] {
@@ -87,8 +77,7 @@ export const fillPatternKeyStyles = css`
                 currentColor 1px,
                 transparent 1.25px
             )
-            1.5px 1.5px / 4px 4px,
-            var(--_ground);
+            1.5px 1.5px / 4px 4px;
     }
 
     .swatch[data-pattern='cross'] {
@@ -101,8 +90,7 @@ export const fillPatternKeyStyles = css`
                 -45deg,
                 currentColor 0 2px,
                 transparent 2px 4.25px
-            ),
-            var(--_ground);
+            );
     }
 
     .swatch[data-pattern][data-inactive] {

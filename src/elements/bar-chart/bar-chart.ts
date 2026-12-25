@@ -1,4 +1,10 @@
-import { html, nothing, type PropertyValues, svg } from 'lit';
+import {
+    html,
+    nothing,
+    type PropertyValues,
+    type SVGTemplateResult,
+    svg,
+} from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { baseStyles } from '../shared/base.styles.js';
@@ -37,7 +43,6 @@ import {
 } from '../shared/chart.js';
 import {
     type FillPattern,
-    fillPatternStyles,
     patternAt,
     renderFillPattern,
 } from '../shared/fill-pattern.js';
@@ -127,8 +132,8 @@ const LINE = AXIS_FONT * 1.2;
  * A series with no `color` takes the theme's chart colours, `--chart-1` to
  * `--chart-8`, in turn; any CSS colour works. Besides colour, a series'
  * `pattern` draws its bars as stripes, dots or a cross-hatch in its colour,
- * on a neutral ground, `--surface-container-highest`, and outlined in its
- * colour, and `patterns` gives the series those textures in turn,
+ * open between them and outlined in its colour, and `patterns` gives the
+ * series those textures in turn,
  * so series past the eighth, where the colours start again, stay apart, and so
  * does a page printed in grey. With `legend`, the legend's keys show the same
  * colours and textures. Without `width` it fills the width of its box and
@@ -190,7 +195,6 @@ export class HmiBarChart extends HmiSeriesChart {
         cartesianGridStyles,
         chartStyles,
         sizedChartStyles,
-        fillPatternStyles,
         styles,
     ];
 
@@ -541,9 +545,23 @@ export class HmiBarChart extends HmiSeriesChart {
         const ticks = scale.ticks.values;
         // A rounded bar reaches past its base, by more than any corner, into
         // the side of zero it doesn't grow on, which is cut away: only its far
-        // end shows round. Stacked, a pile is drawn from its far end in, so
-        // each segment covers the reach of the one past it.
+        // end shows round. A pile's far segment is cut at its own base, so its
+        // reach never shows over the segment under it, textured or not.
         const reach = base;
+        const cuts: SVGTemplateResult[] = [];
+        const cut = (id: string, up: boolean, at: number) => {
+            const [x, y, w, h] = horizontal
+                ? up
+                    ? [at, top, left + plotW - at, plotH]
+                    : [left, top, at - left, plotH]
+                : up
+                  ? [left, top, plotW, at - top]
+                  : [left, at, plotW, top + plotH - at];
+            cuts.push(
+                svg`<clipPath id=${id}><rect x=${x} y=${y} width=${Math.max(0, w)} height=${Math.max(0, h)} /></clipPath>`,
+            );
+            return `url(#${id})`;
+        };
         const barsDrawn = Array.from({ length: data.count }, (_, at) => {
             const segments = this.series.map((_s, si) => {
                 const v = data.values[si]?.[at];
@@ -553,6 +571,15 @@ export class HmiBarChart extends HmiSeriesChart {
                 const round = outermost(at, from, to);
                 const up = to >= from;
                 const textured = fills[si]?.pattern !== 'solid';
+                const clip = !round
+                    ? undefined
+                    : from === 0 || !stackedAll
+                      ? `url(#${up ? 'up' : 'down'})`
+                      : cut(
+                            `cut-${at}-${up ? 'up' : 'down'}`,
+                            up,
+                            valueAt(from),
+                        );
                 if (round) {
                     if (horizontal) {
                         w += reach;
@@ -570,7 +597,7 @@ export class HmiBarChart extends HmiSeriesChart {
                         y=${y}
                         width=${w}
                         height=${h}
-                        clip-path=${round ? `url(#${up ? 'up' : 'down'})` : nothing}
+                        clip-path=${round ? clip : nothing}
                         data-pattern=${textured ? (fills[si]?.pattern ?? nothing) : nothing}
                         style=${styleMap({ fill: fills[si]?.fill, stroke: textured ? fills[si]?.color : undefined })}
                     />`;
@@ -594,6 +621,7 @@ export class HmiBarChart extends HmiSeriesChart {
                         ? svg`<clipPath id="up"><rect x=${zero} y=${top} width=${Math.max(0, left + plotW - zero)} height=${plotH} /></clipPath><clipPath id="down"><rect x=${left} y=${top} width=${Math.max(0, zero - left)} height=${plotH} /></clipPath>`
                         : svg`<clipPath id="up"><rect x=${left} y=${top} width=${plotW} height=${Math.max(0, zero - top)} /></clipPath><clipPath id="down"><rect x=${left} y=${zero} width=${plotW} height=${Math.max(0, top + plotH - zero)} /></clipPath>`
                 }
+                ${cuts}
                 ${fills.map(({ pattern, color }, si) =>
                     shown(si)
                         ? (renderFillPattern(`fill-${si}`, pattern, color) ??
