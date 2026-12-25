@@ -627,10 +627,9 @@ describe('hmi-bar-chart textures', () => {
         ).toEqual(['solid', 'stripes', 'cross']);
     });
 
-    it('draws a texture in its series’ colour on the page’s background, the bar outlined in that colour', async () => {
+    it('draws a texture in its series’ colour, outlined in it, the grid cut out behind it', async () => {
         const el = await fixture(
             html`<hmi-bar-chart
-                style="--background: rgb(1, 2, 3)"
                 .series=${[
                     { label: 'A', data: [1], color: 'rgb(200, 0, 0)' },
                     {
@@ -654,9 +653,20 @@ describe('hmi-bar-chart textures', () => {
             ),
         ).toBeGreaterThan(1);
         const pattern = el.shadowRoot?.querySelector('pattern#fill-1');
-        // The page's background under the texture, hiding the grid.
-        const ground = pattern?.querySelector('.fill-pattern__ground');
-        expect(getComputedStyle(ground as Element).fill).toBe('rgb(1, 2, 3)');
+        // Nothing under the texture: what the chart sits on shows between
+        // its lines, and the grid is cut out there, by the bar's own shape.
+        expect(pattern?.querySelectorAll('rect')).toHaveLength(0);
+        const grid = el.shadowRoot?.querySelector('[part="grid-line"]');
+        expect(grid?.closest('[mask]')?.getAttribute('mask')).toBe(
+            'url(#knockout)',
+        );
+        const cut = el.shadowRoot?.querySelectorAll('mask#knockout g rect');
+        expect(cut).toHaveLength(1);
+        for (const attr of ['x', 'y', 'width', 'height', 'clip-path']) {
+            expect(cut?.[0]?.getAttribute(attr)).toBe(
+                textured?.getAttribute(attr),
+            );
+        }
         expect(
             getComputedStyle(pattern?.querySelector('path') as Element).stroke,
         ).toBe('rgb(0, 0, 200)');
@@ -679,5 +689,6 @@ describe('hmi-bar-chart textures', () => {
             html`<hmi-bar-chart .series=${SERIES}></hmi-bar-chart>`,
         );
         expect(el.shadowRoot?.querySelector('pattern')).toBeNull();
+        expect(el.shadowRoot?.querySelector('mask')).toBeNull();
     });
 });
