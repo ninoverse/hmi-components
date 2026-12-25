@@ -269,6 +269,9 @@ describe('x-axis labels', () => {
             document.body.append(host);
             const el = document.createElement(tag) as Chart;
             el.setAttribute('width', '520');
+            // The bar chart thins to each run's peak: every bar drawn, so
+            // the first and the last label are candidates.
+            if (tag === 'hmi-bar-chart') el.setAttribute('no-decimate', '');
             Object.assign(el, {
                 series: [{ label: 'Visits', data: many.map((_, i) => i % 7) }],
                 labels: many,

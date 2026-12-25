@@ -656,6 +656,23 @@ export class HmiDataChart extends HmiSizedChart {
         this.said = '';
     };
 
+    /**
+     * Whether the categories run down the drawing, as in a horizontal bar
+     * chart: Up and Down then move along a series, and Left and Right across
+     * the series, following the drawing.
+     */
+    protected get categoriesDown(): boolean {
+        return false;
+    }
+
+    /** The arrow keys turned a quarter, for a chart whose categories run down. */
+    static readonly #turned: Record<string, string> = {
+        ArrowDown: 'ArrowRight',
+        ArrowUp: 'ArrowLeft',
+        ArrowRight: 'ArrowDown',
+        ArrowLeft: 'ArrowUp',
+    };
+
     #onKey = (e: KeyboardEvent): void => {
         if (!this.#fromFigure(e) || this.#lanes.length === 0) return;
         const lanes = this.#lanes;
@@ -663,7 +680,10 @@ export class HmiDataChart extends HmiSizedChart {
         const lane = lanes[l] ?? [];
         const single = lanes.length === 1;
         let target: ChartPoint | undefined;
-        switch (e.key) {
+        const key = this.categoriesDown
+            ? (HmiDataChart.#turned[e.key] ?? e.key)
+            : e.key;
+        switch (key) {
             case 'ArrowRight':
                 target = lane[Math.min(i + 1, lane.length - 1)];
                 break;

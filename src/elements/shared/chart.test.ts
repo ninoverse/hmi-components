@@ -16,6 +16,7 @@ import {
     lastResult,
     linePath,
     niceTicks,
+    peakCategories,
     pointAt,
     renderCartesianGrid,
     renderXAxisLabels,
@@ -23,6 +24,7 @@ import {
     seriesSummary,
     stackCategories,
     wholeCount,
+    wrapLabel,
 } from './chart.js';
 
 describe('niceTicks', () => {
@@ -524,5 +526,45 @@ describe('stackCategories', () => {
             [100, 0],
         ]);
         expect(totals).toEqual([40, 0]);
+    });
+});
+
+describe('peakCategories', () => {
+    const data = categoryData(
+        [{ label: 'A', data: [1, 9, 2, 3, -12, 4, 5, 6] }],
+        [],
+    );
+    const weight = (i: number) => Math.abs(data.values[0]?.[i] ?? 0);
+
+    it('keeps every category while they fit', () => {
+        expect(peakCategories(data, 8, weight).index).toEqual([
+            0, 1, 2, 3, 4, 5, 6, 7,
+        ]);
+    });
+
+    it('draws each run of neighbours as its peak, by its weight', () => {
+        const { index, data: drawn } = peakCategories(data, 4, weight);
+        expect(index).toEqual([1, 3, 4, 7]);
+        expect(drawn.values[0]).toEqual([9, 3, -12, 6]);
+        expect(drawn.labels).toEqual(['2', '4', '5', '8']);
+        expect(drawn.count).toBe(4);
+    });
+});
+
+describe('wrapLabel', () => {
+    it('keeps a label that fits', () => {
+        expect(wrapLabel('Jan', 6, 2)).toEqual(['Jan']);
+    });
+
+    it('breaks between words, up to the lines it has', () => {
+        expect(wrapLabel('North America', 8, 2)).toEqual(['North', 'America']);
+    });
+
+    it('ends what does not fit with an ellipsis', () => {
+        expect(wrapLabel('Middle East and North Africa', 8, 2)).toEqual([
+            'Middle',
+            'East an…',
+        ]);
+        expect(wrapLabel('Internationalisation', 6, 1)).toEqual(['Inter…']);
     });
 });

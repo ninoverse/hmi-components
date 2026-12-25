@@ -13,6 +13,7 @@ import {
     type CategorySeries,
     isValue,
 } from './chart-values.js';
+import type { FillPattern } from './fill-pattern.js';
 import type { LineDash } from './line-dash.js';
 import type { ChartTable } from './sized-chart.js';
 
@@ -258,7 +259,8 @@ export type CategoryPlace = (
  * A category chart's points: a lane per series it shows, a point per value
  * it draws, placed by `place`. A point's tooltip is its category, with each
  * shown series' value there, written by `write`, keyed by `marker`, the
- * shape the chart's legend draws, and `dash`, a line's pattern: the point's
+ * shape the chart's legend draws, `dash`, a line's pattern, and `pattern`,
+ * a bar's texture: the point's
  * own series first and marked `current`, so the tooltip and what a key's
  * move reads say which series the reader is on. `index` gives each
  * category's place in the data the chart was given, where it draws only some
@@ -273,6 +275,7 @@ export function categoryLanes(
     index?: readonly number[],
     marker?: ChartTooltipItem['marker'],
     dash?: (series: number) => LineDash,
+    pattern?: (series: number) => FillPattern,
 ): ChartPoint[][] {
     const rows = (index: number, own: number): ChartTooltipItem[] => {
         const all = series.flatMap((s, si) => {
@@ -285,6 +288,7 @@ export function categoryLanes(
                     color: s.color ?? paletteColor(si),
                     ...(marker ? { marker } : {}),
                     ...(dash ? { dash: dash(si) } : {}),
+                    ...(pattern ? { pattern: pattern(si) } : {}),
                     ...(si === own ? { current: true } : {}),
                 },
             ];
@@ -495,6 +499,8 @@ export interface CategoryScaleOptions {
     yTicks: number;
     /** Take zero into the range, so a bar or an area grows from it. @default true */
     zero?: boolean;
+    /** The room under the plot, for the x-axis labels, in px. @default AXIS.bottom */
+    bottom?: number;
     /** About how wide a character of the axis labels is, in px: {@link axisCharWidth}. */
     charWidth?: number;
     /** Writes a tick's value as its label, given the step between ticks and the largest tick's size. */
@@ -546,12 +552,13 @@ export function categoryScale({
     max,
     yTicks,
     zero = true,
+    bottom = AXIS.bottom,
     charWidth,
     format,
 }: CategoryScaleOptions): CategoryScale | undefined {
     const { count, values, empty } = data;
     if (empty) return undefined;
-    const plotH = height - AXIS.top - AXIS.bottom;
+    const plotH = height - AXIS.top - bottom;
     // With `zero`, the range takes in zero, so a bar or an area grows from
     // it. It is read row by row: a generator over every value costs with
     // large data.
@@ -627,6 +634,51 @@ export function drawnCategories(
         data: {
             labels: index.map((i) => data.labels[i] ?? String(i + 1)),
             values: series.map((s) => s.data),
+            count: index.length,
+            empty: false,
+        },
+        index,
+    };
+}
+
+/**
+ * The categories a bar chart draws in `buckets` groups: every one while there
+ * are no more than `buckets`; else the categories cut into `buckets` runs of
+ * neighbours, each run drawn as the one of its categories that `weight` puts
+ * highest, the first of them on a tie, so a bar chart thinned keeps every
+ * peak at that width.
+ */
+export function peakCategories(
+    data: CategoryData,
+    buckets: number,
+    weight: (index: number) => number,
+): DrawnCategories {
+    const n = Math.floor(buckets);
+    if (data.empty || n < 1 || data.count <= n) {
+        return {
+            data,
+            index: Array.from({ length: data.count }, (_, i) => i),
+        };
+    }
+    const index: number[] = [];
+    for (let b = 0; b < n; b++) {
+        const from = Math.floor((b * data.count) / n);
+        const to = Math.floor(((b + 1) * data.count) / n);
+        let best = from;
+        let most = weight(from);
+        for (let i = from + 1; i < to; i++) {
+            const w = weight(i);
+            if (w > most) {
+                best = i;
+                most = w;
+            }
+        }
+        index.push(best);
+    }
+    return {
+        data: {
+            labels: index.map((i) => data.labels[i] ?? String(i + 1)),
+            values: data.values.map((row) => index.map((i) => row[i] ?? null)),
             count: index.length,
             empty: false,
         },
@@ -833,10 +885,10 @@ export function renderYAxisLabels(
 }
 
 /** The room left between two x-axis labels, in px. */
-const LABEL_GAP = 8;
+export const LABEL_GAP = 8;
 
 /** About how wide an axis label is, in px, as `axisLeft()` reckons it. */
-const labelWidth = (text: string | number, charWidth: number): number =>
+export const labelWidth = (text: string | number, charWidth: number): number =>
     String(text).length * charWidth;
 
 /**
@@ -869,6 +921,37 @@ export function fittingLabels<T extends { x: number; text: string | number }>(
     }
     kept.push(last);
     return kept;
+}
+
+/**
+ * `text` in at most `lines` lines of about `chars` characters, as an axis
+ * reckons a label's width: broken between words, a word too long for a line
+ * cut, and what doesn't fit ending in an ellipsis.
+ */
+export function wrapLabel(text: string, chars: number, lines = 1): string[] {
+    const room = Math.max(1, Math.floor(chars));
+    const cut = (line: string) =>
+        line.length > room
+            ? `${line.slice(0, Math.max(1, room - 1)).trimEnd()}…`
+            : line;
+    const out: string[] = [];
+    let line = '';
+    const words = text.trim().split(/\s+/);
+    for (const [i, word] of words.entries()) {
+        const next = line ? `${line} ${word}` : word;
+        if (next.length <= room || !line) {
+            line = next;
+            continue;
+        }
+        if (out.length === lines - 1) {
+            out.push(cut(`${line} ${words.slice(i).join(' ')}`));
+            return out;
+        }
+        out.push(cut(line));
+        line = word;
+    }
+    out.push(cut(line));
+    return out.slice(0, lines);
 }
 
 /**

@@ -18,12 +18,18 @@ through the values drawn, and `hmi-point-focus` still reports a point's place
 in the data the chart received. `no-decimate` draws every value, and lists
 every one in the table.
 
-The x-axis of a line, area or bar chart shows only the labels that fit side
-by side, the first and the last among them.
+The x-axis of a line or area chart shows only the labels that fit side by
+side, the first and the last among them. A bar chart's names take two lines
+where a slot needs it, then end in an ellipsis, and thin out only where a slot
+can't hold a few characters.
 
-A bar chart, a scatter plot and a heatmap draw every bar, point or cell, since
-leaving one out would change what the chart shows. An SVG chart draws about
-2,000 of them comfortably.
+A bar chart with more categories than leave each bar 2px merges neighbouring
+categories, each run drawn as the one holding the value furthest from zero, or
+the largest pile with `stack`, so every peak stays; the table, the keyboard
+and the pointer go through the categories drawn, and `no-decimate` draws every
+bar. A scatter plot and a heatmap draw every point or cell, since leaving one
+out would change what the chart shows. An SVG chart draws about 2,000 marks
+comfortably.
 
 ## Shrinking the data where it is
 

@@ -428,6 +428,34 @@ const cases: ReadonlyArray<{
                 ?.focus(),
     },
     {
+        name: 'hmi-bar-chart right to left, stacked with textures and a series hidden in a legend, beside a horizontal one explored by keyboard',
+        template: html`<div dir="rtl" lang="ar">
+            <hmi-bar-chart
+                legend
+                patterns
+                stack="normal"
+                .hiddenSeries=${[1]}
+                .labels=${['North America', 'South America', 'Western Europe']}
+                .series=${[
+                    { label: 'Web', data: [4, 6, -2] },
+                    { label: 'iOS', data: [3, 5, 1] },
+                    { label: 'Android', data: [2, null, 3] },
+                ]}
+            ></hmi-bar-chart>
+            <hmi-bar-chart
+                horizontal
+                label="Regions"
+                .labels=${['Middle East and North Africa', 'Asia']}
+                .series=${[{ label: 'Units', data: [4, 6] }]}
+            ></hmi-bar-chart>
+        </div>`,
+        act: (host) =>
+            host
+                .querySelectorAll('hmi-bar-chart')[1]
+                ?.shadowRoot?.querySelector<HTMLElement>('.figure')
+                ?.focus(),
+    },
+    {
         name: 'hmi-bar-chart and hmi-heatmap with their data tables shown, named by label',
         template: html`<div>
             <hmi-bar-chart
