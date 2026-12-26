@@ -259,6 +259,8 @@ const CHARTS: {
     tag: string;
     props: Record<string, unknown>;
     name: string;
+    /** The description a chart writes itself where the page sets none. */
+    summary?: string;
     size: { width: number; height: number };
     table?: string[][];
     meter?: { value: string; text: string; min: number; max: number };
@@ -391,7 +393,8 @@ const CHARTS: {
         tag: 'hmi-sparkline',
         props: { data: [1, 3, 2], style: 'width: 100%' },
         name: 'Sparkline, 3 values',
-        size: { width: 400, height: 32 },
+        summary: 'From 1 to 2, lowest 1, highest 3.',
+        size: { width: 400, height: 20 },
         table: [
             ['1', '1'],
             ['2', '3'],
@@ -443,8 +446,15 @@ describe('every chart', () => {
 
         it(`takes its name from label, and a description: ${entry.tag}`, async () => {
             const el = await chart(entry);
-            expect(figure(el).hasAttribute('aria-describedby')).toBe(false);
-            expect(el.shadowRoot?.getElementById('description')).toBeNull();
+            if (entry.summary) {
+                // A chart that sums itself up is described by that summary.
+                expect(
+                    el.shadowRoot?.getElementById('description')?.textContent,
+                ).toBe(entry.summary);
+            } else {
+                expect(figure(el).hasAttribute('aria-describedby')).toBe(false);
+                expect(el.shadowRoot?.getElementById('description')).toBeNull();
+            }
             el.label = 'Sales';
             el.description = 'Sales rose all year.';
             await el.updateComplete;
@@ -489,12 +499,12 @@ describe('every chart', () => {
         });
     }
 
-    it('keeps the sparkline at 120 by 32 in the line of text where the page sets no width', async () => {
+    it('keeps the sparkline at 120 by 20 in the line of text where the page sets no width', async () => {
         const el = await chart({
             ...(CHARTS.at(-1) as (typeof CHARTS)[number]),
             props: { data: [1, 3, 2] },
         });
-        expect(drawn(el)).toEqual({ width: 120, height: 32 });
+        expect(drawn(el)).toEqual({ width: 120, height: 20 });
         expect(el.getBoundingClientRect().width).toBe(120);
         el.width = 200;
         await settle(el);

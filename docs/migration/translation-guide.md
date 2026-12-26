@@ -978,7 +978,8 @@ The charts are pure functions of props and port almost verbatim:
   `labels` is then only needed for their order. Donut and funnel take `items`,
   each `{ label, value, color? }`, as `hmi-legend` and `hmi-chart-tooltip` do
   (v5's `segments` and `stages`). The scatter plot's series take `label` for
-  `name`; the sparkline keeps `data`, and gauge and bullet `value`.
+  `name`; the sparkline keeps `data`, numbers or `{ label, value }`, and gauge
+  and bullet `value`. The sparkline's `showDot` is `marks="last"`.
 - Colour props default to `'var(--primary)'` strings written into `style`
   attributes (`style=${styleMap({ stroke: color })}`) so tokens resolve;
   structural strokes (grid lines) live in `styles`.
@@ -994,7 +995,8 @@ The charts are pure functions of props and port almost verbatim:
   height the page gives it with `fit-height`. v5's `size` is gone: donut and
   radar draw square and the gauge's dial at 2:1 through a default `aspect`,
   the heatmap fits its cells to its width, up to `cell-size`, and the
-  sparkline is 120 by 32 where the page doesn't size it. A React
+  sparkline is 15 by 2.5 base, 120 by 20 at the default base, where the page
+  doesn't size it. A React
   `children(size)` render prop becomes a chart with no `width`.
 - `Legend` and `ChartTooltip` stay standalone; the tooltip is a panel-like element
   (`--panel-ink-bg`), and its `title` is `heading`, since a `title` property would
