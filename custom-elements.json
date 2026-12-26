@@ -1258,7 +1258,7 @@
               },
               "static": true,
               "default": "{ width: 520, height: 260 }",
-              "description": "The size drawn before the box is measured, and the height when `height` is not a number.",
+              "description": "The size drawn before the box is measured, and the height when `height` is not a number, unless the chart's fallbackSize reckons them otherwise.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -1298,7 +1298,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 32 for `hmi-sparkline`",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "attribute": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -1504,6 +1504,35 @@
                 }
               ],
               "description": "Where `x` across the drawing falls, for an HTML box placed over it\nagainst the host: in px with `width`, since the drawing then keeps its\nwidth in a wider host; else as a share of the host, which the drawing\nspans even before measuring.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "chartDescription",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "description": "What describes the chart to assistive technology: `description`, or one the chart writes itself where the page sets none.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "fallbackSize",
+              "type": {
+                "text": "ChartSize"
+              },
+              "privacy": "protected",
+              "description": "The size drawn where `width` or `height` is unset, before the box is measured: the class's `defaultSize`, or one the chart reckons from the base.",
+              "readonly": true,
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -1756,7 +1785,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 32 for `hmi-sparkline`",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "fieldName": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -3388,7 +3417,7 @@
               },
               "static": true,
               "default": "{ width: 520, height: 260 }",
-              "description": "The size drawn before the box is measured, and the height when `height` is not a number.",
+              "description": "The size drawn before the box is measured, and the height when `height` is not a number, unless the chart's fallbackSize reckons them otherwise.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -3428,7 +3457,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 32 for `hmi-sparkline`",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "attribute": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -3634,6 +3663,35 @@
                 }
               ],
               "description": "Where `x` across the drawing falls, for an HTML box placed over it\nagainst the host: in px with `width`, since the drawing then keeps its\nwidth in a wider host; else as a share of the host, which the drawing\nspans even before measuring.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "chartDescription",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "description": "What describes the chart to assistive technology: `description`, or one the chart writes itself where the page sets none.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "fallbackSize",
+              "type": {
+                "text": "ChartSize"
+              },
+              "privacy": "protected",
+              "description": "The size drawn where `width` or `height` is unset, before the box is measured: the class's `defaultSize`, or one the chart reckons from the base.",
+              "readonly": true,
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -3895,7 +3953,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 32 for `hmi-sparkline`",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "fieldName": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -4546,7 +4604,7 @@
               },
               "static": true,
               "default": "{ width: 360, height: 48 }",
-              "description": "The size drawn before the box is measured, and the height when `height` is not a number.",
+              "description": "The size drawn before the box is measured, and the height when `height` is not a number, unless the chart's fallbackSize reckons them otherwise.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -4734,7 +4792,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 32 for `hmi-sparkline`",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "attribute": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -4940,6 +4998,35 @@
                 }
               ],
               "description": "Where `x` across the drawing falls, for an HTML box placed over it\nagainst the host: in px with `width`, since the drawing then keeps its\nwidth in a wider host; else as a share of the host, which the drawing\nspans even before measuring.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "chartDescription",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "description": "What describes the chart to assistive technology: `description`, or one the chart writes itself where the page sets none.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "fallbackSize",
+              "type": {
+                "text": "ChartSize"
+              },
+              "privacy": "protected",
+              "description": "The size drawn where `width` or `height` is unset, before the box is measured: the class's `defaultSize`, or one the chart reckons from the base.",
+              "readonly": true,
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -5197,7 +5284,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 32 for `hmi-sparkline`",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "fieldName": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -15953,7 +16040,7 @@
               },
               "static": true,
               "default": "{ width: 220, height: 220 }",
-              "description": "The size drawn before the box is measured, and the height when `height` is not a number.",
+              "description": "The size drawn before the box is measured, and the height when `height` is not a number, unless the chart's fallbackSize reckons them otherwise.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -16584,7 +16671,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 32 for `hmi-sparkline`",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "attribute": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -16797,6 +16884,35 @@
             },
             {
               "kind": "method",
+              "name": "chartDescription",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "description": "What describes the chart to assistive technology: `description`, or one the chart writes itself where the page sets none.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "fallbackSize",
+              "type": {
+                "text": "ChartSize"
+              },
+              "privacy": "protected",
+              "description": "The size drawn where `width` or `height` is unset, before the box is measured: the class's `defaultSize`, or one the chart reckons from the base.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
               "name": "meter",
               "privacy": "protected",
               "return": {
@@ -16999,7 +17115,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 32 for `hmi-sparkline`",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "fieldName": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -19450,7 +19566,7 @@
               },
               "static": true,
               "default": "{ width: 500, height: 280 }",
-              "description": "The size drawn before the box is measured, and the height when `height` is not a number.",
+              "description": "The size drawn before the box is measured, and the height when `height` is not a number, unless the chart's fallbackSize reckons them otherwise.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -19991,7 +20107,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 32 for `hmi-sparkline`",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "attribute": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -20197,6 +20313,35 @@
                 }
               ],
               "description": "Where `x` across the drawing falls, for an HTML box placed over it\nagainst the host: in px with `width`, since the drawing then keeps its\nwidth in a wider host; else as a share of the host, which the drawing\nspans even before measuring.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "chartDescription",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "description": "What describes the chart to assistive technology: `description`, or one the chart writes itself where the page sets none.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "fallbackSize",
+              "type": {
+                "text": "ChartSize"
+              },
+              "privacy": "protected",
+              "description": "The size drawn where `width` or `height` is unset, before the box is measured: the class's `defaultSize`, or one the chart reckons from the base.",
+              "readonly": true,
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -20413,7 +20558,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 32 for `hmi-sparkline`",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "fieldName": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -20541,7 +20686,7 @@
               },
               "static": true,
               "default": "{ width: 200, height: 100 }",
-              "description": "The size drawn before the box is measured, and the height when `height` is not a number.",
+              "description": "The size drawn before the box is measured, and the height when `height` is not a number, unless the chart's fallbackSize reckons them otherwise.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -20764,7 +20909,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 32 for `hmi-sparkline`",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "attribute": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -20970,6 +21115,35 @@
                 }
               ],
               "description": "Where `x` across the drawing falls, for an HTML box placed over it\nagainst the host: in px with `width`, since the drawing then keeps its\nwidth in a wider host; else as a share of the host, which the drawing\nspans even before measuring.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "chartDescription",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "description": "What describes the chart to assistive technology: `description`, or one the chart writes itself where the page sets none.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "fallbackSize",
+              "type": {
+                "text": "ChartSize"
+              },
+              "privacy": "protected",
+              "description": "The size drawn where `width` or `height` is unset, before the box is measured: the class's `defaultSize`, or one the chart reckons from the base.",
+              "readonly": true,
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -21224,7 +21398,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 32 for `hmi-sparkline`",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "fieldName": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -22175,7 +22349,7 @@
               },
               "static": true,
               "default": "{ width: 520, height: 260 }",
-              "description": "The size drawn before the box is measured, and the height when `height` is not a number.",
+              "description": "The size drawn before the box is measured, and the height when `height` is not a number, unless the chart's fallbackSize reckons them otherwise.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -22215,7 +22389,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 32 for `hmi-sparkline`",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "attribute": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -22421,6 +22595,35 @@
                 }
               ],
               "description": "Where `x` across the drawing falls, for an HTML box placed over it\nagainst the host: in px with `width`, since the drawing then keeps its\nwidth in a wider host; else as a share of the host, which the drawing\nspans even before measuring.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "chartDescription",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "description": "What describes the chart to assistive technology: `description`, or one the chart writes itself where the page sets none.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "fallbackSize",
+              "type": {
+                "text": "ChartSize"
+              },
+              "privacy": "protected",
+              "description": "The size drawn where `width` or `height` is unset, before the box is measured: the class's `defaultSize`, or one the chart reckons from the base.",
+              "readonly": true,
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -22639,7 +22842,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 32 for `hmi-sparkline`",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "fieldName": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -26367,7 +26570,7 @@
               },
               "static": true,
               "default": "{ width: 520, height: 260 }",
-              "description": "The size drawn before the box is measured, and the height when `height` is not a number.",
+              "description": "The size drawn before the box is measured, and the height when `height` is not a number, unless the chart's fallbackSize reckons them otherwise.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -26407,7 +26610,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 32 for `hmi-sparkline`",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "attribute": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -26613,6 +26816,35 @@
                 }
               ],
               "description": "Where `x` across the drawing falls, for an HTML box placed over it\nagainst the host: in px with `width`, since the drawing then keeps its\nwidth in a wider host; else as a share of the host, which the drawing\nspans even before measuring.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "chartDescription",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "description": "What describes the chart to assistive technology: `description`, or one the chart writes itself where the page sets none.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "fallbackSize",
+              "type": {
+                "text": "ChartSize"
+              },
+              "privacy": "protected",
+              "description": "The size drawn where `width` or `height` is unset, before the box is measured: the class's `defaultSize`, or one the chart reckons from the base.",
+              "readonly": true,
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -26865,7 +27097,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 32 for `hmi-sparkline`",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "fieldName": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -35307,7 +35539,7 @@
               },
               "static": true,
               "default": "{ width: 300, height: 300 }",
-              "description": "The size drawn before the box is measured, and the height when `height` is not a number.",
+              "description": "The size drawn before the box is measured, and the height when `height` is not a number, unless the chart's fallbackSize reckons them otherwise.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -35944,7 +36176,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 32 for `hmi-sparkline`",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "attribute": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -36150,6 +36382,35 @@
                 }
               ],
               "description": "Where `x` across the drawing falls, for an HTML box placed over it\nagainst the host: in px with `width`, since the drawing then keeps its\nwidth in a wider host; else as a share of the host, which the drawing\nspans even before measuring.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "chartDescription",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "description": "What describes the chart to assistive technology: `description`, or one the chart writes itself where the page sets none.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "fallbackSize",
+              "type": {
+                "text": "ChartSize"
+              },
+              "privacy": "protected",
+              "description": "The size drawn where `width` or `height` is unset, before the box is measured: the class's `defaultSize`, or one the chart reckons from the base.",
+              "readonly": true,
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -36366,7 +36627,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 32 for `hmi-sparkline`",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "fieldName": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -39193,7 +39454,7 @@
               },
               "static": true,
               "default": "{ width: 520, height: 260 }",
-              "description": "The size drawn before the box is measured, and the height when `height` is not a number.",
+              "description": "The size drawn before the box is measured, and the height when `height` is not a number, unless the chart's fallbackSize reckons them otherwise.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -39233,7 +39494,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 32 for `hmi-sparkline`",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "attribute": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -39439,6 +39700,35 @@
                 }
               ],
               "description": "Where `x` across the drawing falls, for an HTML box placed over it\nagainst the host: in px with `width`, since the drawing then keeps its\nwidth in a wider host; else as a share of the host, which the drawing\nspans even before measuring.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "chartDescription",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "description": "What describes the chart to assistive technology: `description`, or one the chart writes itself where the page sets none.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "fallbackSize",
+              "type": {
+                "text": "ChartSize"
+              },
+              "privacy": "protected",
+              "description": "The size drawn where `width` or `height` is unset, before the box is measured: the class's `defaultSize`, or one the chart reckons from the base.",
+              "readonly": true,
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -39749,7 +40039,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 32 for `hmi-sparkline`",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "fieldName": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -46494,7 +46784,7 @@
               },
               "static": true,
               "default": "{ width: 520, height: 260 }",
-              "description": "The size drawn before the box is measured, and the height when `height` is not a number."
+              "description": "The size drawn before the box is measured, and the height when `height` is not a number, unless the chart's fallbackSize reckons them otherwise."
             },
             {
               "kind": "field",
@@ -46522,7 +46812,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 32 for `hmi-sparkline`",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "attribute": "height"
             },
             {
@@ -46683,6 +46973,27 @@
                 }
               },
               "description": "The name the chart gives itself without `label`, such as “Line chart, 2 series, Jan to Jun”."
+            },
+            {
+              "kind": "method",
+              "name": "chartDescription",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "description": "What describes the chart to assistive technology: `description`, or one the chart writes itself where the page sets none."
+            },
+            {
+              "kind": "field",
+              "name": "fallbackSize",
+              "type": {
+                "text": "ChartSize"
+              },
+              "privacy": "protected",
+              "description": "The size drawn where `width` or `height` is unset, before the box is measured: the class's `defaultSize`, or one the chart reckons from the base.",
+              "readonly": true
             },
             {
               "kind": "method",
@@ -46854,7 +47165,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 32 for `hmi-sparkline`",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "fieldName": "height"
             },
             {
@@ -47224,7 +47535,7 @@
               },
               "static": true,
               "default": "{ width: 520, height: 260 }",
-              "description": "The size drawn before the box is measured, and the height when `height` is not a number.",
+              "description": "The size drawn before the box is measured, and the height when `height` is not a number, unless the chart's fallbackSize reckons them otherwise.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -47264,7 +47575,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 32 for `hmi-sparkline`",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "attribute": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -47492,6 +47803,35 @@
             },
             {
               "kind": "method",
+              "name": "chartDescription",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "description": "What describes the chart to assistive technology: `description`, or one the chart writes itself where the page sets none.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "fallbackSize",
+              "type": {
+                "text": "ChartSize"
+              },
+              "privacy": "protected",
+              "description": "The size drawn where `width` or `height` is unset, before the box is measured: the class's `defaultSize`, or one the chart reckons from the base.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
               "name": "dataTable",
               "privacy": "protected",
               "return": {
@@ -47677,7 +48017,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 32 for `hmi-sparkline`",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "fieldName": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -48215,7 +48555,7 @@
               },
               "static": true,
               "default": "{ width: 520, height: 260 }",
-              "description": "The size drawn before the box is measured, and the height when `height` is not a number.",
+              "description": "The size drawn before the box is measured, and the height when `height` is not a number, unless the chart's fallbackSize reckons them otherwise.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -48255,7 +48595,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 32 for `hmi-sparkline`",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "attribute": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -48483,6 +48823,35 @@
             },
             {
               "kind": "method",
+              "name": "chartDescription",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "description": "What describes the chart to assistive technology: `description`, or one the chart writes itself where the page sets none.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "fallbackSize",
+              "type": {
+                "text": "ChartSize"
+              },
+              "privacy": "protected",
+              "description": "The size drawn where `width` or `height` is unset, before the box is measured: the class's `defaultSize`, or one the chart reckons from the base.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
               "name": "dataTable",
               "privacy": "protected",
               "return": {
@@ -48666,7 +49035,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 32 for `hmi-sparkline`",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "fieldName": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -50506,8 +50875,46 @@
       "path": "src/elements/sparkline/sparkline.ts",
       "declarations": [
         {
+          "kind": "function",
+          "name": "sparklineRange",
+          "return": {
+            "type": {
+              "text": "[number, number]"
+            }
+          },
+          "parameters": [
+            {
+              "name": "lo",
+              "type": {
+                "text": "number"
+              }
+            },
+            {
+              "name": "hi",
+              "type": {
+                "text": "number"
+              }
+            },
+            {
+              "name": "min",
+              "optional": true,
+              "type": {
+                "text": "number"
+              }
+            },
+            {
+              "name": "max",
+              "optional": true,
+              "type": {
+                "text": "number"
+              }
+            }
+          ],
+          "description": "The range a sparkline draws its values on, from the data's `[lo, hi]` and\nthe page's `min` and `max`: an end that isn't a number is unset; an end set\npast every value runs the range from it to the farthest value, so the line\nstays upright and in view; ends set the wrong way round are swapped."
+        },
+        {
           "kind": "class",
-          "description": "Compact, axis-less trend line for inline contexts: a table cell, a card. Pure\nSVG path math, the same approach the larger Cartesian charts take.\n\n`color` is any CSS colour, including a token such as `var(--primary)`. It sets\nthe `color` of the drawing, and the line, the area and the dot all use\n`currentColor`, because an SVG presentation attribute cannot resolve a CSS\ncustom property. A value that is `null` or `NaN` is a gap in the line, and a\ngap at the end leaves no dot. With no `data`, nothing is rendered.\n\nIt sits in the line of text, 120 by 32 px by default: it is as wide as `width`\nwhen set, and otherwise as wide as the page makes it, such as `width: 100%`\non the host, and 120 px where the page doesn't. The height is `height` in\npx, `width / aspect` with `aspect`, or the height the page gives it with\n`fit-height`. Without `label`, it names itself by how many values it has,\nsuch as “Sparkline, 12 values”.\n\nWith more values than it is wide in px, it decimates: it draws about one\nvalue a pixel, each pixel's column keeping its lowest and highest value, so\nthe line keeps its shape and every peak and dip, and its table lists the\nvalues drawn, each by its place in `data`. `no-decimate` draws every value.\nEvery value still reaches the page, though, and past about 2,000 values that\ncosts: shrink the data where it is, with `aggregateValues()` from\n`@ninoverse/hmi-components/wc/chart-data`, and pass the sparkline what it\nreturns.\n\nTo assistive technology it is a figure, named as above and described by\n`description`, that holds a table of its values, a row each by its place,\nin place of the drawing, the values written in the page's language, or\n`locale`, with `value-format`. `show-table` shows the table under it too.",
+          "description": "Compact, axis-less trend line for inline contexts: a sentence, a table cell,\na card. Pure SVG path math, the same approach the larger Cartesian charts\ntake.\n\n`data` is the values in order: numbers, or `{ label, value }` pairs that\nname each value, such as its day, as the line chart's data does. A value\nthat is `null` or `NaN` is a gap in the line, and a value with a gap on each\nside, or the only one, is a dot. With no `data`, nothing is drawn.\n\n`color` is any CSS colour, including a token such as `var(--primary)`. It sets\nthe `color` of the drawing, and the line, the area and the dots all use\n`currentColor`, because an SVG presentation attribute cannot resolve a CSS\ncustom property. `marks` puts a dot on its first, last, highest or lowest\nvalue, such as `marks=\"high low last\"`.\n\nThe values span its height: the lowest at the bottom, the highest at the\ntop, and a steady line in the middle. `min` and `max` fix the range, so\nsparklines side by side share a scale; a value past them is cut at the edge,\nand an end set past every value runs the range from it to the farthest one.\n\nIt sits in the line of text, 15 base wide and 2.5 base tall, 120 by 20 px at\nthe default 8px base: as wide as `width` when set, and otherwise as wide as\nthe page makes it, such as `width: 100%` on the host. The height is `height`\nin px, `width / aspect` with `aspect`, or the height the page gives it with\n`fit-height`. The line is a quarter base wide unless `stroke-width` sets it.\n\nWith more values than it is wide in px, it decimates: it draws about one\nvalue a pixel, each pixel's column keeping its lowest and highest value, so\nthe line keeps its shape and every peak and dip, and its table lists the\nvalues drawn. `no-decimate` draws every value. Every value still reaches the\npage, though, and past about 2,000 values that costs: shrink the data where\nit is, with `aggregateValues()` from\n`@ninoverse/hmi-components/wc/chart-data`, and pass the sparkline what it\nreturns.\n\nTo assistive technology it is a figure, named by `label`, or by how many\nvalues it has, such as “Sparkline, 12 values”, and described by\n`description`, or by a summary of its ends and extremes, such as “From 4 to\n14, lowest 4, highest 14.”, in English: a page in another language sets its\nown. It holds a table of its values in place of the drawing, a row each,\nheaded by its name or its place, the values written in the page's language,\nor `locale`, with `value-format`. `show-table` shows the table under it too.",
           "name": "HmiSparkline",
           "cssParts": [
             {
@@ -50527,7 +50934,7 @@
               "name": "area"
             },
             {
-              "description": "The dot at the last point, present with `show-dot`.",
+              "description": "A dot: a value with no neighbour, or one `marks` names, which also has the mark's own part, `first`, `last`, `high` or `low`.",
               "name": "dot"
             }
           ],
@@ -50539,8 +50946,8 @@
                 "text": "ChartSize"
               },
               "static": true,
-              "default": "{ width: 120, height: 32 }",
-              "description": "The size drawn before the box is measured, and the height when `height` is not a number.",
+              "default": "{ width: 120, height: Number.NaN }",
+              "description": "Its height is unset by default, so that fallbackSize reckons it from the base: 15 by 2.5 base, 120 by 20 at the default 8px.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -50550,10 +50957,10 @@
               "kind": "field",
               "name": "data",
               "type": {
-                "text": "(\n        | number\n        | null\n    )[]"
+                "text": "readonly SparklineValue[]"
               },
               "default": "[]",
-              "description": "The values to plot, in order. A property only: there is no attribute."
+              "description": "The values to plot, in order: numbers, `null` for a gap, or `{ label, value }` pairs that name them. A property only: there is no attribute."
             },
             {
               "kind": "field",
@@ -50569,10 +50976,9 @@
               "kind": "field",
               "name": "strokeWidth",
               "type": {
-                "text": "number"
+                "text": "number | undefined"
               },
-              "default": "2",
-              "description": "Line stroke width in px.",
+              "description": "Line stroke width in px. Unset, a quarter base: 2px at the default 8px.",
               "attribute": "stroke-width"
             },
             {
@@ -50587,13 +50993,13 @@
             },
             {
               "kind": "field",
-              "name": "showDot",
+              "name": "marks",
               "type": {
-                "text": "boolean"
+                "text": "string"
               },
-              "default": "false",
-              "description": "Show a dot at the last point.",
-              "attribute": "show-dot"
+              "default": "''",
+              "description": "The values to mark with a dot, separated by spaces: any of `first`, `last`, `high` and `low`, such as `high low last`. A gap at an end leaves no dot there.",
+              "attribute": "marks"
             },
             {
               "kind": "field",
@@ -50620,7 +51026,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "The language the values of its table are written in: a BCP 47 tag. Empty for the nearest `lang` on the page, else the browser's.",
+              "description": "The language the values of its table and summary are written in: a BCP 47 tag. Empty for the nearest `lang` on the page, else the browser's.",
               "attribute": "locale"
             },
             {
@@ -50629,7 +51035,7 @@
               "type": {
                 "text": "Intl.NumberFormatOptions | undefined"
               },
-              "description": "How the values of its table are written: `Intl.NumberFormat` options, such as `{ style: 'percent' }`, and JSON in the attribute.",
+              "description": "How the values of its table and summary are written: `Intl.NumberFormat` options, such as `{ style: 'percent' }`, and JSON in the attribute.",
               "attribute": "value-format"
             },
             {
@@ -50648,6 +51054,13 @@
               "privacy": "private",
               "readonly": true,
               "default": "new ChartFormat(this)"
+            },
+            {
+              "kind": "field",
+              "name": "#values",
+              "privacy": "private",
+              "readonly": true,
+              "description": "The values and their names, apart."
             },
             {
               "kind": "field",
@@ -50675,6 +51088,43 @@
               "description": "What the last drawing drew, which the table lists."
             },
             {
+              "kind": "field",
+              "name": "fallbackSize",
+              "type": {
+                "text": "ChartSize"
+              },
+              "privacy": "protected",
+              "description": "The size drawn where `width` or `height` is unset, before the box is measured: the class's `defaultSize`, or one the chart reckons from the base.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#internals",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "#data",
+              "privacy": "private",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "#shown",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "{ value: number; at: number }[]"
+                }
+              },
+              "description": "The values that can be drawn, each with its place in `data`."
+            },
+            {
               "kind": "method",
               "name": "chartName",
               "privacy": "protected",
@@ -50691,6 +51141,21 @@
             },
             {
               "kind": "method",
+              "name": "chartDescription",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "description": "Where the page sets no `description`, its ends and extremes, such as “From 4 to 14, lowest 4, highest 14.”.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
               "name": "dataTable",
               "privacy": "protected",
               "return": {
@@ -50698,11 +51163,22 @@
                   "text": "ChartTable | undefined"
                 }
               },
-              "description": "A row per value drawn, headed by its place in `data` from 1.",
+              "description": "A row per value drawn, headed by its name, else by its place in `data` from 1.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
               }
+            },
+            {
+              "kind": "method",
+              "name": "#marks",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "SparklineMark[]"
+                }
+              },
+              "description": "The marks asked for, as `marks` names them."
             },
             {
               "kind": "method",
@@ -50718,6 +51194,37 @@
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
               }
+            },
+            {
+              "kind": "method",
+              "name": "#dots",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "{ point: readonly [number, number]; parts: SparklineMark[] }[]"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "points",
+                  "type": {
+                    "text": "readonly (readonly [number, number] | undefined)[]"
+                  }
+                },
+                {
+                  "name": "data",
+                  "type": {
+                    "text": "readonly (number | null)[]"
+                  }
+                },
+                {
+                  "name": "marks",
+                  "type": {
+                    "text": "readonly SparklineMark[]"
+                  }
+                }
+              ],
+              "description": "The dots to draw: a value with no neighbour, which no line shows, and\neach value `marks` names, a dot each place, with every mark it has."
             },
             {
               "kind": "field",
@@ -51144,7 +51651,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 32 for `hmi-sparkline`",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "attribute": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -51497,10 +52004,9 @@
             {
               "name": "stroke-width",
               "type": {
-                "text": "number"
+                "text": "number | undefined"
               },
-              "default": "2",
-              "description": "Line stroke width in px.",
+              "description": "Line stroke width in px. Unset, a quarter base: 2px at the default 8px.",
               "fieldName": "strokeWidth"
             },
             {
@@ -51513,13 +52019,13 @@
               "fieldName": "area"
             },
             {
-              "name": "show-dot",
+              "name": "marks",
               "type": {
-                "text": "boolean"
+                "text": "string"
               },
-              "default": "false",
-              "description": "Show a dot at the last point.",
-              "fieldName": "showDot"
+              "default": "''",
+              "description": "The values to mark with a dot, separated by spaces: any of `first`, `last`, `high` and `low`, such as `high low last`. A gap at an end leaves no dot there.",
+              "fieldName": "marks"
             },
             {
               "name": "min",
@@ -51543,7 +52049,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "The language the values of its table are written in: a BCP 47 tag. Empty for the nearest `lang` on the page, else the browser's.",
+              "description": "The language the values of its table and summary are written in: a BCP 47 tag. Empty for the nearest `lang` on the page, else the browser's.",
               "fieldName": "locale"
             },
             {
@@ -51551,7 +52057,7 @@
               "type": {
                 "text": "Intl.NumberFormatOptions | undefined"
               },
-              "description": "How the values of its table are written: `Intl.NumberFormat` options, such as `{ style: 'percent' }`, and JSON in the attribute.",
+              "description": "How the values of its table and summary are written: `Intl.NumberFormat` options, such as `{ style: 'percent' }`, and JSON in the attribute.",
               "fieldName": "valueFormat"
             },
             {
@@ -51594,7 +52100,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 32 for `hmi-sparkline`",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "fieldName": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -51663,6 +52169,14 @@
         }
       ],
       "exports": [
+        {
+          "kind": "js",
+          "name": "sparklineRange",
+          "declaration": {
+            "name": "sparklineRange",
+            "module": "src/elements/sparkline/sparkline.ts"
+          }
+        },
         {
           "kind": "js",
           "name": "HmiSparkline",

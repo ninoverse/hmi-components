@@ -524,6 +524,35 @@ const cases: ReadonlyArray<{
         </div>`,
     },
     {
+        name: 'hmi-sparkline in a table cell, with named values and marks, and right to left with its table shown',
+        template: html`<div>
+            <table>
+                <thead>
+                    <tr><th>Region</th><th>Trend</th></tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>North</td>
+                        <td>
+                            <hmi-sparkline
+                                label="North, 3 months"
+                                marks="high low last"
+                                .data=${[
+                                    { label: 'Jan', value: 3 },
+                                    { label: 'Feb', value: null },
+                                    { label: 'Mar', value: 9 },
+                                ]}
+                            ></hmi-sparkline>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+            <div dir="rtl" lang="ar">
+                <hmi-sparkline show-table area .data=${[4, 8, 5]}></hmi-sparkline>
+            </div>
+        </div>`,
+    },
+    {
         name: 'hmi-gauge and hmi-bullet-chart as meters, the bullet named by its caption',
         template: html`<div>
             <hmi-gauge value="72" description="Of the CPU's capacity."

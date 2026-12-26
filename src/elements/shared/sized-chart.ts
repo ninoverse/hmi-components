@@ -86,7 +86,7 @@ const isPositive = (value: number | undefined): value is number =>
  * drawing's box.
  */
 export class HmiSizedChart extends LitElement {
-    /** The size drawn before the box is measured, and the height when `height` is not a number. */
+    /** The size drawn before the box is measured, and the height when `height` is not a number, unless the chart's {@link fallbackSize} reckons them otherwise. */
     static defaultSize: ChartSize = { width: 520, height: 260 };
 
     /** The `aspect` a chart has by default, such as 1 for a round chart. */
@@ -95,7 +95,7 @@ export class HmiSizedChart extends LitElement {
     /** The width in px. Unset, the chart fills the width of its box, and follows it. */
     @property({ type: Number }) accessor width: number | undefined;
 
-    /** The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height. @default 260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 32 for `hmi-sparkline` */
+    /** The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height. @default 260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 2.5 base for `hmi-sparkline`, 20px at the default 8px */
     @property({ type: Number }) accessor height: number = (
         this.constructor as typeof HmiSizedChart
     ).defaultSize.height;
@@ -192,6 +192,16 @@ export class HmiSizedChart extends LitElement {
         return '';
     }
 
+    /** What describes the chart to assistive technology: `description`, or one the chart writes itself where the page sets none. */
+    protected chartDescription(): string {
+        return this.description;
+    }
+
+    /** The size drawn where `width` or `height` is unset, before the box is measured: the class's `defaultSize`, or one the chart reckons from the base. */
+    protected get fallbackSize(): ChartSize {
+        return (this.constructor as typeof HmiSizedChart).defaultSize;
+    }
+
     /** The chart's data as a table, or `undefined` for a chart without one. */
     protected dataTable(): ChartTable | undefined {
         return undefined;
@@ -236,7 +246,8 @@ export class HmiSizedChart extends LitElement {
         const meter = this.meter();
         const labelledBy = meter?.labelledBy;
         const name = labelledBy ? undefined : this.label || this.chartName();
-        const described = this.description ? 'description' : undefined;
+        const description = this.chartDescription();
+        const described = description ? 'description' : undefined;
         // Drawn first: what the chart drew decides what goes around it.
         const drawing = this.renderChart();
         // With fit-height the drawing doesn't size the host: where the page
@@ -264,7 +275,7 @@ export class HmiSizedChart extends LitElement {
                     : nothing
             }</div>${this.renderAfterDrawing()}${
                 described
-                    ? html`<p id="description" hidden>${this.description}</p>`
+                    ? html`<p id="description" hidden>${description}</p>`
                     : nothing
             }${meter ? nothing : this.#renderTable(name ?? '')}
         </div>`;
@@ -302,7 +313,7 @@ export class HmiSizedChart extends LitElement {
 
     /** The size without `fit-height`, and whether `aspect` set its height. */
     #unfittedSize(): ChartSize & { byAspect: boolean } {
-        const { defaultSize } = this.constructor as typeof HmiSizedChart;
+        const defaultSize = this.fallbackSize;
         const width = isPositive(this.width)
             ? this.width
             : this.#box.width || defaultSize.width;

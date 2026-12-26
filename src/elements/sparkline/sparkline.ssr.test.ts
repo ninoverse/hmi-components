@@ -10,7 +10,7 @@ it('renders declarative shadow DOM with the trend line on the server', async () 
         render(
             html`<hmi-sparkline
                 area
-                show-dot
+                marks="last"
                 label="Upward trend"
                 .data=${[0, 10, 5]}
             ></hmi-sparkline>`,
