@@ -169,23 +169,30 @@ export function categoryTable(
 /**
  * A donut's or a funnel's items as a table: a row per item, headed by its
  * label, with its value and its share of `whole`, such as “820 (68%)”; an
- * item with no value has an empty cell.
+ * item with no value has an empty cell, a negative one its value alone, with
+ * no share, and one that `hidden` marks says “hidden” in place of its share.
  */
 export function itemTable(
     items: readonly ChartItem[],
     whole: number,
     format: ChartFormat,
+    hidden: (index: number) => boolean = () => false,
 ): ChartTable {
     return {
         columns: [],
-        rows: items.map((item) => ({
-            label: item.label,
-            cells: [
-                isValue(item.value)
-                    ? `${format.format(item.value)} (${format.percent(item.value / (whole || 1))})`
-                    : '',
-            ],
-        })),
+        rows: items.map((item, i) => {
+            const { value } = item;
+            let cell = '';
+            if (isValue(value)) {
+                const written = format.format(value);
+                cell = hidden(i)
+                    ? `${written} (hidden)`
+                    : value < 0
+                      ? written
+                      : `${written} (${format.share(value / (whole || 1))})`;
+            }
+            return { label: item.label, cells: [cell] };
+        }),
     };
 }
 
@@ -1110,6 +1117,16 @@ export class ChartFormat implements ReactiveController {
             fraction,
             { style: 'percent' },
             { maximumFractionDigits: 0 },
+        );
+    }
+
+    /** `fraction`, a share of a whole, as a percentage: whole, or to one decimal under 1%, so a sliver doesn't read as nothing. */
+    share(fraction: number): string {
+        const small = fraction > 0 && fraction < 0.01;
+        return this.#write(
+            fraction,
+            { style: 'percent' },
+            { maximumFractionDigits: small ? 1 : 0 },
         );
     }
 

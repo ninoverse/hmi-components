@@ -761,10 +761,10 @@
               "privacy": "protected",
               "return": {
                 "type": {
-                  "text": "Omit<LegendItem, 'inactive'>[]"
+                  "text": "(Omit<LegendItem, 'inactive'> & {\n        series?: number;\n    })[]"
                 }
               },
-              "description": "The legend's entries: a label, a colour and the key's shape per series or item, a square unless the chart draws a line or dots.",
+              "description": "The legend's entries: a label, a colour and the key's shape per series or item, a square unless the chart draws a line or dots. An entry's `series` is the index it hides and shows, its place in the list where it has none.",
               "inheritedFrom": {
                 "name": "HmiSeriesChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -1503,7 +1503,30 @@
                   }
                 }
               ],
-              "description": "Where `x` across the drawing falls, for an HTML box placed over it\nagainst the host: in px with `width`, since the drawing then keeps its\nwidth in a wider host; else as a share of the host, which the drawing\nspans even before measuring.",
+              "description": "Where `x` across the drawing falls, for the `left` of an HTML box\nplaced over it against the host: in px with `width`, since the drawing\nthen keeps its width in a wider host, from the drawing's left edge,\nwhich right to left is the far side of the frame; else as a share of\nthe host, which the drawing spans even before measuring.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "overlayLength",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "length",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "A length across the drawing, such as an HTML box's width over it: in px with `width`, else as a share of the host.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -2846,10 +2869,10 @@
               "privacy": "protected",
               "return": {
                 "type": {
-                  "text": "Omit<LegendItem, 'inactive'>[]"
+                  "text": "(Omit<LegendItem, 'inactive'> & {\n        series?: number;\n    })[]"
                 }
               },
-              "description": "The legend's entries: a label, a colour and the key's shape per series or item, a square unless the chart draws a line or dots.",
+              "description": "The legend's entries: a label, a colour and the key's shape per series or item, a square unless the chart draws a line or dots. An entry's `series` is the index it hides and shows, its place in the list where it has none.",
               "inheritedFrom": {
                 "name": "HmiSeriesChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -3662,7 +3685,30 @@
                   }
                 }
               ],
-              "description": "Where `x` across the drawing falls, for an HTML box placed over it\nagainst the host: in px with `width`, since the drawing then keeps its\nwidth in a wider host; else as a share of the host, which the drawing\nspans even before measuring.",
+              "description": "Where `x` across the drawing falls, for the `left` of an HTML box\nplaced over it against the host: in px with `width`, since the drawing\nthen keeps its width in a wider host, from the drawing's left edge,\nwhich right to left is the far side of the frame; else as a share of\nthe host, which the drawing spans even before measuring.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "overlayLength",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "length",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "A length across the drawing, such as an HTML box's width over it: in px with `width`, else as a share of the host.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -4997,7 +5043,30 @@
                   }
                 }
               ],
-              "description": "Where `x` across the drawing falls, for an HTML box placed over it\nagainst the host: in px with `width`, since the drawing then keeps its\nwidth in a wider host; else as a share of the host, which the drawing\nspans even before measuring.",
+              "description": "Where `x` across the drawing falls, for the `left` of an HTML box\nplaced over it against the host: in px with `width`, since the drawing\nthen keeps its width in a wider host, from the drawing's left edge,\nwhich right to left is the far side of the frame; else as a share of\nthe host, which the drawing spans even before measuring.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "overlayLength",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "length",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "A length across the drawing, such as an HTML box's width over it: in px with `width`, else as a share of the host.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -15997,7 +16066,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Donut (ring) chart: each segment is an arc sized by its share of the total,\nwith a hole in the middle for a summary. A pure SVG, with no dependencies.\nWith no `items`, or a total of zero, nothing is rendered. An item whose\nvalue is negative, `null` or `NaN` counts as nothing.\n\nItems with no `color` take the theme's chart colours, `--chart-1` to\n`--chart-8`, in turn, so a legend beside the chart has to list the same\ncolours. The slotted `center` fills the hole, typically a total, and is real\ntext: unlike v5, it is read by assistive technology. Without `width` it\nfills the width of its box and follows it, drawn square by default, `aspect`\nbeing 1; the height is `height` in px without `aspect`, or the height the\npage gives it with `fit-height`, the ring centred in its box. Without\n`label`, the chart names itself by its segments, such as “Donut chart, 4\nsegments”.\n\nTo assistive technology the chart is a figure, named as above and described\nby `description`, that holds the centre, then a table of its segments, each\nwith its value and its share of the total, in place of the drawing, the\nvalues written in the page's language, or `locale`, with `value-format`.\n`show-table` shows the table under the chart too.\n\nA reader explores the chart a point at a time. It is one tab stop: the arrow\nkeys move from segment to segment, Home and End go to the ends, and Escape\nputs the tooltip away. The pointer shows the point it is on. That point is\nringed, its values show in the chart's own tooltip, a key's move is read out,\nand `hmi-point-focus` fires. With `legend`, a legend under the chart names\neach segment, and a press on an entry hides or shows it: `hiddenSeries` holds\nthe hidden segments, which stay in the table, and `hmi-hidden-series-change`\nfires.",
+          "description": "Donut (ring) chart: each segment is an arc sized by its share of the total,\nclockwise from 12 o'clock in the order of `items`, with a hole in the\nmiddle for a summary. A pure SVG, with no dependencies. An item whose value\nis zero, negative, `null` or `NaN` has no share and draws nothing; with\nnone to draw, the chart keeps its place with an empty ring. A lone segment\nis a whole ring.\n\nThe segments are `gap` px apart, a quarter base by default, the sides of\neach gap parallel; `gap=\"0\"` lets them touch, so tell them apart by more\nthan colour then. A segment narrower than the gap keeps its true size,\nwith no gap. `thickness` is the ring's share of the radius, from 0.05 to 1,\na pie.\n\nItems with no `color` take the theme's chart colours, `--chart-1` to\n`--chart-8`, in turn; any CSS colour works. A donut reads best with six\nsegments or fewer, the largest first unless the order means something:\npast `max-items`, 8 by default, the smallest items fold into one “Other”\nsegment, named by `other-label`, in the `--outline` colour and last on the\nring, and the segments kept take the chart colours in turn, so no colour\nrepeats; its tooltip names what it holds, and the table still lists every\nitem. `max-items=\"0\"` draws every item. Its index, in `hiddenSeries` and in\nevents, is `items.length`. Besides colour, an item's `pattern` fills its\nsegment with stripes, dots or a cross-hatch in its colour, outlined in it,\nand `patterns` gives the segments those textures in turn; with `legend`,\nthe legend's keys show the same colours and textures.\n\nThe slotted `center` fills the square inside the hole, typically a total,\nits text sized with the hole, and is real text: unlike v5, it is read by\nassistive technology. Without `width` it fills the width of its box and\nfollows it, drawn square by default, `aspect` being 1; the height is\n`height` in px without `aspect`, or the height the page gives it with\n`fit-height`, the ring centred in its box. Without `label`, the chart names\nitself by its segments, such as “Donut chart, 4 segments”, or “Donut chart,\nno data”.\n\nTo assistive technology the chart is a figure, named as above and described\nby `description`, that holds the centre, then a table of its items, each\nwith its value and its share of the segments shown, in place of the drawing,\nthe values written in the page's language, or `locale`, with\n`value-format`. A share under 1% has one decimal; a negative value has no\nshare. `show-table` shows the table under the chart too.\n\nA reader explores the chart a point at a time. It is one tab stop: the arrow\nkeys move from segment to segment, Home and End go to the ends, and Escape\nputs the tooltip away. The pointer shows the point it is on. That point is\nringed, its value and its share of the segments shown show in the chart's\nown tooltip, a key's move is read out, and `hmi-point-focus` fires. With\n`legend`, a legend under the chart names each segment, and a press on an\nentry hides or shows it: the rest close up, their shares now of what is\nshown; `hiddenSeries` holds the hidden segments, which stay in the table,\nsaying “hidden”, and `hmi-hidden-series-change` fires.",
           "name": "HmiDonutChart",
           "cssParts": [
             {
@@ -16005,7 +16074,7 @@
               "name": "base"
             },
             {
-              "description": "The table of the segments, shown under the chart with `show-table`.",
+              "description": "The table of the items, shown under the chart with `show-table`.",
               "name": "table"
             },
             {
@@ -16017,8 +16086,12 @@
               "name": "legend"
             },
             {
-              "description": "One arc.",
+              "description": "One arc. `data-pattern` names its texture.",
               "name": "segment"
+            },
+            {
+              "description": "The empty ring drawn when no segment is shown.",
+              "name": "track"
             },
             {
               "description": "The box over the hole, present with something in `center`.",
@@ -16076,18 +16149,48 @@
                 "text": "number"
               },
               "default": "0.32",
-              "description": "The ring's thickness, as a fraction of the radius (0 to 1).",
+              "description": "The ring's thickness, as a share of the radius, from 0.05 to 1, a pie.",
               "attribute": "thickness"
             },
             {
               "kind": "field",
               "name": "gap",
               "type": {
+                "text": "number | undefined"
+              },
+              "description": "The gap between segments, in px.",
+              "default": "a quarter base, 2px at the default 8px",
+              "attribute": "gap"
+            },
+            {
+              "kind": "field",
+              "name": "maxItems",
+              "type": {
                 "text": "number"
               },
-              "default": "2",
-              "description": "The gap between segments, in degrees.",
-              "attribute": "gap"
+              "default": "8",
+              "description": "How many segments the ring draws at most: past it, the smallest items fold into one “Other”. 0 draws every item.",
+              "attribute": "max-items"
+            },
+            {
+              "kind": "field",
+              "name": "otherLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Other'",
+              "description": "The name of the segment the smallest items fold into past `max-items`.",
+              "attribute": "other-label"
+            },
+            {
+              "kind": "field",
+              "name": "patterns",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Give the segments without a `pattern` the textures in turn: solid, stripes, dots, then cross.",
+              "attribute": "patterns"
             },
             {
               "kind": "field",
@@ -16105,7 +16208,7 @@
               "type": {
                 "text": "Intl.NumberFormatOptions | undefined"
               },
-              "description": "How the values of its table are written: `Intl.NumberFormat` options, such as `{ style: 'currency', currency: 'EUR' }`, and JSON in the attribute.",
+              "description": "How the values of its table are written: `Intl.NumberFormatOptions`, such as `{ style: 'currency', currency: 'EUR' }`, and JSON in the attribute.",
               "attribute": "value-format"
             },
             {
@@ -16131,6 +16234,48 @@
               }
             },
             {
+              "kind": "field",
+              "name": "#thickness",
+              "privacy": "private",
+              "type": {
+                "text": "number"
+              },
+              "description": "The ring's thickness, a share of the radius: the default where it isn't a number.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "#gap",
+              "privacy": "private",
+              "type": {
+                "text": "number"
+              },
+              "description": "The gap in px: a quarter base where it is unset, negative or not a number.",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "#segments",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "Segment[]"
+                }
+              },
+              "description": "The segments the ring draws, in order, whether shown or hidden: every\nitem with a share, or, past `max-items`, the largest of them and\n“Other” last, holding the rest."
+            },
+            {
+              "kind": "method",
+              "name": "#shown",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "{ segments: Segment[]; total: number }"
+                }
+              },
+              "description": "The segments shown, and their total."
+            },
+            {
               "kind": "method",
               "name": "dataTable",
               "privacy": "protected",
@@ -16147,29 +16292,43 @@
             },
             {
               "kind": "method",
-              "name": "#total",
-              "privacy": "private",
-              "return": {
-                "type": {
-                  "text": "number"
-                }
-              },
-              "description": "The sum of the items that count: a negative or missing value counts as nothing."
-            },
-            {
-              "kind": "method",
               "name": "legendItems",
               "privacy": "protected",
               "return": {
                 "type": {
-                  "text": "Omit<LegendItem, 'inactive'>[]"
+                  "text": "(Omit<LegendItem, 'inactive'> & {\n        series?: number;\n    })[]"
                 }
               },
-              "description": "The legend's entries: a label, a colour and the key's shape per series or item, a square unless the chart draws a line or dots.",
+              "description": "The legend's entries: a label, a colour and the key's shape per series or item, a square unless the chart draws a line or dots. An entry's `series` is the index it hides and shows, its place in the list where it has none.",
               "inheritedFrom": {
                 "name": "HmiSeriesChart",
                 "module": "src/elements/shared/sized-chart.ts"
               }
+            },
+            {
+              "kind": "method",
+              "name": "#rows",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "ChartTooltipItem[]"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "s",
+                  "type": {
+                    "text": "Segment"
+                  }
+                },
+                {
+                  "name": "total",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "The tooltip's rows for a segment: its value and share, then, for “Other”, what it holds."
             },
             {
               "kind": "method",
@@ -16876,7 +17035,30 @@
                   }
                 }
               ],
-              "description": "Where `x` across the drawing falls, for an HTML box placed over it\nagainst the host: in px with `width`, since the drawing then keeps its\nwidth in a wider host; else as a share of the host, which the drawing\nspans even before measuring.",
+              "description": "Where `x` across the drawing falls, for the `left` of an HTML box\nplaced over it against the host: in px with `width`, since the drawing\nthen keeps its width in a wider host, from the drawing's left edge,\nwhich right to left is the far side of the frame; else as a share of\nthe host, which the drawing spans even before measuring.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "overlayLength",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "length",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "A length across the drawing, such as an HTML box's width over it: in px with `width`, else as a share of the host.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -17042,17 +17224,44 @@
                 "text": "number"
               },
               "default": "0.32",
-              "description": "The ring's thickness, as a fraction of the radius (0 to 1).",
+              "description": "The ring's thickness, as a share of the radius, from 0.05 to 1, a pie.",
               "fieldName": "thickness"
             },
             {
               "name": "gap",
               "type": {
+                "text": "number | undefined"
+              },
+              "description": "The gap between segments, in px.",
+              "default": "a quarter base, 2px at the default 8px",
+              "fieldName": "gap"
+            },
+            {
+              "name": "max-items",
+              "type": {
                 "text": "number"
               },
-              "default": "2",
-              "description": "The gap between segments, in degrees.",
-              "fieldName": "gap"
+              "default": "8",
+              "description": "How many segments the ring draws at most: past it, the smallest items fold into one “Other”. 0 draws every item.",
+              "fieldName": "maxItems"
+            },
+            {
+              "name": "other-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Other'",
+              "description": "The name of the segment the smallest items fold into past `max-items`.",
+              "fieldName": "otherLabel"
+            },
+            {
+              "name": "patterns",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Give the segments without a `pattern` the textures in turn: solid, stripes, dots, then cross.",
+              "fieldName": "patterns"
             },
             {
               "name": "locale",
@@ -17068,7 +17277,7 @@
               "type": {
                 "text": "Intl.NumberFormatOptions | undefined"
               },
-              "description": "How the values of its table are written: `Intl.NumberFormat` options, such as `{ style: 'currency', currency: 'EUR' }`, and JSON in the attribute.",
+              "description": "How the values of its table are written: `Intl.NumberFormatOptions`, such as `{ style: 'currency', currency: 'EUR' }`, and JSON in the attribute.",
               "fieldName": "valueFormat"
             },
             {
@@ -20312,7 +20521,30 @@
                   }
                 }
               ],
-              "description": "Where `x` across the drawing falls, for an HTML box placed over it\nagainst the host: in px with `width`, since the drawing then keeps its\nwidth in a wider host; else as a share of the host, which the drawing\nspans even before measuring.",
+              "description": "Where `x` across the drawing falls, for the `left` of an HTML box\nplaced over it against the host: in px with `width`, since the drawing\nthen keeps its width in a wider host, from the drawing's left edge,\nwhich right to left is the far side of the frame; else as a share of\nthe host, which the drawing spans even before measuring.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "overlayLength",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "length",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "A length across the drawing, such as an HTML box's width over it: in px with `width`, else as a share of the host.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -21114,7 +21346,30 @@
                   }
                 }
               ],
-              "description": "Where `x` across the drawing falls, for an HTML box placed over it\nagainst the host: in px with `width`, since the drawing then keeps its\nwidth in a wider host; else as a share of the host, which the drawing\nspans even before measuring.",
+              "description": "Where `x` across the drawing falls, for the `left` of an HTML box\nplaced over it against the host: in px with `width`, since the drawing\nthen keeps its width in a wider host, from the drawing's left edge,\nwhich right to left is the far side of the frame; else as a share of\nthe host, which the drawing spans even before measuring.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "overlayLength",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "length",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "A length across the drawing, such as an HTML box's width over it: in px with `width`, else as a share of the host.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -22594,7 +22849,30 @@
                   }
                 }
               ],
-              "description": "Where `x` across the drawing falls, for an HTML box placed over it\nagainst the host: in px with `width`, since the drawing then keeps its\nwidth in a wider host; else as a share of the host, which the drawing\nspans even before measuring.",
+              "description": "Where `x` across the drawing falls, for the `left` of an HTML box\nplaced over it against the host: in px with `width`, since the drawing\nthen keeps its width in a wider host, from the drawing's left edge,\nwhich right to left is the far side of the frame; else as a share of\nthe host, which the drawing spans even before measuring.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "overlayLength",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "length",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "A length across the drawing, such as an HTML box's width over it: in px with `width`, else as a share of the host.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -26073,10 +26351,10 @@
               "privacy": "protected",
               "return": {
                 "type": {
-                  "text": "Omit<LegendItem, 'inactive'>[]"
+                  "text": "(Omit<LegendItem, 'inactive'> & {\n        series?: number;\n    })[]"
                 }
               },
-              "description": "The legend's entries: a label, a colour and the key's shape per series or item, a square unless the chart draws a line or dots.",
+              "description": "The legend's entries: a label, a colour and the key's shape per series or item, a square unless the chart draws a line or dots. An entry's `series` is the index it hides and shows, its place in the list where it has none.",
               "inheritedFrom": {
                 "name": "HmiSeriesChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -26815,7 +27093,30 @@
                   }
                 }
               ],
-              "description": "Where `x` across the drawing falls, for an HTML box placed over it\nagainst the host: in px with `width`, since the drawing then keeps its\nwidth in a wider host; else as a share of the host, which the drawing\nspans even before measuring.",
+              "description": "Where `x` across the drawing falls, for the `left` of an HTML box\nplaced over it against the host: in px with `width`, since the drawing\nthen keeps its width in a wider host, from the drawing's left edge,\nwhich right to left is the far side of the frame; else as a share of\nthe host, which the drawing spans even before measuring.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "overlayLength",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "length",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "A length across the drawing, such as an HTML box's width over it: in px with `width`, else as a share of the host.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -35667,10 +35968,10 @@
               "privacy": "protected",
               "return": {
                 "type": {
-                  "text": "Omit<LegendItem, 'inactive'>[]"
+                  "text": "(Omit<LegendItem, 'inactive'> & {\n        series?: number;\n    })[]"
                 }
               },
-              "description": "The legend's entries: a label, a colour and the key's shape per series or item, a square unless the chart draws a line or dots.",
+              "description": "The legend's entries: a label, a colour and the key's shape per series or item, a square unless the chart draws a line or dots. An entry's `series` is the index it hides and shows, its place in the list where it has none.",
               "inheritedFrom": {
                 "name": "HmiSeriesChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -36381,7 +36682,30 @@
                   }
                 }
               ],
-              "description": "Where `x` across the drawing falls, for an HTML box placed over it\nagainst the host: in px with `width`, since the drawing then keeps its\nwidth in a wider host; else as a share of the host, which the drawing\nspans even before measuring.",
+              "description": "Where `x` across the drawing falls, for the `left` of an HTML box\nplaced over it against the host: in px with `width`, since the drawing\nthen keeps its width in a wider host, from the drawing's left edge,\nwhich right to left is the far side of the frame; else as a share of\nthe host, which the drawing spans even before measuring.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "overlayLength",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "length",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "A length across the drawing, such as an HTML box's width over it: in px with `width`, else as a share of the host.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -38971,10 +39295,10 @@
               "privacy": "protected",
               "return": {
                 "type": {
-                  "text": "Omit<LegendItem, 'inactive'>[]"
+                  "text": "(Omit<LegendItem, 'inactive'> & {\n        series?: number;\n    })[]"
                 }
               },
-              "description": "The legend's entries: a label, a colour and the key's shape per series or item, a square unless the chart draws a line or dots.",
+              "description": "The legend's entries: a label, a colour and the key's shape per series or item, a square unless the chart draws a line or dots. An entry's `series` is the index it hides and shows, its place in the list where it has none.",
               "inheritedFrom": {
                 "name": "HmiSeriesChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -39699,7 +40023,30 @@
                   }
                 }
               ],
-              "description": "Where `x` across the drawing falls, for an HTML box placed over it\nagainst the host: in px with `width`, since the drawing then keeps its\nwidth in a wider host; else as a share of the host, which the drawing\nspans even before measuring.",
+              "description": "Where `x` across the drawing falls, for the `left` of an HTML box\nplaced over it against the host: in px with `width`, since the drawing\nthen keeps its width in a wider host, from the drawing's left edge,\nwhich right to left is the far side of the frame; else as a share of\nthe host, which the drawing spans even before measuring.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "overlayLength",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "length",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "A length across the drawing, such as an HTML box's width over it: in px with `width`, else as a share of the host.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -46961,7 +47308,26 @@
                   }
                 }
               ],
-              "description": "Where `x` across the drawing falls, for an HTML box placed over it\nagainst the host: in px with `width`, since the drawing then keeps its\nwidth in a wider host; else as a share of the host, which the drawing\nspans even before measuring."
+              "description": "Where `x` across the drawing falls, for the `left` of an HTML box\nplaced over it against the host: in px with `width`, since the drawing\nthen keeps its width in a wider host, from the drawing's left edge,\nwhich right to left is the far side of the frame; else as a share of\nthe host, which the drawing spans even before measuring."
+            },
+            {
+              "kind": "method",
+              "name": "overlayLength",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "length",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "A length across the drawing, such as an HTML box's width over it: in px with `width`, else as a share of the host."
             },
             {
               "kind": "method",
@@ -47780,7 +48146,30 @@
                   }
                 }
               ],
-              "description": "Where `x` across the drawing falls, for an HTML box placed over it\nagainst the host: in px with `width`, since the drawing then keeps its\nwidth in a wider host; else as a share of the host, which the drawing\nspans even before measuring.",
+              "description": "Where `x` across the drawing falls, for the `left` of an HTML box\nplaced over it against the host: in px with `width`, since the drawing\nthen keeps its width in a wider host, from the drawing's left edge,\nwhich right to left is the far side of the frame; else as a share of\nthe host, which the drawing spans even before measuring.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "overlayLength",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "length",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "A length across the drawing, such as an HTML box's width over it: in px with `width`, else as a share of the host.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -48112,10 +48501,10 @@
               "privacy": "protected",
               "return": {
                 "type": {
-                  "text": "Omit<LegendItem, 'inactive'>[]"
+                  "text": "(Omit<LegendItem, 'inactive'> & {\n        series?: number;\n    })[]"
                 }
               },
-              "description": "The legend's entries: a label, a colour and the key's shape per series or item, a square unless the chart draws a line or dots."
+              "description": "The legend's entries: a label, a colour and the key's shape per series or item, a square unless the chart draws a line or dots. An entry's `series` is the index it hides and shows, its place in the list where it has none."
             },
             {
               "kind": "method",
@@ -48800,7 +49189,30 @@
                   }
                 }
               ],
-              "description": "Where `x` across the drawing falls, for an HTML box placed over it\nagainst the host: in px with `width`, since the drawing then keeps its\nwidth in a wider host; else as a share of the host, which the drawing\nspans even before measuring.",
+              "description": "Where `x` across the drawing falls, for the `left` of an HTML box\nplaced over it against the host: in px with `width`, since the drawing\nthen keeps its width in a wider host, from the drawing's left edge,\nwhich right to left is the far side of the frame; else as a share of\nthe host, which the drawing spans even before measuring.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "overlayLength",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "length",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "A length across the drawing, such as an HTML box's width over it: in px with `width`, else as a share of the host.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -49103,7 +49515,7 @@
         {
           "kind": "variable",
           "name": "sizedChartStyles",
-          "default": "css` ${visuallyHiddenStyles} :host { display: block; } .figure, .frame { display: block; } .frame { position: relative; } svg[part~='base'] { display: block; max-width: 100%; height: auto; } /* On a chart a reader explores, a finger dragged sideways moves from point to point: up and down still scroll the page, and two fingers still zoom it. */ .figure[tabindex] svg[part~='base'] { touch-action: pan-y pinch-zoom; } :host([fit-height]) { min-block-size: 0; } :host([fit-height]) .figure { display: flex; flex-direction: column; block-size: 100%; } :host([fit-height]) .frame { flex: 1 1 auto; min-block-size: 0; } :host([fit-height]) svg[part~='base'] { position: absolute; inset: 0; width: 100%; height: 100%; } .fit-height { display: block; } /* A manual popover: the browser's own popover box goes, and the chart writes its fixed insets. */ .tooltip { position: fixed; inset: auto; width: max-content; max-width: min(calc(var(--_base) * 40), calc(100vw - 16px)); margin: 0; padding: 0; border: 0; background: none; color: inherit; overflow: visible; } .active { pointer-events: none; } .active-dot { stroke: var(--surface); stroke-width: 2; } .active-halo { fill: none; stroke: var(--surface); stroke-width: 6; } .active-ring { fill: none; stroke: var(--on-surface); stroke-width: 2; } .figure:focus-visible { outline-offset: calc(var(--_base) * 0.5); } .legend { margin-block-start: calc(var(--_base) * 1.5); } :host([fit-height]) .legend { flex: none; } .data { display: block; margin-block-start: calc(var(--_base) * 1); } table[part~='table'] { border-collapse: collapse; font-family: var(--font-default); font-size: calc(var(--_base) * 1.75); line-height: 1.4; color: var(--on-surface); } caption { padding-block-end: calc(var(--_base) * 0.5); text-align: start; font-weight: 600; } th, td { padding-block: calc(var(--_base) * 0.5); padding-inline: calc(var(--_base) * 1); border-block-end: 1px solid var(--outline-variant); text-align: end; font-variant-numeric: tabular-nums; } th { font-weight: 600; color: var(--on-surface-variant); } th[scope='row'] { text-align: start; font-weight: 400; color: var(--on-surface); } `",
+          "default": "css` ${visuallyHiddenStyles} :host { display: block; } .figure, .frame { display: block; } .frame { position: relative; } /* Right to left, a drawing narrower than its frame sits at the frame's right: what is placed over it starts there. */ .frame:dir(rtl) { --_overlay-start: calc(100% - var(--_drawn-width, 100%)); } svg[part~='base'] { display: block; max-width: 100%; height: auto; } /* On a chart a reader explores, a finger dragged sideways moves from point to point: up and down still scroll the page, and two fingers still zoom it. */ .figure[tabindex] svg[part~='base'] { touch-action: pan-y pinch-zoom; } :host([fit-height]) { min-block-size: 0; } :host([fit-height]) .figure { display: flex; flex-direction: column; block-size: 100%; } :host([fit-height]) .frame { flex: 1 1 auto; min-block-size: 0; } :host([fit-height]) svg[part~='base'] { position: absolute; inset: 0; width: 100%; height: 100%; } .fit-height { display: block; } /* A manual popover: the browser's own popover box goes, and the chart writes its fixed insets. */ .tooltip { position: fixed; inset: auto; width: max-content; max-width: min(calc(var(--_base) * 40), calc(100vw - 16px)); margin: 0; padding: 0; border: 0; background: none; color: inherit; overflow: visible; } .active { pointer-events: none; } .active-dot { stroke: var(--surface); stroke-width: 2; } .active-halo { fill: none; stroke: var(--surface); stroke-width: 6; } .active-ring { fill: none; stroke: var(--on-surface); stroke-width: 2; } .figure:focus-visible { outline-offset: calc(var(--_base) * 0.5); } .legend { margin-block-start: calc(var(--_base) * 1.5); } :host([fit-height]) .legend { flex: none; } .data { display: block; margin-block-start: calc(var(--_base) * 1); } table[part~='table'] { border-collapse: collapse; font-family: var(--font-default); font-size: calc(var(--_base) * 1.75); line-height: 1.4; color: var(--on-surface); } caption { padding-block-end: calc(var(--_base) * 0.5); text-align: start; font-weight: 600; } th, td { padding-block: calc(var(--_base) * 0.5); padding-inline: calc(var(--_base) * 1); border-block-end: 1px solid var(--outline-variant); text-align: end; font-variant-numeric: tabular-nums; } th { font-weight: 600; color: var(--on-surface-variant); } th[scope='row'] { text-align: start; font-weight: 400; color: var(--on-surface); } `",
           "description": "The layout of a sized chart: a block whose `<svg>` never widens it, so a flex\nor grid track can shrink past the drawn width. The drawing sits in a frame,\nwhich places any HTML over it, with a table shown under it. With\n`fit-height` the drawing covers its frame and doesn't size it: the page's\nlayout sets the height, which the frame takes less the table's, and where\nit sets none, a spacer as tall as the chart would be without `fit-height`\ndoes."
         }
       ],
@@ -51856,7 +52268,30 @@
                   }
                 }
               ],
-              "description": "Where `x` across the drawing falls, for an HTML box placed over it\nagainst the host: in px with `width`, since the drawing then keeps its\nwidth in a wider host; else as a share of the host, which the drawing\nspans even before measuring.",
+              "description": "Where `x` across the drawing falls, for the `left` of an HTML box\nplaced over it against the host: in px with `width`, since the drawing\nthen keeps its width in a wider host, from the drawing's left edge,\nwhich right to left is the far side of the frame; else as a share of\nthe host, which the drawing spans even before measuring.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "overlayLength",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "length",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "A length across the drawing, such as an HTML box's width over it: in px with `width`, else as a share of the host.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"

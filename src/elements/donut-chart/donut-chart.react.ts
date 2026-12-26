@@ -18,7 +18,9 @@ export type {
  * `items`, the segments, is a property. `aria-label` is now `label`. The
  * `centerLabel` prop is now a child with `slot="center"`. `size` is gone:
  * without `width` it fills the width of its box, square unless `aspect` says
- * otherwise.
+ * otherwise. `gap` is in px, not degrees. Past `maxItems`, 8 by default, the
+ * smallest items fold into one “Other” segment, its index in `hiddenSeries`
+ * and the events `items.length`.
  *
  * `onPointFocus` receives `hmi-point-focus` when the reader moves to a point, by
  * keyboard or pointer, its `detail` `{ series, index, value }`. With `legend`, a
