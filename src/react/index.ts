@@ -30,6 +30,7 @@ export {
 } from '../elements/banner/banner.react.js';
 export {
     BarChart,
+    type BarChartOrientation,
     type BarChartPattern,
     type BarChartSeries,
     type BarChartStack,

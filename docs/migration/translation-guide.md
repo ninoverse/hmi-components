@@ -1025,6 +1025,9 @@ The charts are pure functions of props and port almost verbatim:
   without `height` the chart grows with its stages.
   `orientation="horizontal"`, new, runs the stages along the line, each
   label under its column.
+- The bar chart's `orientation="horizontal"`, new, runs the bars across and
+  the categories down the side, as the funnel's does its stages: the charts
+  that lay out two ways take `orientation`, as tabs and the stepper do.
 - Every chart's series and segments default to the theme's chart
   colours, `--chart-1` to `--chart-8`, in turn: `paletteColor(index)` in
   `src/elements/shared/chart.ts`.

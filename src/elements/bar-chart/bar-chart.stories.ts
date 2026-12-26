@@ -18,7 +18,7 @@ type Args = Pick<
     | 'noDecimate'
     | 'legend'
     | 'stack'
-    | 'horizontal'
+    | 'orientation'
     | 'patterns'
 >;
 
@@ -59,7 +59,7 @@ const meta = {
         yTicks: 4,
         label: 'Quarterly units by product',
         stack: undefined,
-        horizontal: false,
+        orientation: 'vertical',
         patterns: false,
     },
     argTypes: {
@@ -75,7 +75,10 @@ const meta = {
         yTicks: { control: 'number' },
         label: { control: 'text' },
         stack: { control: 'select', options: [undefined, 'normal', 'percent'] },
-        horizontal: { control: 'boolean' },
+        orientation: {
+            control: 'inline-radio',
+            options: ['vertical', 'horizontal'],
+        },
         patterns: { control: 'boolean' },
     },
     render: (args) =>
@@ -83,7 +86,6 @@ const meta = {
             ?show-table=${args.showTable}
             ?no-decimate=${args.noDecimate}
             ?legend=${args.legend}
-            ?horizontal=${args.horizontal}
             ?patterns=${args.patterns}
             .series=${args.series}
             .labels=${args.labels}
@@ -93,13 +95,14 @@ const meta = {
             .max=${args.max}
             y-ticks=${args.yTicks}
             stack=${ifDefined(args.stack)}
+            orientation=${ifDefined(args.orientation)}
             label=${args.label}
         ></hmi-bar-chart>`,
     parameters: {
         docs: {
             description: {
                 component:
-                    'React: `import { BarChart } from \'@ninoverse/hmi-components/react/bar-chart\'` — `<BarChart label="Quarterly units" labels={labels} series={series} stack="normal" />`. `series` and `labels` are properties: each series’ `data` is a list of numbers, or of `{ label, value }`, and its `pattern` a texture. The series stand side by side, or pile up with `stack`: `normal` for the total, `percent` for each series’ share. `horizontal` runs the bars across. Without `width` it fills the width of its box; the height is `height`, `aspect` or `fit-height`.',
+                    'React: `import { BarChart } from \'@ninoverse/hmi-components/react/bar-chart\'` — `<BarChart label="Quarterly units" labels={labels} series={series} stack="normal" />`. `series` and `labels` are properties: each series’ `data` is a list of numbers, or of `{ label, value }`, and its `pattern` a texture. The series stand side by side, or pile up with `stack`: `normal` for the total, `percent` for each series’ share. `orientation="horizontal"` runs the bars across. Without `width` it fills the width of its box; the height is `height`, `aspect` or `fit-height`.',
             },
         },
     },
@@ -167,14 +170,14 @@ export const PercentStacked: Story = {
 };
 
 /**
- * `horizontal` runs the bars across and the categories down the side, where
- * long names have room. A name longer than a third of the width ends in an
+ * `orientation="horizontal"` runs the bars across and the categories down
+ * the side, where long names have room. A name longer than a third of the width ends in an
  * ellipsis; the tooltip and the table give it in full.
  */
 export const Horizontal: Story = {
     args: {
         label: 'Units by region',
-        horizontal: true,
+        orientation: 'horizontal',
         height: 320,
         labels: REGIONS,
         series: [{ label: 'Units', data: [64, 38, 52, 27, 18, 71] }],

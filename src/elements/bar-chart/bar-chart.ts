@@ -54,6 +54,9 @@ import {
 } from '../shared/sized-chart.js';
 import { styles } from './bar-chart.styles.js';
 
+/** Which way a bar chart's bars run: up from the bottom, or across from the side. */
+export type BarChartOrientation = 'vertical' | 'horizontal';
+
 /** One series of a bar chart: with `pattern`, its bars are filled with that texture. */
 export type BarChartSeries = CategorySeries & {
     /** How the series' bars are filled. @default 'solid', or the series' texture in turn with `patterns` */
@@ -114,9 +117,9 @@ const LINE = AXIS_FONT * 1.2;
  * 10,000 on they take the language's compact form, such as “4B”, while the
  * tooltip and the table write each value in full.
  *
- * With `horizontal`, the categories run down the side and the bars grow
- * across, the values along the bottom: a category's name then reads in full
- * up to about a third of the width. Without it, a name too long for its slot
+ * With `orientation="horizontal"`, the categories run down the side and the
+ * bars grow across, the values along the bottom: a category's name then reads
+ * in full up to about a third of the width. Vertical, a name too long for its slot
  * takes two lines, then ends in an ellipsis; only where a slot can't hold a
  * few characters do the names thin out to those that fit, the first and the
  * last among them. A name cut short is whole in the tooltip and the table.
@@ -160,7 +163,7 @@ const LINE = AXIS_FONT * 1.2;
  *
  * A reader explores the chart a point at a time. It is one tab stop: the arrow
  * keys move along a series and from one series to the next, Right and Left
- * along and Up and Down across, or the other way round with `horizontal`;
+ * along and Up and Down across, or the other way round in a horizontal chart;
  * Home and End go to the ends, and Escape puts the tooltip away. The pointer
  * shows the point it is on. That point is ringed, its values show in the
  * chart's own tooltip, a key's move is read out, leading with the reader's
@@ -211,7 +214,7 @@ export class HmiBarChart extends HmiSeriesChart {
     /** The upper end of the value range. Defaults to the largest value or 0, whichever is higher, taken up to a round tick. A mark above it is cut at the plot's edge. */
     @property({ type: Number }) accessor max: number | undefined;
 
-    /** About how many bands the value ticks cut the range into, up the side or, with `horizontal`, along the bottom: the ticks fall on round numbers, 1, 2 or 5 times a power of ten, so their count can differ by one or two. @default 4 */
+    /** About how many bands the value ticks cut the range into, up the side or, with a horizontal chart, along the bottom: the ticks fall on round numbers, 1, 2 or 5 times a power of ten, so their count can differ by one or two. @default 4 */
     @property({ type: Number, attribute: 'y-ticks' }) accessor yTicks = 4;
 
     /** The language the numbers are written in: a BCP 47 tag. Empty for the nearest `lang` on the page, else the browser's. @default '' */
@@ -221,8 +224,8 @@ export class HmiBarChart extends HmiSeriesChart {
     @property({ type: Object, attribute: 'value-format' })
     accessor valueFormat: Intl.NumberFormatOptions | undefined;
 
-    /** Run the categories down the side and the bars across, the values along the bottom. @default false */
-    @property({ type: Boolean }) accessor horizontal = false;
+    /** Which way the bars run: `vertical`, up from the bottom, or `horizontal`, across, with the categories down the side and the values along the bottom. Any other value runs them up. @default 'vertical' */
+    @property() accessor orientation: BarChartOrientation = 'vertical';
 
     /** Pile the series up, in order, instead of standing them side by side: `normal`, each segment on those before it, so the bar's end is the total, or `percent`, each category's bar 100%, so each segment is its series' share. Any other value stands them side by side. @default undefined */
     @property() accessor stack: BarChartStack | undefined;
@@ -240,7 +243,7 @@ export class HmiBarChart extends HmiSeriesChart {
     readonly #format = new ChartFormat(this);
 
     protected override get categoriesDown(): boolean {
-        return this.horizontal;
+        return this.orientation === 'horizontal';
     }
 
     /** The stack drawn, or `undefined` for bars side by side. */
@@ -339,7 +342,8 @@ export class HmiBarChart extends HmiSeriesChart {
 
     protected override renderChart() {
         const { width, height } = this.drawnSize;
-        const { yTicks, horizontal } = this;
+        const { yTicks } = this;
+        const horizontal = this.categoriesDown;
         const stack = this.#stack();
         const all = this.#data();
         const base = this.base;
