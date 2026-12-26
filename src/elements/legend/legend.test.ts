@@ -218,6 +218,48 @@ describe('hmi-legend', () => {
         expect(new Set(images.slice(1)).size).toBe(3);
     });
 
+    it('draws a dot key in its point shape, filled, or outlined when inactive', async () => {
+        const el = await fixture(
+            html`<hmi-legend
+                .items=${[
+                    { label: 'A', color: 'rgb(255, 0, 0)', marker: 'circle' },
+                    {
+                        label: 'B',
+                        color: 'rgb(255, 0, 0)',
+                        marker: 'circle',
+                        shape: 'triangle',
+                    },
+                    {
+                        label: 'C',
+                        color: 'rgb(255, 0, 0)',
+                        marker: 'circle',
+                        shape: 'star',
+                        inactive: true,
+                    },
+                    { label: 'D', color: 'red', shape: 'star' },
+                ]}
+            ></hmi-legend>`,
+        );
+        const keys = all(el, 'swatch');
+        expect(keys.map((k) => k.dataset.shape)).toEqual([
+            undefined,
+            'triangle',
+            'star',
+            undefined,
+        ]);
+        // A plain dot is the key's own box; a shape is drawn in it.
+        expect(keys[0]?.querySelector('svg')).toBeNull();
+        expect(keys[3]?.querySelector('svg')).toBeNull();
+        const triangle = keys[1]?.querySelector('path') as SVGPathElement;
+        expect(getComputedStyle(keys[1] as Element).backgroundColor).toBe(
+            'rgba(0, 0, 0, 0)',
+        );
+        expect(getComputedStyle(triangle).fill).toBe('rgb(255, 0, 0)');
+        const star = keys[2]?.querySelector('path') as SVGPathElement;
+        expect(getComputedStyle(star).fill).toBe('none');
+        expect(getComputedStyle(star).stroke).toBe('rgb(255, 0, 0)');
+    });
+
     it('draws each key in the shape of its marker', async () => {
         const el = await fixture(
             html`<hmi-legend

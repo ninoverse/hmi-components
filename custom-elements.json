@@ -1175,6 +1175,20 @@
               }
             },
             {
+              "kind": "field",
+              "name": "placesAcross",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether a point's `index` is its place across the series, as a\ncategory is: Up and Down then go to the same place in the next series.\nWhere it isn't, as in a scatter plot, they go to the nearest point.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
               "kind": "method",
               "name": "#across",
               "privacy": "private",
@@ -1197,7 +1211,7 @@
                   }
                 }
               ],
-              "description": "The point of `lane` across from `from`: at the same place, else the nearest across.",
+              "description": "The point of `lane` across from `from`: at the same place, else the nearest across, or the nearest on screen where places don't line up.",
               "inheritedFrom": {
                 "name": "HmiDataChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -3291,6 +3305,20 @@
               }
             },
             {
+              "kind": "field",
+              "name": "placesAcross",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether a point's `index` is its place across the series, as a\ncategory is: Up and Down then go to the same place in the next series.\nWhere it isn't, as in a scatter plot, they go to the nearest point.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
               "kind": "method",
               "name": "#across",
               "privacy": "private",
@@ -3313,7 +3341,7 @@
                   }
                 }
               ],
-              "description": "The point of `lane` across from `from`: at the same place, else the nearest across.",
+              "description": "The point of `lane` across from `from`: at the same place, else the nearest across, or the nearest on screen where places don't line up.",
               "inheritedFrom": {
                 "name": "HmiDataChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -6719,7 +6747,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Presentational tooltip card for charts: a heading and one row per series, each\nwith a colour swatch, a label and a right-aligned value. A panel-like element,\non the panel surface, so the chart colours keep the contrast they have on the\npage. A long label wraps; the value stays on one line, in the body font with\ndigits of one width. With no heading and no rows, nothing is drawn.\nA row marked `current`, the series the reader is on, has its label in bold.\nA `line` key draws the row's `dash` pattern, a square its `pattern` texture.\n\nIt only renders the content. Positioning it on hover is the consumer's job: it\nignores the pointer, so it never gets in the way of what it points at. The\ncharts show their own, in the top layer, against the mark the reader is on.\n\nA `heading`, a row's `label` and a row's `value` are text. For richer content,\nslot an element named `heading`, `label-<index>` or `value-<index>` (the row's\nposition, from 0), which replaces that text.",
+          "description": "Presentational tooltip card for charts: a heading and one row per series, each\nwith a colour swatch, a label and a right-aligned value. A panel-like element,\non the panel surface, so the chart colours keep the contrast they have on the\npage. A long label wraps; the value stays on one line, in the body font with\ndigits of one width. With no heading and no rows, nothing is drawn.\nA row marked `current`, the series the reader is on, has its label in bold.\nA `line` key draws the row's `dash` pattern, a square its `pattern` texture, a dot its `shape`.\n\nIt only renders the content. Positioning it on hover is the consumer's job: it\nignores the pointer, so it never gets in the way of what it points at. The\ncharts show their own, in the top layer, against the mark the reader is on.\n\nA `heading`, a row's `label` and a row's `value` are text. For richer content,\nslot an element named `heading`, `label-<index>` or `value-<index>` (the row's\nposition, from 0), which replaces that text.",
           "name": "HmiChartTooltip",
           "cssParts": [
             {
@@ -6743,7 +6771,7 @@
               "name": "row"
             },
             {
-              "description": "A row's colour swatch. `data-marker` names its shape, `data-dash` a line's pattern, `data-pattern` a square's texture.",
+              "description": "A row's colour swatch. `data-marker` names its shape, `data-dash` a line's pattern, `data-pattern` a square's texture, `data-shape` a dot's shape.",
               "name": "swatch"
             },
             {
@@ -16461,6 +16489,20 @@
               }
             },
             {
+              "kind": "field",
+              "name": "placesAcross",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether a point's `index` is its place across the series, as a\ncategory is: Up and Down then go to the same place in the next series.\nWhere it isn't, as in a scatter plot, they go to the nearest point.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
               "kind": "method",
               "name": "#across",
               "privacy": "private",
@@ -16483,7 +16525,7 @@
                   }
                 }
               ],
-              "description": "The point of `lane` across from `from`: at the same place, else the nearest across.",
+              "description": "The point of `lane` across from `from`: at the same place, else the nearest across, or the nearest on screen where places don't line up.",
               "inheritedFrom": {
                 "name": "HmiDataChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -19840,6 +19882,20 @@
               }
             },
             {
+              "kind": "field",
+              "name": "placesAcross",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether a point's `index` is its place across the series, as a\ncategory is: Up and Down then go to the same place in the next series.\nWhere it isn't, as in a scatter plot, they go to the nearest point.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
               "kind": "method",
               "name": "#across",
               "privacy": "private",
@@ -19862,7 +19918,7 @@
                   }
                 }
               ],
-              "description": "The point of `lane` across from `from`: at the same place, else the nearest across.",
+              "description": "The point of `lane` across from `from`: at the same place, else the nearest across, or the nearest on screen where places don't line up.",
               "inheritedFrom": {
                 "name": "HmiDataChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -22036,6 +22092,20 @@
               }
             },
             {
+              "kind": "field",
+              "name": "placesAcross",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether a point's `index` is its place across the series, as a\ncategory is: Up and Down then go to the same place in the next series.\nWhere it isn't, as in a scatter plot, they go to the nearest point.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
               "kind": "method",
               "name": "#across",
               "privacy": "private",
@@ -22058,7 +22128,7 @@
                   }
                 }
               ],
-              "description": "The point of `lane` across from `from`: at the same place, else the nearest across.",
+              "description": "The point of `lane` across from `from`: at the same place, else the nearest across, or the nearest on screen where places don't line up.",
               "inheritedFrom": {
                 "name": "HmiDataChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -25318,7 +25388,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Chart legend: a row of colour keys with series names. The key colours are\nconsumer data; everything else is themed. Each key takes the entry's\n`marker`, so it matches what the chart draws: a square, a short line or a\ndot, a line key in its line's `dash` pattern, a square in its bars' `pattern` texture. An `inactive` entry's key is hollow and its name crossed out; without\n`toggleable`, a screen reader hears `hidden-text` after its name.\n\nWith `toggleable`, each entry is a toggle button, pressed while its series\nshows: a press flips its `inactive`, replacing `items`, then fires a\ncancelable `hmi-change`. The legend is then one Tab stop: the arrow keys\nmove between entries, following the text's direction, Home and End go to\nthe ends, and Space or Enter presses one. A chart's own `legend` is one,\nwhich shows and hides its series.\n\nA `label` is text. For richer content, slot an element named `label-<index>`\n(the entry's position, from 0), which replaces that text. Inside a toggle it\nis part of a button: it must not hold a link or another control.\n\nIn forced colours each key keeps its series colour, as a chart's drawing\ndoes, with an outline in the text colour.",
+          "description": "Chart legend: a row of colour keys with series names. The key colours are\nconsumer data; everything else is themed. Each key takes the entry's\n`marker`, so it matches what the chart draws: a square, a short line or a\ndot, a line key in its line's `dash` pattern, a square in its bars' `pattern` texture, a dot in its points' `shape`. An `inactive` entry's key is hollow and its name crossed out; without\n`toggleable`, a screen reader hears `hidden-text` after its name.\n\nWith `toggleable`, each entry is a toggle button, pressed while its series\nshows: a press flips its `inactive`, replacing `items`, then fires a\ncancelable `hmi-change`. The legend is then one Tab stop: the arrow keys\nmove between entries, following the text's direction, Home and End go to\nthe ends, and Space or Enter presses one. A chart's own `legend` is one,\nwhich shows and hides its series.\n\nA `label` is text. For richer content, slot an element named `label-<index>`\n(the entry's position, from 0), which replaces that text. Inside a toggle it\nis part of a button: it must not hold a link or another control.\n\nIn forced colours each key keeps its series colour, as a chart's drawing\ndoes, with an outline in the text colour.",
           "name": "HmiLegend",
           "cssParts": [
             {
@@ -25334,7 +25404,7 @@
               "name": "toggle"
             },
             {
-              "description": "An entry's colour key. `data-marker` names its shape, `data-dash` a line's pattern, `data-pattern` a square's texture, and `data-inactive` marks a hollow one.",
+              "description": "An entry's colour key. `data-marker` names its shape, `data-dash` a line's pattern, `data-pattern` a square's texture, `data-shape` a dot's shape, and `data-inactive` marks a hollow one.",
               "name": "swatch"
             },
             {
@@ -26214,6 +26284,20 @@
               }
             },
             {
+              "kind": "field",
+              "name": "placesAcross",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether a point's `index` is its place across the series, as a\ncategory is: Up and Down then go to the same place in the next series.\nWhere it isn't, as in a scatter plot, they go to the nearest point.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
               "kind": "method",
               "name": "#across",
               "privacy": "private",
@@ -26236,7 +26320,7 @@
                   }
                 }
               ],
-              "description": "The point of `lane` across from `from`: at the same place, else the nearest across.",
+              "description": "The point of `lane` across from `from`: at the same place, else the nearest across, or the nearest on screen where places don't line up.",
               "inheritedFrom": {
                 "name": "HmiDataChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -35765,6 +35849,20 @@
               }
             },
             {
+              "kind": "field",
+              "name": "placesAcross",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether a point's `index` is its place across the series, as a\ncategory is: Up and Down then go to the same place in the next series.\nWhere it isn't, as in a scatter plot, they go to the nearest point.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
               "kind": "method",
               "name": "#across",
               "privacy": "private",
@@ -35787,7 +35885,7 @@
                   }
                 }
               ],
-              "description": "The point of `lane` across from `from`: at the same place, else the nearest across.",
+              "description": "The point of `lane` across from `from`: at the same place, else the nearest across, or the nearest on screen where places don't line up.",
               "inheritedFrom": {
                 "name": "HmiDataChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -38313,8 +38411,14 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Scatter plot: each series is a set of `{ x, y }` points drawn as markers over\na shared grid, with numeric ticks on both axes. A pure SVG, with no\ndependencies. With no `series`, or only empty ones, nothing is rendered.\n\nThe x range takes in every x, and the y range zero and every y, each widened\nto round ticks; `x-min`, `x-max`, `y-min` and `y-max` override any end, and a\npoint past them is cut at the plot's edge. A point whose `x` or `y` is `null`\nor `NaN` is left out. The tick labels are written in the page's language, or\n`locale`, with `value-format`. Series colours are any CSS colour, including\ntokens such as `var(--primary)`; a series with no `color` takes the theme's\nchart colours, `--chart-1` to `--chart-8`, in turn, so a legend beside the\nchart has to list the same colours. Without `width` it fills the width of its\nbox and follows it; the height is `height` in px, `width / aspect` with\n`aspect`, or the height the page gives it with `fit-height`. Without\n`label`, the chart names itself by its series and points, such as “Scatter\nplot, 2 series, 40 points”.\n\nThe chart draws every point, since leaving one out would change what the\ncloud shows, and an SVG does it comfortably up to about 2,000 points: past\nthat, shrink the points where the data is, with `aggregatePoints()` from\n`@ninoverse/hmi-components/wc/chart-data`, which keeps a point in each cell of\na grid, and pass the chart what it returns.\n\nTo assistive technology the chart is a figure, named as above and described\nby `description`, that holds a table of its points, a row each with its\nseries, `x` and `y`, in place of the drawing. `show-table` shows the table\nunder the chart too.\n\nA reader explores the chart a point at a time. It is one tab stop: the arrow\nkeys move along a series and from one series to the next, Home and End go to\nthe ends, and Escape puts the tooltip away. The pointer shows the point it is\non. That point is ringed, its values show in the chart's own tooltip, a key's\nmove is read out, and `hmi-point-focus` fires. With `legend`, a legend under\nthe chart names each series, and a press on an entry hides or shows it:\n`hiddenSeries` holds the hidden series, which stay in the table, and\n`hmi-hidden-series-change` fires.",
+          "description": "Scatter plot: each series is a set of `{ x, y }` points drawn as markers over\na shared grid, with numeric ticks on both axes. A pure SVG, with no\ndependencies. With no `series`, or only empty ones, nothing is rendered.\n\nBoth ranges fit the data, each widened to round ticks, and take in zero too\nwith `zero`; `x-min`, `x-max`, `y-min` and `y-max` override any end, and a\npoint past them is cut at the plot's edge. A point whose `x` or `y` is\n`null` or `NaN` is left out. The numbers are written in the page's\nlanguage, or `locale`, with `value-format`, or `x-format` and `y-format`\nfor an axis of its own, such as `{\"useGrouping\":false}` for years; from\n10,000 the ticks are short, such as “4B”, and the tooltip and the table\nwrite them in full. `x-label` and `y-label` say what each axis measures:\nthey are drawn beside the axes and name the values in the tooltip, the\ntable and what is read out.\n\nA series takes the theme's chart colours, `--chart-1` to `--chart-8`, in\nturn, or its own `color`: any CSS colour, including a token. A legend from\n`legend` lists the same colours. Besides colour, a series' `shape` draws its\npoints as squares, triangles, diamonds, crosses or stars, each the size of\nthe circle, and `shapes` gives the series those shapes in turn, drawn in the\nlegend's and the tooltip's keys too. A point is solid, with a thin edge in\n`--chart-point-edge`, the surface's colour by default, so dots that touch\nstay apart. Its radius is `radius`, else half the base. A point's `label`\nnames it, after its series. Without `width` it fills the width of its box\nand follows it; the height is `height` in px, `width / aspect` with\n`aspect`, or the height the page gives it with `fit-height`. Without\n`label`, the chart names itself by its series and points, such as “Scatter\nplot, 2 series, 40 points”.\n\nThe chart draws every point, since leaving one out would change what the\ncloud shows, and an SVG does it comfortably up to about 2,000 points: past\nthat, shrink the points where the data is, with `aggregatePoints()` from\n`@ninoverse/hmi-components/wc/chart-data`, which keeps a point in each cell of\na grid, and pass the chart what it returns.\n\nTo assistive technology the chart is a figure, named as above and described\nby `description`, that holds a table of its points, a row each with its\nseries, `x` and `y`, in place of the drawing. `show-table` shows the table\nunder the chart too.\n\nA reader explores the chart a point at a time. It is one tab stop: the arrow\nkeys move along a series from left to right, Up and Down to the nearest\npoint of the series before or after, Home and End go to the ends, and Escape\nputs the tooltip away. Points of a series on the same spot are one stop,\nwhose tooltip counts them with `count-label`. The pointer shows the point it\nis on. That point is ringed, its values show in the chart's own tooltip, a\nkey's move is read out, and `hmi-point-focus` fires. With `legend`, a legend\nunder the chart names each series, and a press on an entry hides or shows\nit: `hiddenSeries` holds the hidden series, which stay in the table, and\n`hmi-hidden-series-change` fires.",
           "name": "HmiScatterPlot",
+          "cssProperties": [
+            {
+              "description": "The colour of a point's thin edge. @default var(--surface)",
+              "name": "--chart-point-edge"
+            }
+          ],
           "cssParts": [
             {
               "description": "The `<svg>`.",
@@ -38341,7 +38445,11 @@
               "name": "axis-label"
             },
             {
-              "description": "One marker.",
+              "description": "What an axis measures, from `x-label` or `y-label`.",
+              "name": "axis-title"
+            },
+            {
+              "description": "One marker. `data-shape` names its shape.",
               "name": "point"
             }
           ],
@@ -38379,7 +38487,7 @@
               "type": {
                 "text": "| number\n        | undefined"
               },
-              "description": "The lower end of the y range. Defaults to the smallest y or 0, whichever is lower, taken down to a round tick.",
+              "description": "The lower end of the y range. Defaults to the smallest y, taken down to a round tick.",
               "attribute": "y-min"
             },
             {
@@ -38388,8 +38496,18 @@
               "type": {
                 "text": "| number\n        | undefined"
               },
-              "description": "The upper end of the y range. Defaults to the largest y or 0, whichever is higher, taken up to a round tick.",
+              "description": "The upper end of the y range. Defaults to the largest y, taken up to a round tick.",
               "attribute": "y-max"
+            },
+            {
+              "kind": "field",
+              "name": "zero",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Take zero into both ranges, so each axis starts, or ends, at zero.",
+              "attribute": "zero"
             },
             {
               "kind": "field",
@@ -38413,6 +38531,26 @@
             },
             {
               "kind": "field",
+              "name": "xLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "What the x axis measures, such as “GDP per head”: drawn under it, and naming the x values in the tooltip, the table and what is read out.",
+              "attribute": "x-label"
+            },
+            {
+              "kind": "field",
+              "name": "yLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "What the y axis measures: drawn up beside it, and naming the y values in the tooltip, the table and what is read out.",
+              "attribute": "y-label"
+            },
+            {
+              "kind": "field",
               "name": "locale",
               "type": {
                 "text": "string"
@@ -38427,8 +38565,26 @@
               "type": {
                 "text": "Intl.NumberFormatOptions | undefined"
               },
-              "description": "How the values are written: `Intl.NumberFormat` options, such as `{ style: 'percent' }`, and JSON in the attribute. The axis labels take the decimals their step needs unless it sets them.",
+              "description": "How the values are written: `Intl.NumberFormatOptions`, such as `{ style: 'percent' }`, and JSON in the attribute; `x-format` and `y-format` replace it for one axis. The axis labels take the decimals their step needs unless it sets them.",
               "attribute": "value-format"
+            },
+            {
+              "kind": "field",
+              "name": "xFormat",
+              "type": {
+                "text": "Intl.NumberFormatOptions | undefined"
+              },
+              "description": "How the x values are written, in place of `value-format`: `Intl.NumberFormatOptions`, such as `{ useGrouping: false }` for years, and JSON in the attribute.",
+              "attribute": "x-format"
+            },
+            {
+              "kind": "field",
+              "name": "yFormat",
+              "type": {
+                "text": "Intl.NumberFormatOptions | undefined"
+              },
+              "description": "How the y values are written, in place of `value-format`: `Intl.NumberFormatOptions`, and JSON in the attribute.",
+              "attribute": "y-format"
             },
             {
               "kind": "field",
@@ -38441,11 +38597,82 @@
               "kind": "field",
               "name": "radius",
               "type": {
-                "text": "number"
+                "text": "number | undefined"
               },
-              "default": "4",
-              "description": "The marker radius in px.",
+              "description": "The marker radius in px. Unset, half the base, 4px at the default 8px.",
               "attribute": "radius"
+            },
+            {
+              "kind": "field",
+              "name": "shapes",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Give the series without a `shape` the point shapes in turn: circle, square, triangle, diamond, cross, then star.",
+              "attribute": "shapes"
+            },
+            {
+              "kind": "field",
+              "name": "countLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Points here'",
+              "description": "The tooltip's row that counts the points of a series on the same spot.",
+              "attribute": "count-label"
+            },
+            {
+              "kind": "method",
+              "name": "#radius",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "number"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#shape",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "PointShape"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "index",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "field",
+              "name": "#x",
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "#y",
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "placesAcross",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether a point's `index` is its place across the series, as a\ncategory is: Up and Down then go to the same place in the next series.\nWhere it isn't, as in a scatter plot, they go to the nearest point.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
             },
             {
               "kind": "method",
@@ -38471,7 +38698,7 @@
                   "text": "ChartTable | undefined"
                 }
               },
-              "description": "A row per point, headed by its series, with its `x` and its `y`.",
+              "description": "A row per point, headed by its series and its name, with its `x` and its `y`.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -38919,7 +39146,7 @@
                   }
                 }
               ],
-              "description": "The point of `lane` across from `from`: at the same place, else the nearest across.",
+              "description": "The point of `lane` across from `from`: at the same place, else the nearest across, or the nearest on screen where places don't line up.",
               "inheritedFrom": {
                 "name": "HmiDataChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -39333,7 +39560,7 @@
           ],
           "events": [
             {
-              "description": "The reader moved to a point, by keyboard or pointer: `{ series, index, value }`.",
+              "description": "The reader moved to a point, by keyboard or pointer: `{ series, index, value }`, `value` its `y`.",
               "name": "hmi-point-focus"
             },
             {
@@ -39363,7 +39590,7 @@
               "type": {
                 "text": "| number\n        | undefined"
               },
-              "description": "The lower end of the y range. Defaults to the smallest y or 0, whichever is lower, taken down to a round tick.",
+              "description": "The lower end of the y range. Defaults to the smallest y, taken down to a round tick.",
               "fieldName": "yMin"
             },
             {
@@ -39371,8 +39598,17 @@
               "type": {
                 "text": "| number\n        | undefined"
               },
-              "description": "The upper end of the y range. Defaults to the largest y or 0, whichever is higher, taken up to a round tick.",
+              "description": "The upper end of the y range. Defaults to the largest y, taken up to a round tick.",
               "fieldName": "yMax"
+            },
+            {
+              "name": "zero",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Take zero into both ranges, so each axis starts, or ends, at zero.",
+              "fieldName": "zero"
             },
             {
               "name": "x-ticks",
@@ -39393,6 +39629,24 @@
               "fieldName": "yTicks"
             },
             {
+              "name": "x-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "What the x axis measures, such as “GDP per head”: drawn under it, and naming the x values in the tooltip, the table and what is read out.",
+              "fieldName": "xLabel"
+            },
+            {
+              "name": "y-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "What the y axis measures: drawn up beside it, and naming the y values in the tooltip, the table and what is read out.",
+              "fieldName": "yLabel"
+            },
+            {
               "name": "locale",
               "type": {
                 "text": "string"
@@ -39406,17 +39660,50 @@
               "type": {
                 "text": "Intl.NumberFormatOptions | undefined"
               },
-              "description": "How the values are written: `Intl.NumberFormat` options, such as `{ style: 'percent' }`, and JSON in the attribute. The axis labels take the decimals their step needs unless it sets them.",
+              "description": "How the values are written: `Intl.NumberFormatOptions`, such as `{ style: 'percent' }`, and JSON in the attribute; `x-format` and `y-format` replace it for one axis. The axis labels take the decimals their step needs unless it sets them.",
               "fieldName": "valueFormat"
+            },
+            {
+              "name": "x-format",
+              "type": {
+                "text": "Intl.NumberFormatOptions | undefined"
+              },
+              "description": "How the x values are written, in place of `value-format`: `Intl.NumberFormatOptions`, such as `{ useGrouping: false }` for years, and JSON in the attribute.",
+              "fieldName": "xFormat"
+            },
+            {
+              "name": "y-format",
+              "type": {
+                "text": "Intl.NumberFormatOptions | undefined"
+              },
+              "description": "How the y values are written, in place of `value-format`: `Intl.NumberFormatOptions`, and JSON in the attribute.",
+              "fieldName": "yFormat"
             },
             {
               "name": "radius",
               "type": {
-                "text": "number"
+                "text": "number | undefined"
               },
-              "default": "4",
-              "description": "The marker radius in px.",
+              "description": "The marker radius in px. Unset, half the base, 4px at the default 8px.",
               "fieldName": "radius"
+            },
+            {
+              "name": "shapes",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Give the series without a `shape` the point shapes in turn: circle, square, triangle, diamond, cross, then star.",
+              "fieldName": "shapes"
+            },
+            {
+              "name": "count-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Points here'",
+              "description": "The tooltip's row that counts the points of a series on the same spot.",
+              "fieldName": "countLabel"
             },
             {
               "name": "legend",
@@ -46874,6 +47161,16 @@
               "privacy": "private"
             },
             {
+              "kind": "field",
+              "name": "placesAcross",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether a point's `index` is its place across the series, as a\ncategory is: Up and Down then go to the same place in the next series.\nWhere it isn't, as in a scatter plot, they go to the nearest point.",
+              "readonly": true
+            },
+            {
               "kind": "method",
               "name": "#across",
               "privacy": "private",
@@ -46896,7 +47193,7 @@
                   }
                 }
               ],
-              "description": "The point of `lane` across from `from`: at the same place, else the nearest across."
+              "description": "The point of `lane` across from `from`: at the same place, else the nearest across, or the nearest on screen where places don't line up."
             },
             {
               "kind": "field",
@@ -47835,6 +48132,20 @@
               }
             },
             {
+              "kind": "field",
+              "name": "placesAcross",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether a point's `index` is its place across the series, as a\ncategory is: Up and Down then go to the same place in the next series.\nWhere it isn't, as in a scatter plot, they go to the nearest point.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
               "kind": "method",
               "name": "#across",
               "privacy": "private",
@@ -47857,7 +48168,7 @@
                   }
                 }
               ],
-              "description": "The point of `lane` across from `from`: at the same place, else the nearest across.",
+              "description": "The point of `lane` across from `from`: at the same place, else the nearest across, or the nearest on screen where places don't line up.",
               "inheritedFrom": {
                 "name": "HmiDataChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -50724,6 +51035,20 @@
               }
             },
             {
+              "kind": "field",
+              "name": "placesAcross",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether a point's `index` is its place across the series, as a\ncategory is: Up and Down then go to the same place in the next series.\nWhere it isn't, as in a scatter plot, they go to the nearest point.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
               "kind": "method",
               "name": "#across",
               "privacy": "private",
@@ -50746,7 +51071,7 @@
                   }
                 }
               ],
-              "description": "The point of `lane` across from `from`: at the same place, else the nearest across.",
+              "description": "The point of `lane` across from `from`: at the same place, else the nearest across, or the nearest on screen where places don't line up.",
               "inheritedFrom": {
                 "name": "HmiDataChart",
                 "module": "src/elements/shared/sized-chart.ts"

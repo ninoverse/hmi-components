@@ -1,5 +1,6 @@
 import { html, LitElement, nothing, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
+import { ifDefined } from 'lit/directives/if-defined.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { baseStyles } from '../shared/base.styles.js';
 import { emit } from '../shared/events.js';
@@ -8,6 +9,11 @@ import {
     fillPatternKeyStyles,
 } from '../shared/fill-pattern.js';
 import { type LineDash, lineDashKeyStyles } from '../shared/line-dash.js';
+import {
+    type PointShape,
+    pointShapeKeyStyles,
+    renderShapeKey,
+} from '../shared/point-shape.js';
 import { visuallyHiddenStyles } from '../shared/visually-hidden.styles.js';
 import { styles } from './legend.styles.js';
 
@@ -28,6 +34,8 @@ export interface LegendItem {
     dash?: LineDash;
     /** The texture of a `square` key, matching the chart's bars. @default 'solid' */
     pattern?: FillPattern;
+    /** The shape of a `circle` key, matching the chart's points: drawn as that shape, the circle too. Unset, a plain dot. */
+    shape?: PointShape;
     /** The series is hidden: its key is drawn hollow and its name crossed out. @default false */
     inactive?: boolean;
 }
@@ -42,7 +50,7 @@ export interface LegendChangeDetail {
  * Chart legend: a row of colour keys with series names. The key colours are
  * consumer data; everything else is themed. Each key takes the entry's
  * `marker`, so it matches what the chart draws: a square, a short line or a
- * dot, a line key in its line's `dash` pattern, a square in its bars' `pattern` texture. An `inactive` entry's key is hollow and its name crossed out; without
+ * dot, a line key in its line's `dash` pattern, a square in its bars' `pattern` texture, a dot in its points' `shape`. An `inactive` entry's key is hollow and its name crossed out; without
  * `toggleable`, a screen reader hears `hidden-text` after its name.
  *
  * With `toggleable`, each entry is a toggle button, pressed while its series
@@ -64,7 +72,7 @@ export interface LegendChangeDetail {
  * @csspart base - The list.
  * @csspart item - One entry. `data-inactive` marks a hidden series.
  * @csspart toggle - An entry's button, with `toggleable`.
- * @csspart swatch - An entry's colour key. `data-marker` names its shape, `data-dash` a line's pattern, `data-pattern` a square's texture, and `data-inactive` marks a hollow one.
+ * @csspart swatch - An entry's colour key. `data-marker` names its shape, `data-dash` a line's pattern, `data-pattern` a square's texture, `data-shape` a dot's shape, and `data-inactive` marks a hollow one.
  * @csspart label - An entry's name.
  * @fires {CustomEvent<LegendChangeDetail>} hmi-change - An entry was toggled with `toggleable`, and `items` already holds it. Cancelable: `preventDefault()` puts the old `items` back. `detail` is `{ index, inactive }`.
  *
@@ -80,6 +88,7 @@ export class HmiLegend extends LitElement {
         styles,
         lineDashKeyStyles,
         fillPatternKeyStyles,
+        pointShapeKeyStyles,
     ];
 
     /** The entries. A property only: there is no attribute. @default [] */
@@ -168,9 +177,11 @@ export class HmiLegend extends LitElement {
                         data-marker=${item.marker ?? 'square'}
                         data-dash=${item.dash ?? 'solid'}
                         data-pattern=${item.pattern ?? 'solid'}
+                        data-shape=${ifDefined(item.marker === 'circle' ? item.shape : undefined)}
                         ?data-inactive=${item.inactive}
                         style=${styleMap({ color: item.color })}
-                    ></span>
+                        >${item.marker === 'circle' ? renderShapeKey(item.shape) : nothing}</span
+                    >
                     <span part="label" class="label"
                         ><slot name=${`label-${index}`}>${item.label}</slot
                         >${

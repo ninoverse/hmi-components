@@ -19,6 +19,7 @@ import type { ChartPoint } from './chart.js';
 import { pointAt } from './chart.js';
 import { supportsPopover } from './dom.js';
 import { emit } from './events.js';
+import { shapePath } from './point-shape.js';
 import { placement } from './positioning.js';
 import { visuallyHiddenStyles } from './visually-hidden.styles.js';
 
@@ -507,7 +508,11 @@ export class HmiDataChart extends HmiSizedChart {
         const { mark } = point;
         if ('circle' in mark) {
             return svg`<g class="active" aria-hidden="true">
-                <circle class="active-dot" cx=${point.x} cy=${point.y} r=${mark.circle} style=${styleMap({ fill: mark.color })} />
+                ${
+                    mark.shape && mark.shape !== 'circle'
+                        ? svg`<path class="active-dot" d=${shapePath(mark.shape, point.x, point.y, mark.circle)} style=${styleMap({ fill: mark.color })} />`
+                        : svg`<circle class="active-dot" cx=${point.x} cy=${point.y} r=${mark.circle} style=${styleMap({ fill: mark.color })} />`
+                }
                 <circle class="active-ring" cx=${point.x} cy=${point.y} r=${mark.circle + 4} />
             </g>`;
         }
@@ -721,12 +726,33 @@ export class HmiDataChart extends HmiSizedChart {
         if (target) this.#go(target, true);
     };
 
-    /** The point of `lane` across from `from`: at the same place, else the nearest across. */
+    /**
+     * Whether a point's `index` is its place across the series, as a
+     * category is: Up and Down then go to the same place in the next series.
+     * Where it isn't, as in a scatter plot, they go to the nearest point.
+     */
+    protected get placesAcross(): boolean {
+        return true;
+    }
+
+    /** The point of `lane` across from `from`: at the same place, else the nearest across, or the nearest on screen where places don't line up. */
     #across(
         from: ChartPoint | undefined,
         lane: ChartPoint[] | undefined,
     ): ChartPoint | undefined {
         if (!from || !lane) return from;
+        if (!this.placesAcross) {
+            let nearest = lane[0];
+            let distance = Number.POSITIVE_INFINITY;
+            for (const p of lane) {
+                const d = Math.hypot(p.x - from.x, p.y - from.y);
+                if (d < distance) {
+                    nearest = p;
+                    distance = d;
+                }
+            }
+            return nearest;
+        }
         const same = lane.find((p) => p.index === from.index);
         if (same) return same;
         let best = lane[0];

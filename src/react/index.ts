@@ -284,6 +284,7 @@ export {
     ScatterPlot,
     type ScatterPlotPoint,
     type ScatterPlotSeries,
+    type ScatterPlotShape,
 } from '../elements/scatter-plot/scatter-plot.react.js';
 export {
     ScrollArea,

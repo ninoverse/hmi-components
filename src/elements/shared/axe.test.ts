@@ -456,6 +456,35 @@ const cases: ReadonlyArray<{
                 ?.focus(),
     },
     {
+        name: 'hmi-scatter-plot right to left, with shapes, axis titles, named points and a series hidden in a legend, explored by keyboard',
+        template: html`<div dir="rtl" lang="ar">
+            <hmi-scatter-plot
+                legend
+                shapes
+                show-table
+                x-label="GDP per head"
+                y-label="Life expectancy"
+                .hiddenSeries=${[1]}
+                .series=${[
+                    {
+                        label: 'Europe',
+                        data: [
+                            { x: 45000, y: 81.3, label: 'Germany' },
+                            { x: 31000, y: 77.4, label: 'Poland' },
+                        ],
+                    },
+                    { label: 'Asia', data: [{ x: 42000, y: 84.5 }] },
+                    { label: 'Africa', data: [{ x: 6500, y: 71.4 }] },
+                ]}
+            ></hmi-scatter-plot>
+        </div>`,
+        act: (host) =>
+            host
+                .querySelector('hmi-scatter-plot')
+                ?.shadowRoot?.querySelector<HTMLElement>('.figure')
+                ?.focus(),
+    },
+    {
         name: 'hmi-bar-chart and hmi-heatmap with their data tables shown, named by label',
         template: html`<div>
             <hmi-bar-chart

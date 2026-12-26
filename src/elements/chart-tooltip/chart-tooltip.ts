@@ -1,5 +1,6 @@
 import { html, LitElement, nothing } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
+import { ifDefined } from 'lit/directives/if-defined.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import type { LegendMarker } from '../legend/legend.js';
 import { baseStyles } from '../shared/base.styles.js';
@@ -10,6 +11,11 @@ import {
 } from '../shared/fill-pattern.js';
 import { type LineDash, lineDashKeyStyles } from '../shared/line-dash.js';
 import { renderLiquidFilter } from '../shared/panel.js';
+import {
+    type PointShape,
+    pointShapeKeyStyles,
+    renderShapeKey,
+} from '../shared/point-shape.js';
 import { styles } from './chart-tooltip.styles.js';
 
 /** One row of the tooltip. */
@@ -26,6 +32,8 @@ export interface ChartTooltipItem {
     dash?: LineDash;
     /** The texture of a `square` swatch, as the chart fills its bars. @default 'solid' */
     pattern?: FillPattern;
+    /** The shape of a `circle` swatch, as the chart draws its points: drawn as that shape, the circle too. Unset, a plain dot. */
+    shape?: PointShape;
     /** The row of the series the reader is on: its name is bold. @default false */
     current?: boolean;
 }
@@ -37,7 +45,7 @@ export interface ChartTooltipItem {
  * page. A long label wraps; the value stays on one line, in the body font with
  * digits of one width. With no heading and no rows, nothing is drawn.
  * A row marked `current`, the series the reader is on, has its label in bold.
- * A `line` key draws the row's `dash` pattern, a square its `pattern` texture.
+ * A `line` key draws the row's `dash` pattern, a square its `pattern` texture, a dot its `shape`.
  *
  * It only renders the content. Positioning it on hover is the consumer's job: it
  * ignores the pointer, so it never gets in the way of what it points at. The
@@ -56,7 +64,7 @@ export interface ChartTooltipItem {
  * @csspart heading - The heading.
  * @csspart list - The list of rows.
  * @csspart row - One row. `data-current` marks the series the reader is on.
- * @csspart swatch - A row's colour swatch. `data-marker` names its shape, `data-dash` a line's pattern, `data-pattern` a square's texture.
+ * @csspart swatch - A row's colour swatch. `data-marker` names its shape, `data-dash` a line's pattern, `data-pattern` a square's texture, `data-shape` a dot's shape.
  * @csspart label - A row's label.
  * @csspart value - A row's value.
  *
@@ -72,6 +80,7 @@ export class HmiChartTooltip extends LitElement {
         styles,
         lineDashKeyStyles,
         fillPatternKeyStyles,
+        pointShapeKeyStyles,
     ];
 
     /** The heading, such as the hovered category: plain text, or the fallback of the `heading` slot. */
@@ -111,8 +120,10 @@ export class HmiChartTooltip extends LitElement {
                                       data-marker=${item.marker ?? 'square'}
                                       data-dash=${item.dash ?? 'solid'}
                                       data-pattern=${item.pattern ?? 'solid'}
+                                      data-shape=${ifDefined(item.marker === 'circle' ? item.shape : undefined)}
                                       style=${styleMap({ color: item.color })}
-                                  ></span>`
+                                      >${item.marker === 'circle' ? renderShapeKey(item.shape) : nothing}</span
+                                  >`
                                 : nothing
                         }
                         <span part="label" class="label"
