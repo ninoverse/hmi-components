@@ -88,6 +88,16 @@ const cases: Case[] = [
         { label: 'Visited', value: 1200 },
         { label: 'Bought', value: 300 },
     ]}></hmi-funnel-chart>`,
+    row('hmi-funnel-chart')`<div dir="rtl"><hmi-funnel-chart
+        width="320" show-values .items=${[
+            { label: 'Visited', value: 1200 },
+            { label: 'Bought', value: 300 },
+        ]}></hmi-funnel-chart></div>`,
+    row('hmi-funnel-chart')`<div dir="rtl"><hmi-funnel-chart
+        orientation="horizontal" width="320" show-values .items=${[
+            { label: 'Visited', value: 1200 },
+            { label: 'Bought', value: 300 },
+        ]}></hmi-funnel-chart></div>`,
     row(
         'hmi-gauge',
     )`<hmi-gauge value="72" hide-value label="Load"><span slot="caption">72%</span></hmi-gauge>`,

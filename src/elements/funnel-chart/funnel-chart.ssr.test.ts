@@ -30,6 +30,25 @@ it('renders declarative shadow DOM with the bands and labels on the server', asy
     expect(out).toContain('Signed up · 600 (50%)');
 });
 
+it('renders a horizontal one on the server, its labels under the columns', async () => {
+    const out = await collectResult(
+        render(
+            html`<hmi-funnel-chart
+                orientation="horizontal"
+                show-values
+                .items=${[
+                    { label: 'Visited', value: 1200 },
+                    { label: 'Signed up', value: 600 },
+                ]}
+            ></hmi-funnel-chart>`,
+        ),
+    );
+    expect(out).toContain('height:200px');
+    expect((out.match(/part="band"/g) ?? []).length).toBe(2);
+    expect((out.match(/<tspan/g) ?? []).length).toBe(4);
+    expect(out).toContain('600 (50%)');
+});
+
 it('keeps its height without data, with no bar, named as having no data', async () => {
     const out = await collectResult(
         render(html`<hmi-funnel-chart></hmi-funnel-chart>`),

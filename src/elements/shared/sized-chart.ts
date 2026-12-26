@@ -95,7 +95,7 @@ export class HmiSizedChart extends LitElement {
     /** The width in px. Unset, the chart fills the width of its box, and follows it. */
     @property({ type: Number }) accessor width: number | undefined;
 
-    /** The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height. @default 260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, 2.5 base for `hmi-sparkline`, 20px at the default 8px */
+    /** The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height. @default 260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px */
     @property({ type: Number }) accessor height: number = (
         this.constructor as typeof HmiSizedChart
     ).defaultSize.height;
@@ -697,6 +697,17 @@ export class HmiDataChart extends HmiSizedChart {
         return false;
     }
 
+    /** Whether the points run from right to left: Left then moves on along a series, and Right back, following the drawing. */
+    protected get runsLeft(): boolean {
+        return false;
+    }
+
+    /** The arrow keys mirrored, for a chart whose points run from right to left. */
+    static readonly #mirrored: Record<string, string> = {
+        ArrowRight: 'ArrowLeft',
+        ArrowLeft: 'ArrowRight',
+    };
+
     /** The arrow keys turned a quarter, for a chart whose categories run down. */
     static readonly #turned: Record<string, string> = {
         ArrowDown: 'ArrowRight',
@@ -712,9 +723,12 @@ export class HmiDataChart extends HmiSizedChart {
         const lane = lanes[l] ?? [];
         const single = lanes.length === 1;
         let target: ChartPoint | undefined;
-        const key = this.categoriesDown
-            ? (HmiDataChart.#turned[e.key] ?? e.key)
-            : e.key;
+        const keys = this.categoriesDown
+            ? HmiDataChart.#turned
+            : this.runsLeft
+              ? HmiDataChart.#mirrored
+              : {};
+        const key = keys[e.key] ?? e.key;
         switch (key) {
             case 'ArrowRight':
                 target = lane[Math.min(i + 1, lane.length - 1)];

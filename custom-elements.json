@@ -1165,6 +1165,36 @@
             },
             {
               "kind": "field",
+              "name": "runsLeft",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether the points run from right to left: Left then moves on along a series, and Right back, following the drawing.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#mirrored",
+              "privacy": "private",
+              "type": {
+                "text": "Record<string, string>"
+              },
+              "static": true,
+              "readonly": true,
+              "default": "{ ArrowRight: 'ArrowLeft', ArrowLeft: 'ArrowRight', }",
+              "description": "The arrow keys mirrored, for a chart whose points run from right to left.",
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "#turned",
               "privacy": "private",
               "type": {
@@ -1312,7 +1342,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "attribute": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -1822,7 +1852,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "fieldName": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -3361,6 +3391,36 @@
             },
             {
               "kind": "field",
+              "name": "runsLeft",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether the points run from right to left: Left then moves on along a series, and Right back, following the drawing.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#mirrored",
+              "privacy": "private",
+              "type": {
+                "text": "Record<string, string>"
+              },
+              "static": true,
+              "readonly": true,
+              "default": "{ ArrowRight: 'ArrowLeft', ArrowLeft: 'ArrowRight', }",
+              "description": "The arrow keys mirrored, for a chart whose points run from right to left.",
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "#turned",
               "privacy": "private",
               "type": {
@@ -3508,7 +3568,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "attribute": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -4027,7 +4087,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "fieldName": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -4866,7 +4926,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "attribute": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -5381,7 +5441,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "fieldName": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -16753,6 +16813,36 @@
             },
             {
               "kind": "field",
+              "name": "runsLeft",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether the points run from right to left: Left then moves on along a series, and Right back, following the drawing.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#mirrored",
+              "privacy": "private",
+              "type": {
+                "text": "Record<string, string>"
+              },
+              "static": true,
+              "readonly": true,
+              "default": "{ ArrowRight: 'ArrowLeft', ArrowLeft: 'ArrowRight', }",
+              "description": "The arrow keys mirrored, for a chart whose points run from right to left.",
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "#turned",
               "privacy": "private",
               "type": {
@@ -16872,7 +16962,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "attribute": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -17366,7 +17456,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "fieldName": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -19784,7 +19874,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Funnel chart: a centred bar per stage, from the first down, each as wide as\nits value against the largest, so the drop from one stage to the next shows\nin a lighter connector between their bars. The stage names sit in a column\nat the end of the line, so they stay legible whatever a bar's width: as wide\nas the longest name, up to a third of the chart, a longer name cut with an\nellipsis, and the values after it, the column at most half the chart.\nRight to left, the column is on the left. A pure SVG, with no dependencies.\n`shape=\"trapezoids\"` draws the stages as one cone instead, each from its own\nwidth down to the next stage's.\n\nEvery stage takes the first chart colour, `--chart-1`: the stages are one\nmeasure falling off, and each is named beside its bar. An item's `color`\npicks one out. A stage with `null` or `NaN` for its value, or zero, or a\nnegative value, draws no bar, and leaves its row empty; a stage above zero\nis at least 1px wide, so it can be seen.\n\n`show-values` adds each stage's value to its label, and its share of the\nfirst stage, written in the page's language, or `locale`, with\n`value-format`. The tooltip, the readout and the table add the share of the\nstage before, such as “540 (45% of Visited, 66% of Signed up)”.\n\nWithout `width` it fills the width of its box, the label column included,\nand follows it. Its height is `height` in px, `width / aspect` with `aspect`,\nor the height the page gives it with `fit-height`; without any, it is 280px\nat the default base, taller where its stages need it, each bar at least 3\nbase. Where the bars are thinner than a line, the labels thin out, and the\ntooltip and the table name every stage. Without `label`, the chart names\nitself by its stages, such as “Funnel chart, 4 stages, Visited to\nPurchased”, or “Funnel chart, no data” with no stage above zero, and keeps\nits height.\n\nTo assistive technology the chart is a figure, named as above and described\nby `description`, that holds a table of its stages, each with its value,\nits share of the first stage and of the stage before, in place of the\ndrawing. `show-table` shows the table under the chart too.\n\nA reader explores the chart a point at a time. It is one tab stop: the arrow\nkeys move from stage to stage, Home and End go to the ends, and Escape puts\nthe tooltip away. The pointer shows the stage whose row it is on. That\nstage is ringed, its values show in the chart's own tooltip, beside its\nbar, a key's move is read out, and `hmi-point-focus` fires.",
+          "description": "Funnel chart: a centred bar per stage, from the first down, each as wide as\nits value against the largest, so the drop from one stage to the next shows\nin a lighter connector between their bars. The stage names sit in a column\nat the end of the line, so they stay legible whatever a bar's width: as wide\nas the longest name, up to a third of the chart, a longer name cut with an\nellipsis, and the values after it, the column at most half the chart.\nRight to left, the column is on the left. A pure SVG, with no dependencies.\n`shape=\"trapezoids\"` draws the stages as one cone instead, each from its own\nwidth down to the next stage's.\n\n`orientation=\"horizontal\"` runs the stages along the line instead, for a\nwide and short space: a column each, as tall as its value, from the right\nwhere the page is right to left. Each label is under its column, the name on\nup to two lines, then cut with an ellipsis, and the values whole under it.\nWhere the columns are too narrow for their labels, the labels thin out, and\nwhere the chart is too short, the values go, then the names.\n\nEvery stage takes the first chart colour, `--chart-1`: the stages are one\nmeasure falling off, and each is named beside its bar. An item's `color`\npicks one out. A stage with `null` or `NaN` for its value, or zero, or a\nnegative value, draws no bar, and leaves its row empty; a stage above zero\nis at least 1px across, so it can be seen.\n\n`show-values` adds each stage's value to its label, and its share of the\nfirst stage, written in the page's language, or `locale`, with\n`value-format`. The tooltip, the readout and the table add the share of the\nstage before, such as “540 (45% of Visited, 66% of Signed up)”.\n\nWithout `width` it fills the width of its box, the label column included,\nand follows it. Its height is `height` in px, `width / aspect` with `aspect`,\nor the height the page gives it with `fit-height`; without any, it is 280px\nat the default base, taller where its stages need it, each bar at least 3\nbase, and 200px, 25 base, with a horizontal one. Where the bars are thinner than a line, the labels thin out, and the\ntooltip and the table name every stage. Without `label`, the chart names\nitself by its stages, such as “Funnel chart, 4 stages, Visited to\nPurchased”, or “Funnel chart, no data” with no stage above zero, and keeps\nits height.\n\nTo assistive technology the chart is a figure, named as above and described\nby `description`, that holds a table of its stages, each with its value,\nits share of the first stage and of the stage before, in place of the\ndrawing. `show-table` shows the table under the chart too.\n\nA reader explores the chart a point at a time. It is one tab stop: the arrow\nkeys move from stage to stage, Home and End go to the ends, and Escape puts\nthe tooltip away. The pointer shows the stage whose row or column it is on.\nThat stage is ringed, its values show in the chart's own tooltip, beside its\nbar or above its column, a key's move is read out, and `hmi-point-focus` fires.",
           "name": "HmiFunnelChart",
           "cssParts": [
             {
@@ -19848,6 +19938,16 @@
             },
             {
               "kind": "field",
+              "name": "orientation",
+              "type": {
+                "text": "FunnelChartOrientation"
+              },
+              "default": "'vertical'",
+              "description": "Which way the stages run: `vertical`, down the chart, or `horizontal`, along the line, with the labels under the stages. Any other value runs them down.",
+              "attribute": "orientation"
+            },
+            {
+              "kind": "field",
               "name": "gap",
               "type": {
                 "text": "number | undefined"
@@ -19861,7 +19961,7 @@
               "type": {
                 "text": "| number\n        | undefined"
               },
-              "description": "The width of the label column in px, at most half the chart; under a character's width, no labels show. Unset, the longest label's, up to a third of the chart.",
+              "description": "The width of the label column in px, at most half the chart; under a character's width, no labels show. Unset, the longest label's, up to a third of the chart. Ignored with a horizontal funnel, whose labels are under it.",
               "attribute": "label-width"
             },
             {
@@ -19912,6 +20012,16 @@
             },
             {
               "kind": "field",
+              "name": "#horizontal",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether the stages run along the line rather than down.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
               "name": "#gap",
               "privacy": "private",
               "type": {
@@ -19927,7 +20037,7 @@
               "type": {
                 "text": "boolean"
               },
-              "description": "Whether the chart is laid out right to left.",
+              "description": "Whether the chart is laid out right to left, once the first update is\ndone: the server can't tell, and hydration takes over its nodes without\nwriting the client's own values into them.",
               "readonly": true
             },
             {
@@ -19962,6 +20072,20 @@
               },
               "privacy": "protected",
               "description": "The side of the ringed mark its tooltip goes on, the opposite one where it has more room: above by default.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "runsLeft",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether the points run from right to left: Left then moves on along a series, and Right back, following the drawing.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "HmiDataChart",
@@ -20036,6 +20160,25 @@
             },
             {
               "kind": "method",
+              "name": "#values",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string[]"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "stage",
+                  "type": {
+                    "text": "Stage"
+                  }
+                }
+              ],
+              "description": "A stage's value and its share of the first, as its label gives them; none without `show-values`, or a value."
+            },
+            {
+              "kind": "method",
               "name": "#labelText",
               "privacy": "private",
               "return": {
@@ -20057,7 +20200,81 @@
                   }
                 }
               ],
-              "description": "A stage's label: its name, cut to `chars` characters, and with `show-values`, its value and share of the first."
+              "description": "A stage's label on a line: its name, cut to `chars` characters, and its values."
+            },
+            {
+              "kind": "method",
+              "name": "#beside",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "Labels"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "stages",
+                  "type": {
+                    "text": "Stage[]"
+                  }
+                },
+                {
+                  "name": "{ width }",
+                  "type": {
+                    "text": "ChartSize"
+                  }
+                },
+                {
+                  "name": "band",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "gap",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "The labels of a vertical funnel, in a column at the end of the line."
+            },
+            {
+              "kind": "method",
+              "name": "#under",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "Labels"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "stages",
+                  "type": {
+                    "text": "Stage[]"
+                  }
+                },
+                {
+                  "name": "{ width, height }",
+                  "type": {
+                    "text": "ChartSize"
+                  }
+                },
+                {
+                  "name": "band",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "gap",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "The labels of a horizontal funnel, each under its column: the name, then the values."
             },
             {
               "kind": "method",
@@ -20366,6 +20583,22 @@
             },
             {
               "kind": "field",
+              "name": "#mirrored",
+              "privacy": "private",
+              "type": {
+                "text": "Record<string, string>"
+              },
+              "static": true,
+              "readonly": true,
+              "default": "{ ArrowRight: 'ArrowLeft', ArrowLeft: 'ArrowRight', }",
+              "description": "The arrow keys mirrored, for a chart whose points run from right to left.",
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "#turned",
               "privacy": "private",
               "type": {
@@ -20499,7 +20732,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "attribute": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -20894,6 +21127,15 @@
               "fieldName": "shape"
             },
             {
+              "name": "orientation",
+              "type": {
+                "text": "FunnelChartOrientation"
+              },
+              "default": "'vertical'",
+              "description": "Which way the stages run: `vertical`, down the chart, or `horizontal`, along the line, with the labels under the stages. Any other value runs them down.",
+              "fieldName": "orientation"
+            },
+            {
               "name": "gap",
               "type": {
                 "text": "number | undefined"
@@ -20906,7 +21148,7 @@
               "type": {
                 "text": "| number\n        | undefined"
               },
-              "description": "The width of the label column in px, at most half the chart; under a character's width, no labels show. Unset, the longest label's, up to a third of the chart.",
+              "description": "The width of the label column in px, at most half the chart; under a character's width, no labels show. Unset, the longest label's, up to a third of the chart. Ignored with a horizontal funnel, whose labels are under it.",
               "fieldName": "labelWidth"
             },
             {
@@ -20966,7 +21208,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "fieldName": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -21317,7 +21559,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "attribute": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -21829,7 +22071,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "fieldName": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -22687,6 +22929,36 @@
             },
             {
               "kind": "field",
+              "name": "runsLeft",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether the points run from right to left: Left then moves on along a series, and Right back, following the drawing.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#mirrored",
+              "privacy": "private",
+              "type": {
+                "text": "Record<string, string>"
+              },
+              "static": true,
+              "readonly": true,
+              "default": "{ ArrowRight: 'ArrowLeft', ArrowLeft: 'ArrowRight', }",
+              "description": "The arrow keys mirrored, for a chart whose points run from right to left.",
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "#turned",
               "privacy": "private",
               "type": {
@@ -22834,7 +23106,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "attribute": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -23310,7 +23582,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "fieldName": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -26945,6 +27217,36 @@
             },
             {
               "kind": "field",
+              "name": "runsLeft",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether the points run from right to left: Left then moves on along a series, and Right back, following the drawing.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#mirrored",
+              "privacy": "private",
+              "type": {
+                "text": "Record<string, string>"
+              },
+              "static": true,
+              "readonly": true,
+              "default": "{ ArrowRight: 'ArrowLeft', ArrowLeft: 'ArrowRight', }",
+              "description": "The arrow keys mirrored, for a chart whose points run from right to left.",
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "#turned",
               "privacy": "private",
               "type": {
@@ -27092,7 +27394,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "attribute": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -27602,7 +27904,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "fieldName": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -36576,6 +36878,36 @@
             },
             {
               "kind": "field",
+              "name": "runsLeft",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether the points run from right to left: Left then moves on along a series, and Right back, following the drawing.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#mirrored",
+              "privacy": "private",
+              "type": {
+                "text": "Record<string, string>"
+              },
+              "static": true,
+              "readonly": true,
+              "default": "{ ArrowRight: 'ArrowLeft', ArrowLeft: 'ArrowRight', }",
+              "description": "The arrow keys mirrored, for a chart whose points run from right to left.",
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "#turned",
               "privacy": "private",
               "type": {
@@ -36695,7 +37027,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "attribute": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -37169,7 +37501,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "fieldName": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -39917,6 +40249,36 @@
             },
             {
               "kind": "field",
+              "name": "runsLeft",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether the points run from right to left: Left then moves on along a series, and Right back, following the drawing.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#mirrored",
+              "privacy": "private",
+              "type": {
+                "text": "Record<string, string>"
+              },
+              "static": true,
+              "readonly": true,
+              "default": "{ ArrowRight: 'ArrowLeft', ArrowLeft: 'ArrowRight', }",
+              "description": "The arrow keys mirrored, for a chart whose points run from right to left.",
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "#turned",
               "privacy": "private",
               "type": {
@@ -40050,7 +40412,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "attribute": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -40618,7 +40980,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "fieldName": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -47391,7 +47753,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "attribute": "height"
             },
             {
@@ -47763,7 +48125,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "fieldName": "height"
             },
             {
@@ -48064,6 +48426,28 @@
             },
             {
               "kind": "field",
+              "name": "runsLeft",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether the points run from right to left: Left then moves on along a series, and Right back, following the drawing.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "#mirrored",
+              "privacy": "private",
+              "type": {
+                "text": "Record<string, string>"
+              },
+              "static": true,
+              "readonly": true,
+              "default": "{ ArrowRight: 'ArrowLeft', ArrowLeft: 'ArrowRight', }",
+              "description": "The arrow keys mirrored, for a chart whose points run from right to left."
+            },
+            {
+              "kind": "field",
               "name": "#turned",
               "privacy": "private",
               "type": {
@@ -48183,7 +48567,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "attribute": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -48648,7 +49032,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "fieldName": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -49093,6 +49477,36 @@
             },
             {
               "kind": "field",
+              "name": "runsLeft",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether the points run from right to left: Left then moves on along a series, and Right back, following the drawing.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#mirrored",
+              "privacy": "private",
+              "type": {
+                "text": "Record<string, string>"
+              },
+              "static": true,
+              "readonly": true,
+              "default": "{ ArrowRight: 'ArrowLeft', ArrowLeft: 'ArrowRight', }",
+              "description": "The arrow keys mirrored, for a chart whose points run from right to left.",
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "#turned",
               "privacy": "private",
               "type": {
@@ -49240,7 +49654,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "attribute": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -49703,7 +50117,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "fieldName": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -52200,6 +52614,36 @@
             },
             {
               "kind": "field",
+              "name": "runsLeft",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether the points run from right to left: Left then moves on along a series, and Right back, following the drawing.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#mirrored",
+              "privacy": "private",
+              "type": {
+                "text": "Record<string, string>"
+              },
+              "static": true,
+              "readonly": true,
+              "default": "{ ArrowRight: 'ArrowLeft', ArrowLeft: 'ArrowRight', }",
+              "description": "The arrow keys mirrored, for a chart whose points run from right to left.",
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "#turned",
               "privacy": "private",
               "type": {
@@ -52333,7 +52777,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "attribute": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -52805,7 +53249,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "fieldName": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",

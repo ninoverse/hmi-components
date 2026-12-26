@@ -12,12 +12,19 @@ const ITEMS: FunnelChartItem[] = [
     { label: 'Activated', value: 300 },
 ];
 
+/** Drawn, and drawn again, as the first update asks for right to left. */
+async function settled(el: HmiFunnelChart) {
+    await el.updateComplete;
+    await new Promise((r) => setTimeout(r));
+    await el.updateComplete;
+}
+
 async function fixture(template: ReturnType<typeof html>) {
     const host = document.createElement('div');
     document.body.append(host);
     render(template, host);
     const el = host.querySelector('hmi-funnel-chart') as HmiFunnelChart;
-    await el.updateComplete;
+    await settled(el);
     return el;
 }
 
@@ -162,6 +169,245 @@ describe('hmi-funnel-chart', () => {
         // Bands are (200 − 2 × 4) / 3 high, 4px apart.
         const h = (200 - 8) / 3;
         expect(pairs(bands[1])[0]?.[1]).toBeCloseTo(2 * (h + 4), 3);
+    });
+
+    describe('with orientation="horizontal"', () => {
+        const across = (
+            items: FunnelChartItem[],
+            { width = 500, height = 200, dir = 'ltr', shape = 'bars' } = {},
+        ) =>
+            fixture(
+                html`<div dir=${dir}>
+                    <hmi-funnel-chart
+                        orientation="horizontal"
+                        shape=${shape}
+                        width=${width}
+                        height=${height}
+                        gap="10"
+                        show-values
+                        .items=${items}
+                    ></hmi-funnel-chart>
+                </div>`,
+            );
+        const steps = (n: number, label = 'Step'): FunnelChartItem[] =>
+            Array.from({ length: n }, (_, i) => ({
+                label: `${label} ${i + 1}`,
+                value: 1000 - i * 50,
+            }));
+        const lines = (el: HmiFunnelChart) =>
+            all(el, 'stage-label').map((l) =>
+                [...l.querySelectorAll('tspan')].map((t) => t.textContent),
+            );
+        /** Every label inside the drawing, and clear of the next. */
+        const clear = (el: HmiFunnelChart) => {
+            const svg = all(el, 'base')[0]?.getBoundingClientRect() as DOMRect;
+            const boxes = all(el, 'stage-label')
+                .map((l) => l.getBoundingClientRect())
+                .sort((a, b) => a.left - b.left);
+            for (const [i, box] of boxes.entries()) {
+                expect(box.left).toBeGreaterThanOrEqual(svg.left - 0.5);
+                expect(box.right).toBeLessThanOrEqual(svg.right + 0.5);
+                expect(box.bottom).toBeLessThanOrEqual(svg.bottom + 0.5);
+                const next = boxes[i + 1];
+                if (next) expect(box.right).toBeLessThanOrEqual(next.left);
+            }
+        };
+
+        it('draws a column per stage along the line, centred, with a connector between and its label under it', async () => {
+            const el = await across(ITEMS);
+            const bars = all(el, 'band');
+            // Columns are (500 − 20) / 3 wide, 10 apart.
+            expect(bars.map((b) => num(b, 'x'))).toEqual([0, 170, 340]);
+            expect(bars.map((b) => num(b, 'width'))).toEqual([160, 160, 160]);
+            const [a, b, c] = bars.map((r) => num(r, 'height'));
+            expect(b).toBeCloseTo((a as number) / 2, 3);
+            expect(c).toBeCloseTo((a as number) / 4, 3);
+            const middle = bars.map((r) => num(r, 'y') + num(r, 'height') / 2);
+            expect(middle[1]).toBeCloseTo(middle[0] as number, 3);
+            const connectors = all(el, 'connector');
+            expect(connectors).toHaveLength(2);
+            expect(pairs(connectors[0]).map(([x]) => x)).toEqual([
+                160, 160, 170, 170,
+            ]);
+            expect(lines(el)).toEqual([
+                ['Visited', '1,200'],
+                ['Signed up', '600 (50%)'],
+                ['Activated', '300 (25%)'],
+            ]);
+            const under = all(el, 'stage-label')[0]?.getBoundingClientRect();
+            expect(under?.top).toBeGreaterThan(
+                bars[0]?.getBoundingClientRect().bottom as number,
+            );
+            clear(el);
+        });
+
+        it('draws trapezoids from one stage’s height to the next one’s', async () => {
+            const el = await across(ITEMS, { shape: 'trapezoids' });
+            const bands = all(el, 'band');
+            expect(all(el, 'connector')).toHaveLength(0);
+            const size = (b: Element | undefined) => {
+                const p = pairs(b);
+                const h = (i: number, j: number) =>
+                    Math.abs((p[i]?.[1] ?? 0) - (p[j]?.[1] ?? 0));
+                return [h(0, 1), h(2, 3)] as const;
+            };
+            const [start, end] = size(bands[0]);
+            expect(start).toBeGreaterThan(0);
+            expect(end).toBeCloseTo(start / 2, 3);
+            const [last, lastEnd] = size(bands[2]);
+            expect(lastEnd).toBeCloseTo(last, 3);
+        });
+
+        it('takes 25 times the base for its height by default, however many stages, and with no data', async () => {
+            for (const items of [ITEMS, steps(30), []]) {
+                const el = await fixture(
+                    html`<hmi-funnel-chart
+                        orientation="horizontal"
+                        width="300"
+                        .items=${items}
+                    ></hmi-funnel-chart>`,
+                );
+                expect(num(all(el, 'base')[0], 'height')).toBe(200);
+            }
+        });
+
+        it('wraps a long name over two lines, then cuts it, the values under it whole', async () => {
+            const el = await across(
+                [
+                    { label: 'Visited the landing page twice', value: 1200 },
+                    { label: 'Paid', value: 300 },
+                    { label: 'Renewed', value: 30 },
+                ],
+                { width: 300 },
+            );
+            const [first, second] = lines(el);
+            expect(first).toHaveLength(3);
+            expect(first?.[1]).toMatch(/…$/);
+            expect(first?.[2]).toBe('1,200');
+            expect(second).toEqual(['Paid', '300 (25%)']);
+            clear(el);
+        });
+
+        it('keeps every label inside the drawing and off the next, thinning them where the columns are narrow', async () => {
+            for (const n of [1, 2, 5, 10, 16, 40]) {
+                for (const width of [160, 300]) {
+                    const el = await across(steps(n), { width });
+                    expect(all(el, 'band')).toHaveLength(
+                        steps(n).filter((s) => (s.value as number) > 0).length,
+                    );
+                    expect(all(el, 'stage-label').length).toBeGreaterThan(0);
+                    clear(el);
+                }
+            }
+        });
+
+        it('leaves no empty line for a stage whose label it thins out', async () => {
+            const el = await fixture(
+                html`<hmi-funnel-chart
+                    orientation="horizontal"
+                    width="342"
+                    show-values
+                    .items=${steps(10)}
+                ></hmi-funnel-chart>`,
+            );
+            // “Step 10” would take two lines, but has no label.
+            expect(lines(el).flat()).not.toContain('10');
+            const rows = [
+                ...(all(el, 'stage-label')[1]?.querySelectorAll('tspan') ?? []),
+            ].map((t) => num(t, 'y'));
+            expect((rows[1] as number) - (rows[0] as number)).toBeCloseTo(
+                14.4,
+                3,
+            );
+        });
+
+        it('drops the values, then the names, where the height has no room for them', async () => {
+            const short = await across(ITEMS, { height: 60 });
+            expect(lines(short)).toEqual([
+                ['Visited'],
+                ['Signed up'],
+                ['Activated'],
+            ]);
+            clear(short);
+            const flat = await across(ITEMS, { height: 30 });
+            expect(all(flat, 'stage-label')).toHaveLength(0);
+            expect(num(all(flat, 'band')[0], 'height')).toBe(30);
+        });
+
+        it('draws nothing for a stage with no value, and no connector beside it', async () => {
+            const el = await across([
+                { label: 'A', value: 100 },
+                { label: 'Zero', value: 0 },
+                { label: 'Null', value: null },
+                { label: 'D', value: 40 },
+            ]);
+            expect(all(el, 'band')).toHaveLength(2);
+            expect(all(el, 'connector')).toHaveLength(0);
+            expect(lines(el)).toEqual([
+                ['A', '100'],
+                ['Zero', '0 (0%)'],
+                ['Null'],
+                ['D', '40 (40%)'],
+            ]);
+        });
+
+        it('right to left, runs from the right, and Left goes to the next stage', async () => {
+            const el = await across(ITEMS, { dir: 'rtl' });
+            expect(all(el, 'band').map((b) => num(b, 'x'))).toEqual([
+                340, 170, 0,
+            ]);
+            clear(el);
+            const seen: number[] = [];
+            el.addEventListener('hmi-point-focus', (e) =>
+                seen.push((e as CustomEvent<{ index: number }>).detail.index),
+            );
+            figure(el).focus();
+            for (const key of ['ArrowLeft', 'ArrowLeft', 'ArrowRight', 'End']) {
+                figure(el).dispatchEvent(
+                    new KeyboardEvent('keydown', {
+                        key,
+                        bubbles: true,
+                        composed: true,
+                    }),
+                );
+                await el.updateComplete;
+            }
+            expect(seen.slice(-4)).toEqual([1, 2, 1, 2]);
+        });
+
+        it('shows the stage whose column the pointer is on, its tooltip above it', async () => {
+            const el = await across(ITEMS);
+            el.scrollIntoView({ block: 'end' });
+            const bar = all(el, 'band')[2]?.getBoundingClientRect() as DOMRect;
+            const svg = all(el, 'base')[0] as SVGElement;
+            svg.dispatchEvent(
+                new PointerEvent('pointermove', {
+                    clientX: bar.left + bar.width / 2,
+                    clientY: svg.getBoundingClientRect().top + 2,
+                    pointerType: 'mouse',
+                    bubbles: true,
+                    composed: true,
+                }),
+            );
+            await el.updateComplete;
+            await new Promise((r) => requestAnimationFrame(() => r(null)));
+            const tip = el.shadowRoot?.querySelector('.tooltip') as HTMLElement;
+            expect(tip.shadowRoot?.textContent).toContain('Activated');
+        });
+    });
+
+    it('runs down for an orientation it does not know', async () => {
+        const el = await fixture(
+            html`<hmi-funnel-chart
+                orientation="sideways"
+                width="300"
+                .items=${ITEMS}
+            ></hmi-funnel-chart>`,
+        );
+        expect(num(all(el, 'base')[0], 'height')).toBe(280);
+        expect(
+            new Set(all(el, 'stage-label').map((l) => num(l, 'x'))).size,
+        ).toBe(1);
     });
 
     it('draws bars for a shape it does not know', async () => {
@@ -421,7 +667,7 @@ describe('hmi-funnel-chart', () => {
             host,
         );
         const el = host.querySelector('hmi-funnel-chart') as HmiFunnelChart;
-        await el.updateComplete;
+        await settled(el);
         const bars = all(el, 'band').map((b) => b.getBoundingClientRect());
         const left = Math.min(...bars.map((b) => b.left));
         for (const label of all(el, 'stage-label')) {
