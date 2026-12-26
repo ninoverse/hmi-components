@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en" data-theme="default" data-structure="default" data-material="solid">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Ideas · Mockup tools</title>
+        <script>
+            // The saved theme, before first paint (docs/theming.md).
+            try {
+                const root = document.documentElement;
+                for (const axis of ['theme', 'structure', 'material']) {
+                    const saved = localStorage.getItem(`hmi-${axis}`);
+                    if (saved) root.setAttribute(`data-${axis}`, saved);
+                }
+            } catch {
+                // Storage is blocked: the attributes keep their defaults.
+            }
+        </script>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300..700&family=Oxanium:wght@200..800&family=Rubik+Glitch&family=Press+Start+2P&family=Pixelify+Sans:wght@400..700&family=VT323&family=Caveat:wght@400..700&display=swap"
+            rel="stylesheet"
+        />
+        <script type="module" src="../../ideas/main.ts"></script>
+    </head>
+    <body data-root="../../">
+        <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+            <defs>
+            </defs>
+        </svg>
+        <main class="demo-main">
+            <div class="demo-page-head">
+                <div>
+                    <hmi-link href="../">Component ideas</hmi-link>
+                    <hmi-heading level="1" size="xlarge">Mockup tools</hmi-heading>
+                    <hmi-text tone="muted">Building blocks for designing with the library itself, and the mockup creator they add up to.</hmi-text>
+                </div>
+            </div>
+            <div class="ideas-grid">
+            <section class="idea ideas-b8" id="mockup-creator">
+<hmi-card>
+  <div class="head"><hmi-heading level="2" size="small">55. Mockup creator</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
+  <p class="sub">An app built from the library: drag real hmi elements into a screen, set their properties, switch the theme, and export the page as HTML, React or a shareable link. The properties panel is generated from <code>custom-elements.json</code>, so every element works in it without extra code.</p>
+  <div class="stage mc">
+    <div class="top"><b>Line 2</b><span class="seg2"><span class="on">Design</span><span>Flow</span><span>Code</span></span><span class="seg2"><span>Phone ▾</span></span><span class="seg2"><span>Theme: default ▾</span></span><span style="margin-left:auto"><hmi-button size="small">Export</hmi-button></span></div>
+    <div class="pal">
+      <h6>Layout</h6><div>hmi-card</div><div>hmi-flex</div><div>hmi-grid</div>
+      <h6>Display</h6><div>hmi-stat</div><div>hmi-badge</div><div class="drag">hmi-gauge</div><div>hmi-status-light</div>
+      <h6>Forms</h6><div>hmi-button</div><div>hmi-switch</div><div>hmi-slider</div>
+    </div>
+    <div class="stagearea">
+      <div class="phone"><div class="scr"><span class="notch"></span>
+        <span class="ttl">Line 2</span>
+        <div class="card2"><div class="r"><b>Pump P-4</b><hmi-badge variant="success" dot>Running</hmi-badge></div><div class="r"><span>Speed</span><b>1,480 rpm</b></div></div>
+        <div class="card2 sel3"><span class="tag3">hmi-button</span><hmi-button variant="danger" style="width:100%">Stop line</hmi-button></div>
+        <div class="drop">Drop hmi-gauge here</div>
+        <div class="card2"><div class="r"><span>Auto restart</span><hmi-switch checked></hmi-switch></div></div>
+      </div></div>
+    </div>
+    <div class="props"><b>&lt;hmi-button&gt;</b>
+      <label>variant<span class="in">danger ▾</span></label>
+      <label>size<span class="in">medium ▾</span></label>
+      <label>label<span class="in">Stop line</span></label>
+      <div class="sw2">disabled<span class="tg" style="background:var(--outline)"></span></div>
+      <div class="sw2">hold<span class="tg"></span></div>
+      <label>on click<span class="in">Go to "Confirm" ▾</span></label>
+      <span class="src">Fields read from custom-elements.json</span>
+    </div>
+  </div>
+  <div class="hint">"Flow" shows the screens as a diagram (from the diagram family) with the links between them; "Code" shows the page as HTML or React.</div>
+</hmi-card>
+            </section>
+            <section class="idea ideas-b8" id="device-frame">
+<hmi-card>
+  <div class="head"><hmi-heading level="2" size="small">56. Device frame</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
+  <p class="sub"><code>hmi-device-frame</code>: wraps any content in a browser, tablet, phone or industrial panel frame at that device's real size, scaled to fit. For docs, demos and the mockup creator.</p>
+  <div class="stage frames">
+    <div class="fr-desk"><div class="chrome"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><span class="url">plant.example/line-2</span></div><div class="body"><div class="blk2"></div><div style="display:grid;gap:calc(var(--hmi-base) * 0.75);align-content:start"><div class="blk2" style="height:calc(var(--hmi-base) * 5);background:var(--primary-container)"></div><div class="blk2" style="height:calc(var(--hmi-base) * 7.5)"></div><div class="blk2" style="height:calc(var(--hmi-base) * 2.5);width:60%"></div></div></div></div>
+    <div class="fr-tab"><div><div class="blk2" style="height:calc(var(--hmi-base) * 2.5);background:var(--primary-container)"></div><div class="blk2" style="height:calc(var(--hmi-base) * 7.5)"></div><div class="blk2" style="height:calc(var(--hmi-base) * 5)"></div></div></div>
+    <div class="fr-ph"><div><div class="blk2" style="height:calc(var(--hmi-base) * 1.75);background:var(--primary-container)"></div><div class="blk2" style="height:calc(var(--hmi-base) * 5)"></div><div class="blk2" style="height:calc(var(--hmi-base) * 3.75)"></div></div></div>
+  </div>
+  <div class="frames" style="margin-top:calc(var(--hmi-base) * 1.5)"><div class="fr-panel"><div><div style="height:calc(var(--hmi-base) * 1.5);background:#1f3b2d;border-radius:calc(var(--hmi-base) * 0.25)"></div><div style="height:calc(var(--hmi-base) * 3.75);background:#16241d;border-radius:calc(var(--hmi-base) * 0.25)"></div><div style="display:flex;gap:calc(var(--hmi-base) * 0.5)"><span style="flex:1;height:calc(var(--hmi-base) * 1.75);background:#5ee08a;border-radius:calc(var(--hmi-base) * 0.25)"></span><span style="flex:1;height:calc(var(--hmi-base) * 1.75);background:#ff8a80;border-radius:calc(var(--hmi-base) * 0.25)"></span></div></div></div><span class="hint" style="max-width:calc(var(--hmi-base) * 32.5)">Browser, tablet, phone and a 7-inch operator panel. Frames turn with <code>orientation</code>, and the content inside gets the device's width for its layout.</span></div>
+</hmi-card>
+            </section>
+            <section class="idea ideas-b8" id="wireframe-look">
+<hmi-card>
+  <div class="head"><hmi-heading level="2" size="small">57. Wireframe look</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
+  <p class="sub">A <code>wireframe</code> structure theme: every element turns grey and hand-drawn, so early mockups read as ideas, not finished screens. It's one switch on the same page, with nothing rebuilt.</p>
+  <div class="stage wf-wrap">
+    <div class="wf low"><b>Sign in</b><div class="fld"></div><div class="fld"></div><div class="row" style="gap:calc(var(--hmi-base) * 1)"><span class="b1 p">Continue</span><span class="b1">Cancel</span></div><div class="ln" style="width:70%"></div></div>
+    <div class="wf"><hmi-heading level="3" size="small">Sign in</hmi-heading><hmi-input label="Email" placeholder="you@example.com"></hmi-input><div class="row" style="gap:calc(var(--hmi-base) * 1)"><hmi-button>Continue</hmi-button><hmi-button variant="ghost">Cancel</hmi-button></div></div>
+  </div>
+  <div class="hint">Left: wireframe structure. Right: the same markup in the default theme.</div>
+</hmi-card>
+            </section>
+            <section class="idea ideas-b8" id="placeholder-content">
+<hmi-card>
+  <div class="head"><hmi-heading level="2" size="small">58. Placeholder content</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
+  <p class="sub"><code>hmi-placeholder</code>: stand-ins for content you don't have yet, such as images at a ratio, text lines, avatars and charts, plus a sample data helper that fills tables and charts with believable values from a seed.</p>
+  <div class="stage ph-grid">
+    <div class="ph img"><span class="lab">16 : 9 · 640×360</span></div>
+    <div class="ph" style="height:calc(var(--hmi-base) * 11.25);padding:calc(var(--hmi-base) * 1.25);place-items:stretch"><div class="lorem"><i style="width:60%;height:calc(var(--hmi-base) * 1.5)"></i><i></i><i></i><i style="width:80%"></i></div></div>
+    <div class="ph" style="height:calc(var(--hmi-base) * 11.25)"><svg aria-hidden="true" viewBox="0 0 120 60" width="90%"><polyline fill="none" stroke="var(--outline)" stroke-width="3" stroke-dasharray="5 4" points="0,50 20,40 40,44 60,24 80,30 100,14 120,20"/></svg></div>
+    <div class="ph" style="height:calc(var(--hmi-base) * 7.5);grid-column:span 2;display:flex;gap:calc(var(--hmi-base) * 1.25);justify-content:start;padding:0 calc(var(--hmi-base) * 1.5)"><span style="width:calc(var(--hmi-base) * 4.5);height:calc(var(--hmi-base) * 4.5);border-radius:50%;background:var(--surface-container-highest)"></span><span class="lorem" style="flex:1"><i style="width:40%"></i><i style="width:70%"></i></span></div>
+    <div class="ph" style="height:calc(var(--hmi-base) * 7.5)"><span class="lab">chart · bar</span></div>
+  </div>
+  <div class="cfg" style="margin-top:calc(var(--hmi-base) * 1.5);padding:calc(var(--hmi-base) * 1.25) calc(var(--hmi-base) * 1.5);border-radius:var(--corner-small);background:var(--surface-container);font-family:var(--font-mono);font-size:calc(var(--hmi-base) * 1.4375)">sample('alarm', 20, { seed: 4 })  →  20 rows: "Pump P-3 overheat", "Line 1", 21:04, …</div>
+</hmi-card>
+            </section>
+            <section class="idea ideas-b8" id="review-notes-and-redlines">
+<hmi-card>
+  <div class="head"><hmi-heading level="2" size="small">59. Review notes and redlines</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
+  <p class="sub"><code>hmi-annotations</code>: a layer over any page with numbered pins and notes for review, and a redline mode that measures spacing and sizes in base units, for handing a design to developers.</p>
+  <div class="stage ann-wrap">
+    <div style="position:absolute;left:calc(var(--hmi-base) * 2.5);top:calc(var(--hmi-base) * 2.5);width:calc(var(--hmi-base) * 33.75);display:grid;gap:calc(var(--hmi-base) * 2)">
+      <hmi-card id="acard"><hmi-heading slot="header" level="3" size="small">Pump P-4</hmi-heading><hmi-text tone="muted">Running · 1,480 rpm</hmi-text></hmi-card>
+      <div style="display:flex;gap:calc(var(--hmi-base) * 1)" id="arow"><hmi-button id="astop">Stop</hmi-button><hmi-button variant="secondary">Details</hmi-button></div>
+    </div>
+    <div class="redline" id="rl1" style="border-left-width:1px"></div><span class="redtag" id="rt1">16px · 2 base</span>
+    <div class="redline" id="rl2" style="border-left-width:1px"></div><span class="redtag" id="rt2"></span>
+    <span class="pin" id="pn1"><b>1</b></span><span class="pin" id="pn2"><b>2</b></span>
+    <div class="note2"><b>1 · Stop needs hold</b><span>Make it hold-to-confirm, it stops the whole line.</span><span class="who2">Reviewer · 2 replies</span></div>
+  </div>
+</hmi-card>
+            </section>
+            <section class="idea ideas-b8" id="responsive-preview">
+<hmi-card>
+  <div class="head"><hmi-heading level="2" size="small">60. Responsive preview</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
+  <p class="sub"><code>hmi-viewport</code>: the same content at several widths side by side, each a real container so layouts and container queries react. Drag an edge to try any width.</p>
+  <div class="stage vp">
+    <div class="vpf" style="width:calc(var(--hmi-base) * 13.75)"><div class="w"><span>360</span><span>phone</span></div><div class="in2"><div class="blk2" style="height:calc(var(--hmi-base) * 1.75);background:var(--primary-container)"></div><div class="blk2" style="height:calc(var(--hmi-base) * 4.5)"></div><div class="blk2" style="height:calc(var(--hmi-base) * 4.5)"></div><div class="blk2" style="height:calc(var(--hmi-base) * 4.5)"></div></div></div>
+    <div class="vpf" style="width:calc(var(--hmi-base) * 20)"><div class="w"><span>768</span><span>tablet</span></div><div class="in2"><div class="blk2" style="height:calc(var(--hmi-base) * 1.75);background:var(--primary-container)"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--hmi-base) * 0.625)"><div class="blk2" style="height:calc(var(--hmi-base) * 4.5)"></div><div class="blk2" style="height:calc(var(--hmi-base) * 4.5)"></div></div><div class="blk2" style="height:calc(var(--hmi-base) * 5)"></div></div></div>
+    <div class="vpf" style="width:calc(var(--hmi-base) * 30);position:relative"><div class="w"><span>1280</span><span>desktop</span></div><div class="in2" style="grid-template-columns:calc(var(--hmi-base) * 5) 1fr"><div class="blk2" style="grid-row:span 3"></div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:calc(var(--hmi-base) * 0.625)"><div class="blk2" style="height:calc(var(--hmi-base) * 4.5)"></div><div class="blk2" style="height:calc(var(--hmi-base) * 4.5)"></div><div class="blk2" style="height:calc(var(--hmi-base) * 4.5)"></div></div><div class="blk2" style="height:calc(var(--hmi-base) * 5.75)"></div></div><span style="position:absolute;right:-1px;top:30%;width:calc(var(--hmi-base) * 0.75);height:calc(var(--hmi-base) * 4.5);border-radius:calc(var(--hmi-base) * 0.375);background:var(--primary)"></span></div>
+  </div>
+</hmi-card>
+            </section>
+            <section class="idea ideas-b8" id="element-playground">
+<hmi-card>
+  <div class="head"><hmi-heading level="2" size="small">61. Element playground</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
+  <p class="sub"><code>hmi-playground</code>: one element with live controls generated from its manifest entry, and the matching code underneath. Drops into docs, the ideas page, or anywhere you want people to try an element.</p>
+  <div class="stage pg">
+    <div class="view"><hmi-button variant="soft" size="large">Save changes</hmi-button></div>
+    <div class="ctrl">
+      <label>variant<span class="in">soft ▾</span></label>
+      <label>size<span class="in">large ▾</span></label>
+      <label>label<span class="in">Save changes</span></label>
+      <label>disabled<span class="in">false</span></label>
+      <label>Theme<span class="in">default · light ▾</span></label>
+    </div>
+    <div class="code3">&lt;hmi-button variant="soft" size="large"&gt;Save changes&lt;/hmi-button&gt;</div>
+  </div>
+</hmi-card>
+            </section>
+            <section class="idea ideas-b8" id="theme-builder">
+<hmi-card>
+  <div class="head"><hmi-heading level="2" size="small">62. Theme builder</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
+  <p class="sub"><code>hmi-theme-builder</code>: the <code>generate:theme</code> script as a page. Pick a seed colour, see every colour role in light and dark with its contrast check, then export the theme's CSS.</p>
+  <div class="stage tb3">
+    <div style="display:grid;gap:calc(var(--hmi-base) * 1.25);align-content:start">
+      <span class="lbl" style="margin:0">Seed colour</span>
+      <div style="height:calc(var(--hmi-base) * 11.25);border-radius:var(--corner-small);background:linear-gradient(to top,#000,transparent),linear-gradient(to right,#fff,#7b4fd6)"></div>
+      <div class="row" style="gap:calc(var(--hmi-base) * 1)"><span style="width:calc(var(--hmi-base) * 3.5);height:calc(var(--hmi-base) * 3.5);border-radius:calc(var(--hmi-base) * 0.75);background:#7b4fd6"></span><span class="mini">#7B4FD6</span></div>
+      <div class="views" style="width:max-content"><span class="on">Light</span><span>Dark</span></div>
+      <hmi-button size="small">Export CSS</hmi-button>
+    </div>
+    <div class="roles">
+      <div style="background:#6a3fc4;color:#fff">primary<span class="chk">7.9 ✓</span></div>
+      <div style="background:#eaddff;color:#25005a">primary-container<span class="chk">13.1 ✓</span></div>
+      <div style="background:#625b71;color:#fff">secondary<span class="chk">6.6 ✓</span></div>
+      <div style="background:#e8def8;color:#1d192b">secondary-container<span class="chk">14.0 ✓</span></div>
+      <div style="background:#7e5260;color:#fff">tertiary<span class="chk">6.1 ✓</span></div>
+      <div style="background:#ffd8e4;color:#31111d">tertiary-container<span class="chk">13.4 ✓</span></div>
+      <div style="background:#b3261e;color:#fff">error<span class="chk">6.5 ✓</span></div>
+      <div style="background:#fef7ff;color:#1d1b20;border:1px solid #e7e0ec">surface<span class="chk">16.6 ✓</span></div>
+      <div style="background:#d9a400;color:#fff">warning<span class="chk" style="color:#fff">2.1 ✗</span></div>
+      <div style="background:#e7e0ec;color:#49454f">surface-variant<span class="chk">7.2 ✓</span></div>
+    </div>
+  </div>
+  <div class="hint">The warning role fails AA with white text; the builder flags it and suggests the nearest tone that passes.</div>
+</hmi-card>
+            </section>
+            <section class="idea ideas-b8" id="element-inspector">
+<hmi-card>
+  <div class="head"><hmi-heading level="2" size="small">63. Element inspector</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
+  <p class="sub"><code>hmi-inspector</code>: a developer overlay. Hover any hmi element on a page to see its tag, properties, parts and the tokens it paints with, and its padding in base units. Turned on with a shortcut, never shipped to users.</p>
+  <div class="stage insp-wrap">
+    <div style="display:flex;gap:calc(var(--hmi-base) * 1.25);align-items:center"><hmi-button id="ib">Stop line</hmi-button><hmi-button variant="secondary">Details</hmi-button><hmi-badge variant="success" dot>Running</hmi-badge></div>
+    <div class="insp-hl" id="ihl"></div>
+    <div class="insp-tip" id="itip"><b>&lt;hmi-button&gt;</b> 112 × 40<br><i>variant</i>="primary" <i>size</i>="medium"<br>parts: <u>base</u>, <u>label</u><br>paints: --primary, --on-primary<br>padding: 2 × 3 base · radius --corner-full</div>
+  </div>
+</hmi-card>
+            </section>
+            <section class="idea ideas-b8" id="token-reference">
+<hmi-card>
+  <div class="head"><hmi-heading level="2" size="small">64. Token reference</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
+  <p class="sub"><code>hmi-token-table</code>: the live theme's tokens as a table, read from the page so it's always current: colours with their contrast pair, spacing, radii and type. Click a row to copy its <code>var()</code>.</p>
+  <div class="stage">
+    <table class="tt"><thead><tr><th></th><th>Token</th><th>Value</th><th>Pair</th><th>Contrast</th></tr></thead><tbody>
+      <tr><td><div class="sq" style="background:var(--primary)"></div></td><td><code>--primary</code></td><td class="tv" data-v="--primary"></td><td><code>--on-primary</code></td><td><hmi-badge variant="success">7.1 AA</hmi-badge></td></tr>
+      <tr><td><div class="sq" style="background:var(--secondary-container)"></div></td><td><code>--secondary-container</code></td><td class="tv" data-v="--secondary-container"></td><td><code>--on-secondary-container</code></td><td><hmi-badge variant="success">11.8 AAA</hmi-badge></td></tr>
+      <tr><td><div class="sq" style="background:var(--error)"></div></td><td><code>--error</code></td><td class="tv" data-v="--error"></td><td><code>--on-error</code></td><td><hmi-badge variant="success">6.4 AA</hmi-badge></td></tr>
+      <tr><td><div class="sq" style="width:calc(var(--hmi-base) * 2);height:calc(var(--hmi-base) * 2);border-radius:0;background:var(--outline-variant)"></div></td><td><code>--space-4</code></td><td class="tv" data-v="--space-4"></td><td colspan="2" style="color:var(--on-surface-variant)">gap of flex and grid, medium</td></tr>
+      <tr><td><div class="sq" style="border-radius:var(--corner-medium);background:var(--surface-container-high)"></div></td><td><code>--corner-medium</code></td><td class="tv" data-v="--corner-medium"></td><td colspan="2" style="color:var(--on-surface-variant)">cards, menus</td></tr>
+    </tbody></table>
+  </div>
+</hmi-card>
+            </section>
+            <section class="idea ideas-b8" id="code-tabs">
+<hmi-card>
+  <div class="head"><hmi-heading level="2" size="small">65. Code tabs</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
+  <p class="sub"><code>hmi-code-tabs</code>: the same example in HTML, React, Vue, Angular, Svelte and Dioxus, one tab each, with a copy button. The tab you pick is remembered across the whole site.</p>
+  <div class="stage ct">
+    <div class="tabs3"><span>HTML</span><span class="on">React</span><span>Vue</span><span>Angular</span><span>Svelte</span><span>Dioxus</span><span style="margin-left:auto;border:0"><hmi-button size="small" variant="ghost">Copy</hmi-button></span></div>
+<pre><span class="k2">import</span> { Button } <span class="k2">from</span> <span class="s2">'@ninoverse/hmi-components/react/button'</span>;
+
+<span class="k2">export function</span> StopLine({ onStop }) {
+  <span class="k2">return</span> (
+    &lt;<span class="a2">Button</span> variant=<span class="s2">"danger"</span> onClick={onStop}&gt;
+      Stop line
+    &lt;/<span class="a2">Button</span>&gt;
+  );
+}</pre>
+  </div>
+</hmi-card>
+            </section>
+            </div>
+            <nav class="ideas-pager" aria-label="Idea groups">
+                <hmi-link href="../media/">Previous: Media and communication</hmi-link>
+                <hmi-link href="../">All ideas</hmi-link>
+            </nav>
+        </main>
+    </body>
+</html>

@@ -46,6 +46,7 @@ const PAGES = [
     { value: 'settings', label: 'Settings', path: 'settings/' },
     { value: 'inbox', label: 'Inbox', path: 'inbox/' },
     { value: 'typography', label: 'Typography', path: 'typography/' },
+    { value: 'ideas', label: 'Ideas', path: 'ideas/' },
     { value: 'all', label: 'All elements', path: 'all/' },
 ] as const;
 

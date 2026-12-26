@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="en" data-theme="default" data-structure="default" data-material="solid">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Ideas · Charts</title>
+        <script>
+            // The saved theme, before first paint (docs/theming.md).
+            try {
+                const root = document.documentElement;
+                for (const axis of ['theme', 'structure', 'material']) {
+                    const saved = localStorage.getItem(`hmi-${axis}`);
+                    if (saved) root.setAttribute(`data-${axis}`, saved);
+                }
+            } catch {
+                // Storage is blocked: the attributes keep their defaults.
+            }
+        </script>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300..700&family=Oxanium:wght@200..800&family=Rubik+Glitch&family=Press+Start+2P&family=Pixelify+Sans:wght@400..700&family=VT323&family=Caveat:wght@400..700&display=swap"
+            rel="stylesheet"
+        />
+        <script type="module" src="../../ideas/main.ts"></script>
+    </head>
+    <body data-root="../../">
+        <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+            <defs>
+            </defs>
+        </svg>
+        <main class="demo-main">
+            <div class="demo-page-head">
+                <div>
+                    <hmi-link href="../">Component ideas</hmi-link>
+                    <hmi-heading level="1" size="xlarge">Charts</hmi-heading>
+                    <hmi-text tone="muted">More for the chart family: live data, notes on the plot, a range brush, and two new chart types.</hmi-text>
+                </div>
+            </div>
+            <div class="ideas-grid">
+            <section class="idea ideas-b5" id="live-trend">
+<hmi-card>
+  <div class="head"><hmi-heading level="2" size="small">41. Live trend</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
+  <p class="sub">A live mode on <code>hmi-line-chart</code>: new points scroll in from the right, the window is 1 minute to 1 hour, Pause freezes the view to look back, and old points are thinned out by the chart's existing decimation.</p>
+  <div class="stage chartbox">
+    <div class="chartbar"><span class="grow">P-4 discharge pressure</span><span class="live"><i></i>LIVE</span><span class="views"><span>1 m</span><span class="on">10 m</span><span>1 h</span></span><hmi-button size="small" variant="soft">Pause</hmi-button></div>
+    <svg aria-hidden="true" viewBox="0 0 520 170" width="100%" style="display:block;font-family:var(--font-default);font-size:calc(var(--hmi-base) * 1.375)">
+      <g stroke="var(--outline-variant)"><line x1="34" y1="20" x2="510" y2="20"/><line x1="34" y1="65" x2="510" y2="65"/><line x1="34" y1="110" x2="510" y2="110"/><line x1="34" y1="150" x2="510" y2="150"/></g>
+      <g fill="var(--on-surface-variant)"><text x="2" y="24">6.0</text><text x="2" y="69">5.0</text><text x="2" y="114">4.0</text><text x="34" y="166">10:10</text><text x="150" y="166">10:12</text><text x="270" y="166">10:14</text><text x="390" y="166">10:16</text><text x="480" y="166">now</text></g>
+      <polyline fill="none" stroke="var(--chart-1)" stroke-width="2.5" stroke-linejoin="round" points="34,80 54,78 74,82 94,76 114,74 134,79 154,72 174,70 194,75 214,68 234,71 254,66 274,90 294,104 314,98 334,92 354,86 374,80 394,76 414,72 434,74 454,69 474,66 494,64 506,62"/>
+      <circle cx="506" cy="62" r="5" fill="var(--chart-1)" stroke="var(--surface-container-lowest)" stroke-width="2"/>
+      <rect x="440" y="44" width="62" height="18" rx="4" fill="var(--inverse-surface)"/><text x="471" y="57" text-anchor="middle" fill="var(--inverse-on-surface)" font-weight="700">5.38 bar</text>
+    </svg>
+  </div>
+</hmi-card>
+            </section>
+            <section class="idea ideas-b5" id="chart-annotations">
+<hmi-card>
+  <div class="head"><hmi-heading level="2" size="small">42. Chart annotations</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
+  <p class="sub">An <code>annotations</code> property shared by the cartesian charts: limit lines, shaded bands and event markers with labels. Each one is listed in the chart's table view too.</p>
+  <div class="stage chartbox">
+    <svg aria-hidden="true" viewBox="0 0 520 200" width="100%" style="display:block;font-family:var(--font-default);font-size:calc(var(--hmi-base) * 1.375)">
+      <rect x="34" y="58" width="476" height="58" fill="color-mix(in srgb, var(--success) 14%, transparent)"/>
+      <text x="40" y="72" fill="var(--success)" font-weight="700">Target band 60–80 °C</text>
+      <line x1="34" y1="34" x2="510" y2="34" stroke="var(--error)" stroke-width="2" stroke-dasharray="6 4"/>
+      <text x="506" y="28" text-anchor="end" fill="var(--error)" font-weight="700">Trip limit 90 °C</text>
+      <g stroke="var(--outline-variant)"><line x1="34" y1="176" x2="510" y2="176"/></g>
+      <g fill="var(--on-surface-variant)"><text x="4" y="38">90</text><text x="4" y="62">80</text><text x="4" y="120">60</text><text x="34" y="192">08:00</text><text x="200" y="192">10:00</text><text x="360" y="192">12:00</text><text x="480" y="192">14:00</text></g>
+      <polyline fill="none" stroke="var(--chart-1)" stroke-width="2.5" stroke-linejoin="round" points="34,110 70,104 106,96 142,88 178,82 214,70 250,56 286,44 300,36 314,30 330,60 350,96 380,104 410,98 440,92 470,90 510,86"/>
+      <line x1="314" y1="20" x2="314" y2="176" stroke="var(--on-surface)" stroke-width="1.5"/>
+      <circle cx="314" cy="30" r="5" fill="var(--error)"/>
+      <rect x="320" y="138" width="110" height="34" rx="6" fill="var(--surface-container-high)" stroke="var(--outline-variant)"/><text x="328" y="153" fill="var(--on-surface)" font-weight="700">11:42 P-3 tripped</text><text x="328" y="166" fill="var(--on-surface-variant)">Interlock IL-7</text>
+      <line x1="190" y1="20" x2="190" y2="176" stroke="var(--tertiary)" stroke-width="1.5" stroke-dasharray="3 3"/>
+      <rect x="148" y="150" width="84" height="20" rx="10" fill="var(--tertiary-container)"/><text x="190" y="164" text-anchor="middle" fill="var(--on-tertiary-container)" font-weight="700">Shift change</text>
+    </svg>
+  </div>
+</hmi-card>
+            </section>
+            <section class="idea ideas-b5" id="time-range-brush">
+<hmi-card>
+  <div class="head"><hmi-heading level="2" size="small">43. Time range brush</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
+  <p class="sub"><code>hmi-range-brush</code>: a small overview chart under a big one. Drag the window, or its edges, to choose the period the big chart shows. Quick ranges and the keyboard work too.</p>
+  <div class="stage chartbox">
+    <div class="chartbar"><span class="grow">Energy use · 12 Dec – 19 Dec</span><span class="views"><span>24 h</span><span class="on">7 d</span><span>30 d</span><span>Custom</span></span></div>
+    <svg aria-hidden="true" viewBox="0 0 520 120" width="100%" style="display:block">
+      <path d="M0 90 L20 70 L40 80 L60 50 L80 64 L100 40 L120 58 L140 34 L160 48 L180 30 L200 52 L220 38 L240 60 L260 44 L280 66 L300 48 L320 72 L340 56 L360 40 L380 62 L400 46 L420 70 L440 52 L460 36 L480 58 L500 44 L520 60 L520 120 L0 120Z" fill="color-mix(in srgb, var(--chart-1) 25%, transparent)" stroke="var(--chart-1)" stroke-width="2"/>
+    </svg>
+    <div style="position:relative;margin-top:calc(var(--hmi-base) * 1.25);height:calc(var(--hmi-base) * 7);border-radius:calc(var(--hmi-base) * 1);background:var(--surface-container-low);overflow:hidden">
+      <svg aria-hidden="true" viewBox="0 0 520 56" preserveAspectRatio="none" width="100%" height="56" style="display:block"><path d="M0 40 L13 34 L26 38 L39 30 L52 36 L65 28 L78 32 L91 22 L104 30 L117 26 L130 34 L143 24 L156 30 L169 20 L182 28 L195 18 L208 26 L221 22 L234 30 L247 20 L260 26 L273 34 L286 22 L299 28 L312 18 L325 24 L338 30 L351 20 L364 26 L377 16 L390 24 L403 30 L416 20 L429 26 L442 18 L455 28 L468 22 L481 30 L494 20 L507 26 L520 22 L520 56 L0 56Z" fill="color-mix(in srgb, var(--chart-1) 22%, transparent)" stroke="var(--chart-1)" stroke-width="1"/></svg>
+      <div style="position:absolute;top:0;bottom:0;left:0;width:84%;background:color-mix(in srgb, var(--surface-container) 70%, transparent)"></div><div style="position:absolute;top:0;bottom:0;left:96%;right:0;background:color-mix(in srgb, var(--surface-container) 70%, transparent)"></div>
+      <div style="position:absolute;top:0;bottom:0;left:84%;width:12%;border:calc(var(--hmi-base) * 0.25) solid var(--primary);border-radius:calc(var(--hmi-base) * 0.75);box-sizing:border-box"></div>
+      <div style="position:absolute;top:calc(var(--hmi-base) * 1.75);left:84%;width:calc(var(--hmi-base) * 1);height:calc(var(--hmi-base) * 3.5);margin-left:calc(var(--hmi-base) * -0.5);border-radius:calc(var(--hmi-base) * 0.5);background:var(--primary)"></div>
+      <div style="position:absolute;top:calc(var(--hmi-base) * 1.75);left:96%;width:calc(var(--hmi-base) * 1);height:calc(var(--hmi-base) * 3.5);margin-left:calc(var(--hmi-base) * -0.5);border-radius:calc(var(--hmi-base) * 0.5);background:var(--primary)"></div>
+    </div>
+    <div style="display:flex;justify-content:space-between;font-size:calc(var(--hmi-base) * 1.375);color:var(--on-surface-variant);margin-top:calc(var(--hmi-base) * 0.5)"><span>Sep</span><span>Oct</span><span>Nov</span><span>Dec</span></div>
+  </div>
+</hmi-card>
+            </section>
+            <section class="idea ideas-b4" id="treemap-chart">
+<hmi-card>
+  <div class="head"><hmi-heading level="2" size="small">44. Treemap chart</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
+  <p class="sub"><code>hmi-treemap</code>: nested rectangles sized by value, for "where does it all go", such as energy per line or disk space per folder. Click a block to zoom in; a table view for screen readers, like the other charts.</p>
+  <div class="stage tm" style="grid-template-rows:1fr .7fr 1.1fr">
+    <div style="grid-column:1;grid-row:1/4;background:var(--chart-1)">Line 2<small>412 kWh · 41%</small></div>
+    <div style="grid-column:2;grid-row:1/3;background:var(--chart-2)">Line 1<small>236 kWh · 24%</small></div>
+    <div style="grid-column:3;grid-row:1;background:var(--chart-3)">HVAC<small>118 kWh</small></div>
+    <div style="grid-column:3;grid-row:2;background:var(--chart-4)">Lights<small>64 kWh</small></div>
+    <div style="grid-column:2;grid-row:3;background:var(--chart-5)">Line 3<small>128 kWh · 13%</small></div>
+    <div style="grid-column:3;grid-row:3;background:var(--chart-6)">Other<small>42 kWh</small></div>
+  </div>
+</hmi-card>
+            </section>
+            <section class="idea ideas-b4" id="flow-sankey-chart">
+<hmi-card>
+  <div class="head"><hmi-heading level="2" size="small">45. Flow (Sankey) chart</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
+  <p class="sub"><code>hmi-sankey</code>: how an amount splits and moves between stages, such as energy from sources to uses, or users through a sign-up. Hovering a band shows its value.</p>
+  <div class="stage">
+    <svg aria-hidden="true" viewBox="0 0 520 240" width="100%" style="display:block;font-family:var(--font-default);font-size:calc(var(--hmi-base) * 1.5)">
+      <g opacity=".45">
+        <path d="M40 10 C 200 10, 200 20, 250 20 L 250 120 C 200 120, 200 110, 40 110 Z" fill="var(--chart-1)"/>
+        <path d="M40 116 C 200 116, 200 126, 250 126 L 250 186 C 200 186, 200 176, 40 176 Z" fill="var(--chart-2)"/>
+        <path d="M40 182 C 200 182, 200 192, 250 192 L 250 230 C 200 230, 200 220, 40 220 Z" fill="var(--chart-3)"/>
+        <path d="M262 20 C 380 20, 380 10, 470 10 L 470 100 C 380 100, 380 110, 262 110 Z" fill="var(--chart-4)"/>
+        <path d="M262 110 C 380 110, 380 112, 470 112 L 470 162 C 380 162, 380 160, 262 160 Z" fill="var(--chart-5)"/>
+        <path d="M262 160 C 380 160, 380 174, 470 174 L 470 204 C 380 204, 380 190, 262 190 Z" fill="var(--chart-6)"/>
+        <path d="M262 190 C 380 190, 380 216, 470 216 L 470 230 C 380 230, 380 230, 262 230 Z" fill="var(--outline)"/>
+      </g>
+      <g fill="var(--on-surface)">
+        <rect x="30" y="10" width="10" height="100" rx="2"/><rect x="30" y="116" width="10" height="60" rx="2"/><rect x="30" y="182" width="10" height="38" rx="2"/>
+        <rect x="250" y="20" width="12" height="210" rx="2"/>
+        <rect x="470" y="10" width="10" height="90" rx="2"/><rect x="470" y="112" width="10" height="50" rx="2"/><rect x="470" y="174" width="10" height="30" rx="2"/><rect x="470" y="216" width="10" height="14" rx="2"/>
+      </g>
+      <g fill="var(--on-surface)" font-weight="600">
+        <text x="46" y="64">Grid · 50%</text><text x="46" y="150">Solar · 30%</text><text x="46" y="205">Gas · 20%</text>
+        <text x="268" y="16">Plant</text>
+        <text x="464" y="58" text-anchor="end">Production 45%</text><text x="464" y="141" text-anchor="end">HVAC 25%</text><text x="464" y="193" text-anchor="end">Lights 15%</text><text x="464" y="227" text-anchor="end">Losses 7%</text>
+      </g>
+    </svg>
+  </div>
+</hmi-card>
+            </section>
+            </div>
+            <nav class="ideas-pager" aria-label="Idea groups">
+                <hmi-link href="../layout/">Previous: Layout and scheduling</hmi-link>
+                <hmi-link href="../diagrams/">Next: Diagrams</hmi-link>
+            </nav>
+        </main>
+    </body>
+</html>
