@@ -112,6 +112,70 @@ describe('hmi-funnel-chart', () => {
         expect(num(all(el, 'stage-label')[0], 'x')).toBe(412);
     });
 
+    it('with shape="trapezoids", draws each stage from its own width to the next one’s, with no connectors', async () => {
+        const el = await fixture(
+            html`<hmi-funnel-chart
+                shape="trapezoids"
+                width="500"
+                height="280"
+                gap="10"
+                label-width="100"
+                .items=${ITEMS}
+            ></hmi-funnel-chart>`,
+        );
+        const bands = all(el, 'band');
+        expect(bands.map((b) => b.localName)).toEqual([
+            'polygon',
+            'polygon',
+            'polygon',
+        ]);
+        expect(all(el, 'connector')).toHaveLength(0);
+        const h = (280 - 20) / 3;
+        const xs = (b: Element | undefined) => pairs(b).map(([x]) => x);
+        expect(xs(bands[0])).toEqual([0, 400, 300, 100]);
+        expect(xs(bands[1])).toEqual([100, 300, 250, 150]);
+        // The last stage is a rectangle.
+        expect(xs(bands[2])).toEqual([150, 250, 250, 150]);
+        const ys = pairs(bands[1]).map(([, y]) => y);
+        expect(ys[0]).toBeCloseTo(h + 10, 3);
+        expect(ys[2]).toBeCloseTo(2 * h + 10, 3);
+        expect(el.shadowRoot?.querySelector('rect.band')).toBeNull();
+    });
+
+    it('with shape="trapezoids", keeps a stage before one with no bar a rectangle, and the gap half a base by default', async () => {
+        const el = await fixture(
+            html`<hmi-funnel-chart
+                shape="trapezoids"
+                width="500"
+                height="200"
+                label-width="100"
+                .items=${[
+                    { label: 'A', value: 100 },
+                    { label: 'Zero', value: 0 },
+                    { label: 'C', value: 50 },
+                ]}
+            ></hmi-funnel-chart>`,
+        );
+        const bands = all(el, 'band');
+        expect(bands).toHaveLength(2);
+        expect(pairs(bands[0]).map(([x]) => x)).toEqual([0, 400, 400, 0]);
+        // Bands are (200 − 2 × 4) / 3 high, 4px apart.
+        const h = (200 - 8) / 3;
+        expect(pairs(bands[1])[0]?.[1]).toBeCloseTo(2 * (h + 4), 3);
+    });
+
+    it('draws bars for a shape it does not know', async () => {
+        const el = await fixture(
+            html`<hmi-funnel-chart shape="cone" width="500" .items=${ITEMS}></hmi-funnel-chart>`,
+        );
+        expect(all(el, 'band').map((b) => b.localName)).toEqual([
+            'rect',
+            'rect',
+            'rect',
+        ]);
+        expect(all(el, 'connector')).toHaveLength(2);
+    });
+
     it('fits the label column to the longest label, up to a third of the width', async () => {
         const el = await fixture(
             html`<hmi-funnel-chart width="600" .items=${ITEMS}></hmi-funnel-chart>`,

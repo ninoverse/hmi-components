@@ -19784,7 +19784,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Funnel chart: a centred bar per stage, from the first down, each as wide as\nits value against the largest, so the drop from one stage to the next shows\nin a lighter connector between their bars. The stage names sit in a column\nat the end of the line, so they stay legible whatever a bar's width: as wide\nas the longest name, up to a third of the chart, a longer name cut with an\nellipsis, and the values after it, the column at most half the chart.\nRight to left, the column is on the left. A pure SVG, with no dependencies.\n\nEvery stage takes the first chart colour, `--chart-1`: the stages are one\nmeasure falling off, and each is named beside its bar. An item's `color`\npicks one out. A stage with `null` or `NaN` for its value, or zero, or a\nnegative value, draws no bar, and leaves its row empty; a stage above zero\nis at least 1px wide, so it can be seen.\n\n`show-values` adds each stage's value to its label, and its share of the\nfirst stage, written in the page's language, or `locale`, with\n`value-format`. The tooltip, the readout and the table add the share of the\nstage before, such as “540 (45% of Visited, 66% of Signed up)”.\n\nWithout `width` it fills the width of its box, the label column included,\nand follows it. Its height is `height` in px, `width / aspect` with `aspect`,\nor the height the page gives it with `fit-height`; without any, it is 280px\nat the default base, taller where its stages need it, each bar at least 3\nbase. Where the bars are thinner than a line, the labels thin out, and the\ntooltip and the table name every stage. Without `label`, the chart names\nitself by its stages, such as “Funnel chart, 4 stages, Visited to\nPurchased”, or “Funnel chart, no data” with no stage above zero, and keeps\nits height.\n\nTo assistive technology the chart is a figure, named as above and described\nby `description`, that holds a table of its stages, each with its value,\nits share of the first stage and of the stage before, in place of the\ndrawing. `show-table` shows the table under the chart too.\n\nA reader explores the chart a point at a time. It is one tab stop: the arrow\nkeys move from stage to stage, Home and End go to the ends, and Escape puts\nthe tooltip away. The pointer shows the stage whose row it is on. That\nstage is ringed, its values show in the chart's own tooltip, beside its\nbar, a key's move is read out, and `hmi-point-focus` fires.",
+          "description": "Funnel chart: a centred bar per stage, from the first down, each as wide as\nits value against the largest, so the drop from one stage to the next shows\nin a lighter connector between their bars. The stage names sit in a column\nat the end of the line, so they stay legible whatever a bar's width: as wide\nas the longest name, up to a third of the chart, a longer name cut with an\nellipsis, and the values after it, the column at most half the chart.\nRight to left, the column is on the left. A pure SVG, with no dependencies.\n`shape=\"trapezoids\"` draws the stages as one cone instead, each from its own\nwidth down to the next stage's.\n\nEvery stage takes the first chart colour, `--chart-1`: the stages are one\nmeasure falling off, and each is named beside its bar. An item's `color`\npicks one out. A stage with `null` or `NaN` for its value, or zero, or a\nnegative value, draws no bar, and leaves its row empty; a stage above zero\nis at least 1px wide, so it can be seen.\n\n`show-values` adds each stage's value to its label, and its share of the\nfirst stage, written in the page's language, or `locale`, with\n`value-format`. The tooltip, the readout and the table add the share of the\nstage before, such as “540 (45% of Visited, 66% of Signed up)”.\n\nWithout `width` it fills the width of its box, the label column included,\nand follows it. Its height is `height` in px, `width / aspect` with `aspect`,\nor the height the page gives it with `fit-height`; without any, it is 280px\nat the default base, taller where its stages need it, each bar at least 3\nbase. Where the bars are thinner than a line, the labels thin out, and the\ntooltip and the table name every stage. Without `label`, the chart names\nitself by its stages, such as “Funnel chart, 4 stages, Visited to\nPurchased”, or “Funnel chart, no data” with no stage above zero, and keeps\nits height.\n\nTo assistive technology the chart is a figure, named as above and described\nby `description`, that holds a table of its stages, each with its value,\nits share of the first stage and of the stage before, in place of the\ndrawing. `show-table` shows the table under the chart too.\n\nA reader explores the chart a point at a time. It is one tab stop: the arrow\nkeys move from stage to stage, Home and End go to the ends, and Escape puts\nthe tooltip away. The pointer shows the stage whose row it is on. That\nstage is ringed, its values show in the chart's own tooltip, beside its\nbar, a key's move is read out, and `hmi-point-focus` fires.",
           "name": "HmiFunnelChart",
           "cssParts": [
             {
@@ -19800,11 +19800,11 @@
               "name": "tooltip"
             },
             {
-              "description": "One stage's bar.",
+              "description": "One stage's bar, or its trapezoid with `shape=\"trapezoids\"`.",
               "name": "band"
             },
             {
-              "description": "The shape between two neighbouring bars, from one's width to the next's.",
+              "description": "The shape between two neighbouring bars, from one's width to the next's; none with `shape=\"trapezoids\"`.",
               "name": "connector"
             },
             {
@@ -19838,11 +19838,21 @@
             },
             {
               "kind": "field",
+              "name": "shape",
+              "type": {
+                "text": "FunnelChartShape"
+              },
+              "default": "'bars'",
+              "description": "How the stages are drawn. `bars`, the default, draws a bar per stage at\nits own width, with a connector between neighbours. `trapezoids` draws\neach stage from its own width down to the next stage's, as one cone, with\nno connectors; the last stage, and one before a stage with no bar, is a\nrectangle. Any other value draws bars.",
+              "attribute": "shape"
+            },
+            {
+              "kind": "field",
               "name": "gap",
               "type": {
                 "text": "number | undefined"
               },
-              "description": "The room between neighbouring bars in px, where the connector shows the drop: at most half a bar. Unset, negative or not a number, 1.5 base: 12px at the default 8px.",
+              "description": "The room between neighbouring stages in px, where the connector shows the drop with bars: at most half a stage. Unset, negative or not a number, 1.5 base with bars, 12px at the default 8px, and half a base with trapezoids.",
               "attribute": "gap"
             },
             {
@@ -19892,12 +19902,22 @@
             },
             {
               "kind": "field",
+              "name": "#trapezoids",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether the stages are drawn as trapezoids rather than bars.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
               "name": "#gap",
               "privacy": "private",
               "type": {
                 "text": "number"
               },
-              "description": "The gap in px: 1.5 base where it is unset, negative or not a number.",
+              "description": "The gap in px: where it is unset, negative or not a number, 1.5 base with bars and half a base with trapezoids.",
               "readonly": true
             },
             {
@@ -20865,11 +20885,20 @@
           ],
           "attributes": [
             {
+              "name": "shape",
+              "type": {
+                "text": "FunnelChartShape"
+              },
+              "default": "'bars'",
+              "description": "How the stages are drawn. `bars`, the default, draws a bar per stage at\nits own width, with a connector between neighbours. `trapezoids` draws\neach stage from its own width down to the next stage's, as one cone, with\nno connectors; the last stage, and one before a stage with no bar, is a\nrectangle. Any other value draws bars.",
+              "fieldName": "shape"
+            },
+            {
               "name": "gap",
               "type": {
                 "text": "number | undefined"
               },
-              "description": "The room between neighbouring bars in px, where the connector shows the drop: at most half a bar. Unset, negative or not a number, 1.5 base: 12px at the default 8px.",
+              "description": "The room between neighbouring stages in px, where the connector shows the drop with bars: at most half a stage. Unset, negative or not a number, 1.5 base with bars, 12px at the default 8px, and half a base with trapezoids.",
               "fieldName": "gap"
             },
             {

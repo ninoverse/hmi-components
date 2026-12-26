@@ -8,6 +8,7 @@ import type { FunnelChartItem, HmiFunnelChart } from './funnel-chart.js';
 type Args = Pick<
     HmiFunnelChart,
     | 'items'
+    | 'shape'
     | 'width'
     | 'height'
     | 'gap'
@@ -38,6 +39,7 @@ const meta = {
     argTypes: {
         showTable: { control: 'boolean' },
         items: { control: 'object' },
+        shape: { control: 'inline-radio', options: ['bars', 'trapezoids'] },
         width: { control: 'number' },
         height: { control: 'number' },
         gap: { control: 'number' },
@@ -49,6 +51,7 @@ const meta = {
         html`<hmi-funnel-chart
             ?show-table=${args.showTable}
             .items=${args.items}
+            shape=${ifDefined(args.shape)}
             width=${ifDefined(args.width)}
             height=${ifDefined(args.height)}
             gap=${ifDefined(args.gap)}
@@ -80,6 +83,9 @@ export const NamesOnly: Story = {
 };
 
 /** Every stage takes the first chart colour; a stage's own `color` picks it out. */
+/** One cone, opted into with `shape="trapezoids"`: each stage runs from its own width down to the next one's. Bars, the default, keep each stage's size true to its own value. */
+export const Trapezoids: Story = { args: { shape: 'trapezoids' } };
+
 export const Highlighted: Story = {
     args: {
         items: [

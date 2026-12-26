@@ -29,6 +29,9 @@ import { styles } from './funnel-chart.styles.js';
 /** One stage of a funnel chart, its name shown in the label column. */
 export type FunnelChartItem = ChartItem;
 
+/** How a funnel draws its stages: a bar each, or a trapezoid each, from its own width to the next stage's. */
+export type FunnelChartShape = 'bars' | 'trapezoids';
+
 /** Detail of `hmi-point-focus`: the point the reader moved to. */
 export type FunnelChartPointFocusDetail = ChartPointFocusDetail;
 
@@ -61,6 +64,8 @@ interface Stage {
  * as the longest name, up to a third of the chart, a longer name cut with an
  * ellipsis, and the values after it, the column at most half the chart.
  * Right to left, the column is on the left. A pure SVG, with no dependencies.
+ * `shape="trapezoids"` draws the stages as one cone instead, each from its own
+ * width down to the next stage's.
  *
  * Every stage takes the first chart colour, `--chart-1`: the stages are one
  * measure falling off, and each is named beside its bar. An item's `color`
@@ -99,8 +104,8 @@ interface Stage {
  * @csspart base - The `<svg>`.
  * @csspart table - The table of the stages, shown under the chart with `show-table`.
  * @csspart tooltip - The `hmi-chart-tooltip` of the point the reader is at.
- * @csspart band - One stage's bar.
- * @csspart connector - The shape between two neighbouring bars, from one's width to the next's.
+ * @csspart band - One stage's bar, or its trapezoid with `shape="trapezoids"`.
+ * @csspart connector - The shape between two neighbouring bars, from one's width to the next's; none with `shape="trapezoids"`.
  * @csspart stage-label - One stage's label.
  *
  * @example
@@ -123,7 +128,16 @@ export class HmiFunnelChart extends HmiDataChart {
     @property({ type: Array, attribute: false })
     accessor items: FunnelChartItem[] = [];
 
-    /** The room between neighbouring bars in px, where the connector shows the drop: at most half a bar. Unset, negative or not a number, 1.5 base: 12px at the default 8px. */
+    /**
+     * How the stages are drawn. `bars`, the default, draws a bar per stage at
+     * its own width, with a connector between neighbours. `trapezoids` draws
+     * each stage from its own width down to the next stage's, as one cone, with
+     * no connectors; the last stage, and one before a stage with no bar, is a
+     * rectangle. Any other value draws bars. @default 'bars'
+     */
+    @property() accessor shape: FunnelChartShape = 'bars';
+
+    /** The room between neighbouring stages in px, where the connector shows the drop with bars: at most half a stage. Unset, negative or not a number, 1.5 base with bars, 12px at the default 8px, and half a base with trapezoids. */
     @property({ type: Number }) accessor gap: number | undefined;
 
     /** The width of the label column in px, at most half the chart; under a character's width, no labels show. Unset, the longest label's, up to a third of the chart. */
@@ -144,12 +158,16 @@ export class HmiFunnelChart extends HmiDataChart {
 
     readonly #format = new ChartFormat(this);
 
-    /** The gap in px: 1.5 base where it is unset, negative or not a number. */
+    /** Whether the stages are drawn as trapezoids rather than bars. */
+    get #trapezoids(): boolean {
+        return this.shape === 'trapezoids';
+    }
+
+    /** The gap in px: where it is unset, negative or not a number, 1.5 base with bars and half a base with trapezoids. */
     get #gap(): number {
         const g = this.gap;
-        return g !== undefined && Number.isFinite(g) && g >= 0
-            ? g
-            : this.base * 1.5;
+        if (g !== undefined && Number.isFinite(g) && g >= 0) return g;
+        return this.base * (this.#trapezoids ? 0.5 : 1.5);
     }
 
     /** Whether the chart is laid out right to left. */
@@ -302,6 +320,25 @@ export class HmiFunnelChart extends HmiDataChart {
         const wOf = (v: number | undefined) =>
             v !== undefined && v > 0 ? Math.max(1, (v / peak) * funnelW) : 0;
         const top = (i: number) => i * (bandH + gap);
+        const trapezoids = this.#trapezoids;
+        // A trapezoid runs down to the next stage's width; the last stage, or
+        // one before a stage with no bar, is a rectangle.
+        const bottomOf = (i: number) => {
+            const w = wOf(stages[i]?.value);
+            const next = trapezoids ? wOf(stages[i + 1]?.value) : 0;
+            return next > 0 ? next : w;
+        };
+        const outline = (i: number) => {
+            const w = wOf(stages[i]?.value);
+            const b = bottomOf(i);
+            const y = top(i);
+            return [
+                `${cx - w / 2},${y}`,
+                `${cx + w / 2},${y}`,
+                `${cx + b / 2},${y + bandH}`,
+                `${cx - b / 2},${y + bandH}`,
+            ];
+        };
         const lane: ChartPoint[] = stages.flatMap((s, i) => {
             if (s.value === undefined) return [];
             const w = wOf(s.value);
@@ -313,7 +350,9 @@ export class HmiFunnelChart extends HmiDataChart {
                     value: s.value,
                     x: cx,
                     y: top(i) + bandH / 2,
-                    mark: { rect: [cx - w / 2, top(i), w, bandH] as const },
+                    mark: trapezoids
+                        ? { path: `M${outline(i).join(' L')} Z` }
+                        : { rect: [cx - w / 2, top(i), w, bandH] as const },
                     hit: inBox(0, top(i), width, bandH),
                     heading: s.label,
                     rows: [
@@ -333,7 +372,7 @@ export class HmiFunnelChart extends HmiDataChart {
                 const next = stages[i + 1];
                 const nextW = next ? wOf(next.value) : 0;
                 const connector =
-                    w > 0 && nextW > 0 && gap > 0
+                    !trapezoids && w > 0 && nextW > 0 && gap > 0
                         ? svg`<polygon
                             part="connector"
                             class="connector"
@@ -346,8 +385,15 @@ export class HmiFunnelChart extends HmiDataChart {
                         />`
                         : nothing;
                 const bar =
-                    w > 0
-                        ? svg`<rect
+                    w > 0 && trapezoids
+                        ? svg`<polygon
+                            part="band"
+                            class="band"
+                            points=${outline(i).join(' ')}
+                            style=${styleMap({ fill: s.color })}
+                        />`
+                        : w > 0
+                          ? svg`<rect
                             part="band"
                             class="band"
                             x=${cx - w / 2}
@@ -356,7 +402,7 @@ export class HmiFunnelChart extends HmiDataChart {
                             height=${bandH}
                             style=${styleMap({ fill: s.color })}
                         />`
-                        : nothing;
+                          : nothing;
                 const label =
                     chars >= 1 && i % every === 0
                         ? svg`<text

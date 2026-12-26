@@ -1017,7 +1017,8 @@ The charts are pure functions of props and port almost verbatim:
   is of the segments shown.
 - The funnel draws a centred bar per stage at its own width, with a
   connector between neighbours showing the drop, where v5 drew trapezoids
-  from one stage's width to the next's. Its shares are of the first stage,
+  from one stage's width to the next's, which `shape="trapezoids"` keeps,
+  with half a base between stages. Its shares are of the first stage,
   and the tooltip and table add the share of the stage before; v5's were of
   the largest. Every stage takes `--chart-1`, the label column fits its
   labels up to a third of the width, `gap` is 1.5 base by default, and
