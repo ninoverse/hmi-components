@@ -326,6 +326,25 @@ const cases: ReadonlyArray<{
         </div>`,
     },
     {
+        name: 'hmi-funnel-chart right to left with values, a stage with none and a long name, its table shown, beside one with no data',
+        template: html`<div dir="rtl" lang="ar">
+            <hmi-funnel-chart
+                width="320"
+                show-values
+                show-table
+                .items=${[
+                    {
+                        label: 'Visited the landing page from a campaign',
+                        value: 1200,
+                    },
+                    { label: 'Missing', value: null },
+                    { label: 'Bought', value: 3 },
+                ]}
+            ></hmi-funnel-chart>
+            <hmi-funnel-chart width="320" .items=${[]}></hmi-funnel-chart>
+        </div>`,
+    },
+    {
         name: 'hmi-line-chart right to left, with patterns, a lone value, every series hidden in a second chart, and a legend',
         template: html`<div dir="rtl" lang="ar">
             <hmi-line-chart

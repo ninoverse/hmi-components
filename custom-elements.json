@@ -1007,6 +1007,20 @@
               }
             },
             {
+              "kind": "field",
+              "name": "tooltipSide",
+              "type": {
+                "text": "PlacementSide"
+              },
+              "privacy": "protected",
+              "description": "The side of the ringed mark its tooltip goes on, the opposite one where it has more room: above by default.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
               "kind": "method",
               "name": "#placeTooltip",
               "privacy": "private",
@@ -1015,7 +1029,7 @@
                   "text": "Promise<void>"
                 }
               },
-              "description": "Shows the tooltip in the top layer and places it against the ring round\nthe mark the reader is on: the dot, or the whole bar, cell or slice.\nAbove it, centred, or below the whole mark when there is more room\nthere, and slid along to stay inside the window, so it never covers\nthe mark it describes.",
+              "description": "Shows the tooltip in the top layer and places it against the ring round\nthe mark the reader is on: the dot, or the whole bar, cell or slice.\nOn its `tooltipSide`, centred, or the opposite side when there is more\nroom there, and slid along to stay inside the window, so it never covers\nthe mark it describes.",
               "inheritedFrom": {
                 "name": "HmiDataChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -1298,7 +1312,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "attribute": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -1808,7 +1822,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "fieldName": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -3203,6 +3217,20 @@
               }
             },
             {
+              "kind": "field",
+              "name": "tooltipSide",
+              "type": {
+                "text": "PlacementSide"
+              },
+              "privacy": "protected",
+              "description": "The side of the ringed mark its tooltip goes on, the opposite one where it has more room: above by default.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
               "kind": "method",
               "name": "#placeTooltip",
               "privacy": "private",
@@ -3211,7 +3239,7 @@
                   "text": "Promise<void>"
                 }
               },
-              "description": "Shows the tooltip in the top layer and places it against the ring round\nthe mark the reader is on: the dot, or the whole bar, cell or slice.\nAbove it, centred, or below the whole mark when there is more room\nthere, and slid along to stay inside the window, so it never covers\nthe mark it describes.",
+              "description": "Shows the tooltip in the top layer and places it against the ring round\nthe mark the reader is on: the dot, or the whole bar, cell or slice.\nOn its `tooltipSide`, centred, or the opposite side when there is more\nroom there, and slid along to stay inside the window, so it never covers\nthe mark it describes.",
               "inheritedFrom": {
                 "name": "HmiDataChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -3480,7 +3508,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "attribute": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -3999,7 +4027,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "fieldName": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -4838,7 +4866,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "attribute": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -5353,7 +5381,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "fieldName": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -16567,6 +16595,20 @@
               }
             },
             {
+              "kind": "field",
+              "name": "tooltipSide",
+              "type": {
+                "text": "PlacementSide"
+              },
+              "privacy": "protected",
+              "description": "The side of the ringed mark its tooltip goes on, the opposite one where it has more room: above by default.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
               "kind": "method",
               "name": "#placeTooltip",
               "privacy": "private",
@@ -16575,7 +16617,7 @@
                   "text": "Promise<void>"
                 }
               },
-              "description": "Shows the tooltip in the top layer and places it against the ring round\nthe mark the reader is on: the dot, or the whole bar, cell or slice.\nAbove it, centred, or below the whole mark when there is more room\nthere, and slid along to stay inside the window, so it never covers\nthe mark it describes.",
+              "description": "Shows the tooltip in the top layer and places it against the ring round\nthe mark the reader is on: the dot, or the whole bar, cell or slice.\nOn its `tooltipSide`, centred, or the opposite side when there is more\nroom there, and slid along to stay inside the window, so it never covers\nthe mark it describes.",
               "inheritedFrom": {
                 "name": "HmiDataChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -16830,7 +16872,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "attribute": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -17324,7 +17366,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "fieldName": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -19742,7 +19784,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Funnel chart: centred trapezoid bands stacked from the widest stage down,\neach narrowing towards the next, so a band's width maps to its value. The\nstage labels sit in a column on the right, so they stay legible whatever the\nband's width. A pure SVG, with no dependencies. With no `items`, nothing is\nrendered.\n\n`show-values` adds each stage's value and its share of the largest stage to\nits label, written in the page's language, or `locale`, with `value-format`.\nStages with no `color` take the theme's chart colours, `--chart-1` to\n`--chart-8`, in turn. Without `width` it fills the width of its box, the\nlabel column included, and follows it; the height is `height` in px, `width /\naspect` with `aspect`, or the height the page gives it with `fit-height`.\nWithout `label`, the chart names itself by its stages, such as “Funnel\nchart, 4 stages, Visited to Purchased”.\n\nTo assistive technology the chart is a figure, named as above and described\nby `description`, that holds a table of its stages, each with its value and\nits share of the largest, in place of the drawing. `show-table` shows the\ntable under the chart too.\n\nA reader explores the chart a point at a time. It is one tab stop: the arrow\nkeys move from stage to stage, Home and End go to the ends, and Escape puts\nthe tooltip away. The pointer shows the point it is on. That point is ringed,\nits values show in the chart's own tooltip, a key's move is read out, and\n`hmi-point-focus` fires.",
+          "description": "Funnel chart: a centred bar per stage, from the first down, each as wide as\nits value against the largest, so the drop from one stage to the next shows\nin a lighter connector between their bars. The stage names sit in a column\nat the end of the line, so they stay legible whatever a bar's width: as wide\nas the longest name, up to a third of the chart, a longer name cut with an\nellipsis, and the values after it, the column at most half the chart.\nRight to left, the column is on the left. A pure SVG, with no dependencies.\n`shape=\"trapezoids\"` draws the stages as one cone instead, each from its own\nwidth down to the next stage's.\n\nEvery stage takes the first chart colour, `--chart-1`: the stages are one\nmeasure falling off, and each is named beside its bar. An item's `color`\npicks one out. A stage with `null` or `NaN` for its value, or zero, or a\nnegative value, draws no bar, and leaves its row empty; a stage above zero\nis at least 1px wide, so it can be seen.\n\n`show-values` adds each stage's value to its label, and its share of the\nfirst stage, written in the page's language, or `locale`, with\n`value-format`. The tooltip, the readout and the table add the share of the\nstage before, such as “540 (45% of Visited, 66% of Signed up)”.\n\nWithout `width` it fills the width of its box, the label column included,\nand follows it. Its height is `height` in px, `width / aspect` with `aspect`,\nor the height the page gives it with `fit-height`; without any, it is 280px\nat the default base, taller where its stages need it, each bar at least 3\nbase. Where the bars are thinner than a line, the labels thin out, and the\ntooltip and the table name every stage. Without `label`, the chart names\nitself by its stages, such as “Funnel chart, 4 stages, Visited to\nPurchased”, or “Funnel chart, no data” with no stage above zero, and keeps\nits height.\n\nTo assistive technology the chart is a figure, named as above and described\nby `description`, that holds a table of its stages, each with its value,\nits share of the first stage and of the stage before, in place of the\ndrawing. `show-table` shows the table under the chart too.\n\nA reader explores the chart a point at a time. It is one tab stop: the arrow\nkeys move from stage to stage, Home and End go to the ends, and Escape puts\nthe tooltip away. The pointer shows the stage whose row it is on. That\nstage is ringed, its values show in the chart's own tooltip, beside its\nbar, a key's move is read out, and `hmi-point-focus` fires.",
           "name": "HmiFunnelChart",
           "cssParts": [
             {
@@ -19758,8 +19800,12 @@
               "name": "tooltip"
             },
             {
-              "description": "One stage's trapezoid.",
+              "description": "One stage's bar, or its trapezoid with `shape=\"trapezoids\"`.",
               "name": "band"
+            },
+            {
+              "description": "The shape between two neighbouring bars, from one's width to the next's; none with `shape=\"trapezoids\"`.",
+              "name": "connector"
             },
             {
               "description": "One stage's label.",
@@ -19774,8 +19820,8 @@
                 "text": "ChartSize"
               },
               "static": true,
-              "default": "{ width: 500, height: 280 }",
-              "description": "The size drawn before the box is measured, and the height when `height` is not a number, unless the chart's fallbackSize reckons them otherwise.",
+              "default": "{ width: 500, height: Number.NaN }",
+              "description": "Its height is unset by default, so that fallbackSize reckons it from its stages.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -19788,26 +19834,34 @@
                 "text": "FunnelChartItem[]"
               },
               "default": "[]",
-              "description": "The stages, from the widest at the top down. A property only: there is no attribute."
+              "description": "The stages, from the first down. A property only: there is no attribute."
+            },
+            {
+              "kind": "field",
+              "name": "shape",
+              "type": {
+                "text": "FunnelChartShape"
+              },
+              "default": "'bars'",
+              "description": "How the stages are drawn. `bars`, the default, draws a bar per stage at\nits own width, with a connector between neighbours. `trapezoids` draws\neach stage from its own width down to the next stage's, as one cone, with\nno connectors; the last stage, and one before a stage with no bar, is a\nrectangle. Any other value draws bars.",
+              "attribute": "shape"
             },
             {
               "kind": "field",
               "name": "gap",
               "type": {
-                "text": "number"
+                "text": "number | undefined"
               },
-              "default": "4",
-              "description": "The vertical gap between the bands in px.",
+              "description": "The room between neighbouring stages in px, where the connector shows the drop with bars: at most half a stage. Unset, negative or not a number, 1.5 base with bars, 12px at the default 8px, and half a base with trapezoids.",
               "attribute": "gap"
             },
             {
               "kind": "field",
               "name": "labelWidth",
               "type": {
-                "text": "number"
+                "text": "| number\n        | undefined"
               },
-              "default": "180",
-              "description": "The width reserved for the label column on the right, in px.",
+              "description": "The width of the label column in px, at most half the chart; under a character's width, no labels show. Unset, the longest label's, up to a third of the chart.",
               "attribute": "label-width"
             },
             {
@@ -19817,7 +19871,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Appends each stage's value and its share of the largest stage to its label.",
+              "description": "Appends each stage's value to its label, and its share of the first stage.",
               "attribute": "show-values"
             },
             {
@@ -19836,7 +19890,7 @@
               "type": {
                 "text": "Intl.NumberFormatOptions | undefined"
               },
-              "description": "How the values are written: `Intl.NumberFormat` options, such as `{ style: 'currency', currency: 'EUR' }`, and JSON in the attribute.",
+              "description": "How the values are written: `Intl.NumberFormatOptions`, such as `{ style: 'currency', currency: 'EUR' }`, and JSON in the attribute.",
               "attribute": "value-format"
             },
             {
@@ -19845,6 +19899,74 @@
               "privacy": "private",
               "readonly": true,
               "default": "new ChartFormat(this)"
+            },
+            {
+              "kind": "field",
+              "name": "#trapezoids",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether the stages are drawn as trapezoids rather than bars.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "#gap",
+              "privacy": "private",
+              "type": {
+                "text": "number"
+              },
+              "description": "The gap in px: where it is unset, negative or not a number, 1.5 base with bars and half a base with trapezoids.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "#rtl",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether the chart is laid out right to left.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "#drawable",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether any stage is above zero, so there is something to draw.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "fallbackSize",
+              "type": {
+                "text": "ChartSize"
+              },
+              "privacy": "protected",
+              "description": "The size drawn where `width` or `height` is unset, before the box is measured: the class's `defaultSize`, or one the chart reckons from the base.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "tooltipSide",
+              "type": {
+                "text": "PlacementSide"
+              },
+              "privacy": "protected",
+              "description": "The side of the ringed mark its tooltip goes on, the opposite one where it has more room: above by default.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
             },
             {
               "kind": "method",
@@ -19863,6 +19985,42 @@
             },
             {
               "kind": "method",
+              "name": "#stages",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "Stage[]"
+                }
+              },
+              "description": "The stages with their values and shares, written."
+            },
+            {
+              "kind": "method",
+              "name": "#shares",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "stages",
+                  "type": {
+                    "text": "Stage[]"
+                  }
+                },
+                {
+                  "name": "i",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "A stage's shares, as its tooltip and readout give them: “45% of Visited, 66% of Signed up”."
+            },
+            {
+              "kind": "method",
               "name": "dataTable",
               "privacy": "protected",
               "return": {
@@ -19875,6 +20033,31 @@
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
               }
+            },
+            {
+              "kind": "method",
+              "name": "#labelText",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "stage",
+                  "type": {
+                    "text": "Stage"
+                  }
+                },
+                {
+                  "name": "chars",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "A stage's label: its name, cut to `chars` characters, and with `show-values`, its value and share of the first."
             },
             {
               "kind": "method",
@@ -20047,7 +20230,7 @@
                   "text": "Promise<void>"
                 }
               },
-              "description": "Shows the tooltip in the top layer and places it against the ring round\nthe mark the reader is on: the dot, or the whole bar, cell or slice.\nAbove it, centred, or below the whole mark when there is more room\nthere, and slid along to stay inside the window, so it never covers\nthe mark it describes.",
+              "description": "Shows the tooltip in the top layer and places it against the ring round\nthe mark the reader is on: the dot, or the whole bar, cell or slice.\nOn its `tooltipSide`, centred, or the opposite side when there is more\nroom there, and slid along to stay inside the window, so it never covers\nthe mark it describes.",
               "inheritedFrom": {
                 "name": "HmiDataChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -20316,7 +20499,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "attribute": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -20566,20 +20749,6 @@
               }
             },
             {
-              "kind": "field",
-              "name": "fallbackSize",
-              "type": {
-                "text": "ChartSize"
-              },
-              "privacy": "protected",
-              "description": "The size drawn where `width` or `height` is unset, before the box is measured: the class's `defaultSize`, or one the chart reckons from the base.",
-              "readonly": true,
-              "inheritedFrom": {
-                "name": "HmiSizedChart",
-                "module": "src/elements/shared/sized-chart.ts"
-              }
-            },
-            {
               "kind": "method",
               "name": "meter",
               "privacy": "protected",
@@ -20710,27 +20879,34 @@
           ],
           "events": [
             {
-              "description": "The reader moved to a point, by keyboard or pointer: `{ series, index, value }`.",
+              "description": "The reader moved to a point, by keyboard or pointer: `{ series, index, value }`, `series` and `index` both the stage's place.",
               "name": "hmi-point-focus"
             }
           ],
           "attributes": [
             {
+              "name": "shape",
+              "type": {
+                "text": "FunnelChartShape"
+              },
+              "default": "'bars'",
+              "description": "How the stages are drawn. `bars`, the default, draws a bar per stage at\nits own width, with a connector between neighbours. `trapezoids` draws\neach stage from its own width down to the next stage's, as one cone, with\nno connectors; the last stage, and one before a stage with no bar, is a\nrectangle. Any other value draws bars.",
+              "fieldName": "shape"
+            },
+            {
               "name": "gap",
               "type": {
-                "text": "number"
+                "text": "number | undefined"
               },
-              "default": "4",
-              "description": "The vertical gap between the bands in px.",
+              "description": "The room between neighbouring stages in px, where the connector shows the drop with bars: at most half a stage. Unset, negative or not a number, 1.5 base with bars, 12px at the default 8px, and half a base with trapezoids.",
               "fieldName": "gap"
             },
             {
               "name": "label-width",
               "type": {
-                "text": "number"
+                "text": "| number\n        | undefined"
               },
-              "default": "180",
-              "description": "The width reserved for the label column on the right, in px.",
+              "description": "The width of the label column in px, at most half the chart; under a character's width, no labels show. Unset, the longest label's, up to a third of the chart.",
               "fieldName": "labelWidth"
             },
             {
@@ -20739,7 +20915,7 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Appends each stage's value and its share of the largest stage to its label.",
+              "description": "Appends each stage's value to its label, and its share of the first stage.",
               "fieldName": "showValues"
             },
             {
@@ -20756,7 +20932,7 @@
               "type": {
                 "text": "Intl.NumberFormatOptions | undefined"
               },
-              "description": "How the values are written: `Intl.NumberFormat` options, such as `{ style: 'currency', currency: 'EUR' }`, and JSON in the attribute.",
+              "description": "How the values are written: `Intl.NumberFormatOptions`, such as `{ style: 'currency', currency: 'EUR' }`, and JSON in the attribute.",
               "fieldName": "valueFormat"
             },
             {
@@ -20790,7 +20966,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "fieldName": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -21141,7 +21317,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "attribute": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -21653,7 +21829,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "fieldName": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -22353,6 +22529,20 @@
               }
             },
             {
+              "kind": "field",
+              "name": "tooltipSide",
+              "type": {
+                "text": "PlacementSide"
+              },
+              "privacy": "protected",
+              "description": "The side of the ringed mark its tooltip goes on, the opposite one where it has more room: above by default.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
               "kind": "method",
               "name": "#placeTooltip",
               "privacy": "private",
@@ -22361,7 +22551,7 @@
                   "text": "Promise<void>"
                 }
               },
-              "description": "Shows the tooltip in the top layer and places it against the ring round\nthe mark the reader is on: the dot, or the whole bar, cell or slice.\nAbove it, centred, or below the whole mark when there is more room\nthere, and slid along to stay inside the window, so it never covers\nthe mark it describes.",
+              "description": "Shows the tooltip in the top layer and places it against the ring round\nthe mark the reader is on: the dot, or the whole bar, cell or slice.\nOn its `tooltipSide`, centred, or the opposite side when there is more\nroom there, and slid along to stay inside the window, so it never covers\nthe mark it describes.",
               "inheritedFrom": {
                 "name": "HmiDataChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -22644,7 +22834,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "attribute": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -23120,7 +23310,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "fieldName": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -26597,6 +26787,20 @@
               }
             },
             {
+              "kind": "field",
+              "name": "tooltipSide",
+              "type": {
+                "text": "PlacementSide"
+              },
+              "privacy": "protected",
+              "description": "The side of the ringed mark its tooltip goes on, the opposite one where it has more room: above by default.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
               "kind": "method",
               "name": "#placeTooltip",
               "privacy": "private",
@@ -26605,7 +26809,7 @@
                   "text": "Promise<void>"
                 }
               },
-              "description": "Shows the tooltip in the top layer and places it against the ring round\nthe mark the reader is on: the dot, or the whole bar, cell or slice.\nAbove it, centred, or below the whole mark when there is more room\nthere, and slid along to stay inside the window, so it never covers\nthe mark it describes.",
+              "description": "Shows the tooltip in the top layer and places it against the ring round\nthe mark the reader is on: the dot, or the whole bar, cell or slice.\nOn its `tooltipSide`, centred, or the opposite side when there is more\nroom there, and slid along to stay inside the window, so it never covers\nthe mark it describes.",
               "inheritedFrom": {
                 "name": "HmiDataChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -26888,7 +27092,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "attribute": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -27398,7 +27602,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "fieldName": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -36214,6 +36418,20 @@
               }
             },
             {
+              "kind": "field",
+              "name": "tooltipSide",
+              "type": {
+                "text": "PlacementSide"
+              },
+              "privacy": "protected",
+              "description": "The side of the ringed mark its tooltip goes on, the opposite one where it has more room: above by default.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
               "kind": "method",
               "name": "#placeTooltip",
               "privacy": "private",
@@ -36222,7 +36440,7 @@
                   "text": "Promise<void>"
                 }
               },
-              "description": "Shows the tooltip in the top layer and places it against the ring round\nthe mark the reader is on: the dot, or the whole bar, cell or slice.\nAbove it, centred, or below the whole mark when there is more room\nthere, and slid along to stay inside the window, so it never covers\nthe mark it describes.",
+              "description": "Shows the tooltip in the top layer and places it against the ring round\nthe mark the reader is on: the dot, or the whole bar, cell or slice.\nOn its `tooltipSide`, centred, or the opposite side when there is more\nroom there, and slid along to stay inside the window, so it never covers\nthe mark it describes.",
               "inheritedFrom": {
                 "name": "HmiDataChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -36477,7 +36695,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "attribute": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -36951,7 +37169,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "fieldName": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -39541,6 +39759,20 @@
               }
             },
             {
+              "kind": "field",
+              "name": "tooltipSide",
+              "type": {
+                "text": "PlacementSide"
+              },
+              "privacy": "protected",
+              "description": "The side of the ringed mark its tooltip goes on, the opposite one where it has more room: above by default.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
               "kind": "method",
               "name": "#placeTooltip",
               "privacy": "private",
@@ -39549,7 +39781,7 @@
                   "text": "Promise<void>"
                 }
               },
-              "description": "Shows the tooltip in the top layer and places it against the ring round\nthe mark the reader is on: the dot, or the whole bar, cell or slice.\nAbove it, centred, or below the whole mark when there is more room\nthere, and slid along to stay inside the window, so it never covers\nthe mark it describes.",
+              "description": "Shows the tooltip in the top layer and places it against the ring round\nthe mark the reader is on: the dot, or the whole bar, cell or slice.\nOn its `tooltipSide`, centred, or the opposite side when there is more\nroom there, and slid along to stay inside the window, so it never covers\nthe mark it describes.",
               "inheritedFrom": {
                 "name": "HmiDataChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -39818,7 +40050,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "attribute": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -40386,7 +40618,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "fieldName": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -47159,7 +47391,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "attribute": "height"
             },
             {
@@ -47531,7 +47763,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "fieldName": "height"
             },
             {
@@ -47710,6 +47942,16 @@
               }
             },
             {
+              "kind": "field",
+              "name": "tooltipSide",
+              "type": {
+                "text": "PlacementSide"
+              },
+              "privacy": "protected",
+              "description": "The side of the ringed mark its tooltip goes on, the opposite one where it has more room: above by default.",
+              "readonly": true
+            },
+            {
               "kind": "method",
               "name": "#placeTooltip",
               "privacy": "private",
@@ -47718,7 +47960,7 @@
                   "text": "Promise<void>"
                 }
               },
-              "description": "Shows the tooltip in the top layer and places it against the ring round\nthe mark the reader is on: the dot, or the whole bar, cell or slice.\nAbove it, centred, or below the whole mark when there is more room\nthere, and slid along to stay inside the window, so it never covers\nthe mark it describes."
+              "description": "Shows the tooltip in the top layer and places it against the ring round\nthe mark the reader is on: the dot, or the whole bar, cell or slice.\nOn its `tooltipSide`, centred, or the opposite side when there is more\nroom there, and slid along to stay inside the window, so it never covers\nthe mark it describes."
             },
             {
               "kind": "method",
@@ -47941,7 +48183,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "attribute": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -48406,7 +48648,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "fieldName": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -48693,6 +48935,20 @@
               }
             },
             {
+              "kind": "field",
+              "name": "tooltipSide",
+              "type": {
+                "text": "PlacementSide"
+              },
+              "privacy": "protected",
+              "description": "The side of the ringed mark its tooltip goes on, the opposite one where it has more room: above by default.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
               "kind": "method",
               "name": "#placeTooltip",
               "privacy": "private",
@@ -48701,7 +48957,7 @@
                   "text": "Promise<void>"
                 }
               },
-              "description": "Shows the tooltip in the top layer and places it against the ring round\nthe mark the reader is on: the dot, or the whole bar, cell or slice.\nAbove it, centred, or below the whole mark when there is more room\nthere, and slid along to stay inside the window, so it never covers\nthe mark it describes.",
+              "description": "Shows the tooltip in the top layer and places it against the ring round\nthe mark the reader is on: the dot, or the whole bar, cell or slice.\nOn its `tooltipSide`, centred, or the opposite side when there is more\nroom there, and slid along to stay inside the window, so it never covers\nthe mark it describes.",
               "inheritedFrom": {
                 "name": "HmiDataChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -48984,7 +49240,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "attribute": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -49447,7 +49703,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "fieldName": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -51786,6 +52042,20 @@
               }
             },
             {
+              "kind": "field",
+              "name": "tooltipSide",
+              "type": {
+                "text": "PlacementSide"
+              },
+              "privacy": "protected",
+              "description": "The side of the ringed mark its tooltip goes on, the opposite one where it has more room: above by default.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
               "kind": "method",
               "name": "#placeTooltip",
               "privacy": "private",
@@ -51794,7 +52064,7 @@
                   "text": "Promise<void>"
                 }
               },
-              "description": "Shows the tooltip in the top layer and places it against the ring round\nthe mark the reader is on: the dot, or the whole bar, cell or slice.\nAbove it, centred, or below the whole mark when there is more room\nthere, and slid along to stay inside the window, so it never covers\nthe mark it describes.",
+              "description": "Shows the tooltip in the top layer and places it against the ring round\nthe mark the reader is on: the dot, or the whole bar, cell or slice.\nOn its `tooltipSide`, centred, or the opposite side when there is more\nroom there, and slid along to stay inside the window, so it never covers\nthe mark it describes.",
               "inheritedFrom": {
                 "name": "HmiDataChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -52063,7 +52333,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "attribute": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -52535,7 +52805,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "fieldName": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",

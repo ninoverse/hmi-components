@@ -20,7 +20,7 @@ import { pointAt } from './chart.js';
 import { supportsPopover } from './dom.js';
 import { emit } from './events.js';
 import { shapePath } from './point-shape.js';
-import { placement } from './positioning.js';
+import { type PlacementSide, placement } from './positioning.js';
 import { visuallyHiddenStyles } from './visually-hidden.styles.js';
 
 /** A chart's drawn size, in px. */
@@ -95,7 +95,7 @@ export class HmiSizedChart extends LitElement {
     /** The width in px. Unset, the chart fills the width of its box, and follows it. */
     @property({ type: Number }) accessor width: number | undefined;
 
-    /** The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height. @default 260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, 2.5 base for `hmi-sparkline`, 20px at the default 8px */
+    /** The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height. @default 260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, 2.5 base for `hmi-sparkline`, 20px at the default 8px */
     @property({ type: Number }) accessor height: number = (
         this.constructor as typeof HmiSizedChart
     ).defaultSize.height;
@@ -573,11 +573,16 @@ export class HmiDataChart extends HmiSizedChart {
         void this.#placeTooltip();
     }
 
+    /** The side of the ringed mark its tooltip goes on, the opposite one where it has more room: above by default. */
+    protected get tooltipSide(): PlacementSide {
+        return 'top';
+    }
+
     /**
      * Shows the tooltip in the top layer and places it against the ring round
      * the mark the reader is on: the dot, or the whole bar, cell or slice.
-     * Above it, centred, or below the whole mark when there is more room
-     * there, and slid along to stay inside the window, so it never covers
+     * On its `tooltipSide`, centred, or the opposite side when there is more
+     * room there, and slid along to stay inside the window, so it never covers
      * the mark it describes.
      */
     async #placeTooltip(): Promise<void> {
@@ -597,7 +602,7 @@ export class HmiDataChart extends HmiSizedChart {
             anchor: ring.getBoundingClientRect(),
             panel: { width: tip.offsetWidth, height: tip.offsetHeight },
             viewport: { width: root.clientWidth, height: root.clientHeight },
-            side: 'top',
+            side: this.tooltipSide,
             align: 'center',
             offset: base,
         });

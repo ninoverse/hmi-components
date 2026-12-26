@@ -84,6 +84,10 @@ const cases: Case[] = [
     row('hmi-form-control')`<hmi-form-control
         ><span slot="label">Name</span><span slot="hint">As on your card</span
         ><span slot="error">Required</span><input aria-label="Name" /></hmi-form-control>`,
+    row('hmi-funnel-chart')`<hmi-funnel-chart show-values .items=${[
+        { label: 'Visited', value: 1200 },
+        { label: 'Bought', value: 300 },
+    ]}></hmi-funnel-chart>`,
     row(
         'hmi-gauge',
     )`<hmi-gauge value="72" hide-value label="Load"><span slot="caption">72%</span></hmi-gauge>`,

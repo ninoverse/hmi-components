@@ -160,6 +160,7 @@ export { FormControl } from '../elements/form-control/form-control.react.js';
 export {
     FunnelChart,
     type FunnelChartItem,
+    type FunnelChartShape,
 } from '../elements/funnel-chart/funnel-chart.react.js';
 export { Gauge } from '../elements/gauge/gauge.react.js';
 export {
