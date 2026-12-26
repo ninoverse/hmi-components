@@ -2,8 +2,11 @@
 import { render } from '@lit-labs/ssr';
 import { collectResult } from '@lit-labs/ssr/lib/render-result.js';
 import { html } from 'lit';
+import { createElement } from 'react';
+import { renderToString } from 'react-dom/server';
 import { expect, it } from 'vitest';
 import './funnel-chart.js';
+import { FunnelChart } from './funnel-chart.react.js';
 
 it('renders declarative shadow DOM with the bands and labels on the server', async () => {
     const out = await collectResult(
@@ -23,12 +26,28 @@ it('renders declarative shadow DOM with the bands and labels on the server', asy
     expect(out).toContain('aria-label="Signup funnel"');
     expect((out.match(/part="band"/g) ?? []).length).toBe(2);
     expect(out).toContain('fill:var(--primary)');
-    expect(out).toContain('Visited · 1,200 (100%)');
+    expect(out).toContain('Visited · 1,200');
+    expect(out).toContain('Signed up · 600 (50%)');
 });
 
-it('renders no svg without data', async () => {
+it('keeps its height without data, with no bar, named as having no data', async () => {
     const out = await collectResult(
         render(html`<hmi-funnel-chart></hmi-funnel-chart>`),
     );
-    expect(out).not.toContain('<svg');
+    expect(out).toContain('height:280px');
+    expect(out).not.toContain('part="band"');
+    expect(out).toContain('aria-label="Funnel chart, no data"');
+});
+
+/* @lit/react renders the bare tag on the server: its properties reach the
+   element when it hydrates. */
+it('renders the React wrapper on the server', () => {
+    const out = renderToString(
+        createElement(FunnelChart, {
+            label: 'Signup funnel',
+            showValues: true,
+            items: [{ label: 'Visited', value: 1200 }],
+        }),
+    );
+    expect(out).toMatch(/^<hmi-funnel-chart[^>]*><\/hmi-funnel-chart>$/);
 });

@@ -1120,8 +1120,10 @@ export class ChartFormat implements ReactiveController {
         );
     }
 
-    /** `fraction`, a share of a whole, as a percentage: whole, or to one decimal under 1%, so a sliver doesn't read as nothing. */
+    /** `fraction`, a share of a whole, as a percentage: whole, or to one decimal under 1%, and “<0.1%” under that, so a sliver doesn't read as nothing. */
     share(fraction: number): string {
+        if (fraction > 0 && fraction < 0.0005)
+            return `<${this.#write(0.001, { style: 'percent' }, { maximumFractionDigits: 1 })}`;
         const small = fraction > 0 && fraction < 0.01;
         return this.#write(
             fraction,

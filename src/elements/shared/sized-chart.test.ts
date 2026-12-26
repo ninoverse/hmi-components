@@ -365,8 +365,9 @@ const CHARTS: {
         name: 'Funnel chart, 2 stages, Visited to Bought',
         size: { width: 400, height: 280 },
         table: [
-            ['Visited', '20 (100%)'],
-            ['Bought', '5 (25%)'],
+            ['', 'Value', 'Share of Visited', 'Share of the stage before'],
+            ['Visited', '20', '', ''],
+            ['Bought', '5', '25%', '25%'],
         ],
     },
     {

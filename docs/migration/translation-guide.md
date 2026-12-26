@@ -1015,7 +1015,14 @@ The charts are pure functions of props and port almost verbatim:
   degrees, so it widened towards the rim. Past `max-items`, 8 by default, the
   smallest items fold into one “Other” segment (`other-label`), and each share
   is of the segments shown.
-- Every chart's series, segments and stages default to the theme's chart
+- The funnel draws a centred bar per stage at its own width, with a
+  connector between neighbours showing the drop, where v5 drew trapezoids
+  from one stage's width to the next's. Its shares are of the first stage,
+  and the tooltip and table add the share of the stage before; v5's were of
+  the largest. Every stage takes `--chart-1`, the label column fits its
+  labels up to a third of the width, `gap` is 1.5 base by default, and
+  without `height` the chart grows with its stages.
+- Every chart's series and segments default to the theme's chart
   colours, `--chart-1` to `--chart-8`, in turn: `paletteColor(index)` in
   `src/elements/shared/chart.ts`.
 
