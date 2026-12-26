@@ -42,7 +42,7 @@
                 <div>
                     <hmi-link href="../">Component ideas</hmi-link>
                     <hmi-heading level="1" size="xlarge">Forms and input</hmi-heading>
-                    <hmi-text tone="muted">Ways to enter values: several at once, as times, ranges, masks and filters, by touch on a keypad or a knob, and by hand with a signature.</hmi-text>
+                    <hmi-text tone="muted">Ways to enter values: several at once, as times, ranges, masks and filters, by touch on a keypad or a knob, by hand with a signature, and by camera with a scanner.</hmi-text>
                 </div>
             </div>
             <div class="ideas-grid">
@@ -280,6 +280,19 @@
       <div class="line"></div><span class="x">×</span><span class="cap">Shift lead · 26 Dec 2026</span>
     </div>
     <div class="row" style="margin-top:calc(var(--hmi-base) * 1.25);gap:calc(var(--hmi-base) * 1)"><hmi-button size="small" variant="ghost">Undo</hmi-button><hmi-button size="small" variant="ghost">Clear</hmi-button><hmi-button size="small" variant="ghost">Type instead</hmi-button><span style="margin-left:auto"><hmi-button size="small">Confirm</hmi-button></span></div>
+  </div>
+</hmi-card>
+            </section>
+            <section class="idea ideas-b9" id="scanner">
+<hmi-card>
+  <div class="head"><hmi-heading level="2" size="small">12. Scanner</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
+  <p class="sub"><code>hmi-scanner</code>: the camera reads barcodes and QR codes with the browser's own <code>BarcodeDetector</code>, no library. It beeps or vibrates on a read, can keep scanning, and offers a typed field where there's no camera or no permission.</p>
+  <div class="stage x-scan">
+    <div class="lbl2"><b style="font-size:calc(var(--hmi-base) * 1.375)">PUMP P-4 · LINE 2</b><div class="bars"></div><span>4 006381 333931</span></div>
+    <div class="frame"><i style="left:0;top:0;border-left-width:calc(var(--hmi-base) * 0.5);border-top-width:calc(var(--hmi-base) * 0.5);border-top-left-radius:calc(var(--hmi-base) * 1)"></i><i style="right:0;top:0;border-right-width:calc(var(--hmi-base) * 0.5);border-top-width:calc(var(--hmi-base) * 0.5);border-top-right-radius:calc(var(--hmi-base) * 1)"></i><i style="left:0;bottom:0;border-left-width:calc(var(--hmi-base) * 0.5);border-bottom-width:calc(var(--hmi-base) * 0.5);border-bottom-left-radius:calc(var(--hmi-base) * 1)"></i><i style="right:0;bottom:0;border-right-width:calc(var(--hmi-base) * 0.5);border-bottom-width:calc(var(--hmi-base) * 0.5);border-bottom-right-radius:calc(var(--hmi-base) * 1)"></i></div>
+    <div class="laser"></div>
+    <div class="top"><span>EAN-13 · QR · Code 128</span><span>Torch · Switch camera</span></div>
+    <div class="hit"><span style="color:#5ee08a;font-size:calc(var(--hmi-base) * 2.25)">✓</span><span style="flex:1"><b>4006381333931</b> · Pump P-4, Line 2</span><span style="opacity:.8">Type instead</span></div>
   </div>
 </hmi-card>
             </section>

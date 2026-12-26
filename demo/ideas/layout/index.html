@@ -34,13 +34,13 @@
                 <div>
                     <hmi-link href="../">Component ideas</hmi-link>
                     <hmi-heading level="1" size="xlarge">Layout and scheduling</hmi-heading>
-                    <hmi-text tone="muted">Panes and dashboards you can resize and rearrange, and calendars, Gantt charts and slot grids for time.</hmi-text>
+                    <hmi-text tone="muted">Panes and dashboards you can resize and rearrange, pieces for touch screens and keyboard users, and calendars, Gantt charts and slot grids for time.</hmi-text>
                 </div>
             </div>
             <div class="ideas-grid">
             <section class="idea ideas-b1" id="resizable-split-panes">
 <hmi-card>
-  <div class="head"><hmi-heading level="2" size="small">36. Resizable split panes</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
+  <div class="head"><hmi-heading level="2" size="small">37. Resizable split panes</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
   <p class="sub">Drag the divider, or focus it and use the arrow keys. Panes can nest, collapse, and remember their size.</p>
   <div class="stage split">
     <div class="pane"><h4>Plant</h4>
@@ -60,7 +60,7 @@
             </section>
             <section class="idea ideas-b5" id="dashboard-grid">
 <hmi-card>
-  <div class="head"><hmi-heading level="2" size="small">37. Dashboard grid</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
+  <div class="head"><hmi-heading level="2" size="small">38. Dashboard grid</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
   <p class="sub"><code>hmi-dashboard-grid</code>: widgets on a grid that people can move and resize, by drag or keyboard. Other widgets make room, and the layout is saved as plain data.</p>
   <div class="stage dash">
     <div class="wd" style="grid-column:span 2"><b>Throughput</b><span class="big3">92%</span><span class="grip">⋮⋮</span><span class="rs2"></span></div>
@@ -72,9 +72,37 @@
   <div class="hint">"Alarms" is being moved; the dashed slot shows where it will land.</div>
 </hmi-card>
             </section>
+            <section class="idea ideas-b9" id="mobile-set">
+<hmi-card>
+  <div class="head"><hmi-heading level="2" size="small">39. Mobile set</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
+  <p class="sub">Three pieces for touch screens: snap heights you drag between on <code>hmi-drawer side="bottom"</code>, which is already the bottom sheet; <code>hmi-pull-refresh</code> around any scrolling list; and <code>hmi-tab-bar</code>, the bottom navigation, with badges.</p>
+  <div class="stage x-phones">
+    <div><div class="x-ph"><div><div class="lst"><div></div><div></div><div></div><div></div><div></div></div><div class="scrim"></div><div class="sheet"><span class="grab"></span><b style="font-size:calc(var(--hmi-base) * 1.625)">Pump P-4</b><span style="color:var(--on-surface-variant)">Running · 1,480 rpm</span><div style="height:calc(var(--hmi-base) * 3);border-radius:calc(var(--hmi-base) * 0.75);background:var(--surface-container-high)"></div><div style="height:calc(var(--hmi-base) * 3);border-radius:calc(var(--hmi-base) * 0.75);background:var(--surface-container-high)"></div><hmi-button size="small" variant="danger">Stop</hmi-button></div><span class="snap" style="bottom:calc(58% + calc(var(--hmi-base) * 0.75))">half</span><span class="snap" style="bottom:88%">full</span></div></div><div class="x-cap">Drawer, snap heights</div></div>
+    <div><div class="x-ph"><div><div class="ptr"><i></i><span>Release to refresh</span></div><div class="lst" style="padding-top:calc(var(--hmi-base) * 1.25)"><div></div><div></div><div></div><div></div></div></div></div><div class="x-cap">Pull to refresh</div></div>
+    <div><div class="x-ph"><div><div class="lst"><div style="height:calc(var(--hmi-base) * 7.5)"></div><div></div><div></div><div></div></div><div class="tabs4"><span class="on"><i></i>Home</span><span style="position:relative"><i></i>Alarms<b style="top:calc(var(--hmi-base) * 0.5);right:calc(var(--hmi-base) * 1);min-width:calc(var(--hmi-base) * 1.75);height:calc(var(--hmi-base) * 1.75);border-radius:calc(var(--hmi-base) * 0.875);background:var(--error);color:var(--on-error);font-size:calc(var(--hmi-base) * 1);display:grid;place-items:center">3</b></span><span><i></i>Trends</span><span><i></i>More</span></div></div></div><div class="x-cap">Tab bar</div></div>
+  </div>
+</hmi-card>
+            </section>
+            <section class="idea ideas-b9" id="accessibility-helpers">
+<hmi-card>
+  <div class="head"><hmi-heading level="2" size="small">40. Accessibility helpers</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
+  <p class="sub">Small pieces every app needs: <code>hmi-skip-link</code>, shown on the first Tab; <code>announce()</code>, one polite live region for the whole page that elements and apps call; and a focus-order overlay that numbers the Tab stops for reviews.</p>
+  <div class="stage x-a11y">
+    <div class="x-app"><div class="nb"></div><div class="sd"><i></i><i style="width:70%"></i><i></i><i style="width:60%"></i></div>
+      <div class="mn"><i style="width:40%;height:calc(var(--hmi-base) * 1.75)"></i><i></i><i style="width:80%"></i>
+        <div class="ctl"><span>Filters<b class="x-ord">4</b></span><span>Export<b class="x-ord">5</b></span><span style="background:var(--primary);color:var(--on-primary);border-color:var(--primary)">New batch<b class="x-ord">6</b></span></div>
+      </div>
+    </div>
+    <span class="x-skip">Skip to main content</span>
+    <b class="x-ord" style="left:calc(var(--hmi-base) * 2.75);top:calc(var(--hmi-base) * 8.25);position:absolute">2</b><b class="x-ord" style="left:calc(var(--hmi-base) * 2.75);top:calc(var(--hmi-base) * 10.5);position:absolute">3</b>
+    <div class="x-live"><b>live region</b> · polite<br>"Batch 4472 started."<br>"3 new alarms on Line 2."</div>
+  </div>
+  <div class="hint">The skip link is stop 1; the overlay is a developer tool, like the inspector.</div>
+</hmi-card>
+            </section>
             <section class="idea ideas-b1" id="event-calendar">
 <hmi-card>
-  <div class="head"><hmi-heading level="2" size="small">38. Event calendar</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
+  <div class="head"><hmi-heading level="2" size="small">41. Event calendar</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
   <p class="sub">Month, week and agenda views of events, reusing the date picker's date logic, page language and first day of the week.</p>
   <div class="stage cal">
     <div class="calbar">
@@ -96,7 +124,7 @@
             </section>
             <section class="idea ideas-b3" id="gantt-chart">
 <hmi-card>
-  <div class="head"><hmi-heading level="2" size="small">39. Gantt chart</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
+  <div class="head"><hmi-heading level="2" size="small">42. Gantt chart</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
   <p class="sub">Grouped rows that fold, dependency arrows, milestones, progress, late tasks, a today line, and day, week or month zoom. Bars can be dragged to move or resized from their end, or moved with the keyboard; a short bar puts its label beside it.</p>
   <div class="stage gantt2">
     <div class="gbar"><span class="grow">Plant upgrade · Jan 2027</span><span class="views"><span>Day</span><span class="on">Week</span><span>Month</span></span><hmi-button size="small" variant="ghost">Today</hmi-button></div>
@@ -115,7 +143,7 @@
             </section>
             <section class="idea ideas-b7" id="slot-grid">
 <hmi-card>
-  <div class="head"><hmi-heading level="2" size="small">40. Slot grid</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
+  <div class="head"><hmi-heading level="2" size="small">43. Slot grid</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
   <p class="sub"><code>hmi-slot-grid</code>: rows of anything (days, dates, rooms, machines, people) by columns of time slots of any length, painted with values you define. Slots can be blocked, limited or booked by others. A weekly heating or opening-hours schedule is one setup of it.</p>
   <div class="stage">
     <div class="cap2" style="margin-top:0">Room booking · rooms by half hours, today</div>

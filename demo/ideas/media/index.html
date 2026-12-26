@@ -36,13 +36,13 @@
                 <div>
                     <hmi-link href="../">Component ideas</hmi-link>
                     <hmi-heading level="1" size="xlarge">Media and communication</hmi-heading>
-                    <hmi-text tone="muted">Images to zoom and compare, audio and video, and a chat thread with its composer.</hmi-text>
+                    <hmi-text tone="muted">Images to zoom and compare, audio and video, a chat thread with its composer, and documents: Markdown and printable reports.</hmi-text>
                 </div>
             </div>
             <div class="ideas-grid">
             <section class="idea ideas-b4" id="image-viewer">
 <hmi-card>
-  <div class="head"><hmi-heading level="2" size="small">51. Image viewer</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
+  <div class="head"><hmi-heading level="2" size="small">54. Image viewer</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
   <p class="sub"><code>hmi-lightbox</code>: opens an <code>hmi-image</code> or a gallery full screen. Pinch or wheel to zoom, drag to pan, arrows and swipe between images, Escape to close.</p>
   <div class="stage lb">
     <div class="img"></div>
@@ -55,7 +55,7 @@
             </section>
             <section class="idea ideas-b4" id="before-and-after-slider">
 <hmi-card>
-  <div class="head"><hmi-heading level="2" size="small">52. Before and after slider</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
+  <div class="head"><hmi-heading level="2" size="small">55. Before and after slider</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
   <p class="sub"><code>hmi-compare</code>: two images, or any two pieces of content, stacked with a divider you drag or move with the arrow keys.</p>
   <div class="stage cmp">
     <div class="a"></div><div class="b"></div><div class="art"></div>
@@ -66,7 +66,7 @@
             </section>
             <section class="idea ideas-b5" id="media-player">
 <hmi-card>
-  <div class="head"><hmi-heading level="2" size="small">53. Media player</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
+  <div class="head"><hmi-heading level="2" size="small">56. Media player</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
   <p class="sub"><code>hmi-media-player</code>: themed controls over the browser's own video and audio. Chapters on the timeline, captions, speed, picture in picture, and full keyboard control.</p>
   <div class="stage">
     <div class="player"><div class="vid"></div><span class="cap">Close V-7 before opening the housing.</span>
@@ -81,7 +81,7 @@
             </section>
             <section class="idea ideas-b4" id="chat-thread-and-composer">
 <hmi-card>
-  <div class="head"><hmi-heading level="2" size="small">54. Chat thread and composer</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
+  <div class="head"><hmi-heading level="2" size="small">57. Chat thread and composer</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
   <p class="sub"><code>hmi-chat</code> and <code>hmi-composer</code>: message bubbles grouped by sender with times, a typing indicator, attachments, and a composer that grows as you type. New messages are announced politely.</p>
   <div class="stage chat">
     <div class="msgmeta" style="text-align:center">Today</div>
@@ -92,6 +92,37 @@
     <div class="who"><hmi-avatar name="Shift Lead" size="small"></hmi-avatar><span class="typing"><i></i><i></i><i></i></span></div>
     <div class="composer"><span class="attb"><svg aria-hidden="true" class="i"><use href="#k-clip"/></svg></span><span class="ta">Write a message…</span><span class="sendb"><svg aria-hidden="true" class="i"><use href="#k-send"/></svg></span></div>
   </div>
+</hmi-card>
+            </section>
+            <section class="idea ideas-b9" id="markdown-view-and-editor">
+<hmi-card>
+  <div class="head"><hmi-heading level="2" size="small">58. Markdown view and editor</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
+  <p class="sub"><code>hmi-markdown</code> renders notes, procedures and changelogs with the library's own type elements, so they follow the theme; raw HTML is left out. The editor adds the toolbar, a live preview and keyboard shortcuts.</p>
+  <div class="stage x-md">
+    <div class="tbar"><span>B</span><span><em>I</em></span><span style="font-family:var(--font-mono)">&lt;/&gt;</span><span class="sep2"></span><span>H</span><span>≡</span><span>1.</span><span>❝</span><span class="sep2"></span><span>⚠</span><span style="margin-left:auto;font-weight:400" class="views"><span>Write</span><span class="on">Split</span><span>Preview</span></span></div>
+<pre><b>## Replace pump P-4 seal</b>
+
+<i>&gt; [!warning]</i>
+<i>&gt;</i> Lock out the line first.
+
+1. Close <b>`V-7`</b> and <b>`V-12`</b>.
+2. Drain to below **10 %**.
+3. Swap the seal, torque
+   to 25 Nm.
+4. Press <b>&lt;kbd&gt;</b>Start<b>&lt;/kbd&gt;</b>.</pre>
+    <div class="out"><h4>Replace pump P-4 seal</h4><div class="warn">⚠ <span>Lock out the line first.</span></div><ol><li>Close <hmi-code>V-7</hmi-code> and <hmi-code>V-12</hmi-code>.</li><li>Drain to below <b>10 %</b>.</li><li>Swap the seal, torque to 25 Nm.</li><li>Press <hmi-kbd size="small">Start</hmi-kbd>.</li></ol></div>
+  </div>
+</hmi-card>
+            </section>
+            <section class="idea ideas-b9" id="printable-report">
+<hmi-card>
+  <div class="head"><hmi-heading level="2" size="small">59. Printable report</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
+  <p class="sub"><code>hmi-report</code>: pages for shift reports and batch records. A header and footer on every page, page numbers, charts and table rows kept whole across page breaks, a table's header repeated. A server turns the same page into a PDF with headless Chrome, for scheduled or emailed reports.</p>
+  <div class="stage x-rep">
+    <div class="x-page"><div class="hd"><span>Shift report · Line 2</span><span>26 Dec 2026</span></div><div class="bd"><span class="h">Night shift, 22:00 to 06:00</span><div class="kp"><div>Output<b>4,812</b></div><div>OEE<b>86 %</b></div><div>Alarms<b>7</b></div></div><svg aria-hidden="true" viewBox="0 0 140 40" width="100%"><polyline fill="none" stroke="#a43c21" stroke-width="1.5" points="0,30 15,26 30,28 45,18 60,22 75,12 90,16 105,8 120,14 140,10"/></svg><table><tr><th>Time</th><th>Alarm</th><th>Ack</th></tr><tr><td>22:41</td><td>P-3 overheat</td><td>A-1093</td></tr><tr><td>23:05</td><td>Filter low</td><td>A-1094</td></tr></table><div class="x-cut"><span>page break</span></div></div><div class="ft"><span>Plant North</span><span>Page 1 of 2</span></div></div>
+    <div class="x-page"><div class="hd"><span>Shift report · Line 2</span><span>26 Dec 2026</span></div><div class="bd"><table><tr><th>Time</th><th>Alarm</th><th>Ack</th></tr><tr><td>01:12</td><td>V-7 slow</td><td>A-1095</td></tr><tr><td>03:30</td><td>T-3 level</td><td>A-1096</td></tr><tr><td>04:58</td><td>Belt stop</td><td>A-1097</td></tr></table><span class="h">Notes</span><span>Seal on P-4 replaced, see procedure 14.</span><div class="sig"><div>Shift lead</div><div>Supervisor</div></div></div><div class="ft"><span>Plant North</span><span>Page 2 of 2</span></div></div>
+  </div>
+  <div class="hint">Page 2 repeats the table's header; the chart never splits. Paper size and margins are attributes.</div>
 </hmi-card>
             </section>
             </div>

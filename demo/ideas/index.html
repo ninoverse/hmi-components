@@ -30,7 +30,7 @@
                 <div>
                     <hmi-heading level="1" size="xlarge">Component ideas</hmi-heading>
                     <hmi-text tone="muted">
-                        Elements the library may add before v6, 65 in all, as mockups. Each one is
+                        Elements the library may add before v6, 70 in all, as mockups. Each one is
                         drawn with the real elements and the theme tokens, so it follows Appearance,
                         but none of them works yet.
                     </hmi-text>
@@ -39,7 +39,7 @@
             <div class="ideas-groups">
                 <hmi-card>
                     <hmi-heading slot="header" level="2" size="small">Forms and input</hmi-heading>
-                    <hmi-text>Ways to enter values: several at once, as times, ranges, masks and filters, by touch on a keypad or a knob, and by hand with a signature.</hmi-text>
+                    <hmi-text>Ways to enter values: several at once, as times, ranges, masks and filters, by touch on a keypad or a knob, by hand with a signature, and by camera with a scanner.</hmi-text>
                     <ol start="1">
                         <li><hmi-link href="forms/#multi-select-and-tag-input" underline="hover">Multi-select and tag input</hmi-link></li>
                         <li><hmi-link href="forms/#checkbox-group" underline="hover">Checkbox group</hmi-link></li>
@@ -52,13 +52,14 @@
                         <li><hmi-link href="forms/#theme-picker" underline="hover">Theme picker</hmi-link></li>
                         <li><hmi-link href="forms/#filter-builder" underline="hover">Filter builder</hmi-link></li>
                         <li><hmi-link href="forms/#signature-pad" underline="hover">Signature pad</hmi-link></li>
+                        <li><hmi-link href="forms/#scanner" underline="hover">Scanner</hmi-link></li>
                     </ol>
-                    <hmi-link slot="footer" href="forms/">Open the 11 mockups</hmi-link>
+                    <hmi-link slot="footer" href="forms/">Open the 12 mockups</hmi-link>
                 </hmi-card>
                 <hmi-card>
                     <hmi-heading slot="header" level="2" size="small">Actions and data</hmi-heading>
                     <hmi-text>Buttons and menus that do more, and tables, lists and boards you can select in, edit, sort, compare and inspect.</hmi-text>
-                    <ol start="12">
+                    <ol start="13">
                         <li><hmi-link href="actions/#toolbar-and-toggle-group" underline="hover">Toolbar and toggle group</hmi-link></li>
                         <li><hmi-link href="actions/#split-button" underline="hover">Split button</hmi-link></li>
                         <li><hmi-link href="actions/#hold-to-confirm-button" underline="hover">Hold-to-confirm button</hmi-link></li>
@@ -79,7 +80,7 @@
                 <hmi-card>
                     <hmi-heading slot="header" level="2" size="small">Status and display</hmi-heading>
                     <hmi-text>Icons, lights, tiles and meters for state at a glance, values over time, logs, notifications and a guided tour.</hmi-text>
-                    <ol start="26">
+                    <ol start="27">
                         <li><hmi-link href="display/#icon-element" underline="hover">Icon element</hmi-link></li>
                         <li><hmi-link href="display/#status-light" underline="hover">Status light</hmi-link></li>
                         <li><hmi-link href="display/#status-tile" underline="hover">Status tile</hmi-link></li>
@@ -95,20 +96,22 @@
                 </hmi-card>
                 <hmi-card>
                     <hmi-heading slot="header" level="2" size="small">Layout and scheduling</hmi-heading>
-                    <hmi-text>Panes and dashboards you can resize and rearrange, and calendars, Gantt charts and slot grids for time.</hmi-text>
-                    <ol start="36">
+                    <hmi-text>Panes and dashboards you can resize and rearrange, pieces for touch screens and keyboard users, and calendars, Gantt charts and slot grids for time.</hmi-text>
+                    <ol start="37">
                         <li><hmi-link href="layout/#resizable-split-panes" underline="hover">Resizable split panes</hmi-link></li>
                         <li><hmi-link href="layout/#dashboard-grid" underline="hover">Dashboard grid</hmi-link></li>
+                        <li><hmi-link href="layout/#mobile-set" underline="hover">Mobile set</hmi-link></li>
+                        <li><hmi-link href="layout/#accessibility-helpers" underline="hover">Accessibility helpers</hmi-link></li>
                         <li><hmi-link href="layout/#event-calendar" underline="hover">Event calendar</hmi-link></li>
                         <li><hmi-link href="layout/#gantt-chart" underline="hover">Gantt chart</hmi-link></li>
                         <li><hmi-link href="layout/#slot-grid" underline="hover">Slot grid</hmi-link></li>
                     </ol>
-                    <hmi-link slot="footer" href="layout/">Open the 5 mockups</hmi-link>
+                    <hmi-link slot="footer" href="layout/">Open the 7 mockups</hmi-link>
                 </hmi-card>
                 <hmi-card>
                     <hmi-heading slot="header" level="2" size="small">Charts</hmi-heading>
                     <hmi-text>More for the chart family: live data, notes on the plot, a range brush, and two new chart types.</hmi-text>
-                    <ol start="41">
+                    <ol start="44">
                         <li><hmi-link href="charts/#live-trend" underline="hover">Live trend</hmi-link></li>
                         <li><hmi-link href="charts/#chart-annotations" underline="hover">Chart annotations</hmi-link></li>
                         <li><hmi-link href="charts/#time-range-brush" underline="hover">Time range brush</hmi-link></li>
@@ -120,7 +123,7 @@
                 <hmi-card>
                     <hmi-heading slot="header" level="2" size="small">Diagrams</hmi-heading>
                     <hmi-text>A diagram family like the charts: process, flow, network, state, tree and floor-plan views of one model, and an editor for it.</hmi-text>
-                    <ol start="46">
+                    <ol start="49">
                         <li><hmi-link href="diagrams/#diagram-family" underline="hover">Diagram family</hmi-link></li>
                         <li><hmi-link href="diagrams/#diagram-viewer-process-view" underline="hover">Diagram viewer · process view</hmi-link></li>
                         <li><hmi-link href="diagrams/#same-element-other-diagrams" underline="hover">Same element, other diagrams</hmi-link></li>
@@ -131,19 +134,21 @@
                 </hmi-card>
                 <hmi-card>
                     <hmi-heading slot="header" level="2" size="small">Media and communication</hmi-heading>
-                    <hmi-text>Images to zoom and compare, audio and video, and a chat thread with its composer.</hmi-text>
-                    <ol start="51">
+                    <hmi-text>Images to zoom and compare, audio and video, a chat thread with its composer, and documents: Markdown and printable reports.</hmi-text>
+                    <ol start="54">
                         <li><hmi-link href="media/#image-viewer" underline="hover">Image viewer</hmi-link></li>
                         <li><hmi-link href="media/#before-and-after-slider" underline="hover">Before and after slider</hmi-link></li>
                         <li><hmi-link href="media/#media-player" underline="hover">Media player</hmi-link></li>
                         <li><hmi-link href="media/#chat-thread-and-composer" underline="hover">Chat thread and composer</hmi-link></li>
+                        <li><hmi-link href="media/#markdown-view-and-editor" underline="hover">Markdown view and editor</hmi-link></li>
+                        <li><hmi-link href="media/#printable-report" underline="hover">Printable report</hmi-link></li>
                     </ol>
-                    <hmi-link slot="footer" href="media/">Open the 4 mockups</hmi-link>
+                    <hmi-link slot="footer" href="media/">Open the 6 mockups</hmi-link>
                 </hmi-card>
                 <hmi-card>
                     <hmi-heading slot="header" level="2" size="small">Mockup tools</hmi-heading>
                     <hmi-text>Building blocks for designing with the library itself, and the mockup creator they add up to.</hmi-text>
-                    <ol start="55">
+                    <ol start="60">
                         <li><hmi-link href="mockup-tools/#mockup-creator" underline="hover">Mockup creator</hmi-link></li>
                         <li><hmi-link href="mockup-tools/#device-frame" underline="hover">Device frame</hmi-link></li>
                         <li><hmi-link href="mockup-tools/#wireframe-look" underline="hover">Wireframe look</hmi-link></li>
