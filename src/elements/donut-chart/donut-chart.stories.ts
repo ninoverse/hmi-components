@@ -5,7 +5,15 @@ import type { DonutChartItem, HmiDonutChart } from './donut-chart.js';
 
 type Args = Pick<
     HmiDonutChart,
-    'items' | 'width' | 'thickness' | 'gap' | 'label' | 'showTable' | 'legend'
+    | 'items'
+    | 'width'
+    | 'thickness'
+    | 'gap'
+    | 'label'
+    | 'showTable'
+    | 'legend'
+    | 'patterns'
+    | 'maxItems'
 >;
 
 const ITEMS: DonutChartItem[] = [
@@ -22,6 +30,8 @@ const meta = {
     args: {
         showTable: false,
         legend: false,
+        patterns: false,
+        maxItems: 8,
         items: ITEMS,
         width: 220,
         thickness: 0.32,
@@ -31,6 +41,8 @@ const meta = {
     argTypes: {
         showTable: { control: 'boolean' },
         legend: { control: 'boolean' },
+        patterns: { control: 'boolean' },
+        maxItems: { control: { type: 'number', min: 0 } },
         items: { control: 'object' },
         width: { control: 'number' },
         thickness: {
@@ -43,17 +55,21 @@ const meta = {
         html`<hmi-donut-chart
             ?show-table=${args.showTable}
             ?legend=${args.legend}
+            ?patterns=${args.patterns}
+            max-items=${args.maxItems}
             .items=${args.items}
             .width=${args.width}
             thickness=${args.thickness}
             gap=${args.gap}
             label=${args.label}
-        ></hmi-donut-chart>`,
+        >
+            <span slot="center">100<br />visits</span>
+        </hmi-donut-chart>`,
     parameters: {
         docs: {
             description: {
                 component:
-                    'React: `import { DonutChart } from \'@ninoverse/hmi-components/react/donut-chart\'` — `<DonutChart label="Traffic by source" items={segments}><span slot="center">1.2k</span></DonutChart>`. `items`, the segments, is a property. The hole is the `center` slot. Without `width` it fills the width of its box, drawn square.',
+                    'React: `import { DonutChart } from \'@ninoverse/hmi-components/react/donut-chart\'` — `<DonutChart label="Traffic by source" items={segments}><span slot="center">1.2k</span></DonutChart>`. `items`, the segments, is a property. The hole is the `center` slot. Without `width` it fills the width of its box, drawn square. `gap` is in px, a quarter of `--hmi-base` by default.',
             },
         },
     },
@@ -101,3 +117,103 @@ export const FillsItsBox: Story = {
 
 /** `legend` names each segment under the chart, and a press on an entry hides or shows it. */
 export const WithLegend: Story = { args: { legend: true } };
+
+/** `patterns` gives each segment a texture as well as a colour, so the segments stay apart without colour; an item's `pattern` picks its own. */
+export const Patterns: Story = { args: { legend: true, patterns: true } };
+
+/** Past `max-items`, 8 by default, the smallest items fold into one “Other” segment, last and in the outline colour; its tooltip names what it holds, and the table keeps every item. `max-items="0"` draws them all. */
+export const ManyItems: Story = {
+    args: {
+        legend: true,
+        items: [
+            'Direct',
+            'Search',
+            'Social',
+            'Referral',
+            'Email',
+            'Ads',
+            'Partners',
+            'Video',
+            'Podcasts',
+            'Print',
+            'Events',
+            'Other apps',
+        ].map((label, i) => ({ label, value: 120 - i * 10 })),
+    },
+};
+
+/** An item of zero, a negative value or none draws nothing but keeps its row in the table; a share under 1% is written to a decimal; a lone item is a whole ring, and with every segment hidden an empty ring keeps the chart's place. */
+export const EdgeData: Story = {
+    render: (args) =>
+        html`<div style="display: flex; flex-wrap: wrap; gap: 24px">
+            <hmi-donut-chart
+                show-table
+                width="180"
+                label="Uneven"
+                .items=${[
+                    { label: 'Most', value: 994 },
+                    { label: 'Tiny', value: 3 },
+                    { label: 'Tiny too', value: 3 },
+                    { label: 'None', value: 0 },
+                    { label: 'Refunds', value: -5 },
+                ]}
+            ></hmi-donut-chart>
+            <hmi-donut-chart
+                width="180"
+                label="One item"
+                .items=${[{ label: 'All', value: 10 }]}
+            >
+                <span slot="center">100%</span>
+            </hmi-donut-chart>
+            <hmi-donut-chart
+                legend
+                width="180"
+                label="All hidden"
+                .hiddenSeries=${[0, 1, 2, 3]}
+                .items=${args.items}
+            ></hmi-donut-chart>
+        </div>`,
+};
+
+/** Right to left, the legend and the table mirror, and the centre stays over the hole. */
+export const RightToLeft: Story = {
+    render: (args) =>
+        html`<div dir="rtl" lang="ar" style="width: 320px">
+            <hmi-donut-chart
+                legend
+                width="200"
+                .items=${args.items}
+                label=${args.label}
+            >
+                <span slot="center">١٠٠</span>
+            </hmi-donut-chart>
+        </div>`,
+};
+
+/** `value-format` and `locale` write the values, in the tooltip and the table alike. */
+export const Currency: Story = {
+    render: (args) =>
+        html`<hmi-donut-chart
+            show-table
+            locale="de-DE"
+            .valueFormat=${{ style: 'currency', currency: 'EUR' }}
+            .items=${args.items}
+            .width=${args.width}
+            label="Revenue by source"
+        >
+            <span slot="center">100 €</span>
+        </hmi-donut-chart>`,
+};
+
+/** In a small card, the centre text shrinks with the hole, from 1.5 to 4 times `--hmi-base`. */
+export const InCard: Story = {
+    render: (args) =>
+        html`<div
+            style="display: inline-flex; gap: 16px; align-items: center; padding: 16px; border-radius: 12px; background: var(--surface-container)"
+        >
+            <hmi-donut-chart width="96" .items=${args.items} label=${args.label}>
+                <span slot="center">1.2k</span>
+            </hmi-donut-chart>
+            <span>Traffic by source</span>
+        </div>`,
+};

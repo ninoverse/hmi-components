@@ -1010,6 +1010,11 @@ The charts are pure functions of props and port almost verbatim:
 - `foreignObject` content (the donut's `centerLabel`, v5) becomes an HTML box over
   the SVG holding the slot, so it is real text for assistive technology. The
   host places the box, and the `<svg>` is the `base` part.
+- The donut's `gap` is in px, the width of the space between two segments
+  from the rim to the hole, a quarter of `--hmi-base` by default; v5's was in
+  degrees, so it widened towards the rim. Past `max-items`, 8 by default, the
+  smallest items fold into one “Other” segment (`other-label`), and each share
+  is of the segments shown.
 - Every chart's series, segments and stages default to the theme's chart
   colours, `--chart-1` to `--chart-8`, in turn: `paletteColor(index)` in
   `src/elements/shared/chart.ts`.

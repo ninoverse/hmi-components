@@ -304,6 +304,28 @@ const cases: ReadonlyArray<{
         </div>`,
     },
     {
+        name: 'hmi-donut-chart right to left with patterns, its centre and a legend, past max-items, beside one with every segment hidden',
+        template: html`<div dir="rtl" lang="ar">
+            <hmi-donut-chart
+                legend
+                patterns
+                width="160"
+                max-items="2"
+                .items=${[
+                    { label: 'Direct', value: 3 },
+                    { label: 'Search', value: 2 },
+                    { label: 'Social', value: 1 },
+                ]}
+                ><b slot="center">6</b></hmi-donut-chart
+            >
+            <hmi-donut-chart
+                legend
+                .hiddenSeries=${[0]}
+                .items=${[{ label: 'Direct', value: 3 }]}
+            ></hmi-donut-chart>
+        </div>`,
+    },
+    {
         name: 'hmi-line-chart right to left, with patterns, a lone value, every series hidden in a second chart, and a legend',
         template: html`<div dir="rtl" lang="ar">
             <hmi-line-chart

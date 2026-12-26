@@ -177,14 +177,22 @@ export class HmiSizedChart extends LitElement {
     }
 
     /**
-     * Where `x` across the drawing falls, for an HTML box placed over it
-     * against the host: in px with `width`, since the drawing then keeps its
-     * width in a wider host; else as a share of the host, which the drawing
-     * spans even before measuring.
+     * Where `x` across the drawing falls, for the `left` of an HTML box
+     * placed over it against the host: in px with `width`, since the drawing
+     * then keeps its width in a wider host, from the drawing's left edge,
+     * which right to left is the far side of the frame; else as a share of
+     * the host, which the drawing spans even before measuring.
      */
     protected overlayX(x: number): string {
-        if (isPositive(this.width)) return `${x}px`;
-        return `${(x / (this.drawnSize.width || 1)) * 100}%`;
+        if (isPositive(this.width))
+            return `calc(var(--_overlay-start, 0px) + ${x}px)`;
+        return this.overlayLength(x);
+    }
+
+    /** A length across the drawing, such as an HTML box's width over it: in px with `width`, else as a share of the host. */
+    protected overlayLength(length: number): string {
+        if (isPositive(this.width)) return `${length}px`;
+        return `${(length / (this.drawnSize.width || 1)) * 100}%`;
     }
 
     /** The name the chart gives itself without `label`, such as “Line chart, 2 series, Jan to Jun”. */
@@ -264,7 +272,10 @@ export class HmiSizedChart extends LitElement {
             aria-valuemax=${ifDefined(meter?.max)}
             aria-valuetext=${ifDefined(meter?.text)}
         >
-            <div class="frame">${drawing}${this.renderOverlay()}${
+            <div
+                class="frame"
+                style=${styleMap(isPositive(this.width) ? { '--_drawn-width': `${this.width}px` } : {})}
+            >${drawing}${this.renderOverlay()}${
                 this.fitHeight
                     ? html`<div
                           class="fit-height"
@@ -815,8 +826,10 @@ export class HmiSeriesChart extends HmiDataChart {
     @property({ type: Array, attribute: false })
     accessor hiddenSeries: number[] = [];
 
-    /** The legend's entries: a label, a colour and the key's shape per series or item, a square unless the chart draws a line or dots. */
-    protected legendItems(): Omit<LegendItem, 'inactive'>[] {
+    /** The legend's entries: a label, a colour and the key's shape per series or item, a square unless the chart draws a line or dots. An entry's `series` is the index it hides and shows, its place in the list where it has none. */
+    protected legendItems(): (Omit<LegendItem, 'inactive'> & {
+        series?: number;
+    })[] {
         return [];
     }
 
@@ -834,9 +847,9 @@ export class HmiSeriesChart extends HmiDataChart {
             class="legend"
             style=${styleMap(width ? { inlineSize: `${width}px`, maxInlineSize: '100%' } : {})}
             toggleable
-            .items=${this.legendItems().map((item, i) => ({
+            .items=${this.legendItems().map(({ series, ...item }, i) => ({
                 ...item,
-                inactive: !this.shown(i),
+                inactive: !this.shown(series ?? i),
             }))}
             @hmi-change=${this.#onLegend}
         ></hmi-legend>`;
@@ -845,7 +858,9 @@ export class HmiSeriesChart extends HmiDataChart {
     #onLegend = (e: CustomEvent<LegendChangeDetail>): void => {
         // The chart's own event says it: the legend's goes no further.
         e.stopPropagation();
-        const { index, inactive } = e.detail;
+        const { inactive } = e.detail;
+        const index =
+            this.legendItems()[e.detail.index]?.series ?? e.detail.index;
         const before = this.hiddenSeries;
         const next = inactive
             ? [...before.filter((i) => i !== index), index].sort(
@@ -889,6 +904,12 @@ export const sizedChartStyles = css`
 
     .frame {
         position: relative;
+    }
+
+    /* Right to left, a drawing narrower than its frame sits at the frame's
+       right: what is placed over it starts there. */
+    .frame:dir(rtl) {
+        --_overlay-start: calc(100% - var(--_drawn-width, 100%));
     }
 
     svg[part~='base'] {
