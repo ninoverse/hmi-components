@@ -5,7 +5,13 @@
 
 .ideas-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, calc(var(--hmi-base) * 70));
+    grid-template-columns: repeat(
+            auto-fill,
+            minmax(
+                min(100%, calc(var(--hmi-base) * 70)),
+                calc(var(--hmi-base) * 70)
+            )
+        );
     justify-content: center;
     gap: calc(var(--hmi-base) * 3);
 }
@@ -20,6 +26,21 @@
 .idea > hmi-card {
     display: block;
     height: 100%;
+}
+
+/* Each mockup is drawn for a card 70 base wide. On a narrower screen the
+   heading and the description wrap at full size, and the drawing under them
+   keeps its layout and is scaled down to fit, by --idea-zoom, which main.ts
+   sets from the card's width. */
+.idea > hmi-card > :not(.head, .sub) {
+    zoom: var(--idea-zoom, 1);
+}
+
+/* On a phone the cards give the drawing the room their padding took. */
+@media (max-width: 40em) {
+    .idea > hmi-card::part(base) {
+        padding: calc(var(--hmi-base) * 1.5);
+    }
 }
 
 .ideas-pager {

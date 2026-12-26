@@ -26,17 +26,21 @@ mountShell('ideas', document.body.dataset.root ?? '../');
 const byId = <T extends Element = HTMLElement>(id: string) =>
     document.getElementById(id) as T | null;
 
-/** A rectangle relative to `frame`, in CSS pixels. */
-function relative(element: Element, frame: Element) {
+/**
+ * A rectangle relative to `frame`, in the frame's own CSS pixels: on a narrow
+ * screen the drawing is zoomed, and the client rectangles are zoomed with it.
+ */
+function relative(element: Element, frame: HTMLElement) {
     const box = element.getBoundingClientRect();
     const origin = frame.getBoundingClientRect();
+    const scale = origin.width / frame.offsetWidth || 1;
     return {
-        left: box.left - origin.left,
-        top: box.top - origin.top,
-        right: box.right - origin.left,
-        bottom: box.bottom - origin.top,
-        width: box.width,
-        height: box.height,
+        left: (box.left - origin.left) / scale,
+        top: (box.top - origin.top) / scale,
+        right: (box.right - origin.left) / scale,
+        bottom: (box.bottom - origin.top) / scale,
+        width: box.width / scale,
+        height: box.height / scale,
     };
 }
 
@@ -77,13 +81,15 @@ function tour() {
 
 /** The Gantt chart: dependency arrows between bars, and the today line. */
 function gantt() {
-    const chart = document.querySelector('.gantt2');
+    const chart = document.querySelector<HTMLElement>('.gantt2');
     const svg = chart?.querySelector('.deps');
     const milestone = chart?.querySelector('.ms');
     const lane = chart?.querySelector('.grp.axis .lane');
     if (!chart || !svg || !milestone || !lane) return;
-    const frame = chart.getBoundingClientRect();
-    svg.setAttribute('viewBox', `0 0 ${frame.width} ${frame.height}`);
+    svg.setAttribute(
+        'viewBox',
+        `0 0 ${chart.offsetWidth} ${chart.offsetHeight}`,
+    );
     const [first, second, third] = chart.querySelectorAll('.b2:not(.sum)');
     const link = (from: Element, to: Element) => {
         const a = relative(from, chart);
@@ -231,7 +237,7 @@ function slotGrids() {
 
 /** The inspector's highlight and its tooltip, on the first button. */
 function inspector() {
-    const frame = document.querySelector('.insp-wrap');
+    const frame = document.querySelector<HTMLElement>('.insp-wrap');
     const button = byId('ib');
     if (!frame || !button) return;
     const box = relative(button, frame);
@@ -246,7 +252,7 @@ function inspector() {
 
 /** The redlines and pins over the reviewed card. */
 function annotations() {
-    const frame = document.querySelector('.ann-wrap');
+    const frame = document.querySelector<HTMLElement>('.ann-wrap');
     const card = byId('acard');
     const row = byId('arow');
     const stop = byId('astop');
@@ -318,6 +324,32 @@ function tokens() {
     }
 }
 
+/**
+ * The width, in --hmi-base, of the drawing in each mockup's card: 70 bases,
+ * less the card's padding and border in the default structure.
+ */
+const DRAWN_WIDTH = 64.75;
+
+/**
+ * Scales each mockup's drawing down to fit a card narrower than the one it
+ * was drawn for, so a phone shows the whole drawing; its heading and
+ * description wrap at full size instead.
+ */
+function fitDrawings() {
+    const base =
+        Number.parseFloat(
+            getComputedStyle(document.documentElement).getPropertyValue(
+                '--hmi-base',
+            ),
+        ) || 8;
+    for (const section of document.querySelectorAll<HTMLElement>('.idea')) {
+        const head = section.querySelector<HTMLElement>('.head');
+        if (!head) continue;
+        const zoom = Math.min(1, head.clientWidth / (DRAWN_WIDTH * base));
+        section.style.setProperty('--idea-zoom', String(zoom));
+    }
+}
+
 wave();
 qr();
 slotGrids();
@@ -325,6 +357,7 @@ slotGrids();
 /* The overlays measure the layout, so they wait for the elements to render
    and the fonts to load, and follow it when it changes. */
 const measure = () => {
+    fitDrawings();
     tour();
     gantt();
     inspector();
