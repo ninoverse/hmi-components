@@ -118,17 +118,23 @@ for (const tag of ['hmi-line-chart', 'hmi-area-chart']) {
             expect(points(d).at(-1)).toEqual(points(all).at(-1));
         });
 
-        it('renders 100,000 points in under 50 ms', async () => {
-            // The first render of the module's templates is not the data's cost.
-            await chart('', DATA.slice(0, 10), LABELS.slice(0, 10));
-            const times: number[] = [];
-            for (let i = 0; i < 3; i++) {
+        it('renders 100,000 points faster than 20,000 it does not thin', async () => {
+            const time = async (attrs: string, n: number) => {
+                const [data, labels] = [DATA.slice(0, n), LABELS.slice(0, n)];
                 const start = performance.now();
-                await chart();
-                times.push(performance.now() - start);
-            }
+                await chart(attrs, data, labels);
+                return performance.now() - start;
+            };
+            // The first render of the module's templates is not the data's cost.
+            await time('', 10);
+            const times = [
+                await time('', N),
+                await time('', N),
+                await time('', N),
+            ];
             times.sort((a, b) => a - b);
-            expect(times[1]).toBeLessThan(50);
+            // Against the same machine, not a fixed time a slow one misses.
+            expect(times[1]).toBeLessThan(await time('no-decimate', 20_000));
         });
 
         it('lists the categories drawn in its table, the first and last among them', async () => {
