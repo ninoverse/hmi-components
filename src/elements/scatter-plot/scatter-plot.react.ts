@@ -11,6 +11,7 @@ export type {
     ScatterPlotPoint,
     ScatterPlotPointFocusDetail,
     ScatterPlotSeries,
+    ScatterPlotShape,
 } from './scatter-plot.js';
 
 /**

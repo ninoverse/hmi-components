@@ -840,7 +840,9 @@ colour theme is kept as CSS in the repository: to change one, change its seed.
   far apart for full colour vision as they can, at least 15 in OKLab ×100. Light and
   dark keep the same hues in the same order, so a series keeps its colour across
   schemes. A chart of more than three series in a scatter plot, where any two can sit
-  side by side, or of more than eight, needs labels or a table as well as colour.
+  side by side, or of more than eight, needs a second cue as well as colour: the
+  scatter plot's `shapes`, the line and area charts' and the bar chart's `patterns`,
+  labels or a table.
 - **Colour-blind readers get chart colours of their own, on request.** The default
   palette is chosen for how it looks, not for colour blindness. `<html data-vision>`
   swaps in another for the whole page, each from the same theme, starting from

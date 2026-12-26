@@ -1274,7 +1274,7 @@ export function Example() {
         <section>
             <h2>ScatterPlot</h2>
             <div style="padding-bottom: 2rem">
-                <hmi-scatter-plot id="scatter-live" legend label="Height versus weight by group" width="560" height="280"></hmi-scatter-plot>
+                <hmi-scatter-plot id="scatter-live" legend shapes label="Height versus weight by group" x-label="Height (cm)" y-label="Weight (kg)" width="560" height="280"></hmi-scatter-plot>
             </div>
         </section>
 
@@ -2056,18 +2056,16 @@ export function Example() {
             document.getElementById('scatter-live').series = [
                 {
                     label: 'Group A',
-                    color: 'var(--primary)',
                     data: [
-                        { x: 12, y: 22 }, { x: 20, y: 35 }, { x: 28, y: 30 },
-                        { x: 35, y: 48 }, { x: 42, y: 44 }, { x: 50, y: 60 },
+                        { x: 152, y: 52 }, { x: 160, y: 58 }, { x: 166, y: 61 },
+                        { x: 171, y: 66 }, { x: 178, y: 72 }, { x: 185, y: 80 },
                     ],
                 },
                 {
                     label: 'Group B',
-                    color: 'var(--tertiary)',
                     data: [
-                        { x: 15, y: 12 }, { x: 24, y: 18 }, { x: 30, y: 16 },
-                        { x: 38, y: 26 }, { x: 46, y: 22 }, { x: 55, y: 33 },
+                        { x: 155, y: 48 }, { x: 162, y: 53 }, { x: 168, y: 55 },
+                        { x: 174, y: 62 }, { x: 181, y: 66 }, { x: 188, y: 71 },
                     ],
                 },
             ];

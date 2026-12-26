@@ -15,6 +15,7 @@ import {
 } from './chart-values.js';
 import type { FillPattern } from './fill-pattern.js';
 import type { LineDash } from './line-dash.js';
+import type { PointShape } from './point-shape.js';
 import type { ChartTable } from './sized-chart.js';
 
 export {
@@ -190,8 +191,8 @@ export function itemTable(
 
 /** The mark a chart rings at the point a reader is at, in the drawing's coordinates. */
 export type ChartMark =
-    /** A dot of this radius at the point, in `color`: for a line or a scatter point. */
-    | { circle: number; color: string }
+    /** A dot of this radius at the point, in `color`, in `shape` if it is not a circle: for a line or a scatter point. */
+    | { circle: number; color: string; shape?: PointShape }
     /** A box, `[x, y, width, height]`: a bar or a cell. */
     | { rect: readonly [number, number, number, number] }
     /** A shape: a segment, a band or a polygon's corner. */
@@ -1055,11 +1056,17 @@ export class ChartFormat implements ReactiveController {
      * With `top` too, the size of the axis's largest tick, from 10,000 on
      * it is in the language's compact form, such as “4B”, to the digit the
      * step needs, unless `valueFormat` sets a `notation` or a style.
+     * `own` replaces `valueFormat`, for an axis with a format of its own.
      */
-    format(value: number, step?: number, top?: number): string {
-        const options = this.#host.valueFormat ?? {};
+    format(
+        value: number,
+        step?: number,
+        top?: number,
+        own: Intl.NumberFormatOptions | undefined = this.#host.valueFormat,
+    ): string {
+        const options = own ?? {};
         let digits: Intl.NumberFormatOptions = {};
-        const own =
+        const setsDigits =
             options.maximumFractionDigits !== undefined ||
             options.minimumFractionDigits !== undefined ||
             options.maximumSignificantDigits !== undefined;
@@ -1068,7 +1075,7 @@ export class ChartFormat implements ReactiveController {
             top !== undefined &&
             top >= 10_000 &&
             step > 0 &&
-            !own &&
+            !setsDigits &&
             options.notation === undefined &&
             options.style !== 'percent'
         ) {
@@ -1088,7 +1095,7 @@ export class ChartFormat implements ReactiveController {
         } else if (
             step !== undefined &&
             options.notation !== 'compact' &&
-            !own
+            !setsDigits
         ) {
             const shift = options.style === 'percent' ? 2 : 0;
             const d = Math.min(20, Math.max(0, stepDecimals(step) - shift));
