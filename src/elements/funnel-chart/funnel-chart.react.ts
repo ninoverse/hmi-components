@@ -7,6 +7,7 @@ import {
 
 export type {
     FunnelChartItem,
+    FunnelChartOrientation,
     FunnelChartPointFocusDetail,
     FunnelChartShape,
 } from './funnel-chart.js';

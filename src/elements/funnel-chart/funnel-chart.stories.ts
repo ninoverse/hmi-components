@@ -9,6 +9,7 @@ type Args = Pick<
     HmiFunnelChart,
     | 'items'
     | 'shape'
+    | 'orientation'
     | 'width'
     | 'height'
     | 'gap'
@@ -40,6 +41,10 @@ const meta = {
         showTable: { control: 'boolean' },
         items: { control: 'object' },
         shape: { control: 'inline-radio', options: ['bars', 'trapezoids'] },
+        orientation: {
+            control: 'inline-radio',
+            options: ['vertical', 'horizontal'],
+        },
         width: { control: 'number' },
         height: { control: 'number' },
         gap: { control: 'number' },
@@ -52,6 +57,7 @@ const meta = {
             ?show-table=${args.showTable}
             .items=${args.items}
             shape=${ifDefined(args.shape)}
+            orientation=${ifDefined(args.orientation)}
             width=${ifDefined(args.width)}
             height=${ifDefined(args.height)}
             gap=${ifDefined(args.gap)}
@@ -82,10 +88,45 @@ export const NamesOnly: Story = {
     args: { showValues: false },
 };
 
-/** Every stage takes the first chart colour; a stage's own `color` picks it out. */
 /** One cone, opted into with `shape="trapezoids"`: each stage runs from its own width down to the next one's. Bars, the default, keep each stage's size true to its own value. */
 export const Trapezoids: Story = { args: { shape: 'trapezoids' } };
 
+/** With `orientation="horizontal"` the stages run along the line, for a wide and short space such as a dashboard's strip, each label under its column; right to left, from the right. */
+export const Horizontal: Story = {
+    render: (args) =>
+        html`<div style="display: grid; gap: 24px; max-width: 900px">
+            <hmi-funnel-chart
+                orientation="horizontal"
+                height="180"
+                show-values
+                .items=${args.items}
+                label=${args.label}
+            ></hmi-funnel-chart>
+            <hmi-funnel-chart
+                orientation="horizontal"
+                shape="trapezoids"
+                height="180"
+                show-values
+                .items=${args.items}
+                label="As trapezoids"
+            ></hmi-funnel-chart>
+            <div dir="rtl" lang="ar">
+                <hmi-funnel-chart
+                    orientation="horizontal"
+                    height="180"
+                    show-values
+                    label="مسار التسجيل"
+                    .items=${[
+                        { label: 'زيارة', value: 1200 },
+                        { label: 'تسجيل', value: 820 },
+                        { label: 'اشتراك', value: 210 },
+                    ]}
+                ></hmi-funnel-chart>
+            </div>
+        </div>`,
+};
+
+/** Every stage takes the first chart colour; a stage's own `color` picks it out. */
 export const Highlighted: Story = {
     args: {
         items: [

@@ -1023,6 +1023,8 @@ The charts are pure functions of props and port almost verbatim:
   the largest. Every stage takes `--chart-1`, the label column fits its
   labels up to a third of the width, `gap` is 1.5 base by default, and
   without `height` the chart grows with its stages.
+  `orientation="horizontal"`, new, runs the stages along the line, each
+  label under its column.
 - Every chart's series and segments default to the theme's chart
   colours, `--chart-1` to `--chart-8`, in turn: `paletteColor(index)` in
   `src/elements/shared/chart.ts`.
