@@ -2,7 +2,7 @@ import { html, nothing, svg } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { baseStyles } from '../shared/base.styles.js';
-import { ChartFormat } from '../shared/chart.js';
+import { CHART_PRIMARY, ChartFormat } from '../shared/chart.js';
 import { readSlots } from '../shared/dom.js';
 import { resolveLevel } from '../shared/meter-level.js';
 import {
@@ -79,7 +79,7 @@ const valueConverter = {
  * to and including `low`, between, and from `high` up, and the band
  * `optimum` falls in is `--success`, the band next to it `--warning` and the
  * band two away `--error`. `low` and `high` default to `min` and `max`, and
- * `optimum` to `max`. Without any of them the arc is `--primary`; `color`
+ * `optimum` to `max`. Without any of them the arc is `--primary` (an ink card's `--inverse-chart-1`); `color`
  * always wins. The colour alone tells the quality: say it in words too, in
  * the caption, where it matters.
  *
@@ -143,9 +143,9 @@ export class HmiGauge extends HmiSizedChart {
     /** The value arc's colour: any CSS colour, including a token. Empty for `--primary`, or the value's band's with `low`, `high` or `optimum`. @default '' */
     @property() accessor color = '';
 
-    /** The track's colour: any CSS colour, including a token. @default 'var(--surface-container-highest)' */
+    /** The track's colour: any CSS colour, including a token. The default is `--surface-container-highest`, or an ink card's track. @default 'var(--on-panel-track, var(--surface-container-highest))' */
     @property({ attribute: 'track-color' }) accessor trackColor =
-        'var(--surface-container-highest)';
+        'var(--on-panel-track, var(--surface-container-highest))';
 
     /** The arc's thickness, as a fraction of the radius, from 0.05 to 0.5; one that isn't a number above 0 takes the default. @default 0.22 */
     @property({ type: Number }) accessor thickness = DEFAULT_THICKNESS;
@@ -191,7 +191,7 @@ export class HmiGauge extends HmiSizedChart {
         const high = finite(this.high);
         const optimum = finite(this.optimum);
         if (low === undefined && high === undefined && optimum === undefined)
-            return 'var(--primary)';
+            return CHART_PRIMARY;
         const level = resolveLevel(
             value,
             low ?? min,

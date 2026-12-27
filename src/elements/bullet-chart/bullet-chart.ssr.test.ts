@@ -23,7 +23,9 @@ it('renders declarative shadow DOM with the bands, bar and target on the server'
     expect((out.match(/part="band"/g) ?? []).length).toBe(3);
     expect(out).toContain('part="measure"');
     expect(out).toContain('part="target"');
-    expect(out).toContain('fill:var(--chart-1)');
+    expect(out).toContain(
+        'fill:var(--on-panel-chart-1, var(--chart-1, var(--primary)))',
+    );
     expect(out).toContain('aria-valuetext="78 of 100, target 85"');
     // the scale, with round numbers, at the default size
     expect((out.match(/part="scale-label"/g) ?? []).length).toBe(6);

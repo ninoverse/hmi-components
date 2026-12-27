@@ -86,6 +86,9 @@
             var(--inverse-on-surface) 75%,
             var(--inverse-surface)
         );
+        /* And the chart colours, the light scheme's, fall to 2.4:1 on the
+           darkened ink: they lean toward the card's text. */
+        --panel-ink-chart-mix: 25%;
     }
 }
 
@@ -114,4 +117,5 @@
         var(--inverse-on-surface) 75%,
         var(--inverse-surface)
     );
+    --panel-ink-chart-mix: 25%;
 }

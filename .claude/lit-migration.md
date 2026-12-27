@@ -197,7 +197,14 @@ stem (`AreaChart`), the tag is `hmi-<kebab>`, the class is `Hmi<Pascal>`,
   skeleton reads the track for its surface. The ink and accent cards set
   `--on-panel-outline`, which a control reads before `--outline` for the edge
   that sets it apart from the card: a switch's off track, a checkbox's or
-  radio's box, a field's edge, value-scale-selector's empty icons. An element
+  radio's box, a field's edge, value-scale-selector's empty icons. A chart
+  reads them all through the private properties `chartColours` in
+  `src/elements/shared/chart.ts` sets on its host (`--_chart-text`,
+  `--_chart-text-muted`, `--_chart-surface`, `--_chart-track`,
+  `--_chart-grid`, `--_chart-edge`), and its series colours through
+  `paletteColor()` or `CHART_PRIMARY`: the ink and accent cards set
+  `--on-panel-surface`, their surface, and the ink card
+  `--on-panel-chart-1` to `8`, the theme's `--inverse-chart-*`. An element
   that paints its own surface over a card's (a box with a background, each
   floating panel) puts `resetPanelColours` from
   `src/elements/shared/panel.styles.ts` in the rule of that surface, so what
@@ -213,7 +220,7 @@ stem (`AreaChart`), the tag is `hmi-<kebab>`, the class is `Hmi<Pascal>`,
   fix goes in `material/glass.css` or `material/liquid.css`: they set a token
   the element reads, whose default, in `constants.css` or the element's
   `var()` fallback, is solid's value, as `--panel-ink-bg`, the ink card's
-  `--panel-ink-link`, `--panel-ink-error` and `--panel-ink-outline`, the
+  `--panel-ink-link`, `--panel-ink-error`, `--panel-ink-outline` and `--panel-ink-variant`, the
   accent card's `--panel-accent-outline`, and the `--panel-in-ink-*`
   surfaces of a panel inside it are. Never change solid's look, add a theme role, or
   write one material's case into an element's styles for a material's

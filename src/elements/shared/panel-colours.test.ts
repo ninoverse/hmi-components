@@ -29,7 +29,7 @@ const ROLES = [
     '--on-primary-container: rgb(0, 0, 2)',
 ].join('; ');
 
-/** What reads the --on-panel* tokens: text, a link, a field, a checkbox and a bar. */
+/** What reads the --on-panel* tokens: text, a link, a field, a checkbox, a bar and a chart. */
 const readers = () => html`<div data-readers>
     <hmi-heading>Press 4</hmi-heading>
     <hmi-text tone="muted">Running since 06:12</hmi-text>
@@ -38,6 +38,7 @@ const readers = () => html`<div data-readers>
     <hmi-input label="Note" hint="For the next shift"></hmi-input>
     <hmi-checkbox>Notify me</hmi-checkbox>
     <hmi-progress value="40" label="Load"></hmi-progress>
+    <hmi-gauge value="40" label="Pressure"></hmi-gauge>
 </div>`;
 
 const cases: ReadonlyArray<{

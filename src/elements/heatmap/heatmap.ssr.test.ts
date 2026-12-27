@@ -27,12 +27,12 @@ it('renders declarative shadow DOM with the cells and the key on the server', as
     expect((out.match(/part="empty"/g) ?? []).length).toBe(1);
     expect((out.match(/part="value"/g) ?? []).length).toBe(2);
     expect(out).toContain(
-        'fill:color-mix(in oklab, var(--primary) 18%, var(--surface))',
+        'fill:color-mix(in oklab, var(--primary) 18%, var(--_chart-surface))',
     );
     expect(out).toContain('fill:var(--primary)');
     // Without the page's colours, the text goes by the shade's strength.
-    expect(out).toContain('fill:var(--on-surface)');
-    expect(out).toContain('fill:var(--surface)');
+    expect(out).toContain('fill:var(--_chart-text)');
+    expect(out).toContain('fill:var(--_chart-surface)');
     expect(out).toContain('Mon');
     expect(out).toContain('part="legend"');
     expect(out).toContain('Scale: 4 to 8');

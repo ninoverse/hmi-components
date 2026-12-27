@@ -23,7 +23,7 @@ export const styles = css`
     }
 
     .baseline {
-        stroke: var(--outline);
+        stroke: var(--_chart-edge);
         stroke-width: 1;
     }
 `;

@@ -8,6 +8,7 @@ import {
     fittingLabels,
     labelWidth,
     niceTicks,
+    paletteColor,
 } from '../shared/chart.js';
 import { readSlots } from '../shared/dom.js';
 import {
@@ -76,7 +77,7 @@ const shade = (i: number, n: number) => {
         n > 1
             ? SHADE_FROM + ((SHADE_TO - SHADE_FROM) * i) / (n - 1)
             : SHADE_FROM;
-    return `color-mix(in srgb, var(--on-surface) ${Math.round(p)}%, transparent)`;
+    return `color-mix(in srgb, var(--_chart-text) ${Math.round(p)}%, transparent)`;
 };
 
 /** The scale: its ends and ticks, and the band thresholds inside it. */
@@ -193,8 +194,8 @@ export class HmiBulletChart extends HmiSizedChart {
     @property({ attribute: 'range-labels', converter: listConverter })
     accessor rangeLabels: string[] = [];
 
-    /** The measure bar's colour: any CSS colour, including a token. @default 'var(--chart-1)' */
-    @property() accessor color = 'var(--chart-1)';
+    /** The measure bar's colour: any CSS colour, including a token. The default is `--chart-1`, or an ink card's first chart colour. @default 'var(--on-panel-chart-1, var(--chart-1, var(--primary)))' */
+    @property() accessor color = paletteColor(0);
 
     /** The caption column's width in px, at most a third of the chart. Unset, or not a number above 0, 12 base: 96px at the default 8px. */
     @property({ type: Number, attribute: 'caption-width' })
@@ -553,7 +554,7 @@ export class HmiBulletChart extends HmiSizedChart {
                                   />`,
                               )
                     }
-                    <g style=${styleMap({ fill: this.color || 'var(--chart-1)' })}>${bar}</g>
+                    <g style=${styleMap({ fill: this.color || paletteColor(0) })}>${bar}</g>
                     ${mark}
                 </g>
             </svg>

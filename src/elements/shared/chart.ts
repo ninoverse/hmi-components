@@ -103,7 +103,7 @@ export function renderCartesianGrid({
 /** The stroke of the grid lines, for every element that renders them. */
 export const cartesianGridStyles = css`
     .cartesian-grid__line {
-        stroke: var(--outline-variant);
+        stroke: var(--_chart-grid);
         stroke-width: 1;
     }
 `;
@@ -113,11 +113,41 @@ export const cartesianGridStyles = css`
  * `--chart-1` to `--chart-8`, in order, `--chart-1` being the primary. The
  * theme generator orders them so neighbours stay apart under colour
  * blindness; past eight they repeat. A theme written by hand without them
- * falls back to the primary.
+ * falls back to the primary. In an ink card they are the card's
+ * `--on-panel-chart-1` to `8`, the other scheme's colours, which hold 3:1 on
+ * the inverse surface.
  */
 export function paletteColor(index: number): string {
-    return `var(--chart-${(Math.max(0, Math.floor(index)) % 8) + 1}, var(--primary))`;
+    const n = (Math.max(0, Math.floor(index)) % 8) + 1;
+    return `var(--on-panel-chart-${n}, var(--chart-${n}, var(--primary)))`;
 }
+
+/**
+ * The primary as a chart's single colour, the default of a gauge, a heatmap
+ * and a sparkline: `--primary` on the page, and in an ink card the first of
+ * its chart colours, the other scheme's primary.
+ */
+export const CHART_PRIMARY = 'var(--on-panel-chart-1, var(--primary))';
+
+/**
+ * The colours a chart draws its text and its quiet parts in, as private
+ * properties on the host, which each chart's styles read: the colours of an
+ * ink or accent card around it, its `--on-panel*` tokens, else the page's.
+ * Text and muted text; the surface behind the chart, which parts marks and
+ * mixes a heatmap's shades; an empty track, such as a gauge's or the gaps of
+ * a funnel; the grid; and an edge that has to show, such as a zero line.
+ * Every chart has them through `sizedChartStyles`.
+ */
+export const chartColours = css`
+    :host {
+        --_chart-text: var(--on-panel, var(--on-surface));
+        --_chart-text-muted: var(--on-panel-variant, var(--on-surface-variant));
+        --_chart-surface: var(--on-panel-surface, var(--surface));
+        --_chart-track: var(--on-panel-track, var(--surface-container-highest));
+        --_chart-grid: var(--on-panel-track, var(--outline-variant));
+        --_chart-edge: var(--on-panel-outline, var(--outline));
+    }
+`;
 
 /** Space the Cartesian charts leave around the plot area, in px. */
 export const AXIS = { left: 44, bottom: 28, top: 12, right: 12 } as const;
@@ -1002,7 +1032,7 @@ export const chartStyles = css`
     }
 
     .axis-label {
-        fill: var(--on-surface-variant);
+        fill: var(--_chart-text-muted);
         font-family: var(--font-default);
         font-size: calc(var(--_base) * 1.25);
         font-variant-numeric: tabular-nums;

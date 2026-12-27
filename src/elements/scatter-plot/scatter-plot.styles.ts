@@ -7,7 +7,7 @@ import { AXIS_FONT } from '../shared/chart.js';
    axis labels and the grid are tokenised, in shared/chart.ts. */
 export const styles = css`
     .point {
-        stroke: var(--chart-point-edge, var(--surface));
+        stroke: var(--chart-point-edge, var(--_chart-surface));
         stroke-width: 2;
         stroke-linejoin: round;
         paint-order: stroke;

@@ -14,7 +14,7 @@ export const styles = css`
     }
 
     .track {
-        fill: var(--outline-variant);
+        fill: var(--_chart-grid);
     }
 
     .center {
@@ -28,7 +28,7 @@ export const styles = css`
         line-height: 1.2;
         font-family: var(--font-display);
         font-weight: 700;
-        color: var(--on-background);
+        color: var(--_chart-text);
     }
 
     .center slot {

@@ -102,7 +102,7 @@ export const styles = css`
     }
 
     .label {
-        color: var(--on-surface-variant);
+        color: var(--on-panel-variant, var(--on-surface-variant));
     }
 
     @media (forced-colors: active) {

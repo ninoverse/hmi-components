@@ -142,7 +142,8 @@ interface Segment {
  * `--chart-8`, in turn; any CSS colour works. A donut reads best with six
  * segments or fewer, the largest first unless the order means something:
  * past `max-items`, 8 by default, the smallest items fold into one “Other”
- * segment, named by `other-label`, in the `--outline` colour and last on the
+ * segment, named by `other-label`, in the `--outline` colour (an ink or
+ * accent card's `--on-panel-outline`) and last on the
  * ring, and the segments kept take the chart colours in turn, so no colour
  * repeats; its tooltip names what it holds, and the table still lists every
  * item. `max-items="0"` draws every item. Its index, in `hiddenSeries` and in
@@ -301,7 +302,7 @@ export class HmiDonutChart extends HmiSeriesChart {
                 series: items.length,
                 label: this.otherLabel,
                 amount: holds.reduce((sum, s) => sum + s.amount, 0),
-                color: 'var(--outline)',
+                color: 'var(--on-panel-outline, var(--outline))',
                 pattern: this.patterns ? patternAt(kept.length) : 'solid',
                 holds: holds.map((s) => s.i),
             },

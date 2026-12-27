@@ -23,25 +23,38 @@ export const resetPanelColours = css`
     --on-panel-warning: initial;
     --on-panel-error: initial;
     --on-panel-focus-ring: initial;
+    --on-panel-surface: initial;
+    --on-panel-chart-1: initial;
+    --on-panel-chart-2: initial;
+    --on-panel-chart-3: initial;
+    --on-panel-chart-4: initial;
+    --on-panel-chart-5: initial;
+    --on-panel-chart-6: initial;
+    --on-panel-chart-7: initial;
+    --on-panel-chart-8: initial;
 `;
 
 /* The ink card's colours for what it holds, for an element that paints the
    inverse surface: the ink card and the tooltip. Text, muted text and links;
    the empty track and the fill of a bar, a checked checkbox and a switch, the
    glyph and the thumb on that fill; the edges of a switch, a checkbox, a radio
-   and a field; the status colours, each blended toward the text; and the
-   focus ring, in the link's colour. The link and the ring, the edges and the
-   error take --panel-ink-link, --panel-ink-outline and --panel-ink-error
-   where a material sets them.
+   and a field; the status colours, each blended toward the text; the
+   focus ring, in the link's colour; and for a chart, the card's surface,
+   which its marks' edges and a heatmap's shades are drawn from, and the
+   chart colours of the other scheme, --inverse-chart-1 to 8, which the theme
+   tunes for the inverse surface. A theme without them leaves the chart
+   colours as they are. The link and the ring, the edges, the error and the
+   muted text take --panel-ink-link, --panel-ink-outline, --panel-ink-error
+   and --panel-ink-variant where a material sets them, and the chart colours
+   lean --panel-ink-chart-mix toward the card's text, none by default.
 
    Put it inside the rule of the node that paints the surface:
    css`.panel { ${inkPanelColours} }`. */
 export const inkPanelColours = css`
     --on-panel: var(--inverse-on-surface);
-    --on-panel-variant: color-mix(
-        in oklab,
-        var(--inverse-on-surface) 90%,
-        var(--inverse-surface)
+    --on-panel-variant: var(
+        --panel-ink-variant,
+        color-mix(in oklab, var(--inverse-on-surface) 90%, var(--inverse-surface))
     );
     --on-panel-link: var(--panel-ink-link, var(--inverse-primary));
     --on-panel-track: color-mix(
@@ -68,5 +81,47 @@ export const inkPanelColours = css`
     --on-panel-error: var(
         --panel-ink-error,
         color-mix(in oklab, var(--error) 35%, var(--inverse-on-surface))
-    );    --on-panel-focus-ring: var(--panel-ink-link, var(--inverse-primary));
+    );
+    --on-panel-focus-ring: var(--panel-ink-link, var(--inverse-primary));
+    --on-panel-surface: var(--inverse-surface);
+    --on-panel-chart-1: color-mix(
+        in oklab,
+        var(--inverse-chart-1),
+        var(--inverse-on-surface) var(--panel-ink-chart-mix, 0%)
+    );
+    --on-panel-chart-2: color-mix(
+        in oklab,
+        var(--inverse-chart-2),
+        var(--inverse-on-surface) var(--panel-ink-chart-mix, 0%)
+    );
+    --on-panel-chart-3: color-mix(
+        in oklab,
+        var(--inverse-chart-3),
+        var(--inverse-on-surface) var(--panel-ink-chart-mix, 0%)
+    );
+    --on-panel-chart-4: color-mix(
+        in oklab,
+        var(--inverse-chart-4),
+        var(--inverse-on-surface) var(--panel-ink-chart-mix, 0%)
+    );
+    --on-panel-chart-5: color-mix(
+        in oklab,
+        var(--inverse-chart-5),
+        var(--inverse-on-surface) var(--panel-ink-chart-mix, 0%)
+    );
+    --on-panel-chart-6: color-mix(
+        in oklab,
+        var(--inverse-chart-6),
+        var(--inverse-on-surface) var(--panel-ink-chart-mix, 0%)
+    );
+    --on-panel-chart-7: color-mix(
+        in oklab,
+        var(--inverse-chart-7),
+        var(--inverse-on-surface) var(--panel-ink-chart-mix, 0%)
+    );
+    --on-panel-chart-8: color-mix(
+        in oklab,
+        var(--inverse-chart-8),
+        var(--inverse-on-surface) var(--panel-ink-chart-mix, 0%)
+    );
 `;

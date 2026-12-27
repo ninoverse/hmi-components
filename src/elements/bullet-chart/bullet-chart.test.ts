@@ -372,7 +372,7 @@ describe('hmi-bullet-chart', () => {
         it('draws a tick with a gap of the surface round it', async () => {
             const el = await fixture(
                 html`<hmi-bullet-chart
-                    style="--on-background: rgb(9, 9, 9); --surface: rgb(4, 5, 6)"
+                    style="--on-surface: rgb(9, 9, 9); --surface: rgb(4, 5, 6)"
                     max="100"
                     target="85"
                 ></hmi-bullet-chart>`,

@@ -26,7 +26,9 @@ it('renders declarative shadow DOM with the markers on the server', async () => 
     expect(out).toContain('role="figure"');
     expect(out).toContain('aria-label="Height versus weight"');
     expect((out.match(/part="point"/g) ?? []).length).toBe(2);
-    expect(out).toContain('fill:var(--chart-1, var(--primary))');
+    expect(out).toContain(
+        'fill:var(--on-panel-chart-1, var(--chart-1, var(--primary)))',
+    );
 });
 
 it('renders the axis titles, the point names and the shapes on the server', async () => {
