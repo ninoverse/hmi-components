@@ -573,11 +573,12 @@ const cases: ReadonlyArray<{
         </div>`,
     },
     {
-        name: 'hmi-heatmap right to left, diverging, with its colour key, a missing value and its values shown',
+        name: 'hmi-heatmap right to left, diverging, with its colour key upright, a missing value and its values shown',
         template: html`<div dir="rtl" lang="ar">
             <hmi-heatmap
                 show-values
                 pivot="0"
+                legend-orientation="vertical"
                 .labels=${['الاثنين', 'الثلاثاء']}
                 .series=${[
                     { label: 'صباحاً', data: [-4, 8] },

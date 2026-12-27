@@ -17,6 +17,11 @@ export const styles = css`
         --_to: left;
     }
 
+    /* An upright key sits beside the grid, against the figure. */
+    .figure {
+        position: relative;
+    }
+
     .cell,
     .empty {
         rx: min(var(--corner-extra-small, 0px), var(--_cell-round, 0px));
@@ -82,10 +87,46 @@ export const styles = css`
         justify-content: space-between;
     }
 
+    /* One number, every value the same: in the middle of the strip. */
+    .ends > :only-child {
+        margin: auto;
+    }
+
+    /* As tall as the strip, so its swatch and its words sit level with it. */
     .no-data {
         display: inline-flex;
         align-items: center;
         gap: calc(var(--_base) * 0.75);
+        block-size: calc(var(--_base) * 1.5);
+    }
+
+    .key.upright {
+        --_to: top;
+        position: absolute;
+        inset-block-start: 0;
+        flex-direction: column;
+        flex-wrap: nowrap;
+        margin: 0;
+    }
+
+    .upright .scale {
+        flex: 1;
+        flex-direction: row;
+        gap: calc(var(--_base) * 0.75);
+        inline-size: auto;
+        min-block-size: 0;
+    }
+
+    .upright .strip {
+        inline-size: calc(var(--_base) * 1.5);
+        block-size: auto;
+    }
+
+    /* The highest at the top, the lowest at the bottom, each level with
+       its end of the strip. */
+    .upright .ends {
+        flex-direction: column-reverse;
+        line-height: 1;
     }
 
     .swatch {

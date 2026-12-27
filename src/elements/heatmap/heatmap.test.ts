@@ -757,6 +757,102 @@ describe('hmi-heatmap colour key', () => {
         );
     });
 
+    it('sets “No data” level with the strip', async () => {
+        const el = await fixture(
+            html`<hmi-heatmap .series=${rows([[1, null, 3]])}></hmi-heatmap>`,
+        );
+        const key = all(el, 'legend')[0] as HTMLElement;
+        const middle = (selector: string) => {
+            const box = (
+                key.querySelector(selector) as HTMLElement
+            ).getBoundingClientRect();
+            return box.top + box.height / 2;
+        };
+        expect(middle('.swatch')).toBeCloseTo(middle('.strip'), 0);
+        expect(middle('.no-data')).toBeCloseTo(middle('.strip'), 0);
+    });
+
+    it('shows one shade and one number when every value is the same', async () => {
+        const el = await fixture(
+            html`<hmi-heatmap .series=${rows([[5, 5]])}></hmi-heatmap>`,
+        );
+        const key = all(el, 'legend')[0] as HTMLElement;
+        expect(
+            [...key.querySelectorAll('.ends span')].map((s) => s.textContent),
+        ).toEqual(['5']);
+        expect(
+            (key.querySelector('.strip') as HTMLElement).style.backgroundImage,
+        ).toBe(
+            'linear-gradient(color-mix(in oklab, var(--primary) 59%, var(--surface)), color-mix(in oklab, var(--primary) 59%, var(--surface)))',
+        );
+    });
+
+    it('stands upright beside the grid with legend-orientation="vertical", the highest at the top, the cells making room', async () => {
+        const flat = await fixture(
+            html`<hmi-heatmap .series=${DATA}></hmi-heatmap>`,
+            140,
+        );
+        const el = await fixture(
+            html`<hmi-heatmap legend-orientation="vertical" .series=${rows([
+                [0, 50, 100],
+                [25, null, 100],
+            ])}></hmi-heatmap>`,
+            140,
+        );
+        const key = all(el, 'legend')[0] as HTMLElement;
+        const box = key.getBoundingClientRect();
+        const cells = all(el, 'cell').map((c) => c.getBoundingClientRect());
+        const host = el.getBoundingClientRect();
+        expect(num(all(el, 'cell')[0], 'width')).toBeLessThan(
+            num(all(flat, 'cell')[0], 'width'),
+        );
+        // Beside the last column, two base away, inside the chart.
+        expect(box.left).toBeCloseTo(
+            Math.max(...cells.map((c) => c.right)) + 16,
+            0,
+        );
+        expect(box.right).toBeLessThanOrEqual(host.right + 0.5);
+        expect(box.top).toBeCloseTo(cells[0]?.top ?? 0, 0);
+        const strip = (
+            key.querySelector('.strip') as HTMLElement
+        ).getBoundingClientRect();
+        expect(strip.height).toBeGreaterThan(strip.width * 3);
+        const [low, high] = [...key.querySelectorAll('.ends span')];
+        expect(low?.textContent).toBe('0');
+        expect(high?.getBoundingClientRect().top).toBeLessThan(
+            low?.getBoundingClientRect().top ?? 0,
+        );
+        expect(key.querySelector('.no-data')).not.toBeNull();
+        // The chart is as tall as the key, at least.
+        expect(host.bottom).toBeGreaterThanOrEqual(box.bottom - 0.5);
+        // Any other value is under the grid.
+        el.setAttribute('legend-orientation', 'sideways');
+        await el.updateComplete;
+        expect(key.classList.contains('upright')).toBe(false);
+    });
+
+    it('stands on the left of the grid right to left', async () => {
+        const host = document.createElement('div');
+        host.dir = 'rtl';
+        host.style.width = '300px';
+        document.body.append(host);
+        render(
+            html`<hmi-heatmap legend-orientation="vertical" .series=${DATA}></hmi-heatmap>`,
+            host,
+        );
+        const el = host.querySelector('hmi-heatmap') as HmiHeatmap;
+        await el.updateComplete;
+        await new Promise((r) =>
+            requestAnimationFrame(() => requestAnimationFrame(r)),
+        );
+        await el.updateComplete;
+        const key = all(el, 'legend')[0]?.getBoundingClientRect() as DOMRect;
+        const left = Math.min(
+            ...all(el, 'cell').map((c) => c.getBoundingClientRect().left),
+        );
+        expect(key.right).toBeCloseTo(left - 16, 0);
+    });
+
     it('is hidden with no-legend', async () => {
         const el = await fixture(
             html`<hmi-heatmap no-legend .series=${DATA}></hmi-heatmap>`,

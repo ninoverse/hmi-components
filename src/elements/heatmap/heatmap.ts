@@ -38,6 +38,9 @@ export type HeatmapValue = CategoryValue;
 /** Detail of `hmi-point-focus`: the point the reader moved to. */
 export type HeatmapPointFocusDetail = ChartPointFocusDetail;
 
+/** Where the colour key goes: under the grid, or upright beside it. */
+export type HeatmapLegendOrientation = 'horizontal' | 'vertical';
+
 const CELL = 40;
 const GAP = 4;
 const COLOR = 'var(--primary)';
@@ -49,6 +52,13 @@ const FLOOR = 18;
 /** The room under the cells for the column names, and a row name's line, in units of the base. */
 const COLUMN_ROOM = 3;
 const LINE = 2;
+
+/** An upright key: its gap from the grid, its strip's width and the gap to its numbers, its strip's least height, and the line “No data” takes under it, in units of the base. */
+const KEY_GAP = 2;
+const KEY_STRIP = 1.5;
+const KEY_LABEL_GAP = 0.75;
+const KEY_MIN = 8;
+const KEY_NO_DATA = 2.5;
 
 type Rgb = readonly [number, number, number];
 
@@ -190,6 +200,8 @@ interface Layout {
  * Under the grid, a colour key shows the scale from its lowest shade to its
  * highest, its ends numbered as the cells are, the pivot too, with “No data”
  * when a cell is empty; assistive technology reads it as “Scale: 4 to 24”.
+ * `legend-orientation="vertical"` stands it upright beside the last column,
+ * its highest end at the top, the cells shrinking to leave it room, and
  * `no-legend` hides it.
  *
  * Without `width` it fills the width of its box and follows it: the cells
@@ -280,9 +292,13 @@ export class HmiHeatmap extends HmiDataChart {
     @property({ type: Boolean, attribute: 'show-values' }) accessor showValues =
         false;
 
-    /** Hides the colour key under the grid. */
+    /** Hides the colour key. */
     @property({ type: Boolean, attribute: 'no-legend' }) accessor noLegend =
         false;
+
+    /** Where the colour key goes: `horizontal`, under the grid, or `vertical`, upright beside it, its highest end at the top. Any other value is `horizontal`. @default 'horizontal' */
+    @property({ attribute: 'legend-orientation' })
+    accessor legendOrientation: HeatmapLegendOrientation = 'horizontal';
 
     /** The language the values are written in: a BCP 47 tag. Empty for the nearest `lang` on the page, else the browser's. @default '' */
     @property() accessor locale = '';
@@ -417,8 +433,9 @@ export class HmiHeatmap extends HmiDataChart {
                 : 0;
         const bottom = data.labels.some(Boolean) ? this.base * COLUMN_ROOM : 0;
         const most = this.#cellSize;
+        const room = width - left - this.#keyRoom(data);
         const cellFor = (gap: number) => {
-            let cell = Math.min(most, (width - left + gap) / cols - gap);
+            let cell = Math.min(most, (room + gap) / cols - gap);
             if (height !== undefined)
                 cell = Math.min(cell, (height - bottom + gap) / rows - gap);
             return Math.max(0, cell);
@@ -442,8 +459,74 @@ export class HmiHeatmap extends HmiDataChart {
     }
 
     protected override contentHeight(width: number): number {
-        return this.#layout(categoryData(this.series, this.labels), width)
-            .height;
+        const data = categoryData(this.series, this.labels);
+        const { height } = this.#layout(data, width);
+        return this.#upright(data)
+            ? Math.max(height, this.#keyHeight(data))
+            : height;
+    }
+
+    /** The least height of an upright key. */
+    #keyHeight(data: CategoryData): number {
+        const { missing } = this.#key(data);
+        return (KEY_MIN + (missing ? KEY_NO_DATA : 0)) * this.base;
+    }
+
+    /** Whether the key stands upright beside the grid. */
+    #upright(data: CategoryData): boolean {
+        return (
+            this.legendOrientation === 'vertical' &&
+            !this.noLegend &&
+            this.#drawable(data)
+        );
+    }
+
+    /** What the key says: its numbers, low to high, and whether a cell is empty. */
+    #key(data: CategoryData): {
+        ends: string[];
+        said: string;
+        missing: boolean;
+    } {
+        const { lo, hi } = this.#scale(data);
+        const pivot = this.#pivot;
+        const write = (v: number) => this.#format.format(v);
+        const missing = data.values.some((row) =>
+            Array.from({ length: data.count }, (_, c) => row[c]).some(
+                (v) => !isValue(v),
+            ),
+        );
+        // Every value the same: one number, by the one shade.
+        const ends =
+            pivot !== undefined
+                ? [write(lo), write(pivot), write(hi)]
+                : lo === hi
+                  ? [write(lo)]
+                  : [write(lo), write(hi)];
+        const said =
+            pivot === undefined
+                ? `Scale: ${write(lo)} to ${write(hi)}`
+                : `Scale: ${write(lo)} to ${write(hi)}, ${write(pivot)} in the middle`;
+        return {
+            ends,
+            said: missing ? `${said}, an empty cell has no data` : said,
+            missing,
+        };
+    }
+
+    /** The room an upright key takes beside the grid, its gap included: none for a key under it. */
+    #keyRoom(data: CategoryData): number {
+        if (!this.#upright(data)) return 0;
+        const base = this.base;
+        const charWidth = axisCharWidth(base);
+        const { ends, missing } = this.#key(data);
+        let widest = 0;
+        for (const end of ends)
+            widest = Math.max(widest, end.length * charWidth);
+        const numbers = (KEY_STRIP + KEY_LABEL_GAP) * base + widest;
+        const noData = missing
+            ? (KEY_STRIP + KEY_LABEL_GAP) * base + 'No data'.length * charWidth
+            : 0;
+        return KEY_GAP * base + Math.ceil(Math.max(numbers, noData));
     }
 
     protected override chartName(): string {
@@ -653,7 +736,10 @@ export class HmiHeatmap extends HmiDataChart {
         ).map(({ x: centre, text }) => {
             // Inside the drawing, however long the name at either end.
             const half = (text.length * charWidth) / 2;
-            const x = Math.max(half, Math.min(width - half, centre));
+            const x = Math.max(
+                half,
+                Math.min(width - this.#keyRoom(data) - half, centre),
+            );
             return svg`<text
                 part="axis-label"
                 class="axis-label axis-tick"
@@ -742,46 +828,48 @@ export class HmiHeatmap extends HmiDataChart {
     protected override renderAfterDrawing(): unknown {
         const data = categoryData(this.series, this.labels);
         if (this.noLegend || !this.#drawable(data)) return nothing;
-        const { lo, hi } = this.#scale(data);
         const pivot = this.#pivot;
         const color = this.#color;
-        const write = (v: number) => this.#format.format(v);
-        const shade = (c: string, t: number) =>
-            this.#fill({ color: c, t, pivot: false });
+        const { lo, hi } = this.#scale(data);
+        const shade = (t: number) => this.#fill({ color, t, pivot: false });
         const strip =
-            pivot === undefined
-                ? `linear-gradient(to var(--_to), ${shade(color, 0)}, ${color})`
-                : `linear-gradient(to var(--_to), ${this.#colorBelow}, var(--surface), ${color})`;
-        const missing = data.values.some((row) =>
-            Array.from({ length: data.count }, (_, c) => row[c]).some(
-                (v) => !isValue(v),
-            ),
+            pivot !== undefined
+                ? `linear-gradient(to var(--_to), ${this.#colorBelow}, var(--surface), ${color})`
+                : lo === hi
+                  ? `linear-gradient(${shade(0.5)}, ${shade(0.5)})`
+                  : `linear-gradient(to var(--_to), ${shade(0)}, ${color})`;
+        const { ends, said, missing } = this.#key(data);
+        const { width, height } = this.drawnSize;
+        const { left, cell, gap } = this.#layout(
+            data,
+            width,
+            this.fitHeight ? height : undefined,
         );
-        const { width } = this.drawnSize;
-        const { left } = this.#layout(data, width);
-        const said =
-            pivot === undefined
-                ? `Scale: ${write(lo)} to ${write(hi)}`
-                : `Scale: ${write(lo)} to ${write(hi)}, ${write(pivot)} in the middle`;
+        const upright = this.#upright(data);
+        const base = this.base;
+        const grid = (n: number) => Math.max(0, n * (cell + gap) - gap);
+        // Beside the grid, as tall as its rows, or under it, from its first column.
+        const place = upright
+            ? {
+                  insetInlineStart: `${left + grid(data.count) + KEY_GAP * base}px`,
+                  blockSize: `${Math.max(grid(this.series.length), this.#keyHeight(data))}px`,
+              }
+            : { marginInlineStart: `${left}px` };
         return html`<div
             part="legend"
-            class="legend key"
-            style=${styleMap({ marginInlineStart: `${left}px` })}
+            class=${upright ? 'legend key upright' : 'legend key'}
+            style=${styleMap(place)}
         >
             <span class="scale" aria-hidden="true">
                 <span class="strip" style=${styleMap({ backgroundImage: strip })}></span>
-                <span class="ends">
-                    <span>${write(lo)}</span>
-                    ${pivot === undefined ? nothing : html`<span>${write(pivot)}</span>`}
-                    <span>${write(hi)}</span>
-                </span>
+                <span class="ends">${ends.map((end) => html`<span>${end}</span>`)}</span>
             </span>
             ${
                 missing
                     ? html`<span class="no-data" aria-hidden="true"><span class="swatch"></span>No data</span>`
                     : nothing
             }
-            <span class="visually-hidden">${said}${missing ? ', an empty cell has no data' : ''}</span>
+            <span class="visually-hidden">${said}</span>
         </div>`;
     }
 }

@@ -23,6 +23,7 @@ type Args = Pick<
     | 'gap'
     | 'showValues'
     | 'noLegend'
+    | 'legendOrientation'
     | 'label'
     | 'showTable'
 >;
@@ -44,6 +45,7 @@ const meta = {
         gap: 4,
         showValues: true,
         noLegend: false,
+        legendOrientation: 'horizontal',
         label: 'Weekly activity by hour',
     },
     argTypes: {
@@ -59,6 +61,10 @@ const meta = {
         gap: { control: 'number' },
         showValues: { control: 'boolean' },
         noLegend: { control: 'boolean' },
+        legendOrientation: {
+            control: 'inline-radio',
+            options: ['horizontal', 'vertical'],
+        },
         label: { control: 'text' },
     },
     render: (args) =>
@@ -75,6 +81,7 @@ const meta = {
             gap=${args.gap}
             ?show-values=${args.showValues}
             ?no-legend=${args.noLegend}
+            legend-orientation=${args.legendOrientation}
             label=${args.label}
         ></hmi-heatmap>`,
     parameters: {
@@ -264,6 +271,17 @@ export const Diverging: Story = {
         series: [
             { label: 'East', data: [-20, -10, 0, 10, 20] },
             { label: 'West', data: [-5, 5, -15, 15, 0] },
+        ],
+    },
+};
+
+/** `legend-orientation="vertical"` stands the key upright beside the last column, its highest end at the top; the cells shrink to leave it room. */
+export const UprightKey: Story = {
+    args: {
+        legendOrientation: 'vertical',
+        series: [
+            { label: 'Morning', data: [4, 8, null, 12, 9] },
+            ...SERIES.slice(1),
         ],
     },
 };

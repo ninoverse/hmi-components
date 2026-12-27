@@ -22578,7 +22578,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Matrix heatmap: a grid of cells, each shaded by its value, with its row and\ncolumn names and a colour key under it. A pure SVG, with no dependencies.\n\nEach row is a series, named by its `label`, and the columns are `labels`. A\nrow's `data` is one value per column, in the order of `labels`, or a list of\n`{ label, value }`, each placed in its column: the columns are then `labels`\nfollowed by any the values name that `labels` doesn't.\n\nA cell's shade is solid: `color` mixed into the page's `--surface`, from a\nfaint tint at the lowest value to the full colour at the highest, in even\nsteps in OKLab, so it is the same over any background. `min` and `max` fix\nthe ends of the scale, which is otherwise the data's extent, the two swapped\nwhere `min` is the larger, and a value past them is as faint or as full as\nthe end it passes. When every value is the same, every cell takes the middle\nshade. `color` is any CSS colour, including a token such as\n`var(--primary)`, and a row's own `color` takes its place for that row.\n\nWith `pivot`, such as `pivot=\"0\"` for gains and losses, the scale diverges:\nvalues above it shade towards `color`, values below towards `color-below`,\nthe farther the stronger, and the pivot itself is the plain surface, ringed.\nWithout `min` and `max`, the two sides reach as far from the pivot as the\ndata does on its farther side, so equal distances shade alike.\n\nA value that is `null`, `NaN` or missing leaves its cell empty, a dashed\noutline, so it can't be taken for a low value. `show-values` writes each\nvalue in its cell, in the page's language, or `locale`, with\n`value-format`; a long one in the language's compact form, such as “3.4B”,\nand one that still doesn't fit its cell is left to the tooltip and the\ntable. Each number takes the dark text or the light, `--on-surface` or\n`--surface`, whichever reads better on its own cell: the chart reads its\ncolours once it is on the page, and again when the page's theme or colour\nscheme changes on `<html>`; on the server, it goes by the shade's strength.\n\nUnder the grid, a colour key shows the scale from its lowest shade to its\nhighest, its ends numbered as the cells are, the pivot too, with “No data”\nwhen a cell is empty; assistive technology reads it as “Scale: 4 to 24”.\n`no-legend` hides it.\n\nWithout `width` it fills the width of its box and follows it: the cells\nshrink to fit the columns in, up to `cell-size`, and the height follows from\nthe cells, so `height` and `aspect` don't apply. With `fit-height` the cells\nalso fit the rows into the height the page gives it. The gap is at most half\na cell. The row names take what the longest needs, up to a third of the\nwidth, a longer one cut with “…”, and the column names show only where they\nfit, the first kept: every name is in the tooltip and the table. Right to\nleft, the grid mirrors: the row names on the right, the first column next\nto them, and the arrow keys follow the drawing. Without `label`, the chart\nnames itself by its rows and columns, such as “Heatmap, 3 rows, Mon to\nFri”, counting the rows with a value, or “Heatmap, no data”; with nothing\nto draw it keeps the room of its rows, at least one.\n\nThe chart draws every cell, since leaving one out would change what the\ngrid shows, and an SVG does it comfortably up to about 2,000 cells: past\nthat, merge rows or columns where the data is, such as days into weeks with\n`aggregate()` from `@ninoverse/hmi-components/wc/chart-data` and its `sum` or\n`mean` method, and pass the chart what it returns.\n\nTo assistive technology the chart is a figure, named as above and described\nby `description`, that holds a table of its data, laid out as the cells\nare, in place of the drawing. `show-table` shows the table under the chart\ntoo.\n\nA reader explores the chart a point at a time. It is one tab stop: the arrow\nkeys move along a row and from one row to the next, keeping to the column,\nHome and End go to the ends, and Escape puts the tooltip away. The pointer\nshows the point it is on. That point is ringed, its values show in the\nchart's own tooltip, a key's move is read out, and `hmi-point-focus` fires.",
+          "description": "Matrix heatmap: a grid of cells, each shaded by its value, with its row and\ncolumn names and a colour key under it. A pure SVG, with no dependencies.\n\nEach row is a series, named by its `label`, and the columns are `labels`. A\nrow's `data` is one value per column, in the order of `labels`, or a list of\n`{ label, value }`, each placed in its column: the columns are then `labels`\nfollowed by any the values name that `labels` doesn't.\n\nA cell's shade is solid: `color` mixed into the page's `--surface`, from a\nfaint tint at the lowest value to the full colour at the highest, in even\nsteps in OKLab, so it is the same over any background. `min` and `max` fix\nthe ends of the scale, which is otherwise the data's extent, the two swapped\nwhere `min` is the larger, and a value past them is as faint or as full as\nthe end it passes. When every value is the same, every cell takes the middle\nshade. `color` is any CSS colour, including a token such as\n`var(--primary)`, and a row's own `color` takes its place for that row.\n\nWith `pivot`, such as `pivot=\"0\"` for gains and losses, the scale diverges:\nvalues above it shade towards `color`, values below towards `color-below`,\nthe farther the stronger, and the pivot itself is the plain surface, ringed.\nWithout `min` and `max`, the two sides reach as far from the pivot as the\ndata does on its farther side, so equal distances shade alike.\n\nA value that is `null`, `NaN` or missing leaves its cell empty, a dashed\noutline, so it can't be taken for a low value. `show-values` writes each\nvalue in its cell, in the page's language, or `locale`, with\n`value-format`; a long one in the language's compact form, such as “3.4B”,\nand one that still doesn't fit its cell is left to the tooltip and the\ntable. Each number takes the dark text or the light, `--on-surface` or\n`--surface`, whichever reads better on its own cell: the chart reads its\ncolours once it is on the page, and again when the page's theme or colour\nscheme changes on `<html>`; on the server, it goes by the shade's strength.\n\nUnder the grid, a colour key shows the scale from its lowest shade to its\nhighest, its ends numbered as the cells are, the pivot too, with “No data”\nwhen a cell is empty; assistive technology reads it as “Scale: 4 to 24”.\n`legend-orientation=\"vertical\"` stands it upright beside the last column,\nits highest end at the top, the cells shrinking to leave it room, and\n`no-legend` hides it.\n\nWithout `width` it fills the width of its box and follows it: the cells\nshrink to fit the columns in, up to `cell-size`, and the height follows from\nthe cells, so `height` and `aspect` don't apply. With `fit-height` the cells\nalso fit the rows into the height the page gives it. The gap is at most half\na cell. The row names take what the longest needs, up to a third of the\nwidth, a longer one cut with “…”, and the column names show only where they\nfit, the first kept: every name is in the tooltip and the table. Right to\nleft, the grid mirrors: the row names on the right, the first column next\nto them, and the arrow keys follow the drawing. Without `label`, the chart\nnames itself by its rows and columns, such as “Heatmap, 3 rows, Mon to\nFri”, counting the rows with a value, or “Heatmap, no data”; with nothing\nto draw it keeps the room of its rows, at least one.\n\nThe chart draws every cell, since leaving one out would change what the\ngrid shows, and an SVG does it comfortably up to about 2,000 cells: past\nthat, merge rows or columns where the data is, such as days into weeks with\n`aggregate()` from `@ninoverse/hmi-components/wc/chart-data` and its `sum` or\n`mean` method, and pass the chart what it returns.\n\nTo assistive technology the chart is a figure, named as above and described\nby `description`, that holds a table of its data, laid out as the cells\nare, in place of the drawing. `show-table` shows the table under the chart\ntoo.\n\nA reader explores the chart a point at a time. It is one tab stop: the arrow\nkeys move along a row and from one row to the next, keeping to the column,\nHome and End go to the ends, and Escape puts the tooltip away. The pointer\nshows the point it is on. That point is ringed, its values show in the\nchart's own tooltip, a key's move is read out, and `hmi-point-focus` fires.",
           "name": "HmiHeatmap",
           "cssParts": [
             {
@@ -22717,8 +22717,18 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Hides the colour key under the grid.",
+              "description": "Hides the colour key.",
               "attribute": "no-legend"
+            },
+            {
+              "kind": "field",
+              "name": "legendOrientation",
+              "type": {
+                "text": "HeatmapLegendOrientation"
+              },
+              "default": "'horizontal'",
+              "description": "Where the colour key goes: `horizontal`, under the grid, or `vertical`, upright beside it, its highest end at the top. Any other value is `horizontal`.",
+              "attribute": "legend-orientation"
             },
             {
               "kind": "field",
@@ -22926,6 +22936,82 @@
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
               }
+            },
+            {
+              "kind": "method",
+              "name": "#keyHeight",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "number"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "data",
+                  "type": {
+                    "text": "CategoryData"
+                  }
+                }
+              ],
+              "description": "The least height of an upright key."
+            },
+            {
+              "kind": "method",
+              "name": "#upright",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "data",
+                  "type": {
+                    "text": "CategoryData"
+                  }
+                }
+              ],
+              "description": "Whether the key stands upright beside the grid."
+            },
+            {
+              "kind": "method",
+              "name": "#key",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "{\n        ends: string[];\n        said: string;\n        missing: boolean;\n    }"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "data",
+                  "type": {
+                    "text": "CategoryData"
+                  }
+                }
+              ],
+              "description": "What the key says: its numbers, low to high, and whether a cell is empty."
+            },
+            {
+              "kind": "method",
+              "name": "#keyRoom",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "number"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "data",
+                  "type": {
+                    "text": "CategoryData"
+                  }
+                }
+              ],
+              "description": "The room an upright key takes beside the grid, its gap included: none for a key under it."
             },
             {
               "kind": "method",
@@ -24022,8 +24108,17 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Hides the colour key under the grid.",
+              "description": "Hides the colour key.",
               "fieldName": "noLegend"
+            },
+            {
+              "name": "legend-orientation",
+              "type": {
+                "text": "HeatmapLegendOrientation"
+              },
+              "default": "'horizontal'",
+              "description": "Where the colour key goes: `horizontal`, under the grid, or `vertical`, upright beside it, its highest end at the top. Any other value is `horizontal`.",
+              "fieldName": "legendOrientation"
             },
             {
               "name": "locale",
