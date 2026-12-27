@@ -354,11 +354,12 @@ const view = () => {
                             value=${machine.oilTemp}
                             min="20"
                             max="80"
+                            high=${machine.oilLimit}
+                            optimum="40"
                             width="112"
-                            color=${overheating ? 'var(--warning)' : 'var(--tertiary)'}
+                            value-format='{"style":"unit","unit":"celsius"}'
                             label="Oil temperature"
-                            ><span slot="caption">${machine.oilTemp} °C</span></hmi-gauge
-                        >
+                        ></hmi-gauge>
                         <figcaption>Oil</figcaption>
                     </figure>
                     <figure>

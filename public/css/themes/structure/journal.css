@@ -87,6 +87,7 @@
     --stat-divider: 1;
     --progress-track-border: calc(var(--hmi-base, 8px) * 0.125) solid var(--outline);
     --meter-track-border: calc(var(--hmi-base, 8px) * 0.125) solid var(--outline);
+    --gauge-track-edge: var(--outline);
     --switch-thumb-shadow: none;
     --kbd-font: var(--font-default);
 }

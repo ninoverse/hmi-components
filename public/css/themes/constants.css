@@ -108,6 +108,7 @@
     --stat-divider: 0;
     --progress-track-border: none;
     --meter-track-border: none;
+    --gauge-track-edge: transparent;
     --switch-thumb-shadow:
         0 calc(var(--hmi-base, 8px) * 0.125) calc(var(--hmi-base, 8px) * 0.25) rgba(0, 0, 0, 0.2),
         0 calc(var(--hmi-base, 8px) * 0.125) 0 rgba(0, 0, 0, 0.05);

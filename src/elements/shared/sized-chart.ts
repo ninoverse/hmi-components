@@ -51,6 +51,8 @@ export interface ChartMeter {
     text: string;
     /** The id of the node that names the meter, in place of `label` and the chart's own name. */
     labelledBy?: string | undefined;
+    /** The id of a node that describes the meter, after `description`, such as a caption it shows: a meter's content isn't read out. */
+    describedBy?: string | undefined;
 }
 
 const isPositive = (value: number | undefined): value is number =>
@@ -100,7 +102,7 @@ export class HmiSizedChart extends LitElement {
         this.constructor as typeof HmiSizedChart
     ).defaultSize.height;
 
-    /** The width divided by the height: the height follows the width. Ignored where `fit-height` takes the page's height. @default unset, or the chart's own: 1 for `hmi-donut-chart` and `hmi-radar-chart`, 2 for `hmi-gauge` */
+    /** The width divided by the height: the height follows the width. Ignored where `fit-height` takes the page's height. @default unset, or the chart's own: 1 for `hmi-donut-chart` and `hmi-radar-chart`, 1.6 for `hmi-gauge` */
     @property({ type: Number }) accessor aspect: number | undefined = (
         this.constructor as typeof HmiSizedChart
     ).defaultAspect;
@@ -255,7 +257,10 @@ export class HmiSizedChart extends LitElement {
         const labelledBy = meter?.labelledBy;
         const name = labelledBy ? undefined : this.label || this.chartName();
         const description = this.chartDescription();
-        const described = description ? 'description' : undefined;
+        const described =
+            [description ? 'description' : '', meter?.describedBy ?? '']
+                .filter(Boolean)
+                .join(' ') || undefined;
         // Drawn first: what the chart drew decides what goes around it.
         const drawing = this.renderChart();
         // With fit-height the drawing doesn't size the host: where the page
@@ -285,7 +290,7 @@ export class HmiSizedChart extends LitElement {
                       ></div>`
                     : nothing
             }</div>${this.renderAfterDrawing()}${
-                described
+                description
                     ? html`<p id="description" hidden>${description}</p>`
                     : nothing
             }${meter ? nothing : this.#renderTable(name ?? '')}

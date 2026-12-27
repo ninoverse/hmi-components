@@ -306,22 +306,24 @@ describe('a sized chart rendered on the server', () => {
                 '></hmi-bar-chart>',
             ],
         },
+        {
+            name: 'its own aspect, a gauge',
+            strings: ['<hmi-gauge value="72"></hmi-gauge>'],
+            values: [],
+        },
     ];
-    for (const { name, strings } of charts) {
+    for (const { name, strings, values = [labels, series] } of charts) {
         for (const deferred of [true, false]) {
             it(`keeps its box and draws at its measured size, with ${name}${deferred ? ', hydration deferred' : ''}`, async () => {
                 document.body.append(stage);
                 const tag = strings[0]?.slice(1).split(' ')[0] as string;
                 const template = html(
                     Object.assign([...strings], { raw: [...strings] }),
-                    labels,
-                    series,
+                    ...values,
                 );
-                const sent = await commands.renderOnServer(
-                    strings,
-                    [labels, series],
-                    ['src/elements/index.ts'],
-                );
+                const sent = await commands.renderOnServer(strings, values, [
+                    'src/elements/index.ts',
+                ]);
                 const server = document.createElement('div');
                 server.style.width = '360px';
                 server.setHTMLUnsafe(

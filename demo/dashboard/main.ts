@@ -187,11 +187,12 @@ const view = () => {
                             value=${gauges.temperature}
                             min="0"
                             max="250"
+                            high="200"
+                            optimum="100"
                             width="120"
-                            color=${gauges.temperature > 200 ? 'var(--warning)' : 'var(--primary)'}
+                            value-format='{"style":"unit","unit":"celsius"}'
                             label="Oven temperature"
-                            ><span slot="caption">${gauges.temperature} °C</span></hmi-gauge
-                        >
+                        ></hmi-gauge>
                         <figcaption>Oven</figcaption>
                     </figure>
                     <figure>
@@ -211,11 +212,13 @@ const view = () => {
                             value=${gauges.load}
                             min="0"
                             max="100"
+                            low="70"
+                            high="85"
+                            optimum="0"
                             width="120"
-                            color=${gauges.load > 85 ? 'var(--error)' : 'var(--success)'}
+                            value-format='{"style":"unit","unit":"percent"}'
                             label="Spindle load"
-                            ><span slot="caption">${gauges.load}%</span></hmi-gauge
-                        >
+                        ></hmi-gauge>
                         <figcaption>Spindle</figcaption>
                     </figure>
                 </div>
