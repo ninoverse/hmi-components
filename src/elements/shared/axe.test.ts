@@ -674,6 +674,27 @@ const cases: ReadonlyArray<{
         </div>`,
     },
     {
+        name: 'hmi-bullet-chart with no value, past its scale, named bands and right to left',
+        template: html`<div>
+            <hmi-bullet-chart value="abc" target="85" max="100"
+                ><span slot="caption">Revenue</span></hmi-bullet-chart
+            >
+            <hmi-bullet-chart
+                value="150"
+                target="130"
+                max="100"
+                ranges="[50, 75]"
+                range-labels='["Poor", "Fair", "Good"]'
+                label="Cost"
+            ></hmi-bullet-chart>
+            <div dir="rtl" lang="ar">
+                <hmi-bullet-chart value="40" target="85" max="100" ranges="[50, 75]"
+                    ><span slot="caption">الإيرادات</span></hmi-bullet-chart
+                >
+            </div>
+        </div>`,
+    },
+    {
         name: 'hmi-gauge with no value, thresholds and right to left',
         template: html`<div>
             <hmi-gauge value="abc" label="Pressure"></hmi-gauge>

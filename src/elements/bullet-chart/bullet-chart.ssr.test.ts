@@ -23,6 +23,28 @@ it('renders declarative shadow DOM with the bands, bar and target on the server'
     expect((out.match(/part="band"/g) ?? []).length).toBe(3);
     expect(out).toContain('part="measure"');
     expect(out).toContain('part="target"');
-    expect(out).toContain('fill:var(--primary)');
+    expect(out).toContain('fill:var(--chart-1)');
+    expect(out).toContain('aria-valuetext="78 of 100, target 85"');
+    // the scale, with round numbers, at the default size
+    expect((out.match(/part="scale-label"/g) ?? []).length).toBe(6);
+    expect(out).toContain('viewBox="0 0 360 64"');
     expect(out).toMatch(/<slot\s+name="caption"/);
+});
+
+it('reads ranges and range-labels from their attributes, and draws no NaN for no value', async () => {
+    const out = await collectResult(
+        render(
+            html`<hmi-bullet-chart
+                value=""
+                target="85"
+                ranges="[75, 50]"
+                range-labels='["Poor", "Fair", "Good"]'
+            ></hmi-bullet-chart>`,
+        ),
+    );
+    expect((out.match(/part="band"/g) ?? []).length).toBe(3);
+    expect((out.match(/part="range-label"/g) ?? []).length).toBe(3);
+    expect(out).not.toContain('part="measure"');
+    expect(out).toContain('aria-valuetext="No value, target 85"');
+    expect(out).not.toContain('NaN');
 });

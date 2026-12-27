@@ -338,6 +338,13 @@ describe('a sized chart rendered on the server', () => {
             strings: ['<hmi-gauge value="72"></hmi-gauge>'],
             values: [],
         },
+        {
+            name: 'its own rows, a bullet chart with a scale and band names',
+            strings: [
+                '<hmi-bullet-chart value="78" target="85" ranges="[50, 75]" range-labels=\'["Poor", "Fair", "Good"]\'><span slot="caption">Revenue</span></hmi-bullet-chart>',
+            ],
+            values: [],
+        },
     ];
     for (const { name, strings, values = [labels, series] } of charts) {
         for (const deferred of [true, false]) {

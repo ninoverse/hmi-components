@@ -97,7 +97,7 @@ export class HmiSizedChart extends LitElement {
     /** The width in px. Unset, the chart fills the width of its box, and follows it. */
     @property({ type: Number }) accessor width: number | undefined;
 
-    /** The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height. @default 260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px */
+    /** The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height. @default 260, or the chart's own: 6 base for `hmi-bullet-chart`'s track, with 2 for its scale, 2 for its band names and 2.25 for a caption above it, 64px at the default 8px, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px */
     @property({ type: Number }) accessor height: number = (
         this.constructor as typeof HmiSizedChart
     ).defaultSize.height;
