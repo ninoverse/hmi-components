@@ -92,12 +92,13 @@ export const styles = css`
         margin: auto;
     }
 
-    /* As tall as the strip, so its swatch and its words sit level with it. */
+    /* As the scale is: its swatch level with the strip, its words on the
+       line of the numbers. */
     .no-data {
-        display: inline-flex;
-        align-items: center;
-        gap: calc(var(--_base) * 0.75);
-        block-size: calc(var(--_base) * 1.5);
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: calc(var(--_base) * 0.5);
     }
 
     .key.upright {
@@ -115,6 +116,15 @@ export const styles = css`
         gap: calc(var(--_base) * 0.75);
         inline-size: auto;
         min-block-size: 0;
+    }
+
+    /* Upright, the numbers are beside the strip, and its words beside the
+       swatch. */
+    .upright .no-data {
+        flex-direction: row;
+        align-items: center;
+        gap: calc(var(--_base) * 0.75);
+        block-size: calc(var(--_base) * 1.5);
     }
 
     .upright .strip {

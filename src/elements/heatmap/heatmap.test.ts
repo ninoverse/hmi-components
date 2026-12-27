@@ -757,19 +757,32 @@ describe('hmi-heatmap colour key', () => {
         );
     });
 
-    it('sets “No data” level with the strip', async () => {
+    it('sets “No data” as the scale is: its swatch level with the strip, its words on the line of the numbers', async () => {
         const el = await fixture(
             html`<hmi-heatmap .series=${rows([[1, null, 3]])}></hmi-heatmap>`,
         );
         const key = all(el, 'legend')[0] as HTMLElement;
-        const middle = (selector: string) => {
-            const box = (
+        const box = (selector: string) =>
+            (
                 key.querySelector(selector) as HTMLElement
             ).getBoundingClientRect();
-            return box.top + box.height / 2;
-        };
-        expect(middle('.swatch')).toBeCloseTo(middle('.strip'), 0);
-        expect(middle('.no-data')).toBeCloseTo(middle('.strip'), 0);
+        expect(box('.swatch').top).toBeCloseTo(box('.strip').top, 1);
+        expect(box('.swatch').height).toBeCloseTo(box('.strip').height, 1);
+        expect(box('.no-data-label').top).toBeCloseTo(box('.ends span').top, 1);
+        expect(box('.no-data-label').height).toBeCloseTo(
+            box('.ends span').height,
+            1,
+        );
+        expect(box('.no-data-label').left).toBeCloseTo(box('.swatch').left, 1);
+        // Upright, beside its swatch, level with it.
+        el.legendOrientation = 'vertical';
+        await el.updateComplete;
+        const middle = (selector: string) =>
+            box(selector).top + box(selector).height / 2;
+        expect(middle('.no-data-label')).toBeCloseTo(middle('.swatch'), 0);
+        expect(box('.no-data-label').left).toBeGreaterThan(
+            box('.swatch').right,
+        );
     });
 
     it('shows one shade and one number when every value is the same', async () => {

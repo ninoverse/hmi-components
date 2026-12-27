@@ -866,7 +866,7 @@ export class HmiHeatmap extends HmiDataChart {
             </span>
             ${
                 missing
-                    ? html`<span class="no-data" aria-hidden="true"><span class="swatch"></span>No data</span>`
+                    ? html`<span class="no-data" aria-hidden="true"><span class="swatch"></span><span class="no-data-label">No data</span></span>`
                     : nothing
             }
             <span class="visually-hidden">${said}</span>
