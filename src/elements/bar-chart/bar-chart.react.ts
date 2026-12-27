@@ -8,6 +8,7 @@ import {
 
 export type {
     BarChartHiddenSeriesChangeDetail,
+    BarChartOrientation,
     BarChartPattern,
     BarChartPointFocusDetail,
     BarChartSeries,
@@ -25,9 +26,9 @@ export type {
  * in px, `width / aspect` with `aspect`, or the height the page gives it with
  * `fitHeight`. The series stand side by side, or pile up with `stack`:
  * `normal`, so the bar's end is the total, or `percent`, each series' share.
- * `horizontal` runs the bars across, the categories down the side. A series'
- * `pattern` fills its bars with stripes, dots or a cross-hatch, and
- * `patterns` hands the series those textures in turn. Past 2px a bar,
+ * `orientation="horizontal"` runs the bars across, the categories down the
+ * side. A series' `pattern` fills its bars with stripes, dots or a
+ * cross-hatch, and `patterns` hands the series those textures in turn. Past 2px a bar,
  * neighbouring categories merge into their peak; `noDecimate` draws every bar.
  *
  * `onPointFocus` receives `hmi-point-focus` when the reader moves to a point, by

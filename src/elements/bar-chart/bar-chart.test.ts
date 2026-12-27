@@ -536,7 +536,7 @@ describe('hmi-bar-chart stacks', () => {
 describe('hmi-bar-chart horizontal', () => {
     it('runs the categories down the side and the bars across, the names in full', async () => {
         const el = await fixture(
-            html`<hmi-bar-chart horizontal width="600" .labels=${REGIONS} .series=${[{ label: 'A', data: [10, 20, 30, 40, 50, 60] }]}></hmi-bar-chart>`,
+            html`<hmi-bar-chart orientation="horizontal" width="600" .labels=${REGIONS} .series=${[{ label: 'A', data: [10, 20, 30, 40, 50, 60] }]}></hmi-bar-chart>`,
         );
         const bars = all(el, 'bar');
         // Each bar further down, and longer.
@@ -559,7 +559,7 @@ describe('hmi-bar-chart horizontal', () => {
 
     it('cuts a name longer than a third of the width', async () => {
         const el = await fixture(
-            html`<hmi-bar-chart horizontal width="300" .labels=${['Middle East and North Africa']} .series=${[{ label: 'A', data: [1] }]}></hmi-bar-chart>`,
+            html`<hmi-bar-chart orientation="horizontal" width="300" .labels=${['Middle East and North Africa']} .series=${[{ label: 'A', data: [1] }]}></hmi-bar-chart>`,
         );
         const name = all(el, 'axis-label').find(
             (t) => t.getAttribute('text-anchor') === 'end',
@@ -570,7 +570,7 @@ describe('hmi-bar-chart horizontal', () => {
 
     it('moves along a series with Up and Down, and across with Left and Right', async () => {
         const el = await fixture(
-            html`<hmi-bar-chart horizontal .labels=${['Jan', 'Feb', 'Mar']} .series=${[
+            html`<hmi-bar-chart orientation="horizontal" .labels=${['Jan', 'Feb', 'Mar']} .series=${[
                 { label: 'A', data: [1, 2, 3] },
                 { label: 'B', data: [4, 5, 6] },
             ]}></hmi-bar-chart>`,
@@ -592,6 +592,26 @@ describe('hmi-bar-chart horizontal', () => {
             index: 1,
             value: 5,
         });
+    });
+});
+
+describe('hmi-bar-chart orientation', () => {
+    it('runs the bars up for any other value, and across once set to horizontal', async () => {
+        const el = await fixture(
+            html`<hmi-bar-chart orientation="sideways" width="600" .labels=${['Jan', 'Feb']} .series=${[{ label: 'A', data: [1, 2] }]}></hmi-bar-chart>`,
+        );
+        let [a, b] = all(el, 'bar');
+        expect(num(b, 'x')).toBeGreaterThan(num(a, 'x'));
+        // Both grow up from the same baseline.
+        expect(num(b, 'y') + num(b, 'height')).toBeCloseTo(
+            num(a, 'y') + num(a, 'height'),
+        );
+        el.orientation = 'horizontal';
+        await el.updateComplete;
+        [a, b] = all(el, 'bar');
+        expect(num(b, 'y')).toBeGreaterThan(num(a, 'y'));
+        // Both grow across from the same baseline.
+        expect(num(b, 'x')).toBeCloseTo(num(a, 'x'));
     });
 });
 

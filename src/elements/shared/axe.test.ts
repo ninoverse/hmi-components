@@ -511,7 +511,7 @@ const cases: ReadonlyArray<{
                 ]}
             ></hmi-bar-chart>
             <hmi-bar-chart
-                horizontal
+                orientation="horizontal"
                 label="Regions"
                 .labels=${['Middle East and North Africa', 'Asia']}
                 .series=${[{ label: 'Units', data: [4, 6] }]}
