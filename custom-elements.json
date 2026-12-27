@@ -929,6 +929,19 @@
             },
             {
               "kind": "field",
+              "name": "#column",
+              "privacy": "private",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The place Up and Down keep to: where the reader last moved along a series, so a series without a point there doesn't lose it.",
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "#document",
               "privacy": "private",
               "type": {
@@ -1101,9 +1114,13 @@
                   "type": {
                     "text": "boolean"
                   }
+                },
+                {
+                  "name": "across",
+                  "default": "false"
                 }
               ],
-              "description": "Moves the reader to `point`: rings it, shows its tooltip, reads it out after a key, and says so.",
+              "description": "Moves the reader to `point`: rings it, shows its tooltip, reads it out after a key, and says so. A move across series keeps the place Up and Down keep to.",
               "inheritedFrom": {
                 "name": "HmiDataChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -1255,7 +1272,7 @@
                   }
                 }
               ],
-              "description": "The point of `lane` across from `from`: at the same place, else the nearest across, or the nearest on screen where places don't line up.",
+              "description": "The point of `lane` across from `from`: at the place Up and Down keep to, else the nearest across, or the nearest on screen where places don't line up.",
               "inheritedFrom": {
                 "name": "HmiDataChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -3169,6 +3186,19 @@
             },
             {
               "kind": "field",
+              "name": "#column",
+              "privacy": "private",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The place Up and Down keep to: where the reader last moved along a series, so a series without a point there doesn't lose it.",
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "#document",
               "privacy": "private",
               "type": {
@@ -3341,9 +3371,13 @@
                   "type": {
                     "text": "boolean"
                   }
+                },
+                {
+                  "name": "across",
+                  "default": "false"
                 }
               ],
-              "description": "Moves the reader to `point`: rings it, shows its tooltip, reads it out after a key, and says so.",
+              "description": "Moves the reader to `point`: rings it, shows its tooltip, reads it out after a key, and says so. A move across series keeps the place Up and Down keep to.",
               "inheritedFrom": {
                 "name": "HmiDataChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -3481,7 +3515,7 @@
                   }
                 }
               ],
-              "description": "The point of `lane` across from `from`: at the same place, else the nearest across, or the nearest on screen where places don't line up.",
+              "description": "The point of `lane` across from `from`: at the place Up and Down keep to, else the nearest across, or the nearest on screen where places don't line up.",
               "inheritedFrom": {
                 "name": "HmiDataChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -16577,6 +16611,19 @@
             },
             {
               "kind": "field",
+              "name": "#column",
+              "privacy": "private",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The place Up and Down keep to: where the reader last moved along a series, so a series without a point there doesn't lose it.",
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "#document",
               "privacy": "private",
               "type": {
@@ -16749,9 +16796,13 @@
                   "type": {
                     "text": "boolean"
                   }
+                },
+                {
+                  "name": "across",
+                  "default": "false"
                 }
               ],
-              "description": "Moves the reader to `point`: rings it, shows its tooltip, reads it out after a key, and says so.",
+              "description": "Moves the reader to `point`: rings it, shows its tooltip, reads it out after a key, and says so. A move across series keeps the place Up and Down keep to.",
               "inheritedFrom": {
                 "name": "HmiDataChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -16903,7 +16954,7 @@
                   }
                 }
               ],
-              "description": "The point of `lane` across from `from`: at the same place, else the nearest across, or the nearest on screen where places don't line up.",
+              "description": "The point of `lane` across from `from`: at the place Up and Down keep to, else the nearest across, or the nearest on screen where places don't line up.",
               "inheritedFrom": {
                 "name": "HmiDataChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -20361,6 +20412,19 @@
             },
             {
               "kind": "field",
+              "name": "#column",
+              "privacy": "private",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The place Up and Down keep to: where the reader last moved along a series, so a series without a point there doesn't lose it.",
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "#document",
               "privacy": "private",
               "type": {
@@ -20519,9 +20583,13 @@
                   "type": {
                     "text": "boolean"
                   }
+                },
+                {
+                  "name": "across",
+                  "default": "false"
                 }
               ],
-              "description": "Moves the reader to `point`: rings it, shows its tooltip, reads it out after a key, and says so.",
+              "description": "Moves the reader to `point`: rings it, shows its tooltip, reads it out after a key, and says so. A move across series keeps the place Up and Down keep to.",
               "inheritedFrom": {
                 "name": "HmiDataChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -20659,7 +20727,7 @@
                   }
                 }
               ],
-              "description": "The point of `lane` across from `from`: at the same place, else the nearest across, or the nearest on screen where places don't line up.",
+              "description": "The point of `lane` across from `from`: at the place Up and Down keep to, else the nearest across, or the nearest on screen where places don't line up.",
               "inheritedFrom": {
                 "name": "HmiDataChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -22510,7 +22578,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Matrix heatmap: a grid of cells whose intensity maps to each value, with\noptional row and column labels. A pure SVG, with no dependencies. With no\n`series`, or only empty ones, nothing is rendered.\n\nEach row is a series, named by its `label`, and the columns are `labels`. A\nrow's `data` is one value per column, in the order of `labels`, or a list of\n`{ label, value }`, each placed in its column: the columns are then `labels`\nfollowed by any the values name that `labels` doesn't.\n\nThe intensity is the cell colour's opacity, from faint at the lowest value to\nsolid at the highest; `min` and `max` fix the ends of that scale, which is\notherwise the data's extent, and a value past them is as faint or as solid as\nthe end it passes. A value that is `null`, `NaN` or missing leaves its cell\nempty. `show-values` writes the values in the page's language, or `locale`,\nwith `value-format`. `color` is any CSS colour, including a token such\nas `var(--primary)`, and a row's own `color` takes its place for that row.\n\nWithout `width` it fills the width of its box and follows it: the cells\nshrink to fit the columns in, up to `cell-size`, and the height follows from\nthe cells, so `height` and `aspect` don't apply. With `fit-height` the cells\nalso fit the rows into the height the page gives it. Without `label`, the\nchart names itself by its rows and columns, such as “Heatmap, 3 rows, Mon to\nFri”.\n\nThe chart draws every cell, since leaving one out would change what the\ngrid shows, and an SVG does it comfortably up to about 2,000 cells: past\nthat, merge rows or columns where the data is, such as days into weeks with\n`aggregate()` from `@ninoverse/hmi-components/wc/chart-data` and its `sum` or\n`mean` method, and pass the chart what it returns.\n\nTo assistive technology the chart is a figure, named as above and described\nby `description`, that holds a table of its data, laid out as the cells\nare, in place of the drawing. `show-table` shows the table under the chart\ntoo.\n\nA reader explores the chart a point at a time. It is one tab stop: the arrow\nkeys move along a row and from one row to the next, Home and End go to the\nends, and Escape puts the tooltip away. The pointer shows the point it is on.\nThat point is ringed, its values show in the chart's own tooltip, a key's\nmove is read out, and `hmi-point-focus` fires.",
+          "description": "Matrix heatmap: a grid of cells, each shaded by its value, with its row and\ncolumn names and a colour key under it. A pure SVG, with no dependencies.\n\nEach row is a series, named by its `label`, and the columns are `labels`. A\nrow's `data` is one value per column, in the order of `labels`, or a list of\n`{ label, value }`, each placed in its column: the columns are then `labels`\nfollowed by any the values name that `labels` doesn't.\n\nA cell's shade is solid: `color` mixed into the page's `--surface`, from a\nfaint tint at the lowest value to the full colour at the highest, in even\nsteps in OKLab, so it is the same over any background. `min` and `max` fix\nthe ends of the scale, which is otherwise the data's extent, the two swapped\nwhere `min` is the larger, and a value past them is as faint or as full as\nthe end it passes. When every value is the same, every cell takes the middle\nshade. `color` is any CSS colour, including a token such as\n`var(--primary)`, and a row's own `color` takes its place for that row.\n\nWith `pivot`, such as `pivot=\"0\"` for gains and losses, the scale diverges:\nvalues above it shade towards `color`, values below towards `color-below`,\nthe farther the stronger, and the pivot itself is the plain surface, ringed.\nWithout `min` and `max`, the two sides reach as far from the pivot as the\ndata does on its farther side, so equal distances shade alike.\n\nA value that is `null`, `NaN` or missing leaves its cell empty, a dashed\noutline, so it can't be taken for a low value. `show-values` writes each\nvalue in its cell, in the page's language, or `locale`, with\n`value-format`; a long one in the language's compact form, such as “3.4B”,\nand one that still doesn't fit its cell is left to the tooltip and the\ntable. Each number takes the dark text or the light, `--on-surface` or\n`--surface`, whichever reads better on its own cell: the chart reads its\ncolours once it is on the page, and again when the page's theme or colour\nscheme changes on `<html>`; on the server, it goes by the shade's strength.\n\nUnder the grid, a colour key shows the scale from its lowest shade to its\nhighest, its ends numbered as the cells are, the pivot too, with “No data”\nwhen a cell is empty; assistive technology reads it as “Scale: 4 to 24”.\n`no-legend` hides it.\n\nWithout `width` it fills the width of its box and follows it: the cells\nshrink to fit the columns in, up to `cell-size`, and the height follows from\nthe cells, so `height` and `aspect` don't apply. With `fit-height` the cells\nalso fit the rows into the height the page gives it. The gap is at most half\na cell. The row names take what the longest needs, up to a third of the\nwidth, a longer one cut with “…”, and the column names show only where they\nfit, the first kept: every name is in the tooltip and the table. Right to\nleft, the grid mirrors: the row names on the right, the first column next\nto them, and the arrow keys follow the drawing. Without `label`, the chart\nnames itself by its rows and columns, such as “Heatmap, 3 rows, Mon to\nFri”, counting the rows with a value, or “Heatmap, no data”; with nothing\nto draw it keeps the room of its rows, at least one.\n\nThe chart draws every cell, since leaving one out would change what the\ngrid shows, and an SVG does it comfortably up to about 2,000 cells: past\nthat, merge rows or columns where the data is, such as days into weeks with\n`aggregate()` from `@ninoverse/hmi-components/wc/chart-data` and its `sum` or\n`mean` method, and pass the chart what it returns.\n\nTo assistive technology the chart is a figure, named as above and described\nby `description`, that holds a table of its data, laid out as the cells\nare, in place of the drawing. `show-table` shows the table under the chart\ntoo.\n\nA reader explores the chart a point at a time. It is one tab stop: the arrow\nkeys move along a row and from one row to the next, keeping to the column,\nHome and End go to the ends, and Escape puts the tooltip away. The pointer\nshows the point it is on. That point is ringed, its values show in the\nchart's own tooltip, a key's move is read out, and `hmi-point-focus` fires.",
           "name": "HmiHeatmap",
           "cssParts": [
             {
@@ -22526,16 +22594,24 @@
               "name": "tooltip"
             },
             {
-              "description": "A row or column label.",
+              "description": "A row or column name.",
               "name": "axis-label"
             },
             {
-              "description": "One cell.",
+              "description": "One cell with a value.",
               "name": "cell"
+            },
+            {
+              "description": "The outline of a cell with no value.",
+              "name": "empty"
             },
             {
               "description": "One cell's value, present with `show-values`.",
               "name": "value"
+            },
+            {
+              "description": "The colour key under the grid.",
+              "name": "legend"
             }
           ],
           "members": [
@@ -22560,12 +22636,22 @@
             {
               "kind": "field",
               "name": "color",
+              "default": "'var(--primary)'",
+              "description": "The colour of the strongest cell: any CSS colour, including a token. An empty one is the default.",
+              "attribute": "color",
               "type": {
                 "text": "string"
-              },
-              "default": "'var(--primary)'",
-              "description": "The cell colour: any CSS colour, including a token. Its opacity carries the intensity.",
-              "attribute": "color"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "colorBelow",
+              "default": "'var(--chart-2, var(--tertiary))'",
+              "description": "With `pivot`, the colour of the values below it.",
+              "attribute": "color-below",
+              "type": {
+                "text": "string"
+              }
             },
             {
               "kind": "field",
@@ -22582,28 +22668,37 @@
               "type": {
                 "text": "number | undefined"
               },
-              "description": "The value at the solid cell. Defaults to the largest value.",
+              "description": "The value at the strongest cell. Defaults to the largest value.",
               "attribute": "max"
             },
             {
               "kind": "field",
+              "name": "pivot",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The middle of a diverging scale, such as 0: values above it shade towards `color`, those below towards `color-below`. Unset, the scale runs one way.",
+              "attribute": "pivot"
+            },
+            {
+              "kind": "field",
               "name": "cellSize",
+              "default": "40",
+              "description": "The largest edge of a cell in px: a narrower box makes the cells smaller. One that isn't a positive number is the default.",
+              "attribute": "cell-size",
               "type": {
                 "text": "number"
-              },
-              "default": "40",
-              "description": "The largest edge of a cell in px: a narrower box makes the cells smaller.",
-              "attribute": "cell-size"
+              }
             },
             {
               "kind": "field",
               "name": "gap",
+              "default": "4",
+              "description": "The gap between cells in px, at most half a cell. One that isn't a number, or is negative, is the default.",
+              "attribute": "gap",
               "type": {
                 "text": "number"
-              },
-              "default": "4",
-              "description": "The gap between cells in px.",
-              "attribute": "gap"
+              }
             },
             {
               "kind": "field",
@@ -22612,8 +22707,18 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Prints each cell's value at its centre.",
+              "description": "Prints each cell's value in it, where it fits.",
               "attribute": "show-values"
+            },
+            {
+              "kind": "field",
+              "name": "noLegend",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Hides the colour key under the grid.",
+              "attribute": "no-legend"
             },
             {
               "kind": "field",
@@ -22642,9 +22747,140 @@
               "default": "new ChartFormat(this)"
             },
             {
+              "kind": "field",
+              "name": "#colours",
+              "privacy": "private",
+              "default": "new Map<string, Rgb | undefined>()",
+              "description": "The colours as the page computes them, by their CSS, once read."
+            },
+            {
+              "kind": "field",
+              "name": "#theme",
+              "privacy": "private",
+              "type": {
+                "text": "AbortController | undefined"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#observer",
+              "privacy": "private",
+              "type": {
+                "text": "ResizeObserver | undefined"
+              },
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#read",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "description": "Reads the colours not read yet; whether any was."
+            },
+            {
+              "kind": "field",
+              "name": "#color",
+              "privacy": "private",
+              "type": {
+                "text": "string"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "#colorBelow",
+              "privacy": "private",
+              "type": {
+                "text": "string"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "#cellSize",
+              "privacy": "private",
+              "type": {
+                "text": "number"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "#gap",
+              "privacy": "private",
+              "type": {
+                "text": "number"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "#pivot",
+              "privacy": "private",
+              "type": {
+                "text": "number | undefined"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "#rtl",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether the grid runs right to left, once the first update is done: the server can't tell.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "runsLeft",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether the points run from right to left: Left then moves on along a series, and Right back, following the drawing.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#drawable",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "data",
+                  "type": {
+                    "text": "CategoryData"
+                  }
+                }
+              ],
+              "description": "Whether any cell has a value."
+            },
+            {
               "kind": "method",
               "name": "#layout",
               "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "Layout"
+                }
+              },
               "parameters": [
                 {
                   "name": "data",
@@ -22666,7 +22902,7 @@
                   }
                 }
               ],
-              "description": "The room the labels take, and the edge of a cell, at `width`, and in `height` with `fit-height`."
+              "description": "The room the names take, the cell and the gap, at `width`, and in `height` with `fit-height`."
             },
             {
               "kind": "method",
@@ -22723,6 +22959,143 @@
             },
             {
               "kind": "method",
+              "name": "#scale",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "{ lo: number; hi: number }"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "data",
+                  "type": {
+                    "text": "CategoryData"
+                  }
+                }
+              ],
+              "description": "The ends of the scale, `min` and `max` where set, swapped where `min` is the larger."
+            },
+            {
+              "kind": "method",
+              "name": "#shade",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "Shade"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "v",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "color",
+                  "type": {
+                    "text": "string"
+                  }
+                },
+                {
+                  "name": "lo",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "hi",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "The shade of `v` on the scale, in `color`, or `color-below` under the pivot."
+            },
+            {
+              "kind": "method",
+              "name": "#share",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "number"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "t",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "The share of the colour in a shade, in percent: from the floor, or from nothing either side of a pivot."
+            },
+            {
+              "kind": "method",
+              "name": "#fill",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "{ color, t, pivot }",
+                  "type": {
+                    "text": "Shade"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#ink",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "{ fill: string; ring?: string }"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "shade",
+                  "type": {
+                    "text": "Shade"
+                  }
+                }
+              ],
+              "description": "The text colour that reads best on a shade, and the other one as a\nring round the numbers where neither reaches 4.5:1 on it, with a\nmargin: worked out\nfrom the page's colours, or by the shade's strength before they are\nread."
+            },
+            {
+              "kind": "method",
+              "name": "#fitted",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "v",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "room",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "`v` written to fit `room` px: as the chart writes it, else in the compact form, else not at all."
+            },
+            {
+              "kind": "method",
               "name": "renderChart",
               "privacy": "protected",
               "return": {
@@ -22731,6 +23104,21 @@
                 }
               },
               "description": "The chart's drawing: its `<svg part=\"base\">`, or nothing to draw.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "renderAfterDrawing",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "unknown"
+                }
+              },
+              "description": "What follows the drawing in the figure, before the table, such as a legend.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -22799,6 +23187,19 @@
                 "text": "At | undefined"
               },
               "description": "Where the keyboard last was, to start from on the next focus.",
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#column",
+              "privacy": "private",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The place Up and Down keep to: where the reader last moved along a series, so a series without a point there doesn't lose it.",
               "inheritedFrom": {
                 "name": "HmiDataChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -22978,9 +23379,13 @@
                   "type": {
                     "text": "boolean"
                   }
+                },
+                {
+                  "name": "across",
+                  "default": "false"
                 }
               ],
-              "description": "Moves the reader to `point`: rings it, shows its tooltip, reads it out after a key, and says so.",
+              "description": "Moves the reader to `point`: rings it, shows its tooltip, reads it out after a key, and says so. A move across series keeps the place Up and Down keep to.",
               "inheritedFrom": {
                 "name": "HmiDataChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -23034,20 +23439,6 @@
               },
               "privacy": "protected",
               "description": "Whether the categories run down the drawing, as in a horizontal bar\nchart: Up and Down then move along a series, and Left and Right across\nthe series, following the drawing.",
-              "readonly": true,
-              "inheritedFrom": {
-                "name": "HmiDataChart",
-                "module": "src/elements/shared/sized-chart.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "runsLeft",
-              "type": {
-                "text": "boolean"
-              },
-              "privacy": "protected",
-              "description": "Whether the points run from right to left: Left then moves on along a series, and Right back, following the drawing.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "HmiDataChart",
@@ -23132,7 +23523,7 @@
                   }
                 }
               ],
-              "description": "The point of `lane` across from `from`: at the same place, else the nearest across, or the nearest on screen where places don't line up.",
+              "description": "The point of `lane` across from `from`: at the place Up and Down keep to, else the nearest across, or the nearest on screen where places don't line up.",
               "inheritedFrom": {
                 "name": "HmiDataChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -23292,18 +23683,6 @@
               "privacy": "private",
               "default": "{ width: 0, height: 0 }",
               "description": "The host's content box, as last measured; 0 until then.",
-              "inheritedFrom": {
-                "name": "HmiSizedChart",
-                "module": "src/elements/shared/sized-chart.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "#observer",
-              "privacy": "private",
-              "type": {
-                "text": "ResizeObserver | undefined"
-              },
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -23499,21 +23878,6 @@
             },
             {
               "kind": "method",
-              "name": "renderAfterDrawing",
-              "privacy": "protected",
-              "return": {
-                "type": {
-                  "text": "unknown"
-                }
-              },
-              "description": "What follows the drawing in the figure, before the table, such as a legend.",
-              "inheritedFrom": {
-                "name": "HmiSizedChart",
-                "module": "src/elements/shared/sized-chart.ts"
-              }
-            },
-            {
-              "kind": "method",
               "name": "#renderTable",
               "privacy": "private",
               "return": {
@@ -23597,12 +23961,15 @@
           "attributes": [
             {
               "name": "color",
-              "type": {
-                "text": "string"
-              },
-              "default": "'var(--primary)'",
-              "description": "The cell colour: any CSS colour, including a token. Its opacity carries the intensity.",
+              "default": "COLOR",
+              "description": "The colour of the strongest cell: any CSS colour, including a token. An empty one is the default.",
               "fieldName": "color"
+            },
+            {
+              "name": "color-below",
+              "default": "COLOR_BELOW",
+              "description": "With `pivot`, the colour of the values below it.",
+              "fieldName": "colorBelow"
             },
             {
               "name": "min",
@@ -23617,25 +23984,27 @@
               "type": {
                 "text": "number | undefined"
               },
-              "description": "The value at the solid cell. Defaults to the largest value.",
+              "description": "The value at the strongest cell. Defaults to the largest value.",
               "fieldName": "max"
             },
             {
-              "name": "cell-size",
+              "name": "pivot",
               "type": {
-                "text": "number"
+                "text": "number | undefined"
               },
-              "default": "40",
-              "description": "The largest edge of a cell in px: a narrower box makes the cells smaller.",
+              "description": "The middle of a diverging scale, such as 0: values above it shade towards `color`, those below towards `color-below`. Unset, the scale runs one way.",
+              "fieldName": "pivot"
+            },
+            {
+              "name": "cell-size",
+              "default": "CELL",
+              "description": "The largest edge of a cell in px: a narrower box makes the cells smaller. One that isn't a positive number is the default.",
               "fieldName": "cellSize"
             },
             {
               "name": "gap",
-              "type": {
-                "text": "number"
-              },
-              "default": "4",
-              "description": "The gap between cells in px.",
+              "default": "GAP",
+              "description": "The gap between cells in px, at most half a cell. One that isn't a number, or is negative, is the default.",
               "fieldName": "gap"
             },
             {
@@ -23644,8 +24013,17 @@
                 "text": "boolean"
               },
               "default": "false",
-              "description": "Prints each cell's value at its centre.",
+              "description": "Prints each cell's value in it, where it fits.",
               "fieldName": "showValues"
+            },
+            {
+              "name": "no-legend",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Hides the colour key under the grid.",
+              "fieldName": "noLegend"
             },
             {
               "name": "locale",
@@ -27094,6 +27472,19 @@
             },
             {
               "kind": "field",
+              "name": "#column",
+              "privacy": "private",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The place Up and Down keep to: where the reader last moved along a series, so a series without a point there doesn't lose it.",
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "#document",
               "privacy": "private",
               "type": {
@@ -27266,9 +27657,13 @@
                   "type": {
                     "text": "boolean"
                   }
+                },
+                {
+                  "name": "across",
+                  "default": "false"
                 }
               ],
-              "description": "Moves the reader to `point`: rings it, shows its tooltip, reads it out after a key, and says so.",
+              "description": "Moves the reader to `point`: rings it, shows its tooltip, reads it out after a key, and says so. A move across series keeps the place Up and Down keep to.",
               "inheritedFrom": {
                 "name": "HmiDataChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -27420,7 +27815,7 @@
                   }
                 }
               ],
-              "description": "The point of `lane` across from `from`: at the same place, else the nearest across, or the nearest on screen where places don't line up.",
+              "description": "The point of `lane` across from `from`: at the place Up and Down keep to, else the nearest across, or the nearest on screen where places don't line up.",
               "inheritedFrom": {
                 "name": "HmiDataChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -36763,6 +37158,19 @@
             },
             {
               "kind": "field",
+              "name": "#column",
+              "privacy": "private",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The place Up and Down keep to: where the reader last moved along a series, so a series without a point there doesn't lose it.",
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "#document",
               "privacy": "private",
               "type": {
@@ -36935,9 +37343,13 @@
                   "type": {
                     "text": "boolean"
                   }
+                },
+                {
+                  "name": "across",
+                  "default": "false"
                 }
               ],
-              "description": "Moves the reader to `point`: rings it, shows its tooltip, reads it out after a key, and says so.",
+              "description": "Moves the reader to `point`: rings it, shows its tooltip, reads it out after a key, and says so. A move across series keeps the place Up and Down keep to.",
               "inheritedFrom": {
                 "name": "HmiDataChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -37089,7 +37501,7 @@
                   }
                 }
               ],
-              "description": "The point of `lane` across from `from`: at the same place, else the nearest across, or the nearest on screen where places don't line up.",
+              "description": "The point of `lane` across from `from`: at the place Up and Down keep to, else the nearest across, or the nearest on screen where places don't line up.",
               "inheritedFrom": {
                 "name": "HmiDataChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -40134,6 +40546,19 @@
             },
             {
               "kind": "field",
+              "name": "#column",
+              "privacy": "private",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The place Up and Down keep to: where the reader last moved along a series, so a series without a point there doesn't lose it.",
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "#document",
               "privacy": "private",
               "type": {
@@ -40306,9 +40731,13 @@
                   "type": {
                     "text": "boolean"
                   }
+                },
+                {
+                  "name": "across",
+                  "default": "false"
                 }
               ],
-              "description": "Moves the reader to `point`: rings it, shows its tooltip, reads it out after a key, and says so.",
+              "description": "Moves the reader to `point`: rings it, shows its tooltip, reads it out after a key, and says so. A move across series keeps the place Up and Down keep to.",
               "inheritedFrom": {
                 "name": "HmiDataChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -40446,7 +40875,7 @@
                   }
                 }
               ],
-              "description": "The point of `lane` across from `from`: at the same place, else the nearest across, or the nearest on screen where places don't line up.",
+              "description": "The point of `lane` across from `from`: at the place Up and Down keep to, else the nearest across, or the nearest on screen where places don't line up.",
               "inheritedFrom": {
                 "name": "HmiDataChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -48355,6 +48784,15 @@
             },
             {
               "kind": "field",
+              "name": "#column",
+              "privacy": "private",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The place Up and Down keep to: where the reader last moved along a series, so a series without a point there doesn't lose it."
+            },
+            {
+              "kind": "field",
               "name": "#document",
               "privacy": "private",
               "type": {
@@ -48503,9 +48941,13 @@
                   "type": {
                     "text": "boolean"
                   }
+                },
+                {
+                  "name": "across",
+                  "default": "false"
                 }
               ],
-              "description": "Moves the reader to `point`: rings it, shows its tooltip, reads it out after a key, and says so."
+              "description": "Moves the reader to `point`: rings it, shows its tooltip, reads it out after a key, and says so. A move across series keeps the place Up and Down keep to."
             },
             {
               "kind": "method",
@@ -48617,7 +49059,7 @@
                   }
                 }
               ],
-              "description": "The point of `lane` across from `from`: at the same place, else the nearest across, or the nearest on screen where places don't line up."
+              "description": "The point of `lane` across from `from`: at the place Up and Down keep to, else the nearest across, or the nearest on screen where places don't line up."
             },
             {
               "kind": "field",
@@ -49362,6 +49804,19 @@
             },
             {
               "kind": "field",
+              "name": "#column",
+              "privacy": "private",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The place Up and Down keep to: where the reader last moved along a series, so a series without a point there doesn't lose it.",
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "#document",
               "privacy": "private",
               "type": {
@@ -49534,9 +49989,13 @@
                   "type": {
                     "text": "boolean"
                   }
+                },
+                {
+                  "name": "across",
+                  "default": "false"
                 }
               ],
-              "description": "Moves the reader to `point`: rings it, shows its tooltip, reads it out after a key, and says so.",
+              "description": "Moves the reader to `point`: rings it, shows its tooltip, reads it out after a key, and says so. A move across series keeps the place Up and Down keep to.",
               "inheritedFrom": {
                 "name": "HmiDataChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -49688,7 +50147,7 @@
                   }
                 }
               ],
-              "description": "The point of `lane` across from `from`: at the same place, else the nearest across, or the nearest on screen where places don't line up.",
+              "description": "The point of `lane` across from `from`: at the place Up and Down keep to, else the nearest across, or the nearest on screen where places don't line up.",
               "inheritedFrom": {
                 "name": "HmiDataChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -52499,6 +52958,19 @@
             },
             {
               "kind": "field",
+              "name": "#column",
+              "privacy": "private",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The place Up and Down keep to: where the reader last moved along a series, so a series without a point there doesn't lose it.",
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "#document",
               "privacy": "private",
               "type": {
@@ -52671,9 +53143,13 @@
                   "type": {
                     "text": "boolean"
                   }
+                },
+                {
+                  "name": "across",
+                  "default": "false"
                 }
               ],
-              "description": "Moves the reader to `point`: rings it, shows its tooltip, reads it out after a key, and says so.",
+              "description": "Moves the reader to `point`: rings it, shows its tooltip, reads it out after a key, and says so. A move across series keeps the place Up and Down keep to.",
               "inheritedFrom": {
                 "name": "HmiDataChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -52825,7 +53301,7 @@
                   }
                 }
               ],
-              "description": "The point of `lane` across from `from`: at the same place, else the nearest across, or the nearest on screen where places don't line up.",
+              "description": "The point of `lane` across from `from`: at the place Up and Down keep to, else the nearest across, or the nearest on screen where places don't line up.",
               "inheritedFrom": {
                 "name": "HmiDataChart",
                 "module": "src/elements/shared/sized-chart.ts"

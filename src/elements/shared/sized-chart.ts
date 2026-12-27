@@ -468,6 +468,9 @@ export class HmiDataChart extends HmiSizedChart {
     /** Where the keyboard last was, to start from on the next focus. */
     #last: At | undefined;
 
+    /** The place Up and Down keep to: where the reader last moved along a series, so a series without a point there doesn't lose it. */
+    #column: number | undefined;
+
     #document: AbortController | undefined;
 
     constructor() {
@@ -640,12 +643,13 @@ export class HmiDataChart extends HmiSizedChart {
         return undefined;
     }
 
-    /** Moves the reader to `point`: rings it, shows its tooltip, reads it out after a key, and says so. */
-    #go(point: ChartPoint, byKey: boolean): void {
+    /** Moves the reader to `point`: rings it, shows its tooltip, reads it out after a key, and says so. A move across series keeps the place Up and Down keep to. */
+    #go(point: ChartPoint, byKey: boolean, across = false): void {
         const same =
             this.at?.series === point.series && this.at?.index === point.index;
         const at = { series: point.series, index: point.index };
         this.at = at;
+        if (!across) this.#column = point.index;
         if (byKey) {
             this.#last = at;
             // The series the reader is on first, so a move across series
@@ -728,6 +732,7 @@ export class HmiDataChart extends HmiSizedChart {
         const lane = lanes[l] ?? [];
         const single = lanes.length === 1;
         let target: ChartPoint | undefined;
+        let across = false;
         const keys = this.categoriesDown
             ? HmiDataChart.#turned
             : this.runsLeft
@@ -742,6 +747,7 @@ export class HmiDataChart extends HmiSizedChart {
                 target = lane[Math.max(i - 1, 0)];
                 break;
             case 'ArrowDown':
+                across = !single;
                 target = single
                     ? lane[Math.min(i + 1, lane.length - 1)]
                     : this.#across(
@@ -750,6 +756,7 @@ export class HmiDataChart extends HmiSizedChart {
                       );
                 break;
             case 'ArrowUp':
+                across = !single;
                 target = single
                     ? lane[Math.max(i - 1, 0)]
                     : this.#across(lane[i], lanes[Math.max(l - 1, 0)]);
@@ -769,7 +776,7 @@ export class HmiDataChart extends HmiSizedChart {
                 return;
         }
         e.preventDefault();
-        if (target) this.#go(target, true);
+        if (target) this.#go(target, true, across);
     };
 
     /**
@@ -781,7 +788,7 @@ export class HmiDataChart extends HmiSizedChart {
         return true;
     }
 
-    /** The point of `lane` across from `from`: at the same place, else the nearest across, or the nearest on screen where places don't line up. */
+    /** The point of `lane` across from `from`: at the place Up and Down keep to, else the nearest across, or the nearest on screen where places don't line up. */
     #across(
         from: ChartPoint | undefined,
         lane: ChartPoint[] | undefined,
@@ -799,12 +806,16 @@ export class HmiDataChart extends HmiSizedChart {
             }
             return nearest;
         }
-        const same = lane.find((p) => p.index === from.index);
+        const place = this.#column ?? from.index;
+        const same = lane.find((p) => p.index === place);
         if (same) return same;
+        // The nearest to where that place is drawn in any series, else to
+        // where `from` is.
+        const x =
+            this.#lanes.flat().find((p) => p.index === place)?.x ?? from.x;
         let best = lane[0];
         for (const p of lane) {
-            if (Math.abs(p.x - from.x) < Math.abs((best?.x ?? 0) - from.x))
-                best = p;
+            if (Math.abs(p.x - x) < Math.abs((best?.x ?? 0) - x)) best = p;
         }
         return best;
     }
