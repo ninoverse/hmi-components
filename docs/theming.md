@@ -544,6 +544,9 @@ do **not** cross the boundary, which changes how themes may be written:
   - `--panel-ink-outline`, the edges of the controls in the card: the card's
     mix of its text by default, 80% of it under `liquid`, whose sheen and
     page pull the edges toward the card.
+  - `--panel-ink-variant`, the card's muted text, such as a chart's labels:
+    the card's text 90% over the ink by default, its full text colour under
+    `liquid`, whose sheen lifts the top of the ink toward its text in light.
 - **The accent card under liquid.** In dark, liquid's sheen and the page
   through the card pull it toward its controls' edges, so `liquid` sets
   `--panel-accent-outline`, the accent card's `--on-panel-outline`, to its
@@ -610,6 +613,28 @@ do **not** cross the boundary, which changes how themes may be written:
   materials thin the card, to as little as 2.8:1 under liquid's sheen.
   Without them the empty track drew in `--surface-container-high`, a bar that
   read as full.
+- **Charts on an ink or accent card.** Every chart reads the card's colours
+  before the page's: its labels, ticks, legend, captions, scales and a donut's
+  or gauge's centre take `--on-panel` and `--on-panel-variant`; a gauge's
+  empty track and a funnel's gaps `--on-panel-track`; its grid and a
+  heatmap's missing cells `--on-panel-track`, else `--outline-variant`; a bar
+  chart's zero line, a bullet's thresholds and a donut's “Other” segment
+  `--on-panel-outline`; and the edges that part its marks, a bullet's
+  knockouts and the surface a heatmap mixes its shades into
+  `--on-panel-surface`, which the `ink` card sets to `--inverse-surface` and
+  the `accent` card to `--primary-container`. The `ink` card also sets
+  `--on-panel-chart-1` to `--on-panel-chart-8`, which a chart takes before
+  `--chart-1` to `--chart-8`, from the theme's `--inverse-chart-1` to
+  `--inverse-chart-8`: the other scheme's chart colours, in the same order,
+  3.2:1 or more on the inverse surface, where the page's fell to 1.4:1 in
+  dark and `--chart-1` to 2.5:1 in light. A gauge's, heatmap's and
+  sparkline's default colour, `--primary`, becomes `--on-panel-chart-1`
+  there. Under `liquid` in light the sheen lifts the top of the ink toward
+  its text, so `liquid` sets `--panel-ink-variant`, the card's muted text, to
+  its full text colour. `src/elements/shared/themes.test.ts` measures each
+  chart's text against what is behind it in both cards, and the marks and a
+  gauge's arc in the ink card, in every look. A theme written by hand without
+  `--inverse-chart-*` keeps its chart colours on the ink card.
 - **Dark elevation.** In the dark scheme, `constants.css` casts `--elevation-1`
   to `--elevation-5` in the `--shadow` role at 30 to 50%, since the light
   shadows don't show on a near-black page. Journal, glass and liquid keep their
@@ -694,6 +719,7 @@ content drawn on top of it.
 - **Lines & effects:** `--outline`, `--outline-variant`, `--shadow`, `--scrim`.
 - **Inverse:** `--inverse-surface`, `--inverse-on-surface`, `--inverse-primary`.
 - **Charts:** `--chart-1` to `--chart-8`, the colours a chart gives its series, segments or stages in turn when they set none. `--chart-1` is the theme's `--primary`, so a chart of one series wears the theme's colour; the theme generator picks the other seven per theme (see [below](#generating-a-colour-theme-from-one-colour)). A legend beside a chart lists them in the same order: `var(--chart-1)`, `var(--chart-2)` and so on.
+- **Inverse charts:** `--inverse-chart-1` to `--inverse-chart-8`, the other scheme's chart colours in the same order, for the inverse surface, where they hold 3:1: an ink card gives them to the charts it holds.
 - **Focus ring:** `--focus-ring`, the active `--primary` at full strength, which every theme holds to 4.5:1 on every surface. In an ink card the elements take `--on-panel-focus-ring` instead (see [Theme rules during the Lit migration](#theme-rules-during-the-lit-migration)). `--ring`, v5's ring at 50% of `--primary`, is read only by the legacy React components and goes with them at 6.0.0.
 
 The complete role → property map is exported as `colors` for imperative use
@@ -839,7 +865,8 @@ colour theme is kept as CSS in the repository: to change one, change its seed.
   orders them so each colour and the next, and any two of the first three, stand as
   far apart for full colour vision as they can, at least 15 in OKLab ×100. Light and
   dark keep the same hues in the same order, so a series keeps its colour across
-  schemes. A chart of more than three series in a scatter plot, where any two can sit
+  schemes, and each scheme's `--inverse-chart-1` to `--inverse-chart-8` are the other
+  scheme's, which hold 3:1 on the inverse surface, an ink card's. A chart of more than three series in a scatter plot, where any two can sit
   side by side, or of more than eight, needs a second cue as well as colour: the
   scatter plot's `shapes`, the line and area charts' and the bar chart's `patterns`,
   labels or a table.

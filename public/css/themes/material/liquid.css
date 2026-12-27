@@ -105,6 +105,15 @@
         var(--error) 20%,
         var(--inverse-on-surface)
     );
+    /* The streak lifts the top of the ink toward its pale text, so in light
+       the card's muted text, such as a chart's top tick label, falls under
+       4.5:1 there: it takes the card's text colour. */
+    --panel-ink-variant: var(--inverse-on-surface);
+    /* And the chart colours lean toward the card's text, which the streak
+       lifts them off: in light a little, where the colour-blind palettes'
+       second colour falls to 2.9:1 at the card's top, and in dark more,
+       where the page through the pale ink darkens it to 2.4:1. */
+    --panel-ink-chart-mix: 10%;
     /* The same streak and the page through the ink pull a switch's off
        track toward the card: it leans further toward the card's text. */
     --panel-ink-outline: color-mix(
@@ -130,6 +139,7 @@
         /* As glass's: the ink card's error tone in the deep error red, which
            reads on the see-through pale ink. */
         --panel-ink-error: var(--error-container);
+        --panel-ink-chart-mix: 25%;
         /* The sheen and the page through the accent card pull it toward the
            edges of its controls, its --on-panel-outline: they lean further
            toward the card's text. */
@@ -173,6 +183,7 @@
     );
     --liquid-stroke: color-mix(in srgb, white 20%, transparent);
     --panel-ink-error: var(--error-container);
+    --panel-ink-chart-mix: 25%;
     --panel-accent-outline: color-mix(
         in oklab,
         var(--on-primary-container) 75%,

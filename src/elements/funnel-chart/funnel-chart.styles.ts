@@ -5,15 +5,16 @@ import { css } from 'lit';
    connectors are a quiet surface tone, outlined in forced colours, where that
    tone gives way to the page's. The labels sit in a column over the page
    surface, in the body font with digits of one width, as the axes' labels
-   are, in the on-surface token for contrast. Ported from
+   are, in the text colour for contrast. In an ink or accent card the
+   connectors take the card's track and the labels its text. Ported from
    src/components/styled/funnelChart.styled.css. */
 export const styles = css`
     .connector {
-        fill: var(--surface-container-highest);
+        fill: var(--_chart-track);
     }
 
     .stage-label {
-        fill: var(--on-surface);
+        fill: var(--_chart-text);
         font-family: var(--font-default);
         font-size: calc(var(--_base) * 1.5);
         font-weight: 500;

@@ -46,7 +46,7 @@ export const styles = css`
         line-height: 1.2;
         font-family: var(--font-display);
         font-weight: 700;
-        color: var(--on-background);
+        color: var(--_chart-text);
     }
 
     .caption[hidden] {
@@ -61,7 +61,7 @@ export const styles = css`
         font-family: var(--font-default);
         font-size: calc(var(--_base) * 1.25);
         font-variant-numeric: tabular-nums;
-        color: var(--on-surface-variant);
+        color: var(--_chart-text-muted);
     }
 
     .scale-label {

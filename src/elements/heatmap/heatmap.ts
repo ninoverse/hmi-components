@@ -7,6 +7,7 @@ import {
     type CategoryData,
     type CategorySeries,
     type CategoryValue,
+    CHART_PRIMARY,
     ChartFormat,
     type ChartPoint,
     categoryData,
@@ -43,8 +44,8 @@ export type HeatmapLegendOrientation = 'horizontal' | 'vertical';
 
 const CELL = 40;
 const GAP = 4;
-const COLOR = 'var(--primary)';
-const COLOR_BELOW = 'var(--chart-2, var(--tertiary))';
+const COLOR = CHART_PRIMARY;
+const COLOR_BELOW = 'var(--on-panel-chart-2, var(--chart-2, var(--tertiary)))';
 
 /** The share of the colour in the faintest shade, in percent: faint, but there. */
 const FLOOR = 18;
@@ -172,7 +173,8 @@ interface Layout {
  * `{ label, value }`, each placed in its column: the columns are then `labels`
  * followed by any the values name that `labels` doesn't.
  *
- * A cell's shade is solid: `color` mixed into the page's `--surface`, from a
+ * A cell's shade is solid: `color` mixed into the page's `--surface`, or the
+ * surface of an ink or accent card around it, from a
  * faint tint at the lowest value to the full colour at the highest, in even
  * steps in OKLab, so it is the same over any background. `min` and `max` fix
  * the ends of the scale, which is otherwise the data's extent, the two swapped
@@ -192,8 +194,8 @@ interface Layout {
  * value in its cell, in the page's language, or `locale`, with
  * `value-format`; a long one in the language's compact form, such as “3.4B”,
  * and one that still doesn't fit its cell is left to the tooltip and the
- * table. Each number takes the dark text or the light, `--on-surface` or
- * `--surface`, whichever reads better on its own cell: the chart reads its
+ * table. Each number takes the text colour or the surface's, `--on-surface`
+ * or `--surface`, or a card's, whichever reads better on its own cell: the chart reads its
  * colours once it is on the page, and again when the page's theme or colour
  * scheme changes on `<html>`; on the server, it goes by the shade's strength.
  *
@@ -266,10 +268,10 @@ export class HmiHeatmap extends HmiDataChart {
     /** The columns, in order. A property only: there is no attribute. Optional where the values carry their own. @default [] */
     @property({ type: Array, attribute: false }) accessor labels: string[] = [];
 
-    /** The colour of the strongest cell: any CSS colour, including a token. An empty one is the default. @default 'var(--primary)' */
+    /** The colour of the strongest cell: any CSS colour, including a token. An empty one is the default, `--primary`, or an ink card's first chart colour. @default 'var(--on-panel-chart-1, var(--primary))' */
     @property() accessor color = COLOR;
 
-    /** With `pivot`, the colour of the values below it. @default 'var(--chart-2)' */
+    /** With `pivot`, the colour of the values below it, `--chart-2` by default, or an ink card's second chart colour. @default 'var(--on-panel-chart-2, var(--chart-2, var(--tertiary)))' */
     @property({ attribute: 'color-below' }) accessor colorBelow = COLOR_BELOW;
 
     /** The value at the faintest cell. Defaults to the smallest value. */
@@ -354,8 +356,8 @@ export class HmiHeatmap extends HmiDataChart {
     #read(): boolean {
         if (isServer || !this.hasUpdated || !this.showValues) return false;
         const wanted = [
-            'var(--surface)',
-            'var(--on-surface)',
+            'var(--_chart-surface)',
+            'var(--_chart-text)',
             this.#color,
             this.#colorBelow,
             ...this.series.map((s) => s.color ?? ''),
@@ -609,11 +611,11 @@ export class HmiHeatmap extends HmiDataChart {
     }
 
     #fill({ color, t, pivot }: Shade): string {
-        if (pivot) return 'var(--surface)';
+        if (pivot) return 'var(--_chart-surface)';
         const share = this.#share(t);
         return share >= 100
             ? color
-            : `color-mix(in oklab, ${color} ${share}%, var(--surface))`;
+            : `color-mix(in oklab, ${color} ${share}%, var(--_chart-surface))`;
     }
 
     /**
@@ -624,8 +626,8 @@ export class HmiHeatmap extends HmiDataChart {
      * read.
      */
     #ink(shade: Shade): { fill: string; ring?: string } {
-        const dark = 'var(--on-surface)';
-        const light = 'var(--surface)';
+        const dark = 'var(--_chart-text)';
+        const light = 'var(--_chart-surface)';
         const surface = this.#colours.get(light);
         const on = this.#colours.get(dark);
         const own = this.#colours.get(shade.color);
@@ -834,7 +836,7 @@ export class HmiHeatmap extends HmiDataChart {
         const shade = (t: number) => this.#fill({ color, t, pivot: false });
         const strip =
             pivot !== undefined
-                ? `linear-gradient(to var(--_to), ${this.#colorBelow}, var(--surface), ${color})`
+                ? `linear-gradient(to var(--_to), ${this.#colorBelow}, var(--_chart-surface), ${color})`
                 : lo === hi
                   ? `linear-gradient(${shade(0.5)}, ${shade(0.5)})`
                   : `linear-gradient(to var(--_to), ${shade(0)}, ${color})`;

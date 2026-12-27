@@ -7,12 +7,12 @@ import { css } from 'lit';
 export const styles = css`
     .ring {
         fill: none;
-        stroke: var(--outline-variant);
+        stroke: var(--_chart-grid);
         stroke-width: 1;
     }
 
     .spoke {
-        stroke: var(--outline-variant);
+        stroke: var(--_chart-grid);
         stroke-width: 1;
     }
 
@@ -31,7 +31,7 @@ export const styles = css`
        the surface's colour over the ring and spoke it sits on. */
     .ring-label {
         opacity: 0.6;
-        stroke: var(--chart-point-edge, var(--surface));
+        stroke: var(--chart-point-edge, var(--_chart-surface));
         stroke-width: 3;
         stroke-linejoin: round;
         paint-order: stroke;

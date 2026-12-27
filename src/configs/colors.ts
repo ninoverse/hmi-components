@@ -73,6 +73,17 @@ export const colors = {
     chart6: '--chart-6',
     chart7: '--chart-7',
     chart8: '--chart-8',
+
+    /* The other scheme's chart colours, in the same order, for the inverse
+       surface, where they hold 3:1: an ink card gives them to its charts. */
+    inverseChart1: '--inverse-chart-1',
+    inverseChart2: '--inverse-chart-2',
+    inverseChart3: '--inverse-chart-3',
+    inverseChart4: '--inverse-chart-4',
+    inverseChart5: '--inverse-chart-5',
+    inverseChart6: '--inverse-chart-6',
+    inverseChart7: '--inverse-chart-7',
+    inverseChart8: '--inverse-chart-8',
 } as const;
 
 /** Union of palette role names (the keys of {@link colors}). */

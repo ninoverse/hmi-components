@@ -280,9 +280,12 @@ export function generateTheme(seed: string): Theme {
     };
     const theme: Theme = { light: scheme('light'), dark: scheme('dark') };
     const chart = chartPalette(theme);
-    for (const mode of ['light', 'dark'] as const) {
+    for (const mode of MODES) {
         chart[mode].forEach((hex, i) => {
             theme[mode][`--chart-${i + 1}`] = hex;
+            theme[mode][`--inverse-chart-${i + 1}`] = chart[other(mode)][
+                i
+            ] as string;
         });
     }
     return { ...theme, visions: chartVisions(theme) };
@@ -321,6 +324,11 @@ const MONOCHROME_DROPS = 80;
 
 const MODES = ['light', 'dark'] as const;
 type Mode = (typeof MODES)[number];
+
+/* The other scheme, whose chart colours a scheme's inverse surface takes:
+   an ink card is the inverse surface, as light as the dark scheme's surfaces
+   are in light and as dark as the light scheme's in dark. */
+const other = (mode: Mode): Mode => (mode === 'light' ? 'dark' : 'light');
 
 /* An OKLCH colour, with as much of its chroma as sRGB holds. */
 function oklch(l: number, c: number, h: number): string {
@@ -839,7 +847,8 @@ export const CHART_GATES: Record<
 
 /* Each chart colour below 3:1 on a surface, and each pair too close for
    its palette's gate, light and dark, in the default palette and each
-   data-vision one; a missing colour or palette too. */
+   data-vision one; each inverse chart colour, the other scheme's, below 3:1
+   on the inverse surface; a missing colour or palette too. */
 export function checkChart(theme: Theme): ChartFailure[] {
     const failures: ChartFailure[] = [];
     const token = (i: number) => `--chart-${i + 1}`;
@@ -859,6 +868,27 @@ export function checkChart(theme: Theme): ChartFailure[] {
                     throw new Error(`${scheme} has no ${palette} ${token(i)}`);
                 return hex;
             };
+            for (let i = 0; i < CHART_SLOTS; i++) {
+                const inverse = `--inverse-chart-${i + 1}`;
+                const hex = colours
+                    ? colours[other(scheme)][i]
+                    : theme[scheme][inverse];
+                if (!hex)
+                    throw new Error(`${scheme} has no ${palette} ${inverse}`);
+                const ratio = contrast(
+                    hex,
+                    theme[scheme]['--inverse-surface'] as string,
+                );
+                if (ratio < CHART_CONTRAST) {
+                    failures.push({
+                        palette,
+                        scheme,
+                        tokens: [inverse, '--inverse-surface'],
+                        check: 'contrast',
+                        value: ratio,
+                    });
+                }
+            }
             for (let i = 0; i < CHART_SLOTS; i++) {
                 for (const on of SURFACES) {
                     const ratio = contrast(
@@ -1015,7 +1045,10 @@ export function themeCss(
         if (!colours) return '';
         const chart = (mode: Mode, indent: string) =>
             colours[mode]
-                .map((hex, i) => `${indent}--chart-${i + 1}: ${hex};`)
+                .map(
+                    (hex, i) =>
+                        `${indent}--chart-${i + 1}: ${hex};\n${indent}--inverse-chart-${i + 1}: ${colours[other(mode)][i]};`,
+                )
                 .join('\n');
         const on = `[data-vision='${vision}']`;
         return `
@@ -1036,7 +1069,9 @@ ${chart('dark', '    ')}
     }).join('');
     return `/* The ${name} colour theme, generated from ${seed.toLowerCase()} by ${source}.
    Every text role meets WCAG AA, 4.5:1, on every surface, light and dark,
-   and every chart colour 3:1, its neighbours apart for full colour vision.
+   and every chart colour 3:1, its neighbours apart for full colour vision;
+   the inverse chart colours, the other scheme's, hold 3:1 on the inverse
+   surface, for an ink card.
    Dark applies where the system is dark and <html data-scheme> is not light,
    or where it is dark. <html data-vision> swaps in chart colours for
    protanopia, deuteranopia, tritanopia, or all three ("colorblind"). Change

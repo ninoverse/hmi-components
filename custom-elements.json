@@ -4886,11 +4886,8 @@
             {
               "kind": "field",
               "name": "color",
-              "type": {
-                "text": "string"
-              },
-              "default": "'var(--chart-1)'",
-              "description": "The measure bar's colour: any CSS colour, including a token.",
+              "description": "The measure bar's colour: any CSS colour, including a token. The default is `--chart-1`, or an ink card's first chart colour.",
+              "default": "'var(--on-panel-chart-1, var(--chart-1, var(--primary)))'",
               "attribute": "color"
             },
             {
@@ -5657,11 +5654,8 @@
             },
             {
               "name": "color",
-              "type": {
-                "text": "string"
-              },
-              "default": "'var(--chart-1)'",
-              "description": "The measure bar's colour: any CSS colour, including a token.",
+              "description": "The measure bar's colour: any CSS colour, including a token. The default is `--chart-1`, or an ink card's first chart colour.",
+              "default": "'var(--on-panel-chart-1, var(--chart-1, var(--primary)))'",
               "fieldName": "color"
             },
             {
@@ -16429,7 +16423,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Donut (ring) chart: each segment is an arc sized by its share of the total,\nclockwise from 12 o'clock in the order of `items`, with a hole in the\nmiddle for a summary. A pure SVG, with no dependencies. An item whose value\nis zero, negative, `null` or `NaN` has no share and draws nothing; with\nnone to draw, the chart keeps its place with an empty ring. A lone segment\nis a whole ring.\n\nThe segments are `gap` px apart, a quarter base by default, the sides of\neach gap parallel; `gap=\"0\"` lets them touch, so tell them apart by more\nthan colour then. A segment narrower than the gap keeps its true size,\nwith no gap. `thickness` is the ring's share of the radius, from 0.05 to 1,\na pie.\n\nItems with no `color` take the theme's chart colours, `--chart-1` to\n`--chart-8`, in turn; any CSS colour works. A donut reads best with six\nsegments or fewer, the largest first unless the order means something:\npast `max-items`, 8 by default, the smallest items fold into one “Other”\nsegment, named by `other-label`, in the `--outline` colour and last on the\nring, and the segments kept take the chart colours in turn, so no colour\nrepeats; its tooltip names what it holds, and the table still lists every\nitem. `max-items=\"0\"` draws every item. Its index, in `hiddenSeries` and in\nevents, is `items.length`. Besides colour, an item's `pattern` fills its\nsegment with stripes, dots or a cross-hatch in its colour, outlined in it,\nand `patterns` gives the segments those textures in turn; with `legend`,\nthe legend's keys show the same colours and textures.\n\nThe slotted `center` fills the square inside the hole, typically a total,\nits text sized with the hole, and is real text: unlike v5, it is read by\nassistive technology. Without `width` it fills the width of its box and\nfollows it, drawn square by default, `aspect` being 1; the height is\n`height` in px without `aspect`, or the height the page gives it with\n`fit-height`, the ring centred in its box. Without `label`, the chart names\nitself by its segments, such as “Donut chart, 4 segments”, or “Donut chart,\nno data”.\n\nTo assistive technology the chart is a figure, named as above and described\nby `description`, that holds the centre, then a table of its items, each\nwith its value and its share of the segments shown, in place of the drawing,\nthe values written in the page's language, or `locale`, with\n`value-format`. A share under 1% has one decimal; a negative value has no\nshare. `show-table` shows the table under the chart too.\n\nA reader explores the chart a point at a time. It is one tab stop: the arrow\nkeys move from segment to segment, Home and End go to the ends, and Escape\nputs the tooltip away. The pointer shows the point it is on. That point is\nringed, its value and its share of the segments shown show in the chart's\nown tooltip, a key's move is read out, and `hmi-point-focus` fires. With\n`legend`, a legend under the chart names each segment, and a press on an\nentry hides or shows it: the rest close up, their shares now of what is\nshown; `hiddenSeries` holds the hidden segments, which stay in the table,\nsaying “hidden”, and `hmi-hidden-series-change` fires.",
+          "description": "Donut (ring) chart: each segment is an arc sized by its share of the total,\nclockwise from 12 o'clock in the order of `items`, with a hole in the\nmiddle for a summary. A pure SVG, with no dependencies. An item whose value\nis zero, negative, `null` or `NaN` has no share and draws nothing; with\nnone to draw, the chart keeps its place with an empty ring. A lone segment\nis a whole ring.\n\nThe segments are `gap` px apart, a quarter base by default, the sides of\neach gap parallel; `gap=\"0\"` lets them touch, so tell them apart by more\nthan colour then. A segment narrower than the gap keeps its true size,\nwith no gap. `thickness` is the ring's share of the radius, from 0.05 to 1,\na pie.\n\nItems with no `color` take the theme's chart colours, `--chart-1` to\n`--chart-8`, in turn; any CSS colour works. A donut reads best with six\nsegments or fewer, the largest first unless the order means something:\npast `max-items`, 8 by default, the smallest items fold into one “Other”\nsegment, named by `other-label`, in the `--outline` colour (an ink or\naccent card's `--on-panel-outline`) and last on the\nring, and the segments kept take the chart colours in turn, so no colour\nrepeats; its tooltip names what it holds, and the table still lists every\nitem. `max-items=\"0\"` draws every item. Its index, in `hiddenSeries` and in\nevents, is `items.length`. Besides colour, an item's `pattern` fills its\nsegment with stripes, dots or a cross-hatch in its colour, outlined in it,\nand `patterns` gives the segments those textures in turn; with `legend`,\nthe legend's keys show the same colours and textures.\n\nThe slotted `center` fills the square inside the hole, typically a total,\nits text sized with the hole, and is real text: unlike v5, it is read by\nassistive technology. Without `width` it fills the width of its box and\nfollows it, drawn square by default, `aspect` being 1; the height is\n`height` in px without `aspect`, or the height the page gives it with\n`fit-height`, the ring centred in its box. Without `label`, the chart names\nitself by its segments, such as “Donut chart, 4 segments”, or “Donut chart,\nno data”.\n\nTo assistive technology the chart is a figure, named as above and described\nby `description`, that holds the centre, then a table of its items, each\nwith its value and its share of the segments shown, in place of the drawing,\nthe values written in the page's language, or `locale`, with\n`value-format`. A share under 1% has one decimal; a negative value has no\nshare. `show-table` shows the table under the chart too.\n\nA reader explores the chart a point at a time. It is one tab stop: the arrow\nkeys move from segment to segment, Home and End go to the ends, and Escape\nputs the tooltip away. The pointer shows the point it is on. That point is\nringed, its value and its share of the segments shown show in the chart's\nown tooltip, a key's move is read out, and `hmi-point-focus` fires. With\n`legend`, a legend under the chart names each segment, and a press on an\nentry hides or shows it: the rest close up, their shares now of what is\nshown; `hiddenSeries` holds the hidden segments, which stay in the table,\nsaying “hidden”, and `hmi-hidden-series-change` fires.",
           "name": "HmiDonutChart",
           "cssParts": [
             {
@@ -21638,7 +21632,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Semicircular gauge: a value arc fills a 180° track from the start of the\nline, the left, or the right on a right-to-left page, with the value written\ninside the dial and the ends of the scale under the arc's ends. A pure SVG\ndial, with HTML text over it, and no dependencies.\n\n`value` is kept within `min` and `max`; a `max` at or below `min` is read as\n`min`. A value that isn't a number, `null` or an empty attribute is no\nvalue: the dial is empty, the caption is “–”, and it reads “No value”. The\narc's rounded ends stop at the value and at the scale's ends, so the arc is\nas long as the value; a value too small for them shows as a dot at the\nstart.\n\nThe value is written in the page's language, or `locale`, with\n`value-format`, such as `{\"style\":\"unit\",\"unit\":\"celsius\"}` for “21°C”,\ninside the dial on its baseline, in the display font, sized from the dial\nbetween 2 and 6 base and kept to one line, ending in “…” where it doesn't\nfit. The `caption` slot replaces it, such as with a unit `Intl` doesn't\nhave (“4.2 bar”): put the number in it, since it is what the page shows.\n`hide-value` removes the default, so the gauge is just the dial. `min` and\n`max` are written under the arc's ends in the same format; `hide-scale`\nremoves them, and gives their room to the dial.\n\n`low`, `high` and `optimum` colour the arc by the value's quality, as\n`hmi-meter` does and by its rule: they split the scale into three bands, up\nto and including `low`, between, and from `high` up, and the band\n`optimum` falls in is `--success`, the band next to it `--warning` and the\nband two away `--error`. `low` and `high` default to `min` and `max`, and\n`optimum` to `max`. Without any of them the arc is `--primary`; `color`\nalways wins. The colour alone tells the quality: say it in words too, in\nthe caption, where it matters.\n\nWithout `width` it fills the width of its box and follows it, 1.6 times as\nwide as tall, `aspect` being 1.6; without `aspect` the height is `height`\nin px, or with `fit-height` the height the page gives it. The dial and its\nscale are centred in that box, the dial as large as they leave room for.\n\nTo assistive technology the gauge is a meter, named by `label`, else\n“Gauge”, and described by `description`: it reads the value, as written,\nand the scale, in place of the dial. A slotted caption describes it too,\nsince a meter's content isn't read out.\n\nIn forced colours the track is drawn as a `GrayText` outline, and the arc\nkeeps its colour. The journal structure outlines the track through\n`--gauge-track-edge`.",
+          "description": "Semicircular gauge: a value arc fills a 180° track from the start of the\nline, the left, or the right on a right-to-left page, with the value written\ninside the dial and the ends of the scale under the arc's ends. A pure SVG\ndial, with HTML text over it, and no dependencies.\n\n`value` is kept within `min` and `max`; a `max` at or below `min` is read as\n`min`. A value that isn't a number, `null` or an empty attribute is no\nvalue: the dial is empty, the caption is “–”, and it reads “No value”. The\narc's rounded ends stop at the value and at the scale's ends, so the arc is\nas long as the value; a value too small for them shows as a dot at the\nstart.\n\nThe value is written in the page's language, or `locale`, with\n`value-format`, such as `{\"style\":\"unit\",\"unit\":\"celsius\"}` for “21°C”,\ninside the dial on its baseline, in the display font, sized from the dial\nbetween 2 and 6 base and kept to one line, ending in “…” where it doesn't\nfit. The `caption` slot replaces it, such as with a unit `Intl` doesn't\nhave (“4.2 bar”): put the number in it, since it is what the page shows.\n`hide-value` removes the default, so the gauge is just the dial. `min` and\n`max` are written under the arc's ends in the same format; `hide-scale`\nremoves them, and gives their room to the dial.\n\n`low`, `high` and `optimum` colour the arc by the value's quality, as\n`hmi-meter` does and by its rule: they split the scale into three bands, up\nto and including `low`, between, and from `high` up, and the band\n`optimum` falls in is `--success`, the band next to it `--warning` and the\nband two away `--error`. `low` and `high` default to `min` and `max`, and\n`optimum` to `max`. Without any of them the arc is `--primary` (an ink card's `--inverse-chart-1`); `color`\nalways wins. The colour alone tells the quality: say it in words too, in\nthe caption, where it matters.\n\nWithout `width` it fills the width of its box and follows it, 1.6 times as\nwide as tall, `aspect` being 1.6; without `aspect` the height is `height`\nin px, or with `fit-height` the height the page gives it. The dial and its\nscale are centred in that box, the dial as large as they leave room for.\n\nTo assistive technology the gauge is a meter, named by `label`, else\n“Gauge”, and described by `description`: it reads the value, as written,\nand the scale, in place of the dial. A slotted caption describes it too,\nsince a meter's content isn't read out.\n\nIn forced colours the track is drawn as a `GrayText` outline, and the arc\nkeeps its colour. The journal structure outlines the track through\n`--gauge-track-edge`.",
           "name": "HmiGauge",
           "cssProperties": [
             {
@@ -21784,8 +21778,8 @@
               "type": {
                 "text": "string"
               },
-              "default": "'var(--surface-container-highest)'",
-              "description": "The track's colour: any CSS colour, including a token.",
+              "default": "'var(--on-panel-track, var(--surface-container-highest))'",
+              "description": "The track's colour: any CSS colour, including a token. The default is `--surface-container-highest`, or an ink card's track.",
               "attribute": "track-color"
             },
             {
@@ -22458,8 +22452,8 @@
               "type": {
                 "text": "string"
               },
-              "default": "'var(--surface-container-highest)'",
-              "description": "The track's colour: any CSS colour, including a token.",
+              "default": "'var(--on-panel-track, var(--surface-container-highest))'",
+              "description": "The track's colour: any CSS colour, including a token. The default is `--surface-container-highest`, or an ink card's track.",
               "fieldName": "trackColor"
             },
             {
@@ -22847,7 +22841,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Matrix heatmap: a grid of cells, each shaded by its value, with its row and\ncolumn names and a colour key under it. A pure SVG, with no dependencies.\n\nEach row is a series, named by its `label`, and the columns are `labels`. A\nrow's `data` is one value per column, in the order of `labels`, or a list of\n`{ label, value }`, each placed in its column: the columns are then `labels`\nfollowed by any the values name that `labels` doesn't.\n\nA cell's shade is solid: `color` mixed into the page's `--surface`, from a\nfaint tint at the lowest value to the full colour at the highest, in even\nsteps in OKLab, so it is the same over any background. `min` and `max` fix\nthe ends of the scale, which is otherwise the data's extent, the two swapped\nwhere `min` is the larger, and a value past them is as faint or as full as\nthe end it passes. When every value is the same, every cell takes the middle\nshade. `color` is any CSS colour, including a token such as\n`var(--primary)`, and a row's own `color` takes its place for that row.\n\nWith `pivot`, such as `pivot=\"0\"` for gains and losses, the scale diverges:\nvalues above it shade towards `color`, values below towards `color-below`,\nthe farther the stronger, and the pivot itself is the plain surface, ringed.\nWithout `min` and `max`, the two sides reach as far from the pivot as the\ndata does on its farther side, so equal distances shade alike.\n\nA value that is `null`, `NaN` or missing leaves its cell empty, a dashed\noutline, so it can't be taken for a low value. `show-values` writes each\nvalue in its cell, in the page's language, or `locale`, with\n`value-format`; a long one in the language's compact form, such as “3.4B”,\nand one that still doesn't fit its cell is left to the tooltip and the\ntable. Each number takes the dark text or the light, `--on-surface` or\n`--surface`, whichever reads better on its own cell: the chart reads its\ncolours once it is on the page, and again when the page's theme or colour\nscheme changes on `<html>`; on the server, it goes by the shade's strength.\n\nUnder the grid, a colour key shows the scale from its lowest shade to its\nhighest, its ends numbered as the cells are, the pivot too, with “No data”\nwhen a cell is empty; assistive technology reads it as “Scale: 4 to 24”.\n`legend-orientation=\"vertical\"` stands it upright beside the last column,\nits highest end at the top, the cells shrinking to leave it room, and\n`no-legend` hides it.\n\nWithout `width` it fills the width of its box and follows it: the cells\nshrink to fit the columns in, up to `cell-size`, and the height follows from\nthe cells, so `height` and `aspect` don't apply. With `fit-height` the cells\nalso fit the rows into the height the page gives it. The gap is at most half\na cell. The row names take what the longest needs, up to a third of the\nwidth, a longer one cut with “…”, and the column names show only where they\nfit, the first kept: every name is in the tooltip and the table. Right to\nleft, the grid mirrors: the row names on the right, the first column next\nto them, and the arrow keys follow the drawing. Without `label`, the chart\nnames itself by its rows and columns, such as “Heatmap, 3 rows, Mon to\nFri”, counting the rows with a value, or “Heatmap, no data”; with nothing\nto draw it keeps the room of its rows, at least one.\n\nThe chart draws every cell, since leaving one out would change what the\ngrid shows, and an SVG does it comfortably up to about 2,000 cells: past\nthat, merge rows or columns where the data is, such as days into weeks with\n`aggregate()` from `@ninoverse/hmi-components/wc/chart-data` and its `sum` or\n`mean` method, and pass the chart what it returns.\n\nTo assistive technology the chart is a figure, named as above and described\nby `description`, that holds a table of its data, laid out as the cells\nare, in place of the drawing. `show-table` shows the table under the chart\ntoo.\n\nA reader explores the chart a point at a time. It is one tab stop: the arrow\nkeys move along a row and from one row to the next, keeping to the column,\nHome and End go to the ends, and Escape puts the tooltip away. The pointer\nshows the point it is on. That point is ringed, its values show in the\nchart's own tooltip, a key's move is read out, and `hmi-point-focus` fires.",
+          "description": "Matrix heatmap: a grid of cells, each shaded by its value, with its row and\ncolumn names and a colour key under it. A pure SVG, with no dependencies.\n\nEach row is a series, named by its `label`, and the columns are `labels`. A\nrow's `data` is one value per column, in the order of `labels`, or a list of\n`{ label, value }`, each placed in its column: the columns are then `labels`\nfollowed by any the values name that `labels` doesn't.\n\nA cell's shade is solid: `color` mixed into the page's `--surface`, or the\nsurface of an ink or accent card around it, from a\nfaint tint at the lowest value to the full colour at the highest, in even\nsteps in OKLab, so it is the same over any background. `min` and `max` fix\nthe ends of the scale, which is otherwise the data's extent, the two swapped\nwhere `min` is the larger, and a value past them is as faint or as full as\nthe end it passes. When every value is the same, every cell takes the middle\nshade. `color` is any CSS colour, including a token such as\n`var(--primary)`, and a row's own `color` takes its place for that row.\n\nWith `pivot`, such as `pivot=\"0\"` for gains and losses, the scale diverges:\nvalues above it shade towards `color`, values below towards `color-below`,\nthe farther the stronger, and the pivot itself is the plain surface, ringed.\nWithout `min` and `max`, the two sides reach as far from the pivot as the\ndata does on its farther side, so equal distances shade alike.\n\nA value that is `null`, `NaN` or missing leaves its cell empty, a dashed\noutline, so it can't be taken for a low value. `show-values` writes each\nvalue in its cell, in the page's language, or `locale`, with\n`value-format`; a long one in the language's compact form, such as “3.4B”,\nand one that still doesn't fit its cell is left to the tooltip and the\ntable. Each number takes the text colour or the surface's, `--on-surface`\nor `--surface`, or a card's, whichever reads better on its own cell: the chart reads its\ncolours once it is on the page, and again when the page's theme or colour\nscheme changes on `<html>`; on the server, it goes by the shade's strength.\n\nUnder the grid, a colour key shows the scale from its lowest shade to its\nhighest, its ends numbered as the cells are, the pivot too, with “No data”\nwhen a cell is empty; assistive technology reads it as “Scale: 4 to 24”.\n`legend-orientation=\"vertical\"` stands it upright beside the last column,\nits highest end at the top, the cells shrinking to leave it room, and\n`no-legend` hides it.\n\nWithout `width` it fills the width of its box and follows it: the cells\nshrink to fit the columns in, up to `cell-size`, and the height follows from\nthe cells, so `height` and `aspect` don't apply. With `fit-height` the cells\nalso fit the rows into the height the page gives it. The gap is at most half\na cell. The row names take what the longest needs, up to a third of the\nwidth, a longer one cut with “…”, and the column names show only where they\nfit, the first kept: every name is in the tooltip and the table. Right to\nleft, the grid mirrors: the row names on the right, the first column next\nto them, and the arrow keys follow the drawing. Without `label`, the chart\nnames itself by its rows and columns, such as “Heatmap, 3 rows, Mon to\nFri”, counting the rows with a value, or “Heatmap, no data”; with nothing\nto draw it keeps the room of its rows, at least one.\n\nThe chart draws every cell, since leaving one out would change what the\ngrid shows, and an SVG does it comfortably up to about 2,000 cells: past\nthat, merge rows or columns where the data is, such as days into weeks with\n`aggregate()` from `@ninoverse/hmi-components/wc/chart-data` and its `sum` or\n`mean` method, and pass the chart what it returns.\n\nTo assistive technology the chart is a figure, named as above and described\nby `description`, that holds a table of its data, laid out as the cells\nare, in place of the drawing. `show-table` shows the table under the chart\ntoo.\n\nA reader explores the chart a point at a time. It is one tab stop: the arrow\nkeys move along a row and from one row to the next, keeping to the column,\nHome and End go to the ends, and Escape puts the tooltip away. The pointer\nshows the point it is on. That point is ringed, its values show in the\nchart's own tooltip, a key's move is read out, and `hmi-point-focus` fires.",
           "name": "HmiHeatmap",
           "cssParts": [
             {
@@ -22905,18 +22899,15 @@
             {
               "kind": "field",
               "name": "color",
-              "default": "'var(--primary)'",
-              "description": "The colour of the strongest cell: any CSS colour, including a token. An empty one is the default.",
-              "attribute": "color",
-              "type": {
-                "text": "string"
-              }
+              "default": "CHART_PRIMARY",
+              "description": "The colour of the strongest cell: any CSS colour, including a token. An empty one is the default, `--primary`, or an ink card's first chart colour.",
+              "attribute": "color"
             },
             {
               "kind": "field",
               "name": "colorBelow",
-              "default": "'var(--chart-2, var(--tertiary))'",
-              "description": "With `pivot`, the colour of the values below it.",
+              "default": "'var(--on-panel-chart-2, var(--chart-2, var(--tertiary)))'",
+              "description": "With `pivot`, the colour of the values below it, `--chart-2` by default, or an ink card's second chart colour.",
               "attribute": "color-below",
               "type": {
                 "text": "string"
@@ -24331,13 +24322,13 @@
             {
               "name": "color",
               "default": "COLOR",
-              "description": "The colour of the strongest cell: any CSS colour, including a token. An empty one is the default.",
+              "description": "The colour of the strongest cell: any CSS colour, including a token. An empty one is the default, `--primary`, or an ink card's first chart colour.",
               "fieldName": "color"
             },
             {
               "name": "color-below",
               "default": "COLOR_BELOW",
-              "description": "With `pivot`, the colour of the values below it.",
+              "description": "With `pivot`, the colour of the values below it, `--chart-2` by default, or an ink card's second chart colour.",
               "fieldName": "colorBelow"
             },
             {
@@ -40618,7 +40609,7 @@
           "name": "HmiScatterPlot",
           "cssProperties": [
             {
-              "description": "The colour of a point's thin edge. @default var(--surface)",
+              "description": "The colour of a point's thin edge. @default var(--surface), or an ink or accent card's surface",
               "name": "--chart-point-edge"
             }
           ],
@@ -51338,7 +51329,7 @@
         {
           "kind": "variable",
           "name": "sizedChartStyles",
-          "default": "css` ${visuallyHiddenStyles} :host { display: block; } .figure, .frame { display: block; } .frame { position: relative; } /* Right to left, a drawing narrower than its frame sits at the frame's right: what is placed over it starts there. */ .frame:dir(rtl) { --_overlay-start: calc(100% - var(--_drawn-width, 100%)); } svg[part~='base'] { display: block; max-width: 100%; height: auto; } /* On a chart a reader explores, a finger dragged sideways moves from point to point: up and down still scroll the page, and two fingers still zoom it. */ .figure[tabindex] svg[part~='base'] { touch-action: pan-y pinch-zoom; } :host([fit-height]) { min-block-size: 0; } :host([fit-height]) .figure { display: flex; flex-direction: column; block-size: 100%; } :host([fit-height]) .frame { flex: 1 1 auto; min-block-size: 0; } :host([fit-height]) svg[part~='base'] { position: absolute; inset: 0; width: 100%; height: 100%; } .fit-height { display: block; } /* A manual popover: the browser's own popover box goes, and the chart writes its fixed insets. */ .tooltip { position: fixed; inset: auto; width: max-content; max-width: min(calc(var(--_base) * 40), calc(100vw - 16px)); margin: 0; padding: 0; border: 0; background: none; color: inherit; overflow: visible; } .active { pointer-events: none; } .active-dot { stroke: var(--surface); stroke-width: 2; } .active-halo { fill: none; stroke: var(--surface); stroke-width: 6; } .active-ring { fill: none; stroke: var(--on-surface); stroke-width: 2; } .figure:focus-visible { outline-offset: calc(var(--_base) * 0.5); } .legend { margin-block-start: calc(var(--_base) * 1.5); } :host([fit-height]) .legend { flex: none; } .data { display: block; margin-block-start: calc(var(--_base) * 1); } table[part~='table'] { border-collapse: collapse; font-family: var(--font-default); font-size: calc(var(--_base) * 1.75); line-height: 1.4; color: var(--on-surface); } caption { padding-block-end: calc(var(--_base) * 0.5); text-align: start; font-weight: 600; } th, td { padding-block: calc(var(--_base) * 0.5); padding-inline: calc(var(--_base) * 1); border-block-end: 1px solid var(--outline-variant); text-align: end; font-variant-numeric: tabular-nums; } th { font-weight: 600; color: var(--on-surface-variant); } th[scope='row'] { text-align: start; font-weight: 400; color: var(--on-surface); } `",
+          "default": "css` ${chartColours} ${visuallyHiddenStyles} :host { display: block; } .figure, .frame { display: block; } .frame { position: relative; } /* Right to left, a drawing narrower than its frame sits at the frame's right: what is placed over it starts there. */ .frame:dir(rtl) { --_overlay-start: calc(100% - var(--_drawn-width, 100%)); } svg[part~='base'] { display: block; max-width: 100%; height: auto; } /* On a chart a reader explores, a finger dragged sideways moves from point to point: up and down still scroll the page, and two fingers still zoom it. */ .figure[tabindex] svg[part~='base'] { touch-action: pan-y pinch-zoom; } :host([fit-height]) { min-block-size: 0; } :host([fit-height]) .figure { display: flex; flex-direction: column; block-size: 100%; } :host([fit-height]) .frame { flex: 1 1 auto; min-block-size: 0; } :host([fit-height]) svg[part~='base'] { position: absolute; inset: 0; width: 100%; height: 100%; } .fit-height { display: block; } /* A manual popover: the browser's own popover box goes, and the chart writes its fixed insets. */ .tooltip { position: fixed; inset: auto; width: max-content; max-width: min(calc(var(--_base) * 40), calc(100vw - 16px)); margin: 0; padding: 0; border: 0; background: none; color: inherit; overflow: visible; } .active { pointer-events: none; } .active-dot { stroke: var(--_chart-surface); stroke-width: 2; } .active-halo { fill: none; stroke: var(--_chart-surface); stroke-width: 6; } .active-ring { fill: none; stroke: var(--_chart-text); stroke-width: 2; } .figure:focus-visible { outline-offset: calc(var(--_base) * 0.5); } .legend { margin-block-start: calc(var(--_base) * 1.5); } :host([fit-height]) .legend { flex: none; } .data { display: block; margin-block-start: calc(var(--_base) * 1); } table[part~='table'] { border-collapse: collapse; font-family: var(--font-default); font-size: calc(var(--_base) * 1.75); line-height: 1.4; color: var(--_chart-text); } caption { padding-block-end: calc(var(--_base) * 0.5); text-align: start; font-weight: 600; } th, td { padding-block: calc(var(--_base) * 0.5); padding-inline: calc(var(--_base) * 1); border-block-end: 1px solid var(--_chart-grid); text-align: end; font-variant-numeric: tabular-nums; } th { font-weight: 600; color: var(--_chart-text-muted); } th[scope='row'] { text-align: start; font-weight: 400; color: var(--_chart-text); } `",
           "description": "The layout of a sized chart: a block whose `<svg>` never widens it, so a flex\nor grid track can shrink past the drawn width. The drawing sits in a frame,\nwhich places any HTML over it, with a table shown under it. With\n`fit-height` the drawing covers its frame and doesn't size it: the page's\nlayout sets the height, which the frame takes less the table's, and where\nit sets none, a spacer as tall as the chart would be without `fit-height`\ndoes."
         }
       ],
@@ -53200,11 +53191,8 @@
             {
               "kind": "field",
               "name": "color",
-              "type": {
-                "text": "string"
-              },
-              "default": "'var(--primary)'",
-              "description": "Line and area colour: any CSS colour.",
+              "default": "CHART_PRIMARY",
+              "description": "Line and area colour: any CSS colour. The default is `--primary`, or an ink card's first chart colour.",
               "attribute": "color"
             },
             {
@@ -54327,11 +54315,8 @@
           "attributes": [
             {
               "name": "color",
-              "type": {
-                "text": "string"
-              },
-              "default": "'var(--primary)'",
-              "description": "Line and area colour: any CSS colour.",
+              "default": "CHART_PRIMARY",
+              "description": "Line and area colour: any CSS colour. The default is `--primary`, or an ink card's first chart colour.",
               "fieldName": "color"
             },
             {

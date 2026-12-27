@@ -4,6 +4,8 @@ import { css } from 'lit';
    at stepped strengths, set per band from the element, with a line at each
    threshold; the measure bar takes the consumer colour; the target is a
    strong tick with a gap of the surface round it, so it shows on the bar.
+   In an ink or accent card the text, the surface and the edges are the
+   card's.
    Right to left the drawing mirrors, as hmi-meter's bar does. The caption,
    the scale's numbers and the band names are HTML over the drawing, placed
    from its inline start, so slotted content is real text and the row flips
@@ -18,14 +20,14 @@ export const styles = css`
 
     .threshold,
     .tick {
-        stroke: var(--outline);
+        stroke: var(--_chart-edge);
     }
 
     /* A gap of the surface round the bar and the target, so each stands out
        on any band and on the other. */
     .knockout,
     .measure {
-        stroke: var(--surface);
+        stroke: var(--_chart-surface);
     }
 
     .measure {
@@ -34,12 +36,12 @@ export const styles = css`
     }
 
     .target {
-        stroke: var(--on-background);
+        stroke: var(--_chart-text);
     }
 
     .target.wedge {
-        fill: var(--on-background);
-        stroke: var(--surface);
+        fill: var(--_chart-text);
+        stroke: var(--_chart-surface);
         stroke-linejoin: round;
     }
 
@@ -54,7 +56,7 @@ export const styles = css`
            on a clamped line aligned to the end. */
         text-align: start;
         line-height: 1.2;
-        color: var(--on-surface-variant);
+        color: var(--_chart-text-muted);
         font-family: var(--font-default);
         font-size: calc(var(--_base) * 1.5);
         font-weight: 600;
@@ -88,7 +90,7 @@ export const styles = css`
         inset-inline: 0;
         height: calc(var(--_base) * 2);
         line-height: 1.2;
-        color: var(--on-surface-variant);
+        color: var(--_chart-text-muted);
         font-family: var(--font-default);
         font-size: calc(var(--_base) * 1.25);
         font-variant-numeric: tabular-nums;

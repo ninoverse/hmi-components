@@ -29,18 +29,18 @@ export const styles = css`
 
     .empty {
         fill: none;
-        stroke: var(--outline-variant);
+        stroke: var(--_chart-grid);
         stroke-width: 1;
         stroke-dasharray: 3 2;
     }
 
     .pivot {
-        stroke: var(--outline-variant);
+        stroke: var(--_chart-grid);
         stroke-width: 1;
     }
 
     .value {
-        fill: var(--on-surface);
+        fill: var(--_chart-text);
         font-family: var(--font-default);
         font-size: calc(var(--_base) * 1.5);
         font-weight: 600;
@@ -64,7 +64,7 @@ export const styles = css`
         font-family: var(--font-default);
         font-size: calc(var(--_base) * 1.5);
         line-height: 1.25;
-        color: var(--on-surface-variant);
+        color: var(--_chart-text-muted);
         font-variant-numeric: tabular-nums;
     }
 
@@ -139,7 +139,7 @@ export const styles = css`
         display: inline-block;
         inline-size: calc(var(--_base) * 1.5);
         block-size: calc(var(--_base) * 1.5);
-        border: 1px dashed var(--outline-variant);
+        border: 1px dashed var(--_chart-grid);
         border-radius: var(--corner-extra-small, 0);
     }
 

@@ -26,6 +26,7 @@ import {
     distance,
 } from '../../../scripts/theme-from-seed.ts';
 import '../bar-chart/bar-chart.js';
+import '../bullet-chart/bullet-chart.js';
 import '../button/button.js';
 import '../card/card.js';
 import '../chart-tooltip/chart-tooltip.js';
@@ -34,9 +35,14 @@ import '../chip/chip.js';
 import '../color-picker/color-picker.js';
 import '../combobox/combobox.js';
 import '../date-picker/date-picker.js';
+import '../donut-chart/donut-chart.js';
 import '../file-upload/file-upload.js';
+import '../funnel-chart/funnel-chart.js';
+import '../gauge/gauge.js';
 import '../heading/heading.js';
+import '../heatmap/heatmap.js';
 import '../input/input.js';
+import '../line-chart/line-chart.js';
 import '../link/link.js';
 import '../menu/menu.js';
 import '../menu-item/menu-item.js';
@@ -44,7 +50,9 @@ import '../meter/meter.js';
 import '../multi-input/multi-input.js';
 import '../number-input/number-input.js';
 import '../progress/progress.js';
+import '../radar-chart/radar-chart.js';
 import '../radio/radio.js';
+import '../scatter-plot/scatter-plot.js';
 import '../select/select.js';
 import '../sidebar/sidebar.js';
 import '../stat/stat.js';
@@ -280,6 +288,7 @@ const fixtureCss = `
     #charts.hide-bars hmi-bar-chart,
     #charts.hide-bars hmi-chart-tooltip::part(swatch) { visibility: hidden; }
     #charts.hide-all { visibility: hidden; }
+    #chart-text { display: grid; grid-template-columns: repeat(4, 290px); align-items: start; gap: 16px; padding: 16px; }
 `;
 
 /* An sRGB colour as the page paints it, read back through a canvas, which
@@ -706,7 +715,8 @@ describe('control edges reach 3:1 in every look', () => {
 });
 
 /* A chart's colours are its series' marks: 3:1, WCAG 1.4.11, against what
-   is behind them in every look, on the page, in a card and as the keys of a
+   is behind them in every look, on the page, in a card, in an ink card, which
+   gives its charts the theme's inverse chart colours, and as the keys of a
    chart's tooltip, on its card; and the pairs the
    generator checks stay apart as the page computes them, in the default
    palette and under each data-vision: the default's neighbours and first
@@ -732,7 +742,7 @@ describe('chart colours reach 3:1 and stay apart in every look and vision', () =
         root.style.display = 'none';
         document.body.append(host);
         render(
-            html`${renderLiquidFilter()}${chart('page')}<hmi-card>${chart('card')}</hmi-card><hmi-chart-tooltip data-chart="tooltip" data-part="swatch" .items=${keys}></hmi-chart-tooltip>`,
+            html`${renderLiquidFilter()}${chart('page')}<hmi-card>${chart('card')}</hmi-card><hmi-card variant="ink">${chart('ink card')}</hmi-card><hmi-chart-tooltip data-chart="tooltip" data-part="swatch" .items=${keys}></hmi-chart-tooltip>`,
             host,
         );
         await Promise.all(
@@ -787,7 +797,7 @@ describe('chart colours reach 3:1 and stay apart in every look and vision', () =
                             rect: bar.getBoundingClientRect(),
                         })),
                     );
-                    expect(bars).toHaveLength(24);
+                    expect(bars).toHaveLength(32);
                     host.classList.add('hide-bars');
                     await frame();
                     const bg = await pixels(host);
@@ -1135,6 +1145,245 @@ describe('focus rings reach 3:1 in every look', () => {
                             );
                         }
                     }
+                    expect(low).toEqual([]);
+                }, 60_000);
+            }
+        }
+    }
+});
+
+/* A chart's text in an ink or accent card: the axis and tick labels, the
+   legend's names, a funnel's stage labels, a gauge's value and scale, a
+   donut's centre, a heatmap's names and key, a radar's names and ring values,
+   and a bullet's caption and scale, AA against what is behind each, in every
+   colour and material, light and dark; and a gauge's value arc 3:1 against
+   its track and the card. The structures change no colours, so the default
+   one. The heatmap's numbers sit on their own cells, which the heatmap's
+   tests hold to AA. */
+describe('chart text meets AA in an ink or accent card in every look', () => {
+    const host = document.createElement('div');
+    host.id = 'chart-text';
+    const labels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'];
+    const series = [
+        { label: 'North', data: [4, 8, 6, 12, 9] },
+        { label: 'South', data: [7, 5, 9, 6, 11] },
+    ];
+    /* Two cards of each variant side by side, so all of them fit the
+       viewport the screenshot is taken in. */
+    const charts = (variant: string) => html`
+        <hmi-card variant=${variant} data-card=${variant}>
+            <hmi-line-chart legend height="160" label="Line" .series=${series} .labels=${labels}></hmi-line-chart>
+            <hmi-scatter-plot height="160" x-label="Spend" y-label="Return" label="Scatter"
+                .series=${[
+                    {
+                        label: 'A',
+                        data: [
+                            { x: 12, y: 22 },
+                            { x: 35, y: 44 },
+                        ],
+                    },
+                ]}></hmi-scatter-plot>
+            <hmi-funnel-chart show-values label="Funnel"
+                .items=${[{ label: 'Visited', value: 1200 }, { label: 'Signed up', value: 820 }]}></hmi-funnel-chart>
+            <hmi-bullet-chart value="72" target="85" label="Bullet" .ranges=${[50, 75, 100]}
+                ><span slot="caption" data-chart-text="bullet caption">Revenue</span></hmi-bullet-chart>
+        </hmi-card>
+        <hmi-card variant=${variant} data-card=${variant}>
+            <hmi-gauge value="62" label="Gauge"></hmi-gauge>
+            <hmi-donut-chart label="Donut" width="160" .items=${[{ label: 'Rent', value: 40 }, { label: 'Food', value: 25 }]}
+                ><span slot="center" data-chart-text="donut centre">42</span></hmi-donut-chart>
+            <hmi-heatmap label="Heat" .series=${series} .labels=${labels}></hmi-heatmap>
+            <hmi-radar-chart label="Radar" .labels=${['Speed', 'Power', 'Range', 'Control']}
+                .series=${[{ label: 'Alpha', data: [80, 65, 70, 55] }]}></hmi-radar-chart>
+        </hmi-card>
+    `;
+    /* The text of a chart, in its shadow root and its legend's. */
+    const TEXT = [
+        '[part~="axis-label"]',
+        '[part~="axis-title"]',
+        '[part~="stage-label"]',
+        '[part~="scale-label"]',
+        '[part~="caption"]',
+        '.ends > span',
+    ].join(', ');
+
+    beforeAll(async () => {
+        await page.viewport(1240, 1600);
+        root.style.display = 'none';
+        document.body.append(host);
+        render(
+            html`${renderLiquidFilter()}${['ink', 'accent'].map(charts)}`,
+            host,
+        );
+        await Promise.all(
+            [...host.querySelectorAll('*')]
+                .filter((el) => el.localName.startsWith('hmi-'))
+                .map(
+                    (el) =>
+                        (
+                            el as HTMLElement & {
+                                updateComplete: Promise<unknown>;
+                            }
+                        ).updateComplete,
+                ),
+        );
+    });
+
+    afterAll(async () => {
+        host.remove();
+        root.style.display = '';
+        await page.viewport(1240, 1400);
+    });
+
+    function texts(): { target: string; node: Element }[] {
+        const found: { target: string; node: Element }[] = [];
+        for (const card of host.querySelectorAll<HTMLElement>('[data-card]')) {
+            for (const chart of card.children) {
+                const roots = [
+                    chart.shadowRoot,
+                    chart.shadowRoot?.querySelector('hmi-legend')?.shadowRoot,
+                ];
+                for (const node of roots.flatMap((r) => [
+                    ...(r?.querySelectorAll(`${TEXT}, [part~="label"]`) ?? []),
+                ])) {
+                    if (node.textContent?.trim() && !node.closest('[hidden]')) {
+                        found.push({
+                            target: `${card.dataset.card} card ${chart.localName} ${node.getAttribute('part') ?? node.className}`,
+                            node,
+                        });
+                    }
+                }
+                for (const node of chart.querySelectorAll<HTMLElement>(
+                    '[data-chart-text]',
+                )) {
+                    found.push({
+                        target: `${card.dataset.card} card ${node.dataset.chartText}`,
+                        node,
+                    });
+                }
+            }
+        }
+        return found;
+    }
+
+    async function measureCharts(): Promise<
+        { target: string; ratio: number; min: number }[]
+    > {
+        const origin = host.getBoundingClientRect();
+        const measured = texts().map(({ target, node }) => {
+            const style = getComputedStyle(node);
+            const svgText = node instanceof SVGElement;
+            const [r, g, b, a] = rgba(svgText ? style.fill : style.color);
+            const size = Number.parseFloat(style.fontSize);
+            const large =
+                size >= 24 ||
+                (size >= 18.66 && Number(style.fontWeight) >= 700);
+            const range = document.createRange();
+            range.selectNodeContents(node);
+            const rects = svgText
+                ? [node.getBoundingClientRect()]
+                : [...range.getClientRects()].filter(
+                      (rect) => rect.width && rect.height,
+                  );
+            return {
+                target,
+                node: node as HTMLElement | SVGElement,
+                colour: [r, g, b, a * Number(style.opacity)],
+                min: large ? 3 : 4.5,
+                rects,
+            };
+        });
+        for (const { node } of measured) node.style.visibility = 'hidden';
+        await frame();
+        const bg = await pixels(host);
+        for (const { node } of measured) node.style.visibility = '';
+        const scale = bg.width / origin.width;
+        return measured.map(({ target, colour, min, rects }) => ({
+            target,
+            min,
+            ratio: worst(
+                bg,
+                colour,
+                rects.map((rect) => ({
+                    x0: Math.max(
+                        0,
+                        Math.floor((rect.left - origin.left) * scale),
+                    ),
+                    y0: Math.max(
+                        0,
+                        Math.floor((rect.top - origin.top) * scale),
+                    ),
+                    x1: Math.min(
+                        bg.width,
+                        Math.ceil((rect.right - origin.left) * scale),
+                    ),
+                    y1: Math.min(
+                        bg.height,
+                        Math.ceil((rect.bottom - origin.top) * scale),
+                    ),
+                })),
+                1,
+            ),
+        }));
+    }
+
+    /* The gauge's value arc against its track and the card, from their
+       computed colours: the track is opaque, and the ink card's surface is
+       --on-panel-surface. */
+    function gaugeArcs(): string[] {
+        const low: string[] = [];
+        for (const gauge of host.querySelectorAll<HTMLElement>(
+            '[data-card="ink"] hmi-gauge',
+        )) {
+            const stroke = (part: string) =>
+                rgba(
+                    getComputedStyle(
+                        gauge.shadowRoot?.querySelector(
+                            `[part~="${part}"]`,
+                        ) as Element,
+                    ).stroke,
+                );
+            const surface = rgba(
+                getComputedStyle(gauge).getPropertyValue('--_chart-surface'),
+            );
+            const lum = ([r, g, b]: readonly number[]) =>
+                luminance(r ?? 0, g ?? 0, b ?? 0);
+            const arc = lum(stroke('value'));
+            for (const [what, against] of [
+                ['track', lum(stroke('track'))],
+                ['card', lum(surface)],
+            ] as const) {
+                const r = ratio(arc, against);
+                if (r < 3)
+                    low.push(
+                        `ink card gauge arc on its ${what}: ${r.toFixed(2)}:1`,
+                    );
+            }
+        }
+        return low;
+    }
+
+    for (const scheme of schemes) {
+        for (const colour of colours) {
+            for (const material of materials) {
+                it(`${colour} ${material}, ${scheme}`, async () => {
+                    await cdp().send('Emulation.setEmulatedMedia', {
+                        features: [
+                            { name: 'prefers-color-scheme', value: scheme },
+                        ],
+                    });
+                    const doc = document.documentElement;
+                    doc.setAttribute('data-theme', colour);
+                    doc.setAttribute('data-structure', 'default');
+                    doc.setAttribute('data-material', material);
+                    await frame();
+                    const low = (await measureCharts())
+                        .filter((m) => m.ratio < m.min)
+                        .map(
+                            (m) =>
+                                `${m.target}: ${m.ratio.toFixed(2)}:1, under ${m.min}:1`,
+                        );
+                    if (material === 'solid') low.push(...gaugeArcs());
                     expect(low).toEqual([]);
                 }, 60_000);
             }

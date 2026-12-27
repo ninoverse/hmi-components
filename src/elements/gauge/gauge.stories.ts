@@ -35,7 +35,7 @@ const meta = {
         high: undefined,
         optimum: undefined,
         color: '',
-        trackColor: 'var(--surface-container-highest)',
+        trackColor: 'var(--on-panel-track, var(--surface-container-highest))',
         thickness: 0.22,
         width: 200,
         hideValue: false,

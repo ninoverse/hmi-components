@@ -461,7 +461,7 @@ describe('hmi-gauge', () => {
     it('sets the caption in the display font, centred', async () => {
         const el = await fixture(
             html`<hmi-gauge
-                style="--on-background: rgb(9, 9, 9)"
+                style="--on-surface: rgb(9, 9, 9)"
                 value="72"
             ></hmi-gauge>`,
         );

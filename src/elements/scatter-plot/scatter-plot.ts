@@ -129,7 +129,7 @@ export type ScatterPlotHiddenSeriesChangeDetail = ChartHiddenSeriesChangeDetail;
  * @csspart axis-label - A y-axis or x-axis tick label.
  * @csspart axis-title - What an axis measures, from `x-label` or `y-label`.
  * @csspart point - One marker. `data-shape` names its shape.
- * @cssprop --chart-point-edge - The colour of a point's thin edge. @default var(--surface)
+ * @cssprop --chart-point-edge - The colour of a point's thin edge. @default var(--surface), or an ink or accent card's surface
  *
  * @example
  * const plot = document.querySelector('hmi-scatter-plot');

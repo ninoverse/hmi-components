@@ -33,6 +33,12 @@ import { inkPanelColours } from '../shared/panel.styles.js';
    shared/panel.styles.ts, which the tooltip shares. Progress, meter and slider
    read them before their own colours, and skeleton its surface from the track. Every other card leaves them unset.
 
+   A chart reads the text colours for its labels, the track for an empty
+   gauge or a funnel's gaps, and --on-panel-surface, the card's surface,
+   which the ink and accent cards set, for the edges that part its marks and
+   the shades a heatmap mixes. The ink card also sets --on-panel-chart-1 to 8,
+   the series colours, from the theme's --inverse-chart-*.
+
    --on-panel-link and --on-panel-error are also hmi-text's primary and error
    tones. They take --panel-ink-link and --panel-ink-error where a material
    sets them, since the see-through glass and liquid inks need other colours;
@@ -59,6 +65,15 @@ export const styles = css`
         --on-panel-warning: initial;
         --on-panel-error: initial;
         --on-panel-focus-ring: initial;
+        --on-panel-surface: initial;
+        --on-panel-chart-1: initial;
+        --on-panel-chart-2: initial;
+        --on-panel-chart-3: initial;
+        --on-panel-chart-4: initial;
+        --on-panel-chart-5: initial;
+        --on-panel-chart-6: initial;
+        --on-panel-chart-7: initial;
+        --on-panel-chart-8: initial;
         background: var(--panel-bg);
         color: var(--on-background);
         border: calc(var(--_base) * 0.125) solid var(--panel-border);
@@ -111,6 +126,7 @@ export const styles = css`
 
     :host([variant='accent']) .panel {
         --on-panel: var(--on-primary-container);
+        --on-panel-surface: var(--primary-container);
         --on-panel-link: var(--primary);
         --on-panel-outline: var(
             --panel-accent-outline,

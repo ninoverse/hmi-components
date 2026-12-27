@@ -50,7 +50,7 @@ const fills = (el: HmiHeatmap) =>
 /** Each cell's share of its colour, in percent. */
 const shares = (el: HmiHeatmap) =>
     fills(el).map((f) => {
-        if (f === 'var(--surface)') return 0;
+        if (f === 'var(--_chart-surface)') return 0;
         const share = / ([\d.]+)%/.exec(f)?.[1];
         return share === undefined ? 100 : Number(share);
     });
@@ -175,9 +175,9 @@ describe('hmi-heatmap', () => {
         // 0..100: the lowest value is a faint tint, the highest the colour.
         expect(shares(el)).toEqual([18, 59, 100, 38.5, 79.5, 100]);
         expect(fills(el)[0]).toBe(
-            'color-mix(in oklab, var(--primary) 18%, var(--surface))',
+            'color-mix(in oklab, var(--on-panel-chart-1, var(--primary)) 18%, var(--_chart-surface))',
         );
-        expect(fills(el)[2]).toBe('var(--primary)');
+        expect(fills(el)[2]).toBe('var(--on-panel-chart-1, var(--primary))');
         for (const cell of all(el, 'cell')) {
             expect(cell.hasAttribute('fill-opacity')).toBe(false);
             expect(getComputedStyle(cell).fillOpacity).toBe('1');
@@ -221,7 +221,7 @@ describe('hmi-heatmap', () => {
         const empty = await fixture(
             html`<hmi-heatmap color="" .series=${DATA}></hmi-heatmap>`,
         );
-        expect(fills(empty)[2]).toBe('var(--primary)');
+        expect(fills(empty)[2]).toBe('var(--on-panel-chart-1, var(--primary))');
     });
 
     it('labels the rows on the left and the columns below, making room for both', async () => {
@@ -422,9 +422,9 @@ describe('hmi-heatmap', () => {
             ></hmi-heatmap>`,
         );
         expect(fills(el)).toEqual([
-            'color-mix(in oklab, rgb(255, 0, 0) 18%, var(--surface))',
-            'color-mix(in oklab, rgb(255, 0, 0) 45.3%, var(--surface))',
-            'color-mix(in oklab, rgb(0, 0, 255) 72.7%, var(--surface))',
+            'color-mix(in oklab, rgb(255, 0, 0) 18%, var(--_chart-surface))',
+            'color-mix(in oklab, rgb(255, 0, 0) 45.3%, var(--_chart-surface))',
+            'color-mix(in oklab, rgb(0, 0, 255) 72.7%, var(--_chart-surface))',
             'rgb(0, 0, 255)',
         ]);
     });
@@ -688,11 +688,11 @@ describe('hmi-heatmap diverging', () => {
             html`<hmi-heatmap pivot="0" .series=${rows([[-20, -10, 0, 10, 20]])}></hmi-heatmap>`,
         );
         expect(fills(el)).toEqual([
-            'var(--chart-2, var(--tertiary))',
-            'color-mix(in oklab, var(--chart-2, var(--tertiary)) 50%, var(--surface))',
-            'var(--surface)',
-            'color-mix(in oklab, var(--primary) 50%, var(--surface))',
-            'var(--primary)',
+            'var(--on-panel-chart-2, var(--chart-2, var(--tertiary)))',
+            'color-mix(in oklab, var(--on-panel-chart-2, var(--chart-2, var(--tertiary))) 50%, var(--_chart-surface))',
+            'var(--_chart-surface)',
+            'color-mix(in oklab, var(--on-panel-chart-1, var(--primary)) 50%, var(--_chart-surface))',
+            'var(--on-panel-chart-1, var(--primary))',
         ]);
         expect(all(el, 'cell')[2]?.classList.contains('pivot')).toBe(true);
         const below = await fixture(
@@ -794,7 +794,7 @@ describe('hmi-heatmap colour key', () => {
         expect(
             (key.querySelector('.strip') as HTMLElement).style.backgroundImage,
         ).toBe(
-            'linear-gradient(color-mix(in oklab, var(--primary) 59%, var(--surface)), color-mix(in oklab, var(--primary) 59%, var(--surface)))',
+            'linear-gradient(color-mix(in oklab, var(--on-panel-chart-1, var(--primary)) 59%, var(--_chart-surface)), color-mix(in oklab, var(--on-panel-chart-1, var(--primary)) 59%, var(--_chart-surface)))',
         );
     });
 
@@ -917,7 +917,7 @@ describe('hmi-heatmap values in every colour theme', () => {
     it('writes each value at 4.5:1 or more on what is behind it, its cell or its ring, light and dark', async () => {
         style.textContent = Object.values(themes).join('\n');
         const colours = [
-            'var(--primary)',
+            'var(--on-panel-chart-1, var(--primary))',
             ...Array.from({ length: 8 }, (_, i) => `var(--chart-${i + 1})`),
         ];
         const series = colours.map((color) => ({

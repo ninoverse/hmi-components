@@ -4,6 +4,7 @@ import { styleMap } from 'lit/directives/style-map.js';
 import { baseStyles } from '../shared/base.styles.js';
 import {
     type CategoryValue,
+    CHART_PRIMARY,
     ChartFormat,
     counted,
     drawnValues,
@@ -119,8 +120,8 @@ export class HmiSparkline extends HmiDataChart {
     @property({ type: Array, attribute: false })
     accessor data: readonly SparklineValue[] = [];
 
-    /** Line and area colour: any CSS colour. @default 'var(--primary)' */
-    @property() accessor color = 'var(--primary)';
+    /** Line and area colour: any CSS colour. The default is `--primary`, or an ink card's first chart colour. @default 'var(--on-panel-chart-1, var(--primary))' */
+    @property() accessor color = CHART_PRIMARY;
 
     /** Line stroke width in px. Unset, a quarter base: 2px at the default 8px. */
     @property({ type: Number, attribute: 'stroke-width' })

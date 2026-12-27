@@ -16,7 +16,7 @@ import '../chart-tooltip/chart-tooltip.js';
 import '../legend/legend.js';
 import type { LegendChangeDetail, LegendItem } from '../legend/legend.js';
 import type { ChartPoint } from './chart.js';
-import { pointAt } from './chart.js';
+import { chartColours, pointAt } from './chart.js';
 import { supportsPopover } from './dom.js';
 import { emit } from './events.js';
 import { shapePath } from './point-shape.js';
@@ -931,6 +931,8 @@ export class HmiSeriesChart extends HmiDataChart {
  * does.
  */
 export const sizedChartStyles = css`
+    ${chartColours}
+
     ${visuallyHiddenStyles}
 
     :host {
@@ -1011,19 +1013,19 @@ export const sizedChartStyles = css`
     }
 
     .active-dot {
-        stroke: var(--surface);
+        stroke: var(--_chart-surface);
         stroke-width: 2;
     }
 
     .active-halo {
         fill: none;
-        stroke: var(--surface);
+        stroke: var(--_chart-surface);
         stroke-width: 6;
     }
 
     .active-ring {
         fill: none;
-        stroke: var(--on-surface);
+        stroke: var(--_chart-text);
         stroke-width: 2;
     }
 
@@ -1049,7 +1051,7 @@ export const sizedChartStyles = css`
         font-family: var(--font-default);
         font-size: calc(var(--_base) * 1.75);
         line-height: 1.4;
-        color: var(--on-surface);
+        color: var(--_chart-text);
     }
 
     caption {
@@ -1062,19 +1064,19 @@ export const sizedChartStyles = css`
     td {
         padding-block: calc(var(--_base) * 0.5);
         padding-inline: calc(var(--_base) * 1);
-        border-block-end: 1px solid var(--outline-variant);
+        border-block-end: 1px solid var(--_chart-grid);
         text-align: end;
         font-variant-numeric: tabular-nums;
     }
 
     th {
         font-weight: 600;
-        color: var(--on-surface-variant);
+        color: var(--_chart-text-muted);
     }
 
     th[scope='row'] {
         text-align: start;
         font-weight: 400;
-        color: var(--on-surface);
+        color: var(--_chart-text);
     }
 `;
