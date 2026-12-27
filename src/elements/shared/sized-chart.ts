@@ -459,6 +459,11 @@ export class HmiDataChart extends HmiSizedChart {
     /** The point the reader is at, by keyboard or pointer. */
     @state() private accessor at: At | undefined;
 
+    /** The series, or the item, of the point the reader is at, by keyboard or pointer, as an index; `undefined` where they are at none. */
+    protected get readerSeries(): number | undefined {
+        return this.at?.series;
+    }
+
     /** What a key's move to a point reads out. */
     @state() private accessor said = '';
 

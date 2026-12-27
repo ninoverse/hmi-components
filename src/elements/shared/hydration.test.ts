@@ -151,6 +151,21 @@ const cases: Case[] = [
     row(
         'hmi-progress',
     )`<hmi-progress value="30"><span slot="label">Upload</span></hmi-progress>`,
+    row('hmi-radar-chart')`<hmi-radar-chart legend .labels=${[
+        'Speed',
+        'Power',
+        'Range',
+    ]} .series=${[
+        { label: 'Alpha', data: [80, null, 70] },
+        { label: 'Beta', data: [55, 80, 45] },
+    ]}></hmi-radar-chart>`,
+    row(
+        'hmi-radar-chart',
+    )`<div dir="rtl"><hmi-radar-chart width="300" .labels=${[
+        'Speed',
+        'Power',
+        'Range',
+    ]} .series=${[{ label: 'Alpha', data: [80, 65, 70] }]}></hmi-radar-chart></div>`,
     row('hmi-radio')`<hmi-radio value="a">Option <b>A</b></hmi-radio>`,
     row(
         'hmi-segmented-control',

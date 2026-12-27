@@ -1028,7 +1028,7 @@ describe('a chart’s legend', () => {
             'hmi-area-chart': 'square',
             'hmi-bar-chart': 'square',
             'hmi-scatter-plot': 'circle',
-            'hmi-radar-chart': 'square',
+            'hmi-radar-chart': 'line',
             'hmi-donut-chart': 'square',
         };
         for (const [tag, marker] of Object.entries(shapes)) {
