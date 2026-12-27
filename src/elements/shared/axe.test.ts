@@ -593,6 +593,28 @@ const cases: ReadonlyArray<{
                 ?.focus(),
     },
     {
+        name: 'hmi-radar-chart right to left, with a gap, a legend, ring values and its table shown, beside one with no data',
+        template: html`<div dir="rtl" lang="ar">
+            <hmi-radar-chart
+                width="320"
+                legend
+                patterns
+                show-table
+                .labels=${['السرعة', 'القوة', 'المدى', 'الدفاع']}
+                .series=${[
+                    { label: 'ألف', data: [80, null, 70, 55] },
+                    { label: 'باء', data: [55, 80, 45, 75] },
+                ]}
+            ></hmi-radar-chart>
+            <hmi-radar-chart width="320" .labels=${['A', 'B', 'C']}></hmi-radar-chart>
+        </div>`,
+        act: (host) =>
+            host
+                .querySelector('hmi-radar-chart')
+                ?.shadowRoot?.querySelector<HTMLElement>('.figure')
+                ?.focus(),
+    },
+    {
         name: 'hmi-scatter-plot, hmi-radar-chart, hmi-funnel-chart and hmi-sparkline, their tables out of sight',
         template: html`<div>
             <hmi-scatter-plot

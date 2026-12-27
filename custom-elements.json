@@ -888,6 +888,20 @@
             },
             {
               "kind": "field",
+              "name": "readerSeries",
+              "type": {
+                "text": "number | undefined"
+              },
+              "privacy": "protected",
+              "description": "The series, or the item, of the point the reader is at, by keyboard or pointer, as an index; `undefined` where they are at none.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "said",
               "type": {
                 "text": "string"
@@ -3138,6 +3152,20 @@
               },
               "privacy": "private",
               "description": "The point the reader is at, by keyboard or pointer.",
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "readerSeries",
+              "type": {
+                "text": "number | undefined"
+              },
+              "privacy": "protected",
+              "description": "The series, or the item, of the point the reader is at, by keyboard or pointer, as an index; `undefined` where they are at none.",
+              "readonly": true,
               "inheritedFrom": {
                 "name": "HmiDataChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -16570,6 +16598,20 @@
             },
             {
               "kind": "field",
+              "name": "readerSeries",
+              "type": {
+                "text": "number | undefined"
+              },
+              "privacy": "protected",
+              "description": "The series, or the item, of the point the reader is at, by keyboard or pointer, as an index; `undefined` where they are at none.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "said",
               "type": {
                 "text": "string"
@@ -20371,6 +20413,20 @@
             },
             {
               "kind": "field",
+              "name": "readerSeries",
+              "type": {
+                "text": "number | undefined"
+              },
+              "privacy": "protected",
+              "description": "The series, or the item, of the point the reader is at, by keyboard or pointer, as an index; `undefined` where they are at none.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
               "name": "said",
               "type": {
                 "text": "string"
@@ -23232,6 +23288,20 @@
               },
               "privacy": "private",
               "description": "The point the reader is at, by keyboard or pointer.",
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "readerSeries",
+              "type": {
+                "text": "number | undefined"
+              },
+              "privacy": "protected",
+              "description": "The series, or the item, of the point the reader is at, by keyboard or pointer, as an index; `undefined` where they are at none.",
+              "readonly": true,
               "inheritedFrom": {
                 "name": "HmiDataChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -27519,6 +27589,20 @@
               },
               "privacy": "private",
               "description": "The point the reader is at, by keyboard or pointer.",
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "readerSeries",
+              "type": {
+                "text": "number | undefined"
+              },
+              "privacy": "protected",
+              "description": "The series, or the item, of the point the reader is at, by keyboard or pointer, as an index; `undefined` where they are at none.",
+              "readonly": true,
               "inheritedFrom": {
                 "name": "HmiDataChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -36912,7 +36996,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Radar (spider) chart: each series is a closed polygon over a polar grid of\nconcentric rings and radial spokes, one spoke per axis. A pure SVG, with no\ndependencies. With fewer than three axes, or no values, nothing is rendered.\n\nThe axes are `labels`, one per spoke. A series' `data` is one value per\naxis, in the order of `labels`, or a list of `{ label, value }`, each placed\non its axis: the axes are then `labels` followed by any the values name that\n`labels` doesn't.\n\nThe value range takes in zero and every value, unless `min` and `max` say\notherwise. A value that is `null`, `NaN` or missing is left out of its\nseries' polygon. Series with no `color` take the theme's chart colours,\n`--chart-1` to `--chart-8`, in turn, so a legend beside the chart has to list\nthe same colours. Without `width` it fills the width of its box and follows\nit, drawn square by default, `aspect` being 1; the height is `height` in px\nwithout `aspect`, or the height the page gives it with `fit-height`, the\nchart centred in its box. Without `label`, the chart names itself by its\nseries and axes, such as “Radar chart, 2 series, 5 axes”.\n\nTo assistive technology the chart is a figure, named as above and described\nby `description`, that holds a table of its data, a row per axis and a\ncolumn per series, in place of the drawing, the values written in the\npage's language, or `locale`, with `value-format`. `show-table` shows the\ntable under the chart too.\n\nA reader explores the chart a point at a time. It is one tab stop: the arrow\nkeys move along a series and from one series to the next, Home and End go to\nthe ends, and Escape puts the tooltip away. The pointer shows the point it is\non. That point is ringed, its values show in the chart's own tooltip, a key's\nmove is read out, and `hmi-point-focus` fires. With `legend`, a legend under\nthe chart names each series, and a press on an entry hides or shows it:\n`hiddenSeries` holds the hidden series, which stay in the table, and\n`hmi-hidden-series-change` fires.",
+          "description": "Radar (spider) chart: each series is a closed outline over a polar grid of\nconcentric rings and radial spokes, one spoke per axis. A pure SVG, with no\ndependencies. It needs three axes: with fewer, or no values, it keeps its\nsquare with nothing drawn, and with no values names itself “Radar chart, no\ndata”.\n\nThe axes are `labels`, one per spoke, from the top, clockwise, or\nanticlockwise on a right-to-left page. A series' `data` is one value per\naxis, in the order of `labels`, or a list of `{ label, value }`, each placed\non its axis: the axes are then `labels` followed by any the values name that\n`labels` doesn't. An axis past `labels` is named by its place, from 1, as in\nthe table. A label too long for the room around the drawing ends in “…”, and\nwhere the labels don't fit side by side only those that do are shown: every\naxis keeps its full name in the tooltip and the table.\n\nThe rings sit on round numbers, about `rings` of them, each with its value\nbeside the top spoke, written in the page's language, or `locale`, with\n`value-format`. The range takes in zero and every value, widened to the\nrings around it, unless `min` and `max` say otherwise: a `min` or `max` set\nis kept as it is, reversed ends are swapped, and one that isn't a number is\nignored. A value outside the range is drawn at the centre or the outer ring,\nand keeps its own number in the tooltip and the table.\n\nA value that is `null`, `NaN` or missing is a gap: the outline breaks either\nside of its axis, the series is drawn with no fill, and a dot marks each\nvalue it has. `show-dots` draws a dot at every value, and a value with no\nneighbour always has one. Up to `max-fills` series shown, 3 by default, are\nfilled; past it they are outlines only. The series the reader is on comes to\nthe front, filled, and the others fade. Series with no `color` take the\ntheme's chart colours, `--chart-1` to `--chart-8`, in turn; besides colour,\na series' `dash` draws its outline dashed, dotted or dash-dot, and\n`patterns` gives the series those patterns in turn. Without `width` it fills\nthe width of its box and follows it, drawn square by default, `aspect` being\n1; the height is `height` in px without `aspect`, or the height the page\ngives it with `fit-height`, the chart centred in its box. Without `label`,\nthe chart names itself by its series and axes, such as “Radar chart, 2\nseries, 5 axes”.\n\nTo assistive technology the chart is a figure, named as above and described\nby `description`, that holds a table of its data, a row per axis and a\ncolumn per series, in place of the drawing, the values written in the\npage's language, or `locale`, with `value-format`. `show-table` shows the\ntable under the chart too.\n\nA reader explores the chart a point at a time. It is one tab stop: the arrow\nkeys move along a series, the next axis's way, and from one series to the\nnext, Home and End go to the ends, and Escape puts the tooltip away. The\npointer shows the point it is on. That point is ringed, its values show in\nthe chart's own tooltip, a key's move is read out, and `hmi-point-focus`\nfires. With `legend`, a legend under the chart names each series, and a\npress on an entry hides or shows it: `hiddenSeries` holds the hidden series,\nwhich stay in the table, and `hmi-hidden-series-change` fires.",
           "name": "HmiRadarChart",
           "cssParts": [
             {
@@ -36936,6 +37020,10 @@
               "name": "ring"
             },
             {
+              "description": "The value of a ring, beside the top spoke.",
+              "name": "ring-label"
+            },
+            {
               "description": "One radial spoke.",
               "name": "spoke"
             },
@@ -36944,8 +37032,12 @@
               "name": "axis-label"
             },
             {
-              "description": "One series polygon.",
+              "description": "One series' outline, filled where the series is.",
               "name": "area"
+            },
+            {
+              "description": "A dot at a value.",
+              "name": "dot"
             }
           ],
           "members": [
@@ -37001,7 +37093,7 @@
               "type": {
                 "text": "number | undefined"
               },
-              "description": "The value at the centre. Defaults to 0, or the smallest value if lower.",
+              "description": "The value at the centre, kept as it is. Unset, 0, or a round number under the smallest value if lower.",
               "attribute": "min"
             },
             {
@@ -37010,7 +37102,7 @@
               "type": {
                 "text": "number | undefined"
               },
-              "description": "The value at the outer ring. Defaults to the largest value or 0, whichever is higher.",
+              "description": "The value at the outer ring, kept as it is. Unset, a round number over the largest value, or 0 if higher.",
               "attribute": "max"
             },
             {
@@ -37020,8 +37112,38 @@
                 "text": "number"
               },
               "default": "4",
-              "description": "The number of concentric grid rings.",
+              "description": "About how many rings to draw: the rings take round numbers, so the count may differ by one or two.",
               "attribute": "rings"
+            },
+            {
+              "kind": "field",
+              "name": "maxFills",
+              "default": "3",
+              "description": "How many series shown are filled: past it, outlines only. 0 fills none. The series the reader is on is filled whatever it is.",
+              "attribute": "max-fills",
+              "type": {
+                "text": "number"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "patterns",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Give the series without a `dash` the outline patterns in turn: solid, dashed, dotted, then dash-dot.",
+              "attribute": "patterns"
+            },
+            {
+              "kind": "field",
+              "name": "showDots",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Draw a dot at every value. A value with no neighbour has one anyway.",
+              "attribute": "show-dots"
             },
             {
               "kind": "field",
@@ -37030,7 +37152,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "The language the values of its table are written in: a BCP 47 tag. Empty for the nearest `lang` on the page, else the browser's.",
+              "description": "The language the ring values and the table are written in: a BCP 47 tag. Empty for the nearest `lang` on the page, else the browser's.",
               "attribute": "locale"
             },
             {
@@ -37039,7 +37161,7 @@
               "type": {
                 "text": "Intl.NumberFormatOptions | undefined"
               },
-              "description": "How the values of its table are written: `Intl.NumberFormat` options, such as `{ style: 'percent' }`, and JSON in the attribute.",
+              "description": "How the ring values and the table are written: `Intl.NumberFormat` options, such as `{ style: 'percent' }`, and JSON in the attribute.",
               "attribute": "value-format"
             },
             {
@@ -37048,6 +37170,54 @@
               "privacy": "private",
               "readonly": true,
               "default": "new ChartFormat(this)"
+            },
+            {
+              "kind": "field",
+              "name": "#rtl",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "description": "Whether the chart is laid out right to left, once the first update is\ndone: the server can't tell, and hydration takes over its nodes without\nwriting the client's own values into them.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "runsLeft",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether the points run from right to left: Left then moves on along a series, and Right back, following the drawing.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#data",
+              "privacy": "private"
+            },
+            {
+              "kind": "method",
+              "name": "#valued",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "values",
+                  "type": {
+                    "text": "readonly (readonly (number | null)[])[]"
+                  }
+                }
+              ],
+              "description": "Whether any series has a value."
             },
             {
               "kind": "method",
@@ -37081,6 +37251,25 @@
             },
             {
               "kind": "method",
+              "name": "#dash",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "LineDash"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "index",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "The pattern of the series at `index`."
+            },
+            {
+              "kind": "method",
               "name": "legendItems",
               "privacy": "protected",
               "return": {
@@ -37093,6 +37282,20 @@
                 "name": "HmiSeriesChart",
                 "module": "src/elements/shared/sized-chart.ts"
               }
+            },
+            {
+              "kind": "method",
+              "name": "#ticks",
+              "privacy": "private",
+              "parameters": [
+                {
+                  "name": "values",
+                  "type": {
+                    "text": "readonly (readonly (number | null)[])[]"
+                  }
+                }
+              ],
+              "description": "The value range and its rings, from the series shown and `min`, `max` and `rings`."
             },
             {
               "kind": "method",
@@ -37205,6 +37408,20 @@
               },
               "privacy": "private",
               "description": "The point the reader is at, by keyboard or pointer.",
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "readerSeries",
+              "type": {
+                "text": "number | undefined"
+              },
+              "privacy": "protected",
+              "description": "The series, or the item, of the point the reader is at, by keyboard or pointer, as an index; `undefined` where they are at none.",
+              "readonly": true,
               "inheritedFrom": {
                 "name": "HmiDataChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -37498,20 +37715,6 @@
               },
               "privacy": "protected",
               "description": "Whether the categories run down the drawing, as in a horizontal bar\nchart: Up and Down then move along a series, and Left and Right across\nthe series, following the drawing.",
-              "readonly": true,
-              "inheritedFrom": {
-                "name": "HmiDataChart",
-                "module": "src/elements/shared/sized-chart.ts"
-              }
-            },
-            {
-              "kind": "field",
-              "name": "runsLeft",
-              "type": {
-                "text": "boolean"
-              },
-              "privacy": "protected",
-              "description": "Whether the points run from right to left: Left then moves on along a series, and Right back, following the drawing.",
               "readonly": true,
               "inheritedFrom": {
                 "name": "HmiDataChart",
@@ -38048,7 +38251,7 @@
               "type": {
                 "text": "number | undefined"
               },
-              "description": "The value at the centre. Defaults to 0, or the smallest value if lower.",
+              "description": "The value at the centre, kept as it is. Unset, 0, or a round number under the smallest value if lower.",
               "fieldName": "min"
             },
             {
@@ -38056,7 +38259,7 @@
               "type": {
                 "text": "number | undefined"
               },
-              "description": "The value at the outer ring. Defaults to the largest value or 0, whichever is higher.",
+              "description": "The value at the outer ring, kept as it is. Unset, a round number over the largest value, or 0 if higher.",
               "fieldName": "max"
             },
             {
@@ -38065,8 +38268,32 @@
                 "text": "number"
               },
               "default": "4",
-              "description": "The number of concentric grid rings.",
+              "description": "About how many rings to draw: the rings take round numbers, so the count may differ by one or two.",
               "fieldName": "rings"
+            },
+            {
+              "name": "max-fills",
+              "default": "MAX_FILLS",
+              "description": "How many series shown are filled: past it, outlines only. 0 fills none. The series the reader is on is filled whatever it is.",
+              "fieldName": "maxFills"
+            },
+            {
+              "name": "patterns",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Give the series without a `dash` the outline patterns in turn: solid, dashed, dotted, then dash-dot.",
+              "fieldName": "patterns"
+            },
+            {
+              "name": "show-dots",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Draw a dot at every value. A value with no neighbour has one anyway.",
+              "fieldName": "showDots"
             },
             {
               "name": "locale",
@@ -38074,7 +38301,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "The language the values of its table are written in: a BCP 47 tag. Empty for the nearest `lang` on the page, else the browser's.",
+              "description": "The language the ring values and the table are written in: a BCP 47 tag. Empty for the nearest `lang` on the page, else the browser's.",
               "fieldName": "locale"
             },
             {
@@ -38082,7 +38309,7 @@
               "type": {
                 "text": "Intl.NumberFormatOptions | undefined"
               },
-              "description": "How the values of its table are written: `Intl.NumberFormat` options, such as `{ style: 'percent' }`, and JSON in the attribute.",
+              "description": "How the ring values and the table are written: `Intl.NumberFormat` options, such as `{ style: 'percent' }`, and JSON in the attribute.",
               "fieldName": "valueFormat"
             },
             {
@@ -40593,6 +40820,20 @@
               },
               "privacy": "private",
               "description": "The point the reader is at, by keyboard or pointer.",
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "readerSeries",
+              "type": {
+                "text": "number | undefined"
+              },
+              "privacy": "protected",
+              "description": "The series, or the item, of the point the reader is at, by keyboard or pointer, as an index; `undefined` where they are at none.",
+              "readonly": true,
               "inheritedFrom": {
                 "name": "HmiDataChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -48850,6 +49091,16 @@
             },
             {
               "kind": "field",
+              "name": "readerSeries",
+              "type": {
+                "text": "number | undefined"
+              },
+              "privacy": "protected",
+              "description": "The series, or the item, of the point the reader is at, by keyboard or pointer, as an index; `undefined` where they are at none.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
               "name": "said",
               "type": {
                 "text": "string"
@@ -49851,6 +50102,20 @@
               },
               "privacy": "private",
               "description": "The point the reader is at, by keyboard or pointer.",
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "readerSeries",
+              "type": {
+                "text": "number | undefined"
+              },
+              "privacy": "protected",
+              "description": "The series, or the item, of the point the reader is at, by keyboard or pointer, as an index; `undefined` where they are at none.",
+              "readonly": true,
               "inheritedFrom": {
                 "name": "HmiDataChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -53005,6 +53270,20 @@
               },
               "privacy": "private",
               "description": "The point the reader is at, by keyboard or pointer.",
+              "inheritedFrom": {
+                "name": "HmiDataChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "readerSeries",
+              "type": {
+                "text": "number | undefined"
+              },
+              "privacy": "protected",
+              "description": "The series, or the item, of the point the reader is at, by keyboard or pointer, as an index; `undefined` where they are at none.",
+              "readonly": true,
               "inheritedFrom": {
                 "name": "HmiDataChart",
                 "module": "src/elements/shared/sized-chart.ts"
