@@ -88,8 +88,9 @@ const overlaps = (a: Box, b: Box) =>
  * axis keeps its full name in the tooltip and the table.
  *
  * The rings sit on round numbers, about `rings` of them, each with its value
- * beside the top spoke, written in the page's language, or `locale`, with
- * `value-format`. The range takes in zero and every value, widened to the
+ * on a chip on the top spoke, written in the page's language, or `locale`,
+ * with `value-format`; where the chips wouldn't fit, the outer ring's is kept
+ * and, inward, those with room. The range takes in zero and every value, widened to the
  * rings around it, unless `min` and `max` say otherwise: a `min` or `max` set
  * is kept as it is, reversed ends are swapped, and one that isn't a number is
  * ignored. A value outside the range is drawn at the centre or the outer ring,
@@ -133,7 +134,8 @@ const overlaps = (a: Box, b: Box) =>
  * @csspart tooltip - The `hmi-chart-tooltip` of the point the reader is at.
  * @csspart legend - The `hmi-legend`, present with `legend`.
  * @csspart ring - One concentric grid ring.
- * @csspart ring-label - The value of a ring, beside the top spoke.
+ * @csspart ring-label - The value of a ring, on the top spoke.
+ * @csspart ring-chip - The chip behind a ring's value.
  * @csspart spoke - One radial spoke.
  * @csspart axis-label - One axis label.
  * @csspart area - One series' outline, filled where the series is.
@@ -347,15 +349,23 @@ export class HmiRadarChart extends HmiSeriesChart {
             );
         const top = Math.max(Math.abs(ticks.lo), Math.abs(ticks.hi));
         const write = (v: number) => this.#format.format(v, ticks.step, top);
-        // The ring values up the top spoke, each a line apart; the centre's
-        // only where it isn't zero.
-        const ringLabels: { y: number; text: string }[] = [];
-        let lastY = Number.POSITIVE_INFINITY;
+        // The ring values on the top spoke, each on a chip in the surface's
+        // colour, so no outline or fill runs through it; from the outer ring
+        // in, a chip and a little apart, and the centre's only where it isn't
+        // zero.
+        const chipHeight = font + base * 0.5;
+        const ringLabels: { y: number; text: string; width: number }[] = [];
+        let lastY = Number.NEGATIVE_INFINITY;
         const valued = ticks.lo === 0 ? ringValues : [ticks.lo, ...ringValues];
-        for (const v of valued) {
+        for (const v of [...valued].reverse()) {
             const y = cy - reach(v);
-            if (lastY - y < font + 2) continue;
-            ringLabels.push({ y, text: write(v) });
+            if (y - lastY < chipHeight + 2) continue;
+            const text = write(v);
+            ringLabels.unshift({
+                y,
+                text,
+                width: text.length * charWidth + base,
+            });
             lastY = y;
         }
 
@@ -477,8 +487,9 @@ export class HmiRadarChart extends HmiSeriesChart {
             })}
             ${areas}
             ${ringLabels.map(
-                ({ y, text }) =>
-                    svg`<text part="ring-label" class="axis-label ring-label" x=${rtl ? cx - 4 : cx + 4} y=${y} text-anchor=${rtl ? 'end' : 'start'} dominant-baseline="hanging">${text}</text>`,
+                ({ y, text, width }) =>
+                    svg`<rect part="ring-chip" class="ring-chip" x=${cx - width / 2} y=${y - chipHeight / 2} width=${width} height=${chipHeight} />
+                        <text part="ring-label" class="axis-label ring-label" x=${cx} y=${y} text-anchor="middle" dominant-baseline="central">${text}</text>`,
             )}
             ${kept.map(
                 (l) =>

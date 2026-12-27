@@ -87,7 +87,7 @@ const meta = {
         docs: {
             description: {
                 component:
-                    'React: `import { RadarChart } from \'@ninoverse/hmi-components/react/radar-chart\'` — `<RadarChart label="Skill assessment" labels={axes} series={series} />`. `labels`, the axes, and `series` are properties. Without `width` it fills the width of its box, drawn square. The rings sit on round numbers, with their values up the top spoke; up to `max-fills` series (3) are filled, outlines past it, and the series the reader is on comes forward.',
+                    'React: `import { RadarChart } from \'@ninoverse/hmi-components/react/radar-chart\'` — `<RadarChart label="Skill assessment" labels={axes} series={series} />`. `labels`, the axes, and `series` are properties. Without `width` it fills the width of its box, drawn square. The rings sit on round numbers, with their values on chips on the top spoke; up to `max-fills` series (3) are filled, outlines past it, and the series the reader is on comes forward.',
             },
         },
     },
