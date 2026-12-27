@@ -27,18 +27,14 @@ export const styles = css`
         stroke-width: 2.5;
     }
 
-    /* A ring's value sits on a chip in the surface's colour, so it reads over
-       the outlines and fills it crosses. */
-    .ring-chip {
-        fill: var(--chart-point-edge, var(--surface));
-        stroke: var(--outline-variant);
-        stroke-width: 1;
-        rx: var(--corner-full, 9999px);
-    }
-
+    /* A ring's value is a guide, faint and behind the series, with a halo in
+       the surface's colour over the ring and spoke it sits on. */
     .ring-label {
-        fill: var(--on-surface);
-        font-weight: 500;
+        opacity: 0.6;
+        stroke: var(--chart-point-edge, var(--surface));
+        stroke-width: 3;
+        stroke-linejoin: round;
+        paint-order: stroke;
     }
 
     .faded {
@@ -46,13 +42,9 @@ export const styles = css`
     }
 
     @media (forced-colors: active) {
-        .ring-chip {
-            fill: Canvas;
-            stroke: CanvasText;
-        }
-
         .ring-label {
-            fill: CanvasText;
+            opacity: 1;
+            stroke: Canvas;
         }
     }
 `;

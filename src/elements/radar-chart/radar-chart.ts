@@ -88,9 +88,9 @@ const overlaps = (a: Box, b: Box) =>
  * axis keeps its full name in the tooltip and the table.
  *
  * The rings sit on round numbers, about `rings` of them, each with its value
- * on a chip on the top spoke, written in the page's language, or `locale`,
- * with `value-format`; where the chips wouldn't fit, the outer ring's is kept
- * and, inward, those with room. The range takes in zero and every value, widened to the
+ * on the top spoke, faint and behind the series, written in the page's
+ * language, or `locale`, with `value-format`; where they wouldn't fit, the
+ * outer ring's is kept and, inward, those with room. The range takes in zero and every value, widened to the
  * rings around it, unless `min` and `max` say otherwise: a `min` or `max` set
  * is kept as it is, reversed ends are swapped, and one that isn't a number is
  * ignored. A value outside the range is drawn at the centre or the outer ring,
@@ -134,8 +134,7 @@ const overlaps = (a: Box, b: Box) =>
  * @csspart tooltip - The `hmi-chart-tooltip` of the point the reader is at.
  * @csspart legend - The `hmi-legend`, present with `legend`.
  * @csspart ring - One concentric grid ring.
- * @csspart ring-label - The value of a ring, on the top spoke.
- * @csspart ring-chip - The chip behind a ring's value.
+ * @csspart ring-label - The value of a ring, on the top spoke, behind the series.
  * @csspart spoke - One radial spoke.
  * @csspart axis-label - One axis label.
  * @csspart area - One series' outline, filled where the series is.
@@ -349,23 +348,16 @@ export class HmiRadarChart extends HmiSeriesChart {
             );
         const top = Math.max(Math.abs(ticks.lo), Math.abs(ticks.hi));
         const write = (v: number) => this.#format.format(v, ticks.step, top);
-        // The ring values on the top spoke, each on a chip in the surface's
-        // colour, so no outline or fill runs through it; from the outer ring
-        // in, a chip and a little apart, and the centre's only where it isn't
-        // zero.
-        const chipHeight = font + base * 0.5;
-        const ringLabels: { y: number; text: string; width: number }[] = [];
+        // The ring values on the top spoke, behind the series and faint: a
+        // guide, not data. From the outer ring in, a line apart, and the
+        // centre's only where it isn't zero.
+        const ringLabels: { y: number; text: string }[] = [];
         let lastY = Number.NEGATIVE_INFINITY;
         const valued = ticks.lo === 0 ? ringValues : [ticks.lo, ...ringValues];
         for (const v of [...valued].reverse()) {
             const y = cy - reach(v);
-            if (y - lastY < chipHeight + 2) continue;
-            const text = write(v);
-            ringLabels.unshift({
-                y,
-                text,
-                width: text.length * charWidth + base,
-            });
+            if (y - lastY < font + 2) continue;
+            ringLabels.unshift({ y, text: write(v) });
             lastY = y;
         }
 
@@ -485,12 +477,11 @@ export class HmiRadarChart extends HmiSeriesChart {
                 const [x, y] = polar(radius, i);
                 return svg`<line part="spoke" class="spoke" x1=${cx} y1=${cy} x2=${x} y2=${y} />`;
             })}
-            ${areas}
             ${ringLabels.map(
-                ({ y, text, width }) =>
-                    svg`<rect part="ring-chip" class="ring-chip" x=${cx - width / 2} y=${y - chipHeight / 2} width=${width} height=${chipHeight} />
-                        <text part="ring-label" class="axis-label ring-label" x=${cx} y=${y} text-anchor="middle" dominant-baseline="central">${text}</text>`,
+                ({ y, text }) =>
+                    svg`<text part="ring-label" class="axis-label ring-label" x=${cx} y=${y} text-anchor="middle" dominant-baseline="central">${text}</text>`,
             )}
+            ${areas}
             ${kept.map(
                 (l) =>
                     svg`<text part="axis-label" class="axis-label" x=${l.x} y=${l.y} text-anchor=${l.anchor} dominant-baseline="middle">${l.text}</text>`,

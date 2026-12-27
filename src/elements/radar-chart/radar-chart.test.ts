@@ -113,7 +113,7 @@ describe('hmi-radar-chart', () => {
         expect(svg.getAttribute('viewBox')).toBe('0 0 200 200');
     });
 
-    it('puts the rings on round numbers, each with its value on a chip on the top spoke', async () => {
+    it('puts the rings on round numbers, each with its value faint on the top spoke, behind the series', async () => {
         const el = await fixture(
             html`<hmi-radar-chart .labels=${AXES} .series=${[{ label: 'A', data: [87, 40, 60, 20] }]}></hmi-radar-chart>`,
         );
@@ -126,43 +126,32 @@ describe('hmi-radar-chart', () => {
             '80',
             '100',
         ]);
-        // Each ring's value sits on its ring, on the top spoke, on a chip
-        // centred there.
+        // Each ring's value sits on its ring, on the top spoke, behind the
+        // series and faint.
         const outer = pairs(all(el, 'ring')[4])[0] as [number, number];
         const label = all(el, 'ring-label')[4] as SVGTextElement;
         expect(num(label, 'y')).toBeCloseTo(outer[1], 3);
         expect(num(label, 'x')).toBeCloseTo(outer[0], 3);
-        const chips = all(el, 'ring-chip');
-        expect(chips).toHaveLength(5);
-        const chip = chips[4] as SVGRectElement;
-        expect(num(chip, 'x') + num(chip, 'width') / 2).toBeCloseTo(
-            outer[0],
-            3,
-        );
-        expect(num(chip, 'y') + num(chip, 'height') / 2).toBeCloseTo(
-            outer[1],
-            3,
-        );
-        const box = chip.getBoundingClientRect();
-        const text = label.getBoundingClientRect();
-        expect(box.left).toBeLessThanOrEqual(text.left);
-        expect(box.right).toBeGreaterThanOrEqual(text.right);
-        expect(getComputedStyle(chip).fill).not.toBe('none');
+        const series = el.shadowRoot?.querySelector('.series') as Element;
+        expect(
+            label.compareDocumentPosition(series) &
+                Node.DOCUMENT_POSITION_FOLLOWING,
+        ).toBeTruthy();
+        expect(Number(getComputedStyle(label).opacity)).toBeLessThan(1);
     });
 
-    it('keeps the outer ring’s value, and those inward with room, when the chips crowd', async () => {
+    it('keeps the outer ring’s value, and those inward with room, when the values crowd', async () => {
         const el = await fixture(
             html`<hmi-radar-chart width="110" .labels=${AXES} .series=${[{ label: 'A', data: [87, 40, 60, 20] }]}></hmi-radar-chart>`,
         );
         const shown = texts(el, 'ring-label');
         expect(shown.length).toBeLessThan(5);
         expect(shown[shown.length - 1]).toBe('100');
-        const ys = all(el, 'ring-chip').map((c) => num(c, 'y'));
-        const height = num(all(el, 'ring-chip')[0] as Element, 'height');
+        const ys = all(el, 'ring-label').map((t) => num(t, 'y'));
         for (let i = 1; i < ys.length; i++)
             expect(
                 (ys[i - 1] as number) - (ys[i] as number),
-            ).toBeGreaterThanOrEqual(height);
+            ).toBeGreaterThanOrEqual(10);
     });
 
     it('aims for rings rings, on round numbers', async () => {
