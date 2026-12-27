@@ -757,7 +757,7 @@ describe('hmi-heatmap colour key', () => {
         );
     });
 
-    it('sets “No data” as the scale is: its swatch level with the strip, its words on the line of the numbers', async () => {
+    it('sets “No data” level with the strip, its letters centred on its square', async () => {
         const el = await fixture(
             html`<hmi-heatmap .series=${rows([[1, null, 3]])}></hmi-heatmap>`,
         );
@@ -766,23 +766,21 @@ describe('hmi-heatmap colour key', () => {
             (
                 key.querySelector(selector) as HTMLElement
             ).getBoundingClientRect();
-        expect(box('.swatch').top).toBeCloseTo(box('.strip').top, 1);
-        expect(box('.swatch').height).toBeCloseTo(box('.strip').height, 1);
-        expect(box('.no-data-label').top).toBeCloseTo(box('.ends span').top, 1);
-        expect(box('.no-data-label').height).toBeCloseTo(
-            box('.ends span').height,
-            1,
-        );
-        expect(box('.no-data-label').left).toBeCloseTo(box('.swatch').left, 1);
-        // Upright, beside its swatch, level with it.
-        el.legendOrientation = 'vertical';
-        await el.updateComplete;
         const middle = (selector: string) =>
             box(selector).top + box(selector).height / 2;
+        expect(box('.swatch').top).toBeCloseTo(box('.strip').top, 1);
+        expect(box('.swatch').height).toBeCloseTo(box('.strip').height, 1);
+        // The label is trimmed to its capitals, so its box is its letters.
+        expect(box('.no-data-label').height).toBeLessThan(
+            box('.swatch').height,
+        );
         expect(middle('.no-data-label')).toBeCloseTo(middle('.swatch'), 0);
         expect(box('.no-data-label').left).toBeGreaterThan(
             box('.swatch').right,
         );
+        el.legendOrientation = 'vertical';
+        await el.updateComplete;
+        expect(middle('.no-data-label')).toBeCloseTo(middle('.swatch'), 0);
     });
 
     it('shows one shade and one number when every value is the same', async () => {

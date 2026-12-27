@@ -92,13 +92,18 @@ export const styles = css`
         margin: auto;
     }
 
-    /* As the scale is: its swatch level with the strip, its words on the
-       line of the numbers. */
+    /* Its square level with the strip, and its words centred on the square
+       by their letters, not their line, which fonts fill unevenly. */
     .no-data {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-start;
-        gap: calc(var(--_base) * 0.5);
+        display: inline-flex;
+        align-items: center;
+        gap: calc(var(--_base) * 0.75);
+        block-size: calc(var(--_base) * 1.5);
+    }
+
+    .no-data-label {
+        line-height: 1;
+        text-box: trim-both cap alphabetic;
     }
 
     .key.upright {
@@ -116,15 +121,6 @@ export const styles = css`
         gap: calc(var(--_base) * 0.75);
         inline-size: auto;
         min-block-size: 0;
-    }
-
-    /* Upright, the numbers are beside the strip, and its words beside the
-       swatch. */
-    .upright .no-data {
-        flex-direction: row;
-        align-items: center;
-        gap: calc(var(--_base) * 0.75);
-        block-size: calc(var(--_base) * 1.5);
     }
 
     .upright .strip {
