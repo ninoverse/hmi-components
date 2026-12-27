@@ -374,8 +374,8 @@ const CHARTS: {
         tag: 'hmi-gauge',
         props: { value: 72 },
         name: 'Gauge',
-        // The dial's box at 2:1, and the caption's room under it.
-        size: { width: 400, height: 236 },
+        // The dial and its scale at 1.6:1.
+        size: { width: 400, height: 250 },
         meter: { value: '72', text: '72', min: 0, max: 100 },
     },
     {

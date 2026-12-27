@@ -2,23 +2,10 @@ import { html, LitElement, nothing } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import { baseStyles } from '../shared/base.styles.js';
+import { resolveLevel } from '../shared/meter-level.js';
 import { styles } from './meter.styles.js';
 
-export type MeterLevel = 'optimal' | 'suboptimal' | 'poor';
-
-/* The bar's quality is how far the value's band (up to `low`, between, from
-   `high` up) sits from the band `optimum` falls in. Not the native <meter>'s
-   rule: see the class JSDoc. */
-function resolveLevel(
-    value: number,
-    low: number,
-    high: number,
-    optimum: number,
-): MeterLevel {
-    const band = (v: number): 0 | 1 | 2 => (v <= low ? 0 : v >= high ? 2 : 1);
-    const distance = Math.abs(band(value) - band(optimum));
-    return distance === 0 ? 'optimal' : distance === 1 ? 'suboptimal' : 'poor';
-}
+export type { MeterLevel } from '../shared/meter-level.js';
 
 /**
  * Scalar measurement bar within a known range, such as disk usage. For task

@@ -632,6 +632,18 @@ const cases: ReadonlyArray<{
         </div>`,
     },
     {
+        name: 'hmi-gauge with no value, thresholds and right to left',
+        template: html`<div>
+            <hmi-gauge value="abc" label="Pressure"></hmi-gauge>
+            <hmi-gauge value="90" low="70" high="85" optimum="0" label="Load"
+                ><span slot="caption">90%, high</span></hmi-gauge
+            >
+            <div dir="rtl" lang="ar">
+                <hmi-gauge value="30" label="الحمل"></hmi-gauge>
+            </div>
+        </div>`,
+    },
+    {
         name: 'hmi-link',
         template: html`<p>
             Read <hmi-link href="#docs">the docs</hmi-link> or

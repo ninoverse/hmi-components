@@ -1356,7 +1356,7 @@
                 "text": "number | undefined"
               },
               "description": "The width divided by the height: the height follows the width. Ignored where `fit-height` takes the page's height.",
-              "default": "unset, or the chart's own: 1 for `hmi-donut-chart` and `hmi-radar-chart`, 2 for `hmi-gauge`",
+              "default": "unset, or the chart's own: 1 for `hmi-donut-chart` and `hmi-radar-chart`, 1.6 for `hmi-gauge`",
               "attribute": "aspect",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -1865,7 +1865,7 @@
                 "text": "number | undefined"
               },
               "description": "The width divided by the height: the height follows the width. Ignored where `fit-height` takes the page's height.",
-              "default": "unset, or the chart's own: 1 for `hmi-donut-chart` and `hmi-radar-chart`, 2 for `hmi-gauge`",
+              "default": "unset, or the chart's own: 1 for `hmi-donut-chart` and `hmi-radar-chart`, 1.6 for `hmi-gauge`",
               "fieldName": "aspect",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -3582,7 +3582,7 @@
                 "text": "number | undefined"
               },
               "description": "The width divided by the height: the height follows the width. Ignored where `fit-height` takes the page's height.",
-              "default": "unset, or the chart's own: 1 for `hmi-donut-chart` and `hmi-radar-chart`, 2 for `hmi-gauge`",
+              "default": "unset, or the chart's own: 1 for `hmi-donut-chart` and `hmi-radar-chart`, 1.6 for `hmi-gauge`",
               "attribute": "aspect",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -4100,7 +4100,7 @@
                 "text": "number | undefined"
               },
               "description": "The width divided by the height: the height follows the width. Ignored where `fit-height` takes the page's height.",
-              "default": "unset, or the chart's own: 1 for `hmi-donut-chart` and `hmi-radar-chart`, 2 for `hmi-gauge`",
+              "default": "unset, or the chart's own: 1 for `hmi-donut-chart` and `hmi-radar-chart`, 1.6 for `hmi-gauge`",
               "fieldName": "aspect",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -4940,7 +4940,7 @@
                 "text": "number | undefined"
               },
               "description": "The width divided by the height: the height follows the width. Ignored where `fit-height` takes the page's height.",
-              "default": "unset, or the chart's own: 1 for `hmi-donut-chart` and `hmi-radar-chart`, 2 for `hmi-gauge`",
+              "default": "unset, or the chart's own: 1 for `hmi-donut-chart` and `hmi-radar-chart`, 1.6 for `hmi-gauge`",
               "attribute": "aspect",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -5454,7 +5454,7 @@
                 "text": "number | undefined"
               },
               "description": "The width divided by the height: the height follows the width. Ignored where `fit-height` takes the page's height.",
-              "default": "unset, or the chart's own: 1 for `hmi-donut-chart` and `hmi-radar-chart`, 2 for `hmi-gauge`",
+              "default": "unset, or the chart's own: 1 for `hmi-donut-chart` and `hmi-radar-chart`, 1.6 for `hmi-gauge`",
               "fieldName": "aspect",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -16976,7 +16976,7 @@
                 "text": "number | undefined"
               },
               "description": "The width divided by the height: the height follows the width. Ignored where `fit-height` takes the page's height.",
-              "default": "unset, or the chart's own: 1 for `hmi-donut-chart` and `hmi-radar-chart`, 2 for `hmi-gauge`",
+              "default": "unset, or the chart's own: 1 for `hmi-donut-chart` and `hmi-radar-chart`, 1.6 for `hmi-gauge`",
               "attribute": "aspect",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -17469,7 +17469,7 @@
                 "text": "number | undefined"
               },
               "description": "The width divided by the height: the height follows the width. Ignored where `fit-height` takes the page's height.",
-              "default": "unset, or the chart's own: 1 for `hmi-donut-chart` and `hmi-radar-chart`, 2 for `hmi-gauge`",
+              "default": "unset, or the chart's own: 1 for `hmi-donut-chart` and `hmi-radar-chart`, 1.6 for `hmi-gauge`",
               "fieldName": "aspect",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -20746,7 +20746,7 @@
                 "text": "number | undefined"
               },
               "description": "The width divided by the height: the height follows the width. Ignored where `fit-height` takes the page's height.",
-              "default": "unset, or the chart's own: 1 for `hmi-donut-chart` and `hmi-radar-chart`, 2 for `hmi-gauge`",
+              "default": "unset, or the chart's own: 1 for `hmi-donut-chart` and `hmi-radar-chart`, 1.6 for `hmi-gauge`",
               "attribute": "aspect",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -21221,7 +21221,7 @@
                 "text": "number | undefined"
               },
               "description": "The width divided by the height: the height follows the width. Ignored where `fit-height` takes the page's height.",
-              "default": "unset, or the chart's own: 1 for `hmi-donut-chart` and `hmi-radar-chart`, 2 for `hmi-gauge`",
+              "default": "unset, or the chart's own: 1 for `hmi-donut-chart` and `hmi-radar-chart`, 1.6 for `hmi-gauge`",
               "fieldName": "aspect",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -21301,8 +21301,14 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Semicircular gauge: a value arc fills a 180° track from left to right, with\na caption under the dial. A pure SVG, with no dependencies.\n\n`value` is clamped to `min` and `max`. The caption is the `caption` slot, and\nwith nothing slotted it is the value itself; `hide-value` removes that default,\nso the gauge is just the dial. The value is written in the page's language,\nor `locale`, with `value-format`. The caption is real text, set in the display\nfont under the dial.\n\nWithout `width` it fills the width of its box and follows it. The dial's\nbox is twice as wide as it is tall by default, `aspect` being 2, and the\ncaption's room is added under it; without `aspect` the height is `height`\nin px, the caption included, or with `fit-height` the height the page gives\nit. The dial and its caption are centred in that box, the dial as large as\nthey leave room for.\n\nTo assistive technology the gauge is a meter, named by `label`, else\n“Gauge”, and described by `description`: it reads the value, as written,\nand the scale, in place of the dial and the caption.",
+          "description": "Semicircular gauge: a value arc fills a 180° track from the start of the\nline, the left, or the right on a right-to-left page, with the value written\ninside the dial and the ends of the scale under the arc's ends. A pure SVG\ndial, with HTML text over it, and no dependencies.\n\n`value` is kept within `min` and `max`; a `max` at or below `min` is read as\n`min`. A value that isn't a number, `null` or an empty attribute is no\nvalue: the dial is empty, the caption is “–”, and it reads “No value”. The\narc's rounded ends stop at the value and at the scale's ends, so the arc is\nas long as the value; a value too small for them shows as a dot at the\nstart.\n\nThe value is written in the page's language, or `locale`, with\n`value-format`, such as `{\"style\":\"unit\",\"unit\":\"celsius\"}` for “21°C”,\ninside the dial on its baseline, in the display font, sized from the dial\nbetween 2 and 6 base and kept to one line, ending in “…” where it doesn't\nfit. The `caption` slot replaces it, such as with a unit `Intl` doesn't\nhave (“4.2 bar”): put the number in it, since it is what the page shows.\n`hide-value` removes the default, so the gauge is just the dial. `min` and\n`max` are written under the arc's ends in the same format; `hide-scale`\nremoves them, and gives their room to the dial.\n\n`low`, `high` and `optimum` colour the arc by the value's quality, as\n`hmi-meter` does and by its rule: they split the scale into three bands, up\nto and including `low`, between, and from `high` up, and the band\n`optimum` falls in is `--success`, the band next to it `--warning` and the\nband two away `--error`. `low` and `high` default to `min` and `max`, and\n`optimum` to `max`. Without any of them the arc is `--primary`; `color`\nalways wins. The colour alone tells the quality: say it in words too, in\nthe caption, where it matters.\n\nWithout `width` it fills the width of its box and follows it, 1.6 times as\nwide as tall, `aspect` being 1.6; without `aspect` the height is `height`\nin px, or with `fit-height` the height the page gives it. The dial and its\nscale are centred in that box, the dial as large as they leave room for.\n\nTo assistive technology the gauge is a meter, named by `label`, else\n“Gauge”, and described by `description`: it reads the value, as written,\nand the scale, in place of the dial. A slotted caption describes it too,\nsince a meter's content isn't read out.\n\nIn forced colours the track is drawn as a `GrayText` outline, and the arc\nkeeps its colour. The journal structure outlines the track through\n`--gauge-track-edge`.",
           "name": "HmiGauge",
+          "cssProperties": [
+            {
+              "description": "The colour of a line round the track. `transparent` by default; the journal structure sets `--outline`.",
+              "name": "--gauge-track-edge"
+            }
+          ],
           "cssParts": [
             {
               "description": "The `<svg>`.",
@@ -21313,17 +21319,29 @@
               "name": "track"
             },
             {
+              "description": "The line round the track, under it: `--gauge-track-edge`.",
+              "name": "track-edge"
+            },
+            {
               "description": "The filled arc, present once the value is above `min`.",
               "name": "value"
             },
             {
-              "description": "The box under the dial, present with a caption.",
+              "description": "The box inside the dial, present with a caption.",
               "name": "caption"
+            },
+            {
+              "description": "The row under the dial with the ends of the scale, present unless `hide-scale`.",
+              "name": "scale"
+            },
+            {
+              "description": "Each end of the scale: `min`, then `max`.",
+              "name": "scale-label"
             }
           ],
           "slots": [
             {
-              "description": "The text under the dial. Defaults to the value.",
+              "description": "The text inside the dial. Defaults to the value.",
               "name": "caption"
             }
           ],
@@ -21335,7 +21353,7 @@
                 "text": "ChartSize"
               },
               "static": true,
-              "default": "{ width: 200, height: 100 }",
+              "default": "{ width: 200, height: 125 }",
               "description": "The size drawn before the box is measured, and the height when `height` is not a number, unless the chart's fallbackSize reckons them otherwise.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -21349,7 +21367,7 @@
                 "text": "number | undefined"
               },
               "static": true,
-              "default": "2",
+              "default": "1.6",
               "description": "The `aspect` a chart has by default, such as 1 for a round chart.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -21360,10 +21378,10 @@
               "kind": "field",
               "name": "value",
               "type": {
-                "text": "number"
+                "text": "| number\n        | null\n        | undefined"
               },
               "default": "0",
-              "description": "The current value, clamped to `min` and `max`.",
+              "description": "The current value, kept within `min` and `max`; one that isn't a number, `null` or an empty attribute is no value.",
               "attribute": "value"
             },
             {
@@ -21383,8 +21401,35 @@
                 "text": "number"
               },
               "default": "100",
-              "description": "The upper end of the scale.",
+              "description": "The upper end of the scale; one at or below `min` is read as `min`.",
               "attribute": "max"
+            },
+            {
+              "kind": "field",
+              "name": "low",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "Up to and including this the value is in the low band. Defaults to `min` once `high` or `optimum` is set.",
+              "attribute": "low"
+            },
+            {
+              "kind": "field",
+              "name": "high",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "From this up the value is in the high band. Defaults to `max` once `low` or `optimum` is set.",
+              "attribute": "high"
+            },
+            {
+              "kind": "field",
+              "name": "optimum",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "Where the ideal value sits; its band is `--success`. Defaults to `max` once `low` or `high` is set.",
+              "attribute": "optimum"
             },
             {
               "kind": "field",
@@ -21392,8 +21437,8 @@
               "type": {
                 "text": "string"
               },
-              "default": "'var(--primary)'",
-              "description": "The value arc's colour: any CSS colour, including a token.",
+              "default": "''",
+              "description": "The value arc's colour: any CSS colour, including a token. Empty for `--primary`, or the value's band's with `low`, `high` or `optimum`.",
               "attribute": "color"
             },
             {
@@ -21409,12 +21454,12 @@
             {
               "kind": "field",
               "name": "thickness",
+              "default": "0.22",
+              "description": "The arc's thickness, as a fraction of the radius, from 0.05 to 0.5; one that isn't a number above 0 takes the default.",
+              "attribute": "thickness",
               "type": {
                 "text": "number"
-              },
-              "default": "0.22",
-              "description": "The arc's thickness, as a fraction of the radius (0 to 1).",
-              "attribute": "thickness"
+              }
             },
             {
               "kind": "field",
@@ -21425,6 +21470,16 @@
               "default": "false",
               "description": "Removes the value as the default caption: with no slotted caption, the gauge is just the dial.",
               "attribute": "hide-value"
+            },
+            {
+              "kind": "field",
+              "name": "hideScale",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Removes the ends of the scale under the dial, and gives their room to the dial.",
+              "attribute": "hide-scale"
             },
             {
               "kind": "field",
@@ -21463,36 +21518,41 @@
             },
             {
               "kind": "field",
-              "name": "#room",
+              "name": "#scale",
               "privacy": "private",
-              "type": {
-                "text": "number"
-              },
-              "description": "The room the caption takes under the dial, when there is one.",
+              "description": "The scale, with a `max` at or below `min` read as `min`, and the value within it, or `undefined` for no value.",
               "readonly": true
             },
             {
               "kind": "method",
-              "name": "contentHeight",
-              "privacy": "protected",
+              "name": "#arcColor",
+              "privacy": "private",
               "return": {
                 "type": {
-                  "text": "number | undefined"
+                  "text": "string"
                 }
               },
               "parameters": [
                 {
-                  "name": "width",
+                  "name": "min",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "max",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "value",
                   "type": {
                     "text": "number"
                   }
                 }
               ],
-              "description": "With `aspect`, the dial's box, and the caption's room under it.",
-              "inheritedFrom": {
-                "name": "HmiSizedChart",
-                "module": "src/elements/shared/sized-chart.ts"
-              }
+              "description": "The arc's colour: `color`, else the value's band's once a threshold is set, else `--primary`."
             },
             {
               "kind": "method",
@@ -21573,7 +21633,7 @@
                 "text": "number | undefined"
               },
               "description": "The width divided by the height: the height follows the width. Ignored where `fit-height` takes the page's height.",
-              "default": "unset, or the chart's own: 1 for `hmi-donut-chart` and `hmi-radar-chart`, 2 for `hmi-gauge`",
+              "default": "unset, or the chart's own: 1 for `hmi-donut-chart` and `hmi-radar-chart`, 1.6 for `hmi-gauge`",
               "attribute": "aspect",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -21853,6 +21913,29 @@
             },
             {
               "kind": "method",
+              "name": "contentHeight",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "number | undefined"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "_width",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "The height the chart's data needs at `width`, for a chart whose height follows from its data; `undefined` for the rest.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
               "name": "figureTabIndex",
               "privacy": "protected",
               "return": {
@@ -21976,10 +22059,10 @@
             {
               "name": "value",
               "type": {
-                "text": "number"
+                "text": "| number\n        | null\n        | undefined"
               },
               "default": "0",
-              "description": "The current value, clamped to `min` and `max`.",
+              "description": "The current value, kept within `min` and `max`; one that isn't a number, `null` or an empty attribute is no value.",
               "fieldName": "value"
             },
             {
@@ -21997,16 +22080,40 @@
                 "text": "number"
               },
               "default": "100",
-              "description": "The upper end of the scale.",
+              "description": "The upper end of the scale; one at or below `min` is read as `min`.",
               "fieldName": "max"
+            },
+            {
+              "name": "low",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "Up to and including this the value is in the low band. Defaults to `min` once `high` or `optimum` is set.",
+              "fieldName": "low"
+            },
+            {
+              "name": "high",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "From this up the value is in the high band. Defaults to `max` once `low` or `optimum` is set.",
+              "fieldName": "high"
+            },
+            {
+              "name": "optimum",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "Where the ideal value sits; its band is `--success`. Defaults to `max` once `low` or `high` is set.",
+              "fieldName": "optimum"
             },
             {
               "name": "color",
               "type": {
                 "text": "string"
               },
-              "default": "'var(--primary)'",
-              "description": "The value arc's colour: any CSS colour, including a token.",
+              "default": "''",
+              "description": "The value arc's colour: any CSS colour, including a token. Empty for `--primary`, or the value's band's with `low`, `high` or `optimum`.",
               "fieldName": "color"
             },
             {
@@ -22020,11 +22127,8 @@
             },
             {
               "name": "thickness",
-              "type": {
-                "text": "number"
-              },
-              "default": "0.22",
-              "description": "The arc's thickness, as a fraction of the radius (0 to 1).",
+              "default": "DEFAULT_THICKNESS",
+              "description": "The arc's thickness, as a fraction of the radius, from 0.05 to 0.5; one that isn't a number above 0 takes the default.",
               "fieldName": "thickness"
             },
             {
@@ -22035,6 +22139,15 @@
               "default": "false",
               "description": "Removes the value as the default caption: with no slotted caption, the gauge is just the dial.",
               "fieldName": "hideValue"
+            },
+            {
+              "name": "hide-scale",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Removes the ends of the scale under the dial, and gives their room to the dial.",
+              "fieldName": "hideScale"
             },
             {
               "name": "locale",
@@ -22084,7 +22197,7 @@
                 "text": "number | undefined"
               },
               "description": "The width divided by the height: the height follows the width. Ignored where `fit-height` takes the page's height.",
-              "default": "unset, or the chart's own: 1 for `hmi-donut-chart` and `hmi-radar-chart`, 2 for `hmi-gauge`",
+              "default": "unset, or the chart's own: 1 for `hmi-donut-chart` and `hmi-radar-chart`, 1.6 for `hmi-gauge`",
               "fieldName": "aspect",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -23120,7 +23233,7 @@
                 "text": "number | undefined"
               },
               "description": "The width divided by the height: the height follows the width. Ignored where `fit-height` takes the page's height.",
-              "default": "unset, or the chart's own: 1 for `hmi-donut-chart` and `hmi-radar-chart`, 2 for `hmi-gauge`",
+              "default": "unset, or the chart's own: 1 for `hmi-donut-chart` and `hmi-radar-chart`, 1.6 for `hmi-gauge`",
               "attribute": "aspect",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -23595,7 +23708,7 @@
                 "text": "number | undefined"
               },
               "description": "The width divided by the height: the height follows the width. Ignored where `fit-height` takes the page's height.",
-              "default": "unset, or the chart's own: 1 for `hmi-donut-chart` and `hmi-radar-chart`, 2 for `hmi-gauge`",
+              "default": "unset, or the chart's own: 1 for `hmi-donut-chart` and `hmi-radar-chart`, 1.6 for `hmi-gauge`",
               "fieldName": "aspect",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -27408,7 +27521,7 @@
                 "text": "number | undefined"
               },
               "description": "The width divided by the height: the height follows the width. Ignored where `fit-height` takes the page's height.",
-              "default": "unset, or the chart's own: 1 for `hmi-donut-chart` and `hmi-radar-chart`, 2 for `hmi-gauge`",
+              "default": "unset, or the chart's own: 1 for `hmi-donut-chart` and `hmi-radar-chart`, 1.6 for `hmi-gauge`",
               "attribute": "aspect",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -27917,7 +28030,7 @@
                 "text": "number | undefined"
               },
               "description": "The width divided by the height: the height follows the width. Ignored where `fit-height` takes the page's height.",
-              "default": "unset, or the chart's own: 1 for `hmi-donut-chart` and `hmi-radar-chart`, 2 for `hmi-gauge`",
+              "default": "unset, or the chart's own: 1 for `hmi-donut-chart` and `hmi-radar-chart`, 1.6 for `hmi-gauge`",
               "fieldName": "aspect",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -30142,6 +30255,14 @@
         }
       ],
       "exports": [
+        {
+          "kind": "js",
+          "name": "MeterLevel",
+          "declaration": {
+            "name": "MeterLevel",
+            "module": "../shared/meter-level.js"
+          }
+        },
         {
           "kind": "js",
           "name": "HmiMeter",
@@ -37041,7 +37162,7 @@
                 "text": "number | undefined"
               },
               "description": "The width divided by the height: the height follows the width. Ignored where `fit-height` takes the page's height.",
-              "default": "unset, or the chart's own: 1 for `hmi-donut-chart` and `hmi-radar-chart`, 2 for `hmi-gauge`",
+              "default": "unset, or the chart's own: 1 for `hmi-donut-chart` and `hmi-radar-chart`, 1.6 for `hmi-gauge`",
               "attribute": "aspect",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -37514,7 +37635,7 @@
                 "text": "number | undefined"
               },
               "description": "The width divided by the height: the height follows the width. Ignored where `fit-height` takes the page's height.",
-              "default": "unset, or the chart's own: 1 for `hmi-donut-chart` and `hmi-radar-chart`, 2 for `hmi-gauge`",
+              "default": "unset, or the chart's own: 1 for `hmi-donut-chart` and `hmi-radar-chart`, 1.6 for `hmi-gauge`",
               "fieldName": "aspect",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -40426,7 +40547,7 @@
                 "text": "number | undefined"
               },
               "description": "The width divided by the height: the height follows the width. Ignored where `fit-height` takes the page's height.",
-              "default": "unset, or the chart's own: 1 for `hmi-donut-chart` and `hmi-radar-chart`, 2 for `hmi-gauge`",
+              "default": "unset, or the chart's own: 1 for `hmi-donut-chart` and `hmi-radar-chart`, 1.6 for `hmi-gauge`",
               "attribute": "aspect",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -40993,7 +41114,7 @@
                 "text": "number | undefined"
               },
               "description": "The width divided by the height: the height follows the width. Ignored where `fit-height` takes the page's height.",
-              "default": "unset, or the chart's own: 1 for `hmi-donut-chart` and `hmi-radar-chart`, 2 for `hmi-gauge`",
+              "default": "unset, or the chart's own: 1 for `hmi-donut-chart` and `hmi-radar-chart`, 1.6 for `hmi-gauge`",
               "fieldName": "aspect",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -47763,7 +47884,7 @@
                 "text": "number | undefined"
               },
               "description": "The width divided by the height: the height follows the width. Ignored where `fit-height` takes the page's height.",
-              "default": "unset, or the chart's own: 1 for `hmi-donut-chart` and `hmi-radar-chart`, 2 for `hmi-gauge`",
+              "default": "unset, or the chart's own: 1 for `hmi-donut-chart` and `hmi-radar-chart`, 1.6 for `hmi-gauge`",
               "attribute": "aspect"
             },
             {
@@ -48134,7 +48255,7 @@
                 "text": "number | undefined"
               },
               "description": "The width divided by the height: the height follows the width. Ignored where `fit-height` takes the page's height.",
-              "default": "unset, or the chart's own: 1 for `hmi-donut-chart` and `hmi-radar-chart`, 2 for `hmi-gauge`",
+              "default": "unset, or the chart's own: 1 for `hmi-donut-chart` and `hmi-radar-chart`, 1.6 for `hmi-gauge`",
               "fieldName": "aspect"
             },
             {
@@ -48581,7 +48702,7 @@
                 "text": "number | undefined"
               },
               "description": "The width divided by the height: the height follows the width. Ignored where `fit-height` takes the page's height.",
-              "default": "unset, or the chart's own: 1 for `hmi-donut-chart` and `hmi-radar-chart`, 2 for `hmi-gauge`",
+              "default": "unset, or the chart's own: 1 for `hmi-donut-chart` and `hmi-radar-chart`, 1.6 for `hmi-gauge`",
               "attribute": "aspect",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -49045,7 +49166,7 @@
                 "text": "number | undefined"
               },
               "description": "The width divided by the height: the height follows the width. Ignored where `fit-height` takes the page's height.",
-              "default": "unset, or the chart's own: 1 for `hmi-donut-chart` and `hmi-radar-chart`, 2 for `hmi-gauge`",
+              "default": "unset, or the chart's own: 1 for `hmi-donut-chart` and `hmi-radar-chart`, 1.6 for `hmi-gauge`",
               "fieldName": "aspect",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -49668,7 +49789,7 @@
                 "text": "number | undefined"
               },
               "description": "The width divided by the height: the height follows the width. Ignored where `fit-height` takes the page's height.",
-              "default": "unset, or the chart's own: 1 for `hmi-donut-chart` and `hmi-radar-chart`, 2 for `hmi-gauge`",
+              "default": "unset, or the chart's own: 1 for `hmi-donut-chart` and `hmi-radar-chart`, 1.6 for `hmi-gauge`",
               "attribute": "aspect",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -50130,7 +50251,7 @@
                 "text": "number | undefined"
               },
               "description": "The width divided by the height: the height follows the width. Ignored where `fit-height` takes the page's height.",
-              "default": "unset, or the chart's own: 1 for `hmi-donut-chart` and `hmi-radar-chart`, 2 for `hmi-gauge`",
+              "default": "unset, or the chart's own: 1 for `hmi-donut-chart` and `hmi-radar-chart`, 1.6 for `hmi-gauge`",
               "fieldName": "aspect",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -52791,7 +52912,7 @@
                 "text": "number | undefined"
               },
               "description": "The width divided by the height: the height follows the width. Ignored where `fit-height` takes the page's height.",
-              "default": "unset, or the chart's own: 1 for `hmi-donut-chart` and `hmi-radar-chart`, 2 for `hmi-gauge`",
+              "default": "unset, or the chart's own: 1 for `hmi-donut-chart` and `hmi-radar-chart`, 1.6 for `hmi-gauge`",
               "attribute": "aspect",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -53262,7 +53383,7 @@
                 "text": "number | undefined"
               },
               "description": "The width divided by the height: the height follows the width. Ignored where `fit-height` takes the page's height.",
-              "default": "unset, or the chart's own: 1 for `hmi-donut-chart` and `hmi-radar-chart`, 2 for `hmi-gauge`",
+              "default": "unset, or the chart's own: 1 for `hmi-donut-chart` and `hmi-radar-chart`, 1.6 for `hmi-gauge`",
               "fieldName": "aspect",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
