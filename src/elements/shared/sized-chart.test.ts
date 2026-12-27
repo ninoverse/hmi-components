@@ -382,10 +382,11 @@ const CHARTS: {
         tag: 'hmi-bullet-chart',
         props: { value: 270, target: 250, max: 300 },
         name: 'Bullet chart',
-        size: { width: 400, height: 48 },
+        // The track's 6 base and the scale's 2.
+        size: { width: 400, height: 64 },
         meter: {
             value: '270',
-            text: '270, target 250',
+            text: '270 of 300, target 250',
             min: 0,
             max: 300,
         },

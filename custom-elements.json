@@ -1373,7 +1373,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 6 base for `hmi-bullet-chart`'s track, with 2 for its scale, 2 for its band names and 2.25 for a caption above it, 64px at the default 8px, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "attribute": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -1883,7 +1883,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 6 base for `hmi-bullet-chart`'s track, with 2 for its scale, 2 for its band names and 2.25 for a caption above it, 64px at the default 8px, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "fieldName": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -3630,7 +3630,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 6 base for `hmi-bullet-chart`'s track, with 2 for its scale, 2 for its band names and 2.25 for a caption above it, 64px at the default 8px, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "attribute": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -4149,7 +4149,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 6 base for `hmi-bullet-chart`'s track, with 2 for its scale, 2 for its band names and 2.25 for a caption above it, 64px at the default 8px, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "fieldName": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -4761,7 +4761,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Bullet chart (bullet graph): a compact horizontal KPI gauge. Qualitative\nrange bands sit behind a measure bar, with a target tick for comparison. A\npure SVG, with no dependencies.\n\n`ranges` are the ascending thresholds between the bands: `[40, 75]` makes\nthree bands, from `min` to 40, 40 to 75 and 75 to `max`, shaded from light to\ndark; a threshold outside `min` to `max` is ignored. `max` defaults to the\nlargest of `value`, `target`, `ranges` and 1. The measure bar and the target\ntick stop at the ends of the scale. The `caption` slot is visible text to\nthe left of the track, such as the metric's name, in a column of its own.\nWithout `width` it fills the width of its box and follows it; the height is\n`height` in px, `width / aspect` with `aspect`, or the height the page gives\nit with `fit-height`.\n\nTo assistive technology the chart is a meter, named by `label`, else by its\ncaption, else “Bullet chart”, and described by `description`: it reads the\nvalue with the target, such as “270, target 250”, the numbers written in\nthe page's language, or `locale`, and the scale, in place of the drawing.",
+          "description": "Bullet chart (bullet graph): a compact horizontal KPI gauge, after Stephen\nFew's design. Qualitative range bands sit behind a measure bar, with a\ntarget tick for comparison and a scale under them. A pure SVG, with HTML\ntext over it, and no dependencies.\n\n`ranges` are the thresholds between the bands, in any order: `[50, 75]`\nmakes three bands, from the start of the scale to 50, 50 to 75 and 75 to\nits end, shaded from light to dark, with a line at each threshold. A\nthreshold that isn't a number, or is outside the scale, is ignored. Two to\nfive bands read best. `range-labels` names the bands from the start of the\nscale, such as `[\"Poor\", \"Fair\", \"Good\"]`: the names show under the scale,\neach where it fits its band, and the readout says the value's band. Both\ntake JSON in their attribute.\n\nThe scale runs from zero to the largest and smallest of `value`, `target`\nand `ranges`, widened to round numbers; `min` and `max` set its ends. A\n`min` not below `max` is ignored. The bar runs from zero, or from the end\nof the scale nearest zero, to the value: left of zero for a negative value.\nA value other than zero draws at least 1px. A value past an end of the\nscale ends in an arrow at that end, and a target past it is a wedge pointing\nout of it. A value that isn't a number, `null` or an empty attribute is no\nvalue: the bands and the target show without a bar, and it reads “No value”.\nA target that isn't a number is left out.\n\nThe scale's numbers are written under the track in the page's language, or\n`locale`, with `value-format`, as many as fit; `hide-scale` removes them,\nsuch as on all but the last of a stack of bullets that share a scale.\n\nThe `caption` slot is visible text at the start of the line, such as the\nmetric's name, in a column `caption-width` px wide, 12 base by default, so a\nstack of bullets lines up. It wraps to two lines, then ends in “…”. Below 40\nbase wide it goes above the track, on one line. Right to left the bullet\nmirrors, as `hmi-meter` does: the caption on the right, the bar growing\nleftwards.\n\nWithout `width` it fills the width of its box and follows it. Its height is\n6 base for the track, and 2 base for each row under it, the scale and the\nband names; `height`, `aspect` or `fit-height` give the whole drawing a\nheight, and the track what the rows leave.\n\nTo assistive technology the chart is a meter, named by `label`, else by its\ncaption, else “Bullet chart”, and described by `description`: it reads the\nvalue on its scale with the target and the value's band, such as “78 of\n100, target 85, Good”, the numbers written in the page's language, or\n`locale`, in place of the drawing.\n\nIn forced colours the threshold lines and the scale's ticks are\n`CanvasText`; the bands and the bar keep their colours.",
           "name": "HmiBulletChart",
           "cssParts": [
             {
@@ -4769,7 +4769,7 @@
               "name": "base"
             },
             {
-              "description": "The box left of the track, present with something in `caption`.",
+              "description": "The box at the start of the line, or above the track, present with something in `caption`.",
               "name": "caption"
             },
             {
@@ -4777,17 +4777,37 @@
               "name": "band"
             },
             {
-              "description": "The bar for `value`.",
+              "description": "The line between two bands.",
+              "name": "threshold"
+            },
+            {
+              "description": "The bar for `value`, and its arrow past an end of the scale.",
               "name": "measure"
             },
             {
-              "description": "The tick for `target`, present with `target`.",
+              "description": "The tick for `target`, or its wedge past an end of the scale, present with `target`.",
               "name": "target"
+            },
+            {
+              "description": "A tick of the scale, under the track.",
+              "name": "tick"
+            },
+            {
+              "description": "The row under the track with the scale's numbers, present unless `hide-scale`.",
+              "name": "scale"
+            },
+            {
+              "description": "One number of the scale.",
+              "name": "scale-label"
+            },
+            {
+              "description": "One band's name, under the scale.",
+              "name": "range-label"
             }
           ],
           "slots": [
             {
-              "description": "The text left of the track, such as the metric's name.",
+              "description": "The text at the start of the line, such as the metric's name.",
               "name": "caption"
             }
           ],
@@ -4799,8 +4819,8 @@
                 "text": "ChartSize"
               },
               "static": true,
-              "default": "{ width: 360, height: 48 }",
-              "description": "The size drawn before the box is measured, and the height when `height` is not a number, unless the chart's fallbackSize reckons them otherwise.",
+              "default": "{ width: 360, height: Number.NaN }",
+              "description": "Its height is unset by default, so that fallbackSize reckons it from the base and the rows it shows.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -4810,10 +4830,10 @@
               "kind": "field",
               "name": "value",
               "type": {
-                "text": "number"
+                "text": "| number\n        | null\n        | undefined"
               },
               "default": "0",
-              "description": "The measured value, drawn as the bar.",
+              "description": "The measured value, drawn as the bar; one that isn't a number, `null` or an empty attribute is no value.",
               "attribute": "value"
             },
             {
@@ -4822,17 +4842,16 @@
               "type": {
                 "text": "number | undefined"
               },
-              "description": "The target or comparison value, drawn as a tick. Absent without it.",
+              "description": "The target or comparison value, drawn as a tick. Absent without it, or when it isn't a number.",
               "attribute": "target"
             },
             {
               "kind": "field",
               "name": "min",
               "type": {
-                "text": "number"
+                "text": "number | undefined"
               },
-              "default": "0",
-              "description": "The lower end of the scale.",
+              "description": "The start of the scale. Unset, zero or the smallest of the data, widened to a round number.",
               "attribute": "min"
             },
             {
@@ -4841,7 +4860,7 @@
               "type": {
                 "text": "number | undefined"
               },
-              "description": "The upper end of the scale. Defaults to the largest of `value`, `target`, `ranges` and 1.",
+              "description": "The end of the scale. Unset, zero or the largest of the data, widened to a round number.",
               "attribute": "max"
             },
             {
@@ -4851,7 +4870,18 @@
                 "text": "number[]"
               },
               "default": "[]",
-              "description": "The ascending thresholds between the qualitative bands. A property only: there is no attribute."
+              "description": "The thresholds between the qualitative bands, in any order, and JSON in the attribute, such as `[50, 75]`.",
+              "attribute": "ranges"
+            },
+            {
+              "kind": "field",
+              "name": "rangeLabels",
+              "type": {
+                "text": "string[]"
+              },
+              "default": "[]",
+              "description": "The bands' names, from the start of the scale, and JSON in the attribute, such as `[\"Poor\", \"Fair\", \"Good\"]`.",
+              "attribute": "range-labels"
             },
             {
               "kind": "field",
@@ -4859,9 +4889,28 @@
               "type": {
                 "text": "string"
               },
-              "default": "'var(--primary)'",
+              "default": "'var(--chart-1)'",
               "description": "The measure bar's colour: any CSS colour, including a token.",
               "attribute": "color"
+            },
+            {
+              "kind": "field",
+              "name": "captionWidth",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The caption column's width in px, at most a third of the chart. Unset, or not a number above 0, 12 base: 96px at the default 8px.",
+              "attribute": "caption-width"
+            },
+            {
+              "kind": "field",
+              "name": "hideScale",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Removes the scale's numbers under the track, and gives their room to the track.",
+              "attribute": "hide-scale"
             },
             {
               "kind": "field",
@@ -4870,7 +4919,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "The language the value and the target are written in, as assistive technology reads them: a BCP 47 tag. Empty for the nearest `lang` on the page, else the browser's.",
+              "description": "The language the value, the target and the scale are written in: a BCP 47 tag. Empty for the nearest `lang` on the page, else the browser's.",
               "attribute": "locale"
             },
             {
@@ -4879,7 +4928,7 @@
               "type": {
                 "text": "Intl.NumberFormatOptions | undefined"
               },
-              "description": "How the value and the target are written: `Intl.NumberFormat` options, such as `{ style: 'currency', currency: 'EUR' }`, and JSON in the attribute.",
+              "description": "How the value, the target and the scale are written: `Intl.NumberFormat` options, such as `{ style: 'currency', currency: 'EUR' }`, and JSON in the attribute.",
               "attribute": "value-format"
             },
             {
@@ -4899,15 +4948,69 @@
               "default": "false"
             },
             {
+              "kind": "field",
+              "name": "#names",
+              "privacy": "private",
+              "type": {
+                "text": "string[]"
+              },
+              "description": "The bands' names, as given: strings only.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "#rows",
+              "privacy": "private",
+              "description": "The rows under the track, in px: the scale's, then the band names'.",
+              "readonly": true
+            },
+            {
               "kind": "method",
-              "name": "renderChart",
-              "privacy": "protected",
+              "name": "#above",
+              "privacy": "private",
               "return": {
                 "type": {
-                  "text": "unknown"
+                  "text": "boolean"
                 }
               },
-              "description": "The chart's drawing: its `<svg part=\"base\">`, or nothing to draw.",
+              "parameters": [
+                {
+                  "name": "width",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "Whether the caption goes above the track, at `width`."
+            },
+            {
+              "kind": "method",
+              "name": "#ownHeight",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "number"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "width",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "The height its rows take at `width`: the caption's above the track where it is narrow, the track's, the scale's and the band names'."
+            },
+            {
+              "kind": "field",
+              "name": "fallbackSize",
+              "type": {
+                "text": "ChartSize"
+              },
+              "privacy": "protected",
+              "description": "The size drawn where `width` or `height` is unset, before the box is measured: the class's `defaultSize`, or one the chart reckons from the base.",
+              "readonly": true,
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -4915,14 +5018,112 @@
             },
             {
               "kind": "method",
-              "name": "#hi",
+              "name": "contentHeight",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "number | undefined"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "width",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "Its rows' height at the width it draws at, unless `height` or `aspect` sets one.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#scale",
+              "privacy": "private",
+              "type": {
+                "text": "BulletScale"
+              },
+              "description": "The scale, the thresholds inside it, and the value and target, or `undefined` where they aren't numbers.",
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "#bandOf",
               "privacy": "private",
               "return": {
                 "type": {
                   "text": "number"
                 }
               },
-              "description": "The upper end of the scale: `max`, else the largest of the value, the target, the thresholds and 1."
+              "parameters": [
+                {
+                  "name": "v",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "thresholds",
+                  "type": {
+                    "text": "number[]"
+                  }
+                }
+              ],
+              "description": "The band `v` falls in, counted from the start of the scale."
+            },
+            {
+              "kind": "method",
+              "name": "#at",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "x",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "A length across the drawing, from its inline start, for HTML over it:\na share of the drawn width, which is `width` where set, and never more\nthan the frame, where `max-width` shrinks the drawing."
+            },
+            {
+              "kind": "method",
+              "name": "#write",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "v",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "step",
+                  "optional": true,
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "top",
+                  "optional": true,
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ]
             },
             {
               "kind": "method",
@@ -4948,7 +5149,22 @@
                   "text": "ChartMeter"
                 }
               },
-              "description": "The value on the scale, read with the target; named by the caption, without `label`.",
+              "description": "The value on its scale, read with the target and its band; named by the caption, without `label`.",
+              "inheritedFrom": {
+                "name": "HmiSizedChart",
+                "module": "src/elements/shared/sized-chart.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "renderChart",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "unknown"
+                }
+              },
+              "description": "The chart's drawing: its `<svg part=\"base\">`, or nothing to draw.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -4988,7 +5204,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 6 base for `hmi-bullet-chart`'s track, with 2 for its scale, 2 for its band names and 2.25 for a caption above it, 64px at the default 8px, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "attribute": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -5238,20 +5454,6 @@
               }
             },
             {
-              "kind": "field",
-              "name": "fallbackSize",
-              "type": {
-                "text": "ChartSize"
-              },
-              "privacy": "protected",
-              "description": "The size drawn where `width` or `height` is unset, before the box is measured: the class's `defaultSize`, or one the chart reckons from the base.",
-              "readonly": true,
-              "inheritedFrom": {
-                "name": "HmiSizedChart",
-                "module": "src/elements/shared/sized-chart.ts"
-              }
-            },
-            {
               "kind": "method",
               "name": "dataTable",
               "privacy": "protected",
@@ -5275,29 +5477,6 @@
               "privacy": "protected",
               "description": "Whether the table shows under the chart; else only assistive technology reads it.",
               "readonly": true,
-              "inheritedFrom": {
-                "name": "HmiSizedChart",
-                "module": "src/elements/shared/sized-chart.ts"
-              }
-            },
-            {
-              "kind": "method",
-              "name": "contentHeight",
-              "privacy": "protected",
-              "return": {
-                "type": {
-                  "text": "number | undefined"
-                }
-              },
-              "parameters": [
-                {
-                  "name": "_width",
-                  "type": {
-                    "text": "number"
-                  }
-                }
-              ],
-              "description": "The height the chart's data needs at `width`, for a chart whose height follows from its data; `undefined` for the rest.",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
                 "module": "src/elements/shared/sized-chart.ts"
@@ -5428,10 +5607,10 @@
             {
               "name": "value",
               "type": {
-                "text": "number"
+                "text": "| number\n        | null\n        | undefined"
               },
               "default": "0",
-              "description": "The measured value, drawn as the bar.",
+              "description": "The measured value, drawn as the bar; one that isn't a number, `null` or an empty attribute is no value.",
               "fieldName": "value"
             },
             {
@@ -5439,16 +5618,15 @@
               "type": {
                 "text": "number | undefined"
               },
-              "description": "The target or comparison value, drawn as a tick. Absent without it.",
+              "description": "The target or comparison value, drawn as a tick. Absent without it, or when it isn't a number.",
               "fieldName": "target"
             },
             {
               "name": "min",
               "type": {
-                "text": "number"
+                "text": "number | undefined"
               },
-              "default": "0",
-              "description": "The lower end of the scale.",
+              "description": "The start of the scale. Unset, zero or the smallest of the data, widened to a round number.",
               "fieldName": "min"
             },
             {
@@ -5456,17 +5634,52 @@
               "type": {
                 "text": "number | undefined"
               },
-              "description": "The upper end of the scale. Defaults to the largest of `value`, `target`, `ranges` and 1.",
+              "description": "The end of the scale. Unset, zero or the largest of the data, widened to a round number.",
               "fieldName": "max"
+            },
+            {
+              "name": "ranges",
+              "type": {
+                "text": "number[]"
+              },
+              "default": "[]",
+              "description": "The thresholds between the qualitative bands, in any order, and JSON in the attribute, such as `[50, 75]`.",
+              "fieldName": "ranges"
+            },
+            {
+              "name": "range-labels",
+              "type": {
+                "text": "string[]"
+              },
+              "default": "[]",
+              "description": "The bands' names, from the start of the scale, and JSON in the attribute, such as `[\"Poor\", \"Fair\", \"Good\"]`.",
+              "fieldName": "rangeLabels"
             },
             {
               "name": "color",
               "type": {
                 "text": "string"
               },
-              "default": "'var(--primary)'",
+              "default": "'var(--chart-1)'",
               "description": "The measure bar's colour: any CSS colour, including a token.",
               "fieldName": "color"
+            },
+            {
+              "name": "caption-width",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "The caption column's width in px, at most a third of the chart. Unset, or not a number above 0, 12 base: 96px at the default 8px.",
+              "fieldName": "captionWidth"
+            },
+            {
+              "name": "hide-scale",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Removes the scale's numbers under the track, and gives their room to the track.",
+              "fieldName": "hideScale"
             },
             {
               "name": "locale",
@@ -5474,7 +5687,7 @@
                 "text": "string"
               },
               "default": "''",
-              "description": "The language the value and the target are written in, as assistive technology reads them: a BCP 47 tag. Empty for the nearest `lang` on the page, else the browser's.",
+              "description": "The language the value, the target and the scale are written in: a BCP 47 tag. Empty for the nearest `lang` on the page, else the browser's.",
               "fieldName": "locale"
             },
             {
@@ -5482,7 +5695,7 @@
               "type": {
                 "text": "Intl.NumberFormatOptions | undefined"
               },
-              "description": "How the value and the target are written: `Intl.NumberFormat` options, such as `{ style: 'currency', currency: 'EUR' }`, and JSON in the attribute.",
+              "description": "How the value, the target and the scale are written: `Intl.NumberFormat` options, such as `{ style: 'currency', currency: 'EUR' }`, and JSON in the attribute.",
               "fieldName": "valueFormat"
             },
             {
@@ -5503,7 +5716,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 6 base for `hmi-bullet-chart`'s track, with 2 for its scale, 2 for its band names and 2.25 for a caption above it, 64px at the default 8px, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "fieldName": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -17055,7 +17268,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 6 base for `hmi-bullet-chart`'s track, with 2 for its scale, 2 for its band names and 2.25 for a caption above it, 64px at the default 8px, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "attribute": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -17549,7 +17762,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 6 base for `hmi-bullet-chart`'s track, with 2 for its scale, 2 for its band names and 2.25 for a caption above it, 64px at the default 8px, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "fieldName": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -20856,7 +21069,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 6 base for `hmi-bullet-chart`'s track, with 2 for its scale, 2 for its band names and 2.25 for a caption above it, 64px at the default 8px, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "attribute": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -21332,7 +21545,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 6 base for `hmi-bullet-chart`'s track, with 2 for its scale, 2 for its band names and 2.25 for a caption above it, 64px at the default 8px, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "fieldName": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -21743,7 +21956,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 6 base for `hmi-bullet-chart`'s track, with 2 for its scale, 2 for its band names and 2.25 for a caption above it, 64px at the default 8px, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "attribute": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -22308,7 +22521,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 6 base for `hmi-bullet-chart`'s track, with 2 for its scale, 2 for its band names and 2.25 for a caption above it, 64px at the default 8px, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "fieldName": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -23766,7 +23979,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 6 base for `hmi-bullet-chart`'s track, with 2 for its scale, 2 for its band names and 2.25 for a caption above it, 64px at the default 8px, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "attribute": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -24238,7 +24451,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 6 base for `hmi-bullet-chart`'s track, with 2 for its scale, 2 for its band names and 2.25 for a caption above it, 64px at the default 8px, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "fieldName": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -28081,7 +28294,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 6 base for `hmi-bullet-chart`'s track, with 2 for its scale, 2 for its band names and 2.25 for a caption above it, 64px at the default 8px, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "attribute": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -28591,7 +28804,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 6 base for `hmi-bullet-chart`'s track, with 2 for its scale, 2 for its band names and 2.25 for a caption above it, 64px at the default 8px, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "fieldName": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -37858,7 +38071,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 6 base for `hmi-bullet-chart`'s track, with 2 for its scale, 2 for its band names and 2.25 for a caption above it, 64px at the default 8px, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "attribute": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -38356,7 +38569,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 6 base for `hmi-bullet-chart`'s track, with 2 for its scale, 2 for its band names and 2.25 for a caption above it, 64px at the default 8px, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "fieldName": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -41298,7 +41511,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 6 base for `hmi-bullet-chart`'s track, with 2 for its scale, 2 for its band names and 2.25 for a caption above it, 64px at the default 8px, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "attribute": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -41866,7 +42079,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 6 base for `hmi-bullet-chart`'s track, with 2 for its scale, 2 for its band names and 2.25 for a caption above it, 64px at the default 8px, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "fieldName": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -48639,7 +48852,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 6 base for `hmi-bullet-chart`'s track, with 2 for its scale, 2 for its band names and 2.25 for a caption above it, 64px at the default 8px, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "attribute": "height"
             },
             {
@@ -49011,7 +49224,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 6 base for `hmi-bullet-chart`'s track, with 2 for its scale, 2 for its band names and 2.25 for a caption above it, 64px at the default 8px, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "fieldName": "height"
             },
             {
@@ -49476,7 +49689,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 6 base for `hmi-bullet-chart`'s track, with 2 for its scale, 2 for its band names and 2.25 for a caption above it, 64px at the default 8px, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "attribute": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -49941,7 +50154,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 6 base for `hmi-bullet-chart`'s track, with 2 for its scale, 2 for its band names and 2.25 for a caption above it, 64px at the default 8px, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "fieldName": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -50594,7 +50807,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 6 base for `hmi-bullet-chart`'s track, with 2 for its scale, 2 for its band names and 2.25 for a caption above it, 64px at the default 8px, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "attribute": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -51057,7 +51270,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 6 base for `hmi-bullet-chart`'s track, with 2 for its scale, 2 for its band names and 2.25 for a caption above it, 64px at the default 8px, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "fieldName": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -53748,7 +53961,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 6 base for `hmi-bullet-chart`'s track, with 2 for its scale, 2 for its band names and 2.25 for a caption above it, 64px at the default 8px, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "attribute": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
@@ -54220,7 +54433,7 @@
                 "text": "number"
               },
               "description": "The height in px. Ignored with `aspect`, and where `fit-height` takes the page's height.",
-              "default": "260, or the chart's own: 48 for `hmi-bullet-chart`, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
+              "default": "260, or the chart's own: 6 base for `hmi-bullet-chart`'s track, with 2 for its scale, 2 for its band names and 2.25 for a caption above it, 64px at the default 8px, 280 for `hmi-funnel-chart`, taller with many stages, or 25 base when horizontal, 200px at the default 8px, 2.5 base for `hmi-sparkline`, 20px at the default 8px",
               "fieldName": "height",
               "inheritedFrom": {
                 "name": "HmiSizedChart",
