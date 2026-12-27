@@ -251,6 +251,46 @@ describe('the chart palette', () => {
         }
     });
 
+    it("gives the inverse surface the other scheme's colours, in the same order", () => {
+        for (const seed of Object.values(colorThemeSeeds)) {
+            const { light, dark } = themeOf(seed);
+            for (let i = 1; i <= CHART_SLOTS; i++) {
+                expect(light[`--inverse-chart-${i}`]).toBe(
+                    dark[`--chart-${i}`],
+                );
+                expect(dark[`--inverse-chart-${i}`]).toBe(
+                    light[`--chart-${i}`],
+                );
+            }
+        }
+    });
+
+    it("reports an inverse colour too faint on the inverse surface, in the default palette and a vision's", () => {
+        const theme = generateTheme('#3a6ea5');
+        theme.dark['--inverse-chart-4'] = theme.dark[
+            '--inverse-surface'
+        ] as string;
+        const deutan = theme.visions?.deuteranopia.dark as string[];
+        deutan[2] = theme.light['--inverse-surface'] as string;
+        const failures = checkChart(theme);
+        expect(failures).toContainEqual(
+            expect.objectContaining({
+                palette: 'default',
+                scheme: 'dark',
+                tokens: ['--inverse-chart-4', '--inverse-surface'],
+                check: 'contrast',
+            }),
+        );
+        expect(failures).toContainEqual(
+            expect.objectContaining({
+                palette: 'deuteranopia',
+                scheme: 'light',
+                tokens: ['--inverse-chart-3', '--inverse-surface'],
+                check: 'contrast',
+            }),
+        );
+    });
+
     it('takes the curated hues, less the one nearest the primary, or amber in a monochrome theme', () => {
         // OKLCH hues: blue, orange, teal, pink, violet, green, amber, red.
         const curated = [255, 55, 185, 350, 295, 140, 80, 25];
@@ -409,6 +449,10 @@ describe('themeCss', () => {
         expect(light).toContain(`--chart-2: ${colours.light[1]};`);
         expect(system).toContain(`--chart-2: ${colours.dark[1]};`);
         expect(chosen).toContain(`--chart-8: ${colours.dark[7]};`);
+        // The inverse surface's are the other scheme's.
+        expect(light).toContain(`--inverse-chart-2: ${colours.dark[1]};`);
+        expect(system).toContain(`--inverse-chart-2: ${colours.light[1]};`);
+        expect(chosen).toContain(`--inverse-chart-8: ${colours.light[7]};`);
         // Only the chart colours change.
         expect(light).not.toContain('--primary');
         // After the theme's own dark block, so they win where both apply.
