@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en" data-theme="default" data-structure="default" data-material="solid">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Ideas · Actions and data</title>
+        <script>
+            // The saved theme, before first paint (docs/theming.md).
+            try {
+                const root = document.documentElement;
+                for (const axis of ['theme', 'structure', 'material']) {
+                    const saved = localStorage.getItem(`hmi-${axis}`);
+                    if (saved) root.setAttribute(`data-${axis}`, saved);
+                }
+            } catch {
+                // Storage is blocked: the attributes keep their defaults.
+            }
+        </script>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300..700&family=Oxanium:wght@200..800&family=Rubik+Glitch&family=Press+Start+2P&family=Pixelify+Sans:wght@400..700&family=VT323&family=Caveat:wght@400..700&display=swap"
+            rel="stylesheet"
+        />
+        <script type="module" src="../../ideas/main.ts"></script>
+    </head>
+    <body data-root="../../">
+        <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+            <defs>
+                <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+                <symbol id="i-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+                <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></symbol>
+                <symbol id="m-alert" viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/></symbol>
+                <symbol id="m-camera" viewBox="0 0 24 24"><path d="M4 7h3l2-3h6l2 3h3a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V8a1 1 0 0 1 1-1Z"/><circle cx="12" cy="13" r="4"/></symbol>
+                <symbol id="m-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+                <symbol id="m-note" viewBox="0 0 24 24"><path d="M4 4h16v12l-4 4H4z"/><path d="M16 20v-4h4"/></symbol>
+                <symbol id="m-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></symbol>
+            </defs>
+        </svg>
+        <main class="demo-main">
+            <div class="demo-page-head">
+                <div>
+                    <hmi-link href="../">Component ideas</hmi-link>
+                    <hmi-heading level="1" size="xlarge">Actions and data</hmi-heading>
+                    <hmi-text tone="muted">Buttons and menus that do more, and tables, lists and boards you can select in, edit, sort, compare and inspect.</hmi-text>
+                </div>
+            </div>
+            <div class="ideas-grid">
+            <section class="idea ideas-b1" id="toolbar-and-toggle-group">
+<hmi-card>
+  <div class="head"><hmi-heading level="2" size="small">13. Toolbar and toggle group</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
+  <p class="sub">A row of tools with one Tab stop and arrow keys between them. Toggles can be independent (bold, italic) or exclusive (alignment).</p>
+  <div class="stage">
+    <div class="toolbar" role="toolbar">
+      <span class="tb on"><svg aria-hidden="true" class="i" viewBox="0 0 24 24"><path d="M7 5h6a3.5 3.5 0 0 1 0 7H7zM7 12h7a3.5 3.5 0 0 1 0 7H7z"/></svg></span>
+      <span class="tb on focus"><svg aria-hidden="true" class="i" viewBox="0 0 24 24"><path d="M14 5h-4M14 19h-4M14 5l-4 14"/></svg></span>
+      <span class="tb"><svg aria-hidden="true" class="i" viewBox="0 0 24 24"><path d="M7 4v7a5 5 0 0 0 10 0V4M5 21h14"/></svg></span>
+      <span class="sep"></span>
+      <span class="tb on"><svg aria-hidden="true" class="i" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h14"/></svg></span>
+      <span class="tb"><svg aria-hidden="true" class="i" viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M5 18h14"/></svg></span>
+      <span class="tb"><svg aria-hidden="true" class="i" viewBox="0 0 24 24"><path d="M4 6h16M10 12h10M6 18h14"/></svg></span>
+      <span class="sep"></span>
+      <span class="tb"><svg aria-hidden="true" class="i" viewBox="0 0 24 24"><path d="M9 7H6a5 5 0 0 0 0 10h3M15 7h3a5 5 0 0 1 0 10h-3M8 12h8"/></svg></span>
+      <span class="tb"><svg aria-hidden="true" class="i" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="12" cy="19" r="1"/></svg></span>
+    </div>
+    <div class="editor"><b><i>Valve V-12</i></b> stays closed until the pressure test is signed off.</div>
+    <div class="hint">Bold and italic on (independent). Left align on (one of three). Focus on italic; ← → move it.</div>
+  </div>
+</hmi-card>
+            </section>
+            <section class="idea ideas-b2" id="split-button">
+<hmi-card>
+  <div class="head"><hmi-heading level="2" size="small">14. Split button</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
+  <p class="sub">A main action with an arrow beside it for related actions. Two buttons for screen readers and keyboards; the arrow opens a menu.</p>
+  <div class="stage" style="display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--hmi-base) * 3);align-items:start">
+    <div>
+      <div class="sb"><span class="sbm">Save</span><span class="sba open"><svg aria-hidden="true" class="i" style="width:calc(var(--hmi-base) * 2.25);height:calc(var(--hmi-base) * 2.25)"><use href="#i-chev"/></svg></span></div>
+      <div class="menu">
+        <div class="opt active">Save as…<span class="k">⇧⌘S</span></div>
+        <div class="opt">Save a copy</div>
+        <div class="opt">Save as template</div>
+        <hr>
+        <div class="opt">Export as PDF</div>
+      </div>
+    </div>
+    <div class="stack" style="gap:calc(var(--hmi-base) * 1.75)">
+      <div class="sb soft"><span class="sbm">Start batch</span><span class="sba"><svg aria-hidden="true" class="i" style="width:calc(var(--hmi-base) * 2.25);height:calc(var(--hmi-base) * 2.25)"><use href="#i-chev"/></svg></span></div>
+      <div class="sb" style="--primary:var(--error);--on-primary:var(--on-error)"><span class="sbm">Stop line</span><span class="sba"><svg aria-hidden="true" class="i" style="width:calc(var(--hmi-base) * 2.25);height:calc(var(--hmi-base) * 2.25)"><use href="#i-chev"/></svg></span></div>
+      <div class="hint">Same variants and sizes as the button.</div>
+    </div>
+  </div>
+</hmi-card>
+            </section>
+            <section class="idea ideas-b4" id="hold-to-confirm-button">
+<hmi-card>
+  <div class="head"><hmi-heading level="2" size="small">15. Hold-to-confirm button</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
+  <p class="sub">A <code>hold</code> option on <code>hmi-button</code> for actions that must not happen by accident. The fill grows while you hold, by pointer, Space or Enter. Letting go early cancels.</p>
+  <div class="stage" style="display:grid;grid-template-columns:repeat(3,1fr);gap:calc(var(--hmi-base) * 1.75);justify-items:center;text-align:center">
+    <div class="ringbtn"><span class="hold"><span>Hold to stop line</span></span><span style="color:var(--on-surface-variant)">At rest</span></div>
+    <div class="ringbtn"><span class="hold holding"><span class="fillx"></span><span>Keep holding…</span></span><span style="color:var(--on-surface-variant)">Holding, 64%</span></div>
+    <div class="ringbtn"><span class="hold done"><span>✓ Line stopped</span></span><span style="color:var(--on-surface-variant)">Done</span></div>
+  </div>
+  <div class="hint" style="margin-top:calc(var(--hmi-base) * 2)">The hold time is set per button, 1.5 s by default. Screen readers hear "hold for 1.5 seconds to confirm". Under reduced motion the fill is replaced by a countdown.</div>
+</hmi-card>
+            </section>
+            <section class="idea ideas-b1" id="copy-button">
+<hmi-card>
+  <div class="head"><hmi-heading level="2" size="small">16. Copy button</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
+  <p class="sub">Copies a value or a target's text, confirms with a tick for two seconds, and announces "Copied" to screen readers.</p>
+  <div class="stage stack">
+    <div class="copyrow"><span class="grow">sk_live_••••••••••••3f9a</span><span class="cbtn"><svg aria-hidden="true" class="i"><use href="#i-copy"/></svg>Copy</span></div>
+    <div class="copyrow"><span class="grow">device-id: 7c2e-41af-9b0d</span><span class="cbtn done"><svg aria-hidden="true" class="i"><use href="#i-check"/></svg>Copied</span></div>
+    <div class="codeblk"><hmi-code block>pnpm add @ninoverse/hmi-components</hmi-code><span class="cbtn"><svg aria-hidden="true" class="i"><use href="#i-copy"/></svg></span></div>
+  </div>
+</hmi-card>
+            </section>
+            <section class="idea ideas-b5" id="floating-action-button">
+<hmi-card>
+  <div class="head"><hmi-heading level="2" size="small">17. Floating action button</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
+  <p class="sub"><code>hmi-fab</code>: the main action of a screen, floating in a corner, as on phones. It can open a short speed dial of related actions, shrink while scrolling, and steer clear of toasts.</p>
+  <div class="stage fabwrap">
+    <div style="padding:calc(var(--hmi-base) * 1.5);display:grid;gap:calc(var(--hmi-base) * 1)"><div class="blk" style="height:calc(var(--hmi-base) * 2);width:60%"></div><div class="blk"></div><div class="blk"></div><div class="blk" style="width:80%"></div><div class="blk"></div><div class="blk" style="width:70%"></div></div>
+    <div class="scrim"></div>
+    <div class="dial">
+      <div><span class="l">Report a fault</span><span class="b"><svg aria-hidden="true" class="i"><use href="#m-alert"/></svg></span></div>
+      <div><span class="l">Add a note</span><span class="b"><svg aria-hidden="true" class="i"><use href="#m-note"/></svg></span></div>
+      <div><span class="l">Take a photo</span><span class="b"><svg aria-hidden="true" class="i"><use href="#m-camera"/></svg></span></div>
+    </div>
+    <span class="fab x">✕</span>
+  </div>
+</hmi-card>
+            </section>
+            <section class="idea ideas-b5" id="overflow-more-menu">
+<hmi-card>
+  <div class="head"><hmi-heading level="2" size="small">18. Overflow "More" menu</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
+  <p class="sub"><code>hmi-overflow</code>: a row of tabs, links or tools that moves whatever doesn't fit into a "More" menu, instead of wrapping or scrolling. Tabs, the toolbar and the navbar can all use it.</p>
+  <div class="stage ovf">
+    <div><div class="hint" style="margin:0 0 calc(var(--hmi-base) * 0.75)">Wide</div><div class="ovbar"><span>Overview</span><span class="on">Line 2</span><span>Line 3</span><span>Tanks</span><span>Utilities</span><span>Settings</span></div></div>
+    <div><div class="hint" style="margin:0 0 calc(var(--hmi-base) * 0.75)">Narrow: three items moved into More</div><div class="ovbar narrow"><span>Overview</span><span class="on">Line 2</span><span>Line 3</span><span class="more">More<svg aria-hidden="true" class="i" style="width:calc(var(--hmi-base) * 1.75);height:calc(var(--hmi-base) * 1.75)"><use href="#m-chev"/></svg></span></div>
+      <div class="menu" style="margin-left:calc(var(--hmi-base) * 25);width:calc(var(--hmi-base) * 18.75)"><div class="opt">Tanks</div><div class="opt">Utilities</div><div class="opt">Settings</div></div>
+    </div>
+  </div>
+</hmi-card>
+            </section>
+            <section class="idea ideas-b5" id="swipe-actions">
+<hmi-card>
+  <div class="head"><hmi-heading level="2" size="small">19. Swipe actions</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
+  <p class="sub">Swipe actions on <code>hmi-list</code> rows for touch screens: swipe left or right to show actions, or swipe all the way to run the first one. The same actions are in a menu for keyboard and screen-reader users.</p>
+  <div class="stage sw-list">
+    <div class="sw-row"><div class="front"><span><b>Pump P-3 tripped</b><small>Line 2 · 2 min</small></span></div></div>
+    <div class="sw-row"><div class="back"><span style="background:var(--secondary)">Snooze</span><span style="background:var(--error)"><svg aria-hidden="true" class="i" style="width:calc(var(--hmi-base) * 2.5);height:calc(var(--hmi-base) * 2.5)"><use href="#m-trash"/></svg></span></div><div class="front" style="right:calc(var(--hmi-base) * 21);left:calc(var(--hmi-base) * -21);padding-left:calc(var(--hmi-base) * 22.75);box-shadow:var(--elevation-2)"><span><b>Filter pressure low</b><small>Line 1 · 14 min</small></span></div></div>
+    <div class="sw-row"><div class="back left"><span style="background:var(--success);width:100%;justify-content:start;display:flex;align-items:center;padding-left:calc(var(--hmi-base) * 2.25)">✓ Acknowledge</span></div><div class="front" style="left:calc(var(--hmi-base) * 32.5);right:calc(var(--hmi-base) * -32.5);box-shadow:var(--elevation-2)"><span><b>Door 4 open</b><small>Bay B · 31 min</small></span></div></div>
+    <div class="sw-row"><div class="front"><span><b>Tank level high</b><small>Tank 1 · 1 h</small></span></div></div>
+  </div>
+  <div class="hint">Row 2: swiped left, two actions showing. Row 3: swiped far right, Acknowledge will run on release.</div>
+</hmi-card>
+            </section>
+            <section class="idea ideas-b4" id="keyboard-shortcuts-sheet">
+<hmi-card>
+  <div class="head"><hmi-heading level="2" size="small">20. Keyboard shortcuts sheet</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
+  <p class="sub"><code>hmi-shortcuts</code>: opens on <kbd>?</kbd> and lists the page's shortcuts in groups, drawn with <code>hmi-kbd</code>. The keys show as ⌘ on a Mac and Ctrl elsewhere.</p>
+  <div class="stage shortcuts">
+    <div class="hd"><b>Keyboard shortcuts</b><hmi-button size="small" variant="ghost" as-icon label="Close">✕</hmi-button></div>
+    <div class="sc-cols">
+      <div><h6>General</h6>
+        <div class="sc"><span>Command palette</span><span><hmi-kbd>Ctrl</hmi-kbd><hmi-kbd>K</hmi-kbd></span></div>
+        <div class="sc"><span>Search</span><span><hmi-kbd>/</hmi-kbd></span></div>
+        <div class="sc"><span>This sheet</span><span><hmi-kbd>?</hmi-kbd></span></div>
+      </div>
+      <div><h6>Alarms</h6>
+        <div class="sc"><span>Acknowledge</span><span><hmi-kbd>A</hmi-kbd></span></div>
+        <div class="sc"><span>Next alarm</span><span><hmi-kbd>J</hmi-kbd></span></div>
+        <div class="sc"><span>Previous alarm</span><span><hmi-kbd>K</hmi-kbd></span></div>
+      </div>
+      <div><h6>Go to</h6>
+        <div class="sc"><span>Dashboard</span><span><hmi-kbd>G</hmi-kbd><hmi-kbd>D</hmi-kbd></span></div>
+        <div class="sc"><span>Settings</span><span><hmi-kbd>G</hmi-kbd><hmi-kbd>S</hmi-kbd></span></div>
+      </div>
+      <div><h6>Editing</h6>
+        <div class="sc"><span>Save</span><span><hmi-kbd>Ctrl</hmi-kbd><hmi-kbd>S</hmi-kbd></span></div>
+        <div class="sc"><span>Undo</span><span><hmi-kbd>Ctrl</hmi-kbd><hmi-kbd>Z</hmi-kbd></span></div>
+      </div>
+    </div>
+  </div>
+</hmi-card>
+            </section>
+            <section class="idea ideas-b1" id="table-row-selection">
+<hmi-card>
+  <div class="head"><hmi-heading level="2" size="small">21. Table row selection</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
+  <p class="sub">A <code>selectable</code> table: a checkbox per row, select all in the header, and a bar for bulk actions.</p>
+  <div class="stage tablewrap">
+    <div class="bulk"><span class="grow">2 of 5 selected</span><hmi-button size="small" variant="secondary">Acknowledge</hmi-button><hmi-button size="small" variant="danger">Delete</hmi-button></div>
+    <table class="t">
+      <thead><tr><th style="width:calc(var(--hmi-base) * 3.5)"><span class="tick on" style="background:var(--primary)"></span></th><th>Alarm</th><th>Area</th><th>Raised</th><th>State</th></tr></thead>
+      <tbody>
+        <tr class="sel"><td><span class="tick on"></span></td><td>Pump P-3 overheat</td><td>Line 2</td><td>21:04</td><td><hmi-badge variant="danger" dot>Active</hmi-badge></td></tr>
+        <tr><td><span class="tick"></span></td><td>Filter pressure low</td><td>Line 1</td><td>20:47</td><td><hmi-badge variant="warning" dot>Warning</hmi-badge></td></tr>
+        <tr class="sel"><td><span class="tick on"></span></td><td>Door 4 open</td><td>Bay B</td><td>20:31</td><td><hmi-badge variant="danger" dot>Active</hmi-badge></td></tr>
+        <tr><td><span class="tick"></span></td><td>Sensor T-9 offline</td><td>Line 3</td><td>19:58</td><td><hmi-badge variant="default" dot>Cleared</hmi-badge></td></tr>
+        <tr><td><span class="tick"></span></td><td>Tank level high</td><td>Tank 1</td><td>19:12</td><td><hmi-badge variant="warning" dot>Warning</hmi-badge></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">The header box shows a dash when only some rows are picked; here it is drawn as ticked for simplicity.</p>
+</hmi-card>
+            </section>
+            <section class="idea ideas-b4" id="editable-table-cells">
+<hmi-card>
+  <div class="head"><hmi-heading level="2" size="small">22. Editable table cells</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
+  <p class="sub">An <code>editable</code> option on <code>hmi-table</code>: arrow keys move between cells, Enter or typing edits, and each cell is checked. Columns can be resized, and the first column stays put while you scroll sideways.</p>
+  <div class="stage eg">
+    <table class="eg2">
+      <thead><tr><th>Recipe</th><th>Temp °C<span class="rz"></span></th><th>Time min</th><th>Speed rpm</th><th>Batch kg</th></tr></thead>
+      <tbody>
+        <tr><td>Base A</td><td class="num">72</td><td class="num">45</td><td class="num">1,200</td><td class="num">500</td></tr>
+        <tr><td>Base B</td><td class="num edit"><input value="78|" aria-label="Temp"></td><td class="num">40</td><td class="num">1,250</td><td class="num">450</td></tr>
+        <tr><td>Glaze</td><td class="num changed">65</td><td class="num">30</td><td class="num cur">900</td><td class="num">120</td></tr>
+        <tr><td>Filling</td><td class="num">55</td><td class="num bad">-5</td><td class="num">600</td><td class="num">300</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="legendrow"><span><span class="sw" style="outline:calc(var(--hmi-base) * 0.25) solid var(--primary);outline-offset:calc(var(--hmi-base) * -0.25)"></span>Editing or current cell</span><span><span class="sw" style="background:color-mix(in srgb,var(--warning) 30%,transparent)"></span>Changed, not saved</span><span><span class="sw" style="background:var(--error-container)"></span>Invalid: must be 1 or more</span></div>
+</hmi-card>
+            </section>
+            <section class="idea ideas-b2" id="virtual-list">
+<hmi-card>
+  <div class="head"><hmi-heading level="2" size="small">23. Virtual list</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
+  <p class="sub">Renders only the rows in view plus a few either side, so 10,000 items scroll as smoothly as 10. The keyboard and screen readers still know each row's place in the full list.</p>
+  <div class="stage vl">
+    <div class="vlbox">
+      <div class="vlrow buf"><span class="id">#4,810</span><span>Sensor reading T-4</span><span>21.3 °C</span></div>
+      <div class="vlrow"><span class="id">#4,811</span><span>Sensor reading T-5</span><span>21.7 °C</span></div>
+      <div class="vlrow"><span class="id">#4,812</span><span>Valve V-12 opened</span><span>100%</span></div>
+      <div class="vlrow"><span class="id">#4,813</span><span>Sensor reading T-6</span><span>22.0 °C</span></div>
+      <div class="vlrow"><span class="id">#4,814</span><span>Pump P-3 speed</span><span>1,480 rpm</span></div>
+      <div class="vlrow"><span class="id">#4,815</span><span>Sensor reading T-7</span><span>22.4 °C</span></div>
+      <div class="vlrow"><span class="id">#4,816</span><span>Batch 4471 step 3</span><span>done</span></div>
+      <div class="vlrow"><span class="id">#4,817</span><span>Sensor reading T-8</span><span>22.9 °C</span></div>
+      <div class="vlrow"><span class="id">#4,818</span><span>Coolant flow</span><span>62 l/min</span></div>
+      <div class="vlrow buf"><span class="id">#4,819</span><span>Sensor reading T-9</span><span>offline</span></div>
+      <div class="scrollbar"><i></i></div>
+    </div>
+    <div class="vlside">
+      <div class="stat2"><b>10,000</b>items in the list</div>
+      <div class="stat2"><b>10</b>rows in the page right now</div>
+      <div class="stat2"><b>8 + 2</b>visible, plus buffer rows (faded)</div>
+    </div>
+  </div>
+</hmi-card>
+            </section>
+            <section class="idea ideas-b4" id="kanban-board">
+<hmi-card>
+  <div class="head"><hmi-heading level="2" size="small">24. Kanban board</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
+  <p class="sub"><code>hmi-board</code>: columns of cards that move between columns by drag or keyboard, built on <code>hmi-list</code>'s reordering. Columns can cap how many cards they hold.</p>
+  <div class="stage board">
+    <div class="colb"><div class="ch"><span>To do</span><span>3</span></div>
+      <div class="kcard">Replace filters<div class="meta"><hmi-badge variant="warning">Line 2</hmi-badge><span>Fri</span></div></div>
+      <div class="kcard">Calibrate T-9<div class="meta"><hmi-badge>Line 3</hmi-badge><span>Mon</span></div></div>
+      <div class="kcard">Order spare pump<div class="meta"><hmi-badge variant="info">Stores</hmi-badge><span>—</span></div></div>
+    </div>
+    <div class="colb"><div class="ch"><span>In progress</span><span>2 / 3</span></div>
+      <div class="kcard">Pump P-3 repair<div class="meta"><hmi-badge variant="danger">Urgent</hmi-badge><span>Today</span></div></div>
+      <div class="kcard slot"></div>
+      <div class="kcard lift" style="margin-top:calc(var(--hmi-base) * -6.5);margin-left:calc(var(--hmi-base) * 1.75)">Firmware PLC-02<div class="meta"><hmi-badge variant="info">IT</hmi-badge><span>moving</span></div></div>
+    </div>
+    <div class="colb"><div class="ch"><span>Done</span><span>4</span></div>
+      <div class="kcard" style="opacity:.7">Purge line 2<div class="meta"><hmi-badge variant="success">Done</hmi-badge><span>Tue</span></div></div>
+      <div class="kcard" style="opacity:.7">Door 4 sensor<div class="meta"><hmi-badge variant="success">Done</hmi-badge><span>Mon</span></div></div>
+    </div>
+  </div>
+</hmi-card>
+            </section>
+            <section class="idea ideas-b5" id="diff-viewer">
+<hmi-card>
+  <div class="head"><hmi-heading level="2" size="small">25. Diff viewer</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
+  <p class="sub"><code>hmi-diff</code>: what changed between two versions of a text, such as a config or a recipe. Lines and words added or removed are marked, unchanged parts fold, and it can show side by side.</p>
+  <div class="stage diff">
+    <div class="dh"><span class="grow">recipe-base-b.yaml · v12 → v13</span><span class="add">+3</span><span class="del">−2</span><span class="views"><span class="on">Unified</span><span>Split</span></span></div>
+    <div class="dln"><span>1</span><span>1</span><span></span><span>name: Base B</span></div>
+    <div class="dln"><span>2</span><span>2</span><span></span><span>line: 2</span></div>
+    <div class="dln d"><span>3</span><span></span><span>−</span><span>temperature: <mark>72</mark></span></div>
+    <div class="dln a"><span></span><span>3</span><span>+</span><span>temperature: <mark>78</mark></span></div>
+    <div class="dln d"><span>4</span><span></span><span>−</span><span>time: 45</span></div>
+    <div class="dln a"><span></span><span>4</span><span>+</span><span>time: <mark>40</mark></span></div>
+    <div class="dln a"><span></span><span>5</span><span>+</span><span><mark>preheat: true</mark></span></div>
+    <div class="dln fold"><span>⋯ 14 unchanged lines ⋯</span></div>
+    <div class="dln"><span>20</span><span>21</span><span></span><span>approved_by: shift-lead</span></div>
+  </div>
+</hmi-card>
+            </section>
+            <section class="idea ideas-b5" id="data-inspector">
+<hmi-card>
+  <div class="head"><hmi-heading level="2" size="small">26. Data inspector</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
+  <p class="sub"><code>hmi-data-inspector</code>: a JSON or object shown as a tree that folds, with types in colour, item counts, search, and copy of a value or its path. Built on the tree element's keyboard.</p>
+  <div class="stage">
+    <div class="jsonbar"><div class="field" style="flex:1;min-height:calc(var(--hmi-base) * 4.25);padding:calc(var(--hmi-base) * 0.5) calc(var(--hmi-base) * 1.25)"><input value="pressure" aria-label="Search"></div><hmi-button size="small" variant="ghost">Expand all</hmi-button><hmi-button size="small" variant="ghost">Copy</hmi-button></div>
+    <div class="json">
+      <div><span class="tw">▾</span>{<span class="cnt">5 keys</span></div>
+      <div style="padding-left:calc(var(--hmi-base) * 2.25)"><span class="k">"device"</span>: <span class="s">"PLC-02"</span>,</div>
+      <div style="padding-left:calc(var(--hmi-base) * 2.25)"><span class="k">"online"</span>: <span class="b">true</span>,</div>
+      <div style="padding-left:calc(var(--hmi-base) * 2.25)"><span class="tw">▾</span><span class="k">"sensors"</span>: [<span class="cnt">3 items</span></div>
+      <div style="padding-left:calc(var(--hmi-base) * 4.5)"><span class="tw">▸</span>{ <span class="k">"id"</span>: <span class="s">"T-4"</span>, … }<span class="cnt">4 keys</span>,</div>
+      <div style="padding-left:calc(var(--hmi-base) * 4.5)" class="hl"><span class="tw">▾</span>{ <span class="k">"id"</span>: <span class="s">"P-4"</span>, <span class="k">"<mark>pressure</mark>"</span>: <span class="n">5.38</span>, <span class="k">"unit"</span>: <span class="s">"bar"</span> }</div>
+      <div style="padding-left:calc(var(--hmi-base) * 4.5)"><span class="tw">▸</span>{ <span class="k">"id"</span>: <span class="s">"T-9"</span>, <span class="k">"value"</span>: <span class="nl">null</span> }</div>
+      <div style="padding-left:calc(var(--hmi-base) * 2.25)">],</div>
+      <div style="padding-left:calc(var(--hmi-base) * 2.25)"><span class="k">"uptime_s"</span>: <span class="n">50412</span>,</div>
+      <div style="padding-left:calc(var(--hmi-base) * 2.25)"><span class="k">"firmware"</span>: <span class="s">"3.1.4"</span></div>
+      <div>}</div>
+    </div>
+    <div class="hint">Path of the selected value: <code>sensors[1].pressure</code></div>
+  </div>
+</hmi-card>
+            </section>
+            </div>
+            <nav class="ideas-pager" aria-label="Idea groups">
+                <hmi-link href="../forms/">Previous: Forms and input</hmi-link>
+                <hmi-link href="../display/">Next: Status and display</hmi-link>
+            </nav>
+        </main>
+    </body>
+</html>

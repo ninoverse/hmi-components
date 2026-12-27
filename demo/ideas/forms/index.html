@@ -1,0 +1,306 @@
+<!doctype html>
+<html lang="en" data-theme="default" data-structure="default" data-material="solid">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Ideas · Forms and input</title>
+        <script>
+            // The saved theme, before first paint (docs/theming.md).
+            try {
+                const root = document.documentElement;
+                for (const axis of ['theme', 'structure', 'material']) {
+                    const saved = localStorage.getItem(`hmi-${axis}`);
+                    if (saved) root.setAttribute(`data-${axis}`, saved);
+                }
+            } catch {
+                // Storage is blocked: the attributes keep their defaults.
+            }
+        </script>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300..700&family=Oxanium:wght@200..800&family=Rubik+Glitch&family=Press+Start+2P&family=Pixelify+Sans:wght@400..700&family=VT323&family=Caveat:wght@400..700&display=swap"
+            rel="stylesheet"
+        />
+        <script type="module" src="../../ideas/main.ts"></script>
+    </head>
+    <body data-root="../../">
+        <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+            <defs>
+                <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></symbol>
+                <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
+                <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+                <symbol id="i-pen" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+                <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+                <symbol id="k-back" viewBox="0 0 24 24"><path d="M21 5H9l-7 7 7 7h12zM18 9l-6 6M12 9l6 6"/></symbol>
+                <symbol id="k-chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+                <symbol id="k-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+            </defs>
+        </svg>
+        <main class="demo-main">
+            <div class="demo-page-head">
+                <div>
+                    <hmi-link href="../">Component ideas</hmi-link>
+                    <hmi-heading level="1" size="xlarge">Forms and input</hmi-heading>
+                    <hmi-text tone="muted">Ways to enter values: several at once, as times, ranges, masks and filters, by touch on a keypad or a knob, by hand with a signature, and by camera with a scanner.</hmi-text>
+                </div>
+            </div>
+            <div class="ideas-grid">
+            <section class="idea ideas-b1" id="multi-select-and-tag-input">
+<hmi-card>
+  <div class="head"><hmi-heading level="2" size="small">1. Multi-select and tag input</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
+  <p class="sub">Combobox with <code>multiple</code>: each pick becomes a removable chip, the list stays open, and typing filters it.</p>
+  <div class="stage">
+    <span class="lbl">Recipients</span>
+    <div class="field focus">
+      <hmi-chip closable>Ada Lovelace</hmi-chip>
+      <hmi-chip closable>Grace Hopper</hmi-chip>
+      <hmi-chip closable>Alan Turing</hmi-chip>
+      <input value="mar" aria-label="Search people" />
+    </div>
+    <div class="listbox">
+      <div class="opt active"><span class="tick"></span>Margaret Hamilton</div>
+      <div class="opt"><span class="tick"></span>Marvin Minsky</div>
+      <div class="opt"><span class="tick on"></span>Mary Somerville <span style="margin-left:auto;font-size:calc(var(--hmi-base) * 1.5);color:var(--on-surface-variant)">already added</span></div>
+    </div>
+    <div class="hint">3 selected · Backspace removes the last chip</div>
+  </div>
+</hmi-card>
+            </section>
+            <section class="idea ideas-b1" id="checkbox-group">
+<hmi-card>
+  <div class="head"><hmi-heading level="2" size="small">2. Checkbox group</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
+  <p class="sub">One legend, one hint and one error for a set of checkboxes, with rules such as "pick at least one" or "at most two".</p>
+  <div class="stage" style="display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--hmi-base) * 3)">
+    <fieldset>
+      <legend>Notify me by <span style="color:var(--error)">*</span></legend>
+      <div class="stack">
+        <hmi-checkbox label="Email" checked></hmi-checkbox>
+        <hmi-checkbox label="Text message"></hmi-checkbox>
+        <hmi-checkbox label="Push notification" checked></hmi-checkbox>
+      </div>
+      <div class="hint">Pick at least one.</div>
+    </fieldset>
+    <fieldset class="invalid">
+      <legend>Alarm channels <span style="color:var(--error)">*</span></legend>
+      <div class="stack">
+        <hmi-checkbox label="Siren"></hmi-checkbox>
+        <hmi-checkbox label="Beacon"></hmi-checkbox>
+        <hmi-checkbox label="Operator console"></hmi-checkbox>
+      </div>
+      <div class="err"><svg aria-hidden="true" class="i" style="width:calc(var(--hmi-base) * 2);height:calc(var(--hmi-base) * 2)"><use href="#i-alert"/></svg>Choose at least one channel.</div>
+    </fieldset>
+  </div>
+</hmi-card>
+            </section>
+            <section class="idea ideas-b1" id="time-and-date-time-picker">
+<hmi-card>
+  <div class="head"><hmi-heading level="2" size="small">3. Time and date-time picker</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
+  <p class="sub">Typed in segments like the date picker, or picked from columns. 12 or 24 hours follows the page language; <code>step</code> sets the minutes.</p>
+  <div class="stage" style="display:grid;grid-template-columns:auto 1fr;gap:calc(var(--hmi-base) * 3);align-items:start">
+    <div>
+      <span class="lbl">Start shift</span>
+      <div class="seg" style="padding:0 calc(var(--hmi-base) * 0.5) 0 calc(var(--hmi-base) * 1)">
+        <span class="p sel">07</span><span class="c">:</span><span class="p">30</span>
+        <span style="width:calc(var(--hmi-base) * 4.5);height:calc(var(--hmi-base) * 4.5);display:grid;place-items:center;color:var(--on-surface-variant)"><svg aria-hidden="true" class="i" style="width:calc(var(--hmi-base) * 2.5);height:calc(var(--hmi-base) * 2.5)"><use href="#i-clock"/></svg></span>
+      </div>
+      <div class="pop">
+        <div><div class="colhead">Hour</div><div class="col"><div class="dim">05</div><div>06</div><div class="sel">07</div><div>08</div><div class="dim">09</div></div></div>
+        <div><div class="colhead">Min</div><div class="col"><div class="dim">00</div><div>15</div><div class="sel">30</div><div>45</div><div class="dim">&nbsp;</div></div></div>
+      </div>
+    </div>
+    <div>
+      <span class="lbl">Maintenance window</span>
+      <div class="seg" style="padding:0 calc(var(--hmi-base) * 0.5) 0 calc(var(--hmi-base) * 1);font-size:calc(var(--hmi-base) * 2)">
+        <span class="p">28</span><span class="c">/</span><span class="p">12</span><span class="c">/</span><span class="p">2026</span><span class="c" style="padding:0 calc(var(--hmi-base) * 0.75)">·</span><span class="p">22</span><span class="c">:</span><span class="p sel">00</span>
+      </div>
+      <div class="hint">Date-time mode: <code>2026-12-28T22:00</code>, no time zone.</div>
+      <span class="lbl" style="margin-top:calc(var(--hmi-base) * 2)">Pickup (12-hour, en-US)</span>
+      <div class="seg" style="padding:0 calc(var(--hmi-base) * 1)"><span class="p">9</span><span class="c">:</span><span class="p">45</span><span class="p sel" style="margin-left:calc(var(--hmi-base) * 0.5)">PM</span></div>
+    </div>
+  </div>
+</hmi-card>
+            </section>
+            <section class="idea ideas-b1" id="rotary-knob">
+<hmi-card>
+  <div class="head"><hmi-heading level="2" size="small">4. Rotary knob</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
+  <p class="sub">The dial form of the slider: drag up or down, scroll, or use the arrow keys. Same form behaviour, marks and value format as the slider.</p>
+  <div class="stage knobs">
+    <div class="knob">
+      <svg aria-hidden="true" width="140" height="140" viewBox="0 0 140 140">
+        <path d="M 34.6 105.4 A 50 50 0 1 1 105.4 105.4" fill="none" stroke="var(--surface-container-highest)" stroke-width="8" stroke-linecap="round"/>
+        <path d="M 34.6 105.4 A 50 50 0 1 1 115.3 53.6" fill="none" stroke="var(--primary)" stroke-width="8" stroke-linecap="round"/>
+        <circle cx="70" cy="70" r="36" fill="var(--surface-container-high)" stroke="var(--outline-variant)"/>
+        <circle cx="70" cy="70" r="30" fill="var(--surface-container-low)"/>
+        <line x1="70" y1="70" x2="93" y2="58" stroke="var(--on-surface)" stroke-width="4" stroke-linecap="round" transform="rotate(0 70 70)"/>
+      </svg>
+      <span class="v">72 %</span><span class="k">Fan speed</span>
+    </div>
+    <div class="knob">
+      <svg aria-hidden="true" width="140" height="140" viewBox="0 0 140 140">
+        <path d="M 34.6 105.4 A 50 50 0 1 1 105.4 105.4" fill="none" stroke="var(--surface-container-highest)" stroke-width="8" stroke-linecap="round"/>
+        <path d="M 34.6 105.4 A 50 50 0 0 1 36 33.5" fill="none" stroke="var(--tertiary)" stroke-width="8" stroke-linecap="round"/>
+        <g stroke="var(--outline)" stroke-width="2"><line x1="22" y1="70" x2="14" y2="70"/><line x1="70" y1="22" x2="70" y2="14"/><line x1="118" y1="70" x2="126" y2="70"/><line x1="36" y1="36" x2="30" y2="30"/><line x1="104" y1="36" x2="110" y2="30"/></g>
+        <circle cx="70" cy="70" r="36" fill="var(--surface-container-high)" stroke="var(--outline-variant)"/>
+        <circle cx="70" cy="70" r="30" fill="var(--surface-container-low)"/>
+        <line x1="70" y1="70" x2="52" y2="51" stroke="var(--on-surface)" stroke-width="4" stroke-linecap="round"/>
+      </svg>
+      <span class="v">18.5 °C</span><span class="k">Setpoint</span>
+    </div>
+    <div class="knob" style="align-self:center">
+      <svg aria-hidden="true" width="72" height="72" viewBox="0 0 140 140">
+        <path d="M 34.6 105.4 A 50 50 0 1 1 105.4 105.4" fill="none" stroke="var(--surface-container-highest)" stroke-width="12" stroke-linecap="round"/>
+        <path d="M 34.6 105.4 A 50 50 0 0 1 70 20" fill="none" stroke="var(--secondary)" stroke-width="12" stroke-linecap="round"/>
+        <circle cx="70" cy="70" r="34" fill="var(--surface-container-high)"/>
+        <line x1="70" y1="70" x2="70" y2="44" stroke="var(--on-surface)" stroke-width="7" stroke-linecap="round"/>
+      </svg>
+      <span class="v" style="font-size:calc(var(--hmi-base) * 2)">50</span><span class="k">Gain (small)</span>
+    </div>
+  </div>
+</hmi-card>
+            </section>
+            <section class="idea ideas-b2" id="range-slider">
+<hmi-card>
+  <div class="head"><hmi-heading level="2" size="small">5. Range slider</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
+  <p class="sub">Two thumbs for a minimum and a maximum. They can't cross, each has its own keyboard focus, and the form gets both values.</p>
+  <div class="stage">
+    <span class="lbl">Price <span style="float:right;font-weight:600;color:var(--on-surface-variant)">€40 – €120</span></span>
+    <div class="rs" style="margin-top:calc(var(--hmi-base) * 3.75)">
+      <div class="track"></div>
+      <div class="fill" style="left:20%;right:40%"></div>
+      <div class="th" style="left:20%"></div>
+      <div class="th focus" style="left:60%"></div><div class="bubble" style="left:60%">€120</div>
+      <span class="tk" style="left:0">€0</span><span class="tk" style="left:25%">€50</span><span class="tk" style="left:50%">€100</span><span class="tk" style="left:75%">€150</span><span class="tk" style="left:100%">€200</span>
+    </div>
+    <div class="row" style="margin-top:calc(var(--hmi-base) * 3.5)"><span class="mini">€ 40</span><span style="color:var(--on-surface-variant)">to</span><span class="mini">€ 120</span></div>
+    <span class="lbl" style="margin-top:calc(var(--hmi-base) * 2.5)">Alarm band (°C)</span>
+    <div class="rs">
+      <div class="track" style="background:linear-gradient(90deg,var(--error-container) 0 15%,var(--surface-container-highest) 15% 85%,var(--error-container) 85%)"></div>
+      <div class="fill" style="left:30%;right:28%;background:var(--success)"></div>
+      <div class="th" style="left:30%;background:var(--success)"></div>
+      <div class="th" style="left:72%;background:var(--success)"></div>
+      <span class="tk" style="left:30%">18</span><span class="tk" style="left:72%">26</span>
+    </div>
+  </div>
+</hmi-card>
+            </section>
+            <section class="idea ideas-b2" id="inline-edit">
+<hmi-card>
+  <div class="head"><hmi-heading level="2" size="small">6. Inline edit</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
+  <p class="sub">Text that becomes a field when clicked. Enter or the tick saves, Escape or the cross cancels, and focus goes back to the text.</p>
+  <div class="stage ie">
+    <div class="ierow"><span class="k">At rest</span><span><span class="iev">Line 2 · North hall</span></span></div>
+    <div class="ierow"><span class="k">Hover or focus</span><span><span class="iev hover">Line 2 · North hall<svg aria-hidden="true" class="i"><use href="#i-pen"/></svg></span></span></div>
+    <div class="ierow"><span class="k">Editing</span><div class="iefield"><div class="field focus"><input value="Line 2 · North hall, bay B" aria-label="Name"></div><span class="iconbtn ok"><svg aria-hidden="true" class="i"><use href="#i-check"/></svg></span><span class="iconbtn"><svg aria-hidden="true" class="i"><use href="#i-x"/></svg></span></div></div>
+    <div class="ierow"><span class="k">Saved</span><span><span class="iev">Line 2 · North hall, bay B</span><span class="saved">✓ Saved</span></span></div>
+  </div>
+</hmi-card>
+            </section>
+            <section class="idea ideas-b4" id="on-screen-keypad">
+<hmi-card>
+  <div class="head"><hmi-heading level="2" size="small">7. On-screen keypad</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
+  <p class="sub"><code>hmi-keypad</code>: big touch keys for panels without a keyboard, or for gloved hands. It types into the field it's attached to, such as a number input or a PIN, and takes physical keys too.</p>
+  <div class="stage kpwrap">
+    <div class="kp">
+      <span>7</span><span>8</span><span>9</span>
+      <span>4</span><span class="press">5</span><span>6</span>
+      <span>1</span><span>2</span><span>3</span>
+      <span class="fn">±</span><span>0</span><span class="fn">,</span>
+      <span class="fn"><svg aria-hidden="true" class="i" style="width:calc(var(--hmi-base) * 2.75);height:calc(var(--hmi-base) * 2.75)"><use href="#k-back"/></svg></span><span class="fn">Clear</span><span class="ok">Enter</span>
+    </div>
+    <div>
+      <span class="lbl">Setpoint</span>
+      <div class="disp">18,5<span class="caret"></span><small>°C</small></div>
+      <div class="hint">Range 5 to 30 °C · step 0,5</div>
+      <div class="hint" style="margin-top:calc(var(--hmi-base) * 2)">Layouts: numeric (shown), phone, PIN with shuffled keys, and a full letter keyboard.</div>
+    </div>
+  </div>
+</hmi-card>
+            </section>
+            <section class="idea ideas-b4" id="input-mask">
+<hmi-card>
+  <div class="head"><hmi-heading level="2" size="small">8. Input mask</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
+  <p class="sub">A <code>mask</code> option on <code>hmi-input</code> for fixed formats. The pattern shows as you type, the separators fill themselves in, and the form can send the raw or the formatted value.</p>
+  <div class="stage stack" style="gap:calc(var(--hmi-base) * 2)">
+    <div><span class="lbl">Phone</span><div class="field focus masked">+39 333 12<span class="caret"></span><span class="ph">3 4567</span></div><div class="hint">mask="+39 000 000 0000"</div></div>
+    <div><span class="lbl">IBAN</span><div class="field masked">IT60 X054 2811 1010 0000 0123 456</div></div>
+    <div><span class="lbl">Serial number</span><div class="field masked" style="border-color:var(--error)">AB-12<span class="ph">34-XYZ9</span></div><div class="err">Letters only in this position.</div></div>
+  </div>
+</hmi-card>
+            </section>
+            <section class="idea ideas-b4" id="theme-picker">
+<hmi-card>
+  <div class="head"><hmi-heading level="2" size="small">9. Theme picker</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
+  <p class="sub"><code>hmi-theme-picker</code>: the demo pages' Appearance drawer as an element, so apps get it for free. Colour, structure, material and light or dark, saved between visits.</p>
+  <div class="stage tp">
+    <div><div class="lbl2">Colour</div><div class="swatches">
+      <div class="swatch on"><i><b style="background:#a63d23"></b><b style="background:#ffdbd0"></b><b style="background:#fff8f6"></b></i>Default</div>
+      <div class="swatch"><i><b style="background:#1f6aa5"></b><b style="background:#d1e4ff"></b><b style="background:#f8f9ff"></b></i>Ocean</div>
+      <div class="swatch"><i><b style="background:#2d6a3e"></b><b style="background:#b1f1bb"></b><b style="background:#f6fbf3"></b></i>Forest</div>
+      <div class="swatch"><i><b style="background:#e6e1e5"></b><b style="background:#313033"></b><b style="background:#000"></b></i>Black</div>
+    </div></div>
+    <div><div class="lbl2">Structure</div><div class="structs">
+      <div class="struct on"><b style="border-radius:calc(var(--hmi-base) * 0.75)"></b>Default</div>
+      <div class="struct"><b style="border-radius:calc(var(--hmi-base) * 1.375)"></b>Rounded</div>
+      <div class="struct"><b style="border-radius:0"></b>Sharp</div>
+      <div class="struct"><b style="border-radius:0;box-shadow:calc(var(--hmi-base) * 0.375) calc(var(--hmi-base) * 0.375) 0 var(--on-surface)"></b>Pixel</div>
+      <div class="struct"><b style="border-radius:calc(var(--hmi-base) * 0.375) calc(var(--hmi-base) * 1.125) calc(var(--hmi-base) * 0.5) calc(var(--hmi-base) * 1.25);background:none;border:calc(var(--hmi-base) * 0.25) solid var(--primary)"></b>Journal</div>
+    </div></div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:calc(var(--hmi-base) * 2)">
+      <div><div class="lbl2">Material</div><div class="views"><span class="on">Solid</span><span>Glass</span><span>Liquid</span></div></div>
+      <div><div class="lbl2">Scheme</div><div class="views"><span>Light</span><span>Dark</span><span class="on">System</span></div></div>
+    </div>
+  </div>
+</hmi-card>
+            </section>
+            <section class="idea ideas-b4" id="filter-builder">
+<hmi-card>
+  <div class="head"><hmi-heading level="2" size="small">10. Filter builder</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
+  <p class="sub"><code>hmi-filter-builder</code>: rows of field, condition and value, joined by "and" or "or", with nested groups. The value field fits its type: text, number, date or a list.</p>
+  <div class="stage fb">
+    <div class="fbr"><span class="conj">Where</span><span class="sel2">Area<svg aria-hidden="true" class="i"><use href="#k-chev"/></svg></span><span class="sel2">is<svg aria-hidden="true" class="i"><use href="#k-chev"/></svg></span><span class="sel2">Line 2<svg aria-hidden="true" class="i"><use href="#k-chev"/></svg></span><span class="xbtn"><svg aria-hidden="true" class="i"><use href="#k-x"/></svg></span></div>
+    <div class="fbr"><span class="conj">and</span><span class="sel2">Severity<svg aria-hidden="true" class="i"><use href="#k-chev"/></svg></span><span class="sel2">is at least<svg aria-hidden="true" class="i"><use href="#k-chev"/></svg></span><span class="sel2">Warning<svg aria-hidden="true" class="i"><use href="#k-chev"/></svg></span><span class="xbtn"><svg aria-hidden="true" class="i"><use href="#k-x"/></svg></span></div>
+    <div class="fbr" style="grid-template-columns:calc(var(--hmi-base) * 6.75) 1fr"><span class="conj">and</span><span style="font-size:calc(var(--hmi-base) * 1.5);color:var(--on-surface-variant);font-weight:700">Any of these</span></div>
+    <div class="fbgroup">
+      <div class="fbr" style="grid-template-columns:calc(var(--hmi-base) * 5.5) 1fr 1fr 1fr calc(var(--hmi-base) * 4)"><span class="conj">or</span><span class="sel2">Raised<svg aria-hidden="true" class="i"><use href="#k-chev"/></svg></span><span class="sel2">in the last<svg aria-hidden="true" class="i"><use href="#k-chev"/></svg></span><span class="sel2">24 hours<svg aria-hidden="true" class="i"><use href="#k-chev"/></svg></span><span class="xbtn"><svg aria-hidden="true" class="i"><use href="#k-x"/></svg></span></div>
+      <div class="fbr" style="grid-template-columns:calc(var(--hmi-base) * 5.5) 1fr 1fr 1fr calc(var(--hmi-base) * 4)"><span class="conj">or</span><span class="sel2">State<svg aria-hidden="true" class="i"><use href="#k-chev"/></svg></span><span class="sel2">is<svg aria-hidden="true" class="i"><use href="#k-chev"/></svg></span><span class="sel2">Active<svg aria-hidden="true" class="i"><use href="#k-chev"/></svg></span><span class="xbtn"><svg aria-hidden="true" class="i"><use href="#k-x"/></svg></span></div>
+    </div>
+    <div class="row" style="margin-top:calc(var(--hmi-base) * 0.75);gap:calc(var(--hmi-base) * 1)"><hmi-button size="small" variant="soft">+ Condition</hmi-button><hmi-button size="small" variant="ghost">+ Group</hmi-button><span style="margin-left:auto;font-size:calc(var(--hmi-base) * 1.625);color:var(--on-surface-variant)">38 alarms match</span></div>
+  </div>
+</hmi-card>
+            </section>
+            <section class="idea ideas-b5" id="signature-pad">
+<hmi-card>
+  <div class="head"><hmi-heading level="2" size="small">11. Signature pad</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
+  <p class="sub"><code>hmi-signature</code>: sign with a finger, pen or mouse for sign-offs and deliveries. Pressure changes the line width, it can be cleared or undone, and the form gets an image. Typing your name is the keyboard alternative.</p>
+  <div class="stage">
+    <span class="lbl">Signed off by</span>
+    <div class="sig">
+      <svg aria-hidden="true" viewBox="0 0 520 170" width="100%" height="170" style="position:absolute;inset:0"><path d="M60 110 C 70 60, 90 50, 96 80 S 100 130, 120 100 S 150 50, 160 90 S 170 120, 190 96 C 205 78, 215 70, 228 92 S 250 112, 262 88 C 270 72, 290 64, 300 90 C 306 104, 318 108, 330 96 M 320 70 C 360 64, 400 66, 440 72" fill="none" stroke="var(--on-surface)" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div class="line"></div><span class="x">×</span><span class="cap">Shift lead · 26 Dec 2026</span>
+    </div>
+    <div class="row" style="margin-top:calc(var(--hmi-base) * 1.25);gap:calc(var(--hmi-base) * 1)"><hmi-button size="small" variant="ghost">Undo</hmi-button><hmi-button size="small" variant="ghost">Clear</hmi-button><hmi-button size="small" variant="ghost">Type instead</hmi-button><span style="margin-left:auto"><hmi-button size="small">Confirm</hmi-button></span></div>
+  </div>
+</hmi-card>
+            </section>
+            <section class="idea ideas-b9" id="scanner">
+<hmi-card>
+  <div class="head"><hmi-heading level="2" size="small">12. Scanner</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
+  <p class="sub"><code>hmi-scanner</code>: the camera reads barcodes and QR codes with the browser's own <code>BarcodeDetector</code>, no library. It beeps or vibrates on a read, can keep scanning, and offers a typed field where there's no camera or no permission.</p>
+  <div class="stage x-scan">
+    <div class="lbl2"><b style="font-size:calc(var(--hmi-base) * 1.375)">PUMP P-4 · LINE 2</b><div class="bars"></div><span>4 006381 333931</span></div>
+    <div class="frame"><i style="left:0;top:0;border-left-width:calc(var(--hmi-base) * 0.5);border-top-width:calc(var(--hmi-base) * 0.5);border-top-left-radius:calc(var(--hmi-base) * 1)"></i><i style="right:0;top:0;border-right-width:calc(var(--hmi-base) * 0.5);border-top-width:calc(var(--hmi-base) * 0.5);border-top-right-radius:calc(var(--hmi-base) * 1)"></i><i style="left:0;bottom:0;border-left-width:calc(var(--hmi-base) * 0.5);border-bottom-width:calc(var(--hmi-base) * 0.5);border-bottom-left-radius:calc(var(--hmi-base) * 1)"></i><i style="right:0;bottom:0;border-right-width:calc(var(--hmi-base) * 0.5);border-bottom-width:calc(var(--hmi-base) * 0.5);border-bottom-right-radius:calc(var(--hmi-base) * 1)"></i></div>
+    <div class="laser"></div>
+    <div class="top"><span>EAN-13 · QR · Code 128</span><span>Torch · Switch camera</span></div>
+    <div class="hit"><span style="color:#5ee08a;font-size:calc(var(--hmi-base) * 2.25)">✓</span><span style="flex:1"><b>4006381333931</b> · Pump P-4, Line 2</span><span style="opacity:.8">Type instead</span></div>
+  </div>
+</hmi-card>
+            </section>
+            </div>
+            <nav class="ideas-pager" aria-label="Idea groups">
+                <hmi-link href="../">All ideas</hmi-link>
+                <hmi-link href="../actions/">Next: Actions and data</hmi-link>
+            </nav>
+        </main>
+    </body>
+</html>

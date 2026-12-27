@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en" data-theme="default" data-structure="default" data-material="solid">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Ideas · Layout and scheduling</title>
+        <script>
+            // The saved theme, before first paint (docs/theming.md).
+            try {
+                const root = document.documentElement;
+                for (const axis of ['theme', 'structure', 'material']) {
+                    const saved = localStorage.getItem(`hmi-${axis}`);
+                    if (saved) root.setAttribute(`data-${axis}`, saved);
+                }
+            } catch {
+                // Storage is blocked: the attributes keep their defaults.
+            }
+        </script>
+        <link rel="preconnect" href="https://fonts.googleapis.com" />
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+        <link
+            href="https://fonts.googleapis.com/css2?family=Quicksand:wght@300..700&family=Oxanium:wght@200..800&family=Rubik+Glitch&family=Press+Start+2P&family=Pixelify+Sans:wght@400..700&family=VT323&family=Caveat:wght@400..700&display=swap"
+            rel="stylesheet"
+        />
+        <script type="module" src="../../ideas/main.ts"></script>
+    </head>
+    <body data-root="../../">
+        <svg width="0" height="0" style="position: absolute" aria-hidden="true">
+            <defs>
+            </defs>
+        </svg>
+        <main class="demo-main">
+            <div class="demo-page-head">
+                <div>
+                    <hmi-link href="../">Component ideas</hmi-link>
+                    <hmi-heading level="1" size="xlarge">Layout and scheduling</hmi-heading>
+                    <hmi-text tone="muted">Panes and dashboards you can resize and rearrange, pieces for touch screens and keyboard users, and calendars, Gantt charts and slot grids for time.</hmi-text>
+                </div>
+            </div>
+            <div class="ideas-grid">
+            <section class="idea ideas-b1" id="resizable-split-panes">
+<hmi-card>
+  <div class="head"><hmi-heading level="2" size="small">37. Resizable split panes</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
+  <p class="sub">Drag the divider, or focus it and use the arrow keys. Panes can nest, collapse, and remember their size.</p>
+  <div class="stage split">
+    <div class="pane"><h4>Plant</h4>
+      <div class="navitem">Overview</div><div class="navitem on">Line 2</div><div class="navitem">Line 3</div><div class="navitem">Tanks</div><div class="navitem">Utilities</div>
+    </div>
+    <div class="gutter drag" title="Drag to resize"></div>
+    <div class="split v">
+      <div class="pane" style="background:var(--surface-container-lowest)"><h4>Line 2 · Flow</h4>
+        <svg aria-hidden="true" viewBox="0 0 300 120" width="100%" height="130" style="display:block"><polyline fill="none" stroke="var(--chart-1)" stroke-width="2.5" points="0,90 25,80 50,85 75,60 100,64 125,40 150,52 175,30 200,44 225,26 250,38 275,20 300,28"/><polyline fill="none" stroke="var(--chart-2)" stroke-width="2.5" points="0,100 25,98 50,92 75,95 100,84 125,88 150,76 175,80 200,70 225,74 250,64 275,66 300,58"/></svg>
+      </div>
+      <div class="gutter"></div>
+      <div class="pane"><h4>Events</h4><div style="font-family:var(--font-mono);font-size:calc(var(--hmi-base) * 1.5);line-height:1.6">21:04 P-3 temp 92 °C<br>20:59 Valve V-12 closed</div></div>
+    </div>
+  </div>
+  <div class="hint">The left divider is being dragged (180px of 560). role="separator" with aria-valuenow for screen readers.</div>
+</hmi-card>
+            </section>
+            <section class="idea ideas-b5" id="dashboard-grid">
+<hmi-card>
+  <div class="head"><hmi-heading level="2" size="small">38. Dashboard grid</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
+  <p class="sub"><code>hmi-dashboard-grid</code>: widgets on a grid that people can move and resize, by drag or keyboard. Other widgets make room, and the layout is saved as plain data.</p>
+  <div class="stage dash">
+    <div class="wd" style="grid-column:span 2"><b>Throughput</b><span class="big3">92%</span><span class="grip">⋮⋮</span><span class="rs2"></span></div>
+    <div class="wd slot" style="grid-column:span 1"></div>
+    <div class="wd moving" style="grid-column:4;grid-row:1;margin-left:calc(var(--hmi-base) * -13.75)"><b>Alarms</b><span class="big3" style="color:var(--error)">2</span><span class="grip">⋮⋮</span><span class="rs2"></span></div>
+    <div class="wd" style="grid-column:span 3;grid-row:span 2"><b>Line 2 · flow</b><svg aria-hidden="true" viewBox="0 0 300 80" width="100%" height="100"><polyline fill="none" stroke="var(--chart-2)" stroke-width="2.5" points="0,60 30,52 60,56 90,40 120,44 150,28 180,36 210,22 240,30 270,18 300,24"/></svg><span class="grip">⋮⋮</span><span class="rs2"></span></div>
+    <div class="wd" style="grid-row:span 2"><b>Tanks</b><span style="display:flex;gap:calc(var(--hmi-base) * 0.75);align-items:flex-end;height:calc(var(--hmi-base) * 10)"><i style="width:calc(var(--hmi-base) * 2);height:62%;background:var(--chart-2);border-radius:calc(var(--hmi-base) * 0.5)"></i><i style="width:calc(var(--hmi-base) * 2);height:91%;background:var(--warning);border-radius:calc(var(--hmi-base) * 0.5)"></i><i style="width:calc(var(--hmi-base) * 2);height:12%;background:var(--error);border-radius:calc(var(--hmi-base) * 0.5)"></i></span><span class="grip">⋮⋮</span><span class="rs2"></span></div>
+  </div>
+  <div class="hint">"Alarms" is being moved; the dashed slot shows where it will land.</div>
+</hmi-card>
+            </section>
+            <section class="idea ideas-b9" id="mobile-set">
+<hmi-card>
+  <div class="head"><hmi-heading level="2" size="small">39. Mobile set</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
+  <p class="sub">Three pieces for touch screens: snap heights you drag between on <code>hmi-drawer side="bottom"</code>, which is already the bottom sheet; <code>hmi-pull-refresh</code> around any scrolling list; and <code>hmi-tab-bar</code>, the bottom navigation, with badges.</p>
+  <div class="stage x-phones">
+    <div><div class="x-ph"><div><div class="lst"><div></div><div></div><div></div><div></div><div></div></div><div class="scrim"></div><div class="sheet"><span class="grab"></span><b style="font-size:calc(var(--hmi-base) * 1.625)">Pump P-4</b><span style="color:var(--on-surface-variant)">Running · 1,480 rpm</span><div style="height:calc(var(--hmi-base) * 3);border-radius:calc(var(--hmi-base) * 0.75);background:var(--surface-container-high)"></div><div style="height:calc(var(--hmi-base) * 3);border-radius:calc(var(--hmi-base) * 0.75);background:var(--surface-container-high)"></div><hmi-button size="small" variant="danger">Stop</hmi-button></div><span class="snap" style="bottom:calc(58% + calc(var(--hmi-base) * 0.75))">half</span><span class="snap" style="bottom:88%">full</span></div></div><div class="x-cap">Drawer, snap heights</div></div>
+    <div><div class="x-ph"><div><div class="ptr"><i></i><span>Release to refresh</span></div><div class="lst" style="padding-top:calc(var(--hmi-base) * 1.25)"><div></div><div></div><div></div><div></div></div></div></div><div class="x-cap">Pull to refresh</div></div>
+    <div><div class="x-ph"><div><div class="lst"><div style="height:calc(var(--hmi-base) * 7.5)"></div><div></div><div></div><div></div></div><div class="tabs4"><span class="on"><i></i>Home</span><span style="position:relative"><i></i>Alarms<b style="top:calc(var(--hmi-base) * 0.5);right:calc(var(--hmi-base) * 1);min-width:calc(var(--hmi-base) * 1.75);height:calc(var(--hmi-base) * 1.75);border-radius:calc(var(--hmi-base) * 0.875);background:var(--error);color:var(--on-error);font-size:calc(var(--hmi-base) * 1);display:grid;place-items:center">3</b></span><span><i></i>Trends</span><span><i></i>More</span></div></div></div><div class="x-cap">Tab bar</div></div>
+  </div>
+</hmi-card>
+            </section>
+            <section class="idea ideas-b9" id="accessibility-helpers">
+<hmi-card>
+  <div class="head"><hmi-heading level="2" size="small">40. Accessibility helpers</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
+  <p class="sub">Small pieces every app needs: <code>hmi-skip-link</code>, shown on the first Tab; <code>announce()</code>, one polite live region for the whole page that elements and apps call; and a focus-order overlay that numbers the Tab stops for reviews.</p>
+  <div class="stage x-a11y">
+    <div class="x-app"><div class="nb"></div><div class="sd"><i></i><i style="width:70%"></i><i></i><i style="width:60%"></i></div>
+      <div class="mn"><i style="width:40%;height:calc(var(--hmi-base) * 1.75)"></i><i></i><i style="width:80%"></i>
+        <div class="ctl"><span>Filters<b class="x-ord">4</b></span><span>Export<b class="x-ord">5</b></span><span style="background:var(--primary);color:var(--on-primary);border-color:var(--primary)">New batch<b class="x-ord">6</b></span></div>
+      </div>
+    </div>
+    <span class="x-skip">Skip to main content</span>
+    <b class="x-ord" style="left:calc(var(--hmi-base) * 2.75);top:calc(var(--hmi-base) * 8.25);position:absolute">2</b><b class="x-ord" style="left:calc(var(--hmi-base) * 2.75);top:calc(var(--hmi-base) * 10.5);position:absolute">3</b>
+    <div class="x-live"><b>live region</b> · polite<br>"Batch 4472 started."<br>"3 new alarms on Line 2."</div>
+  </div>
+  <div class="hint">The skip link is stop 1; the overlay is a developer tool, like the inspector.</div>
+</hmi-card>
+            </section>
+            <section class="idea ideas-b1" id="event-calendar">
+<hmi-card>
+  <div class="head"><hmi-heading level="2" size="small">41. Event calendar</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
+  <p class="sub">Month, week and agenda views of events, reusing the date picker's date logic, page language and first day of the week.</p>
+  <div class="stage cal">
+    <div class="calbar">
+      <hmi-button size="small" variant="ghost" as-icon label="Previous month">‹</hmi-button>
+      <span class="grow">December 2026</span>
+      <span class="views"><span class="on">Month</span><span>Week</span><span>Agenda</span></span>
+      <hmi-button size="small" variant="ghost" as-icon label="Next month">›</hmi-button>
+    </div>
+    <div class="calgrid">
+      <div class="dh">Mon</div><div class="dh">Tue</div><div class="dh">Wed</div><div class="dh">Thu</div><div class="dh">Fri</div><div class="dh">Sat</div><div class="dh">Sun</div>
+      <div class="d out"><span class="dn">30</span></div><div class="d"><span class="dn">1</span></div><div class="d"><span class="dn">2</span><span class="ev a">Shift A</span></div><div class="d"><span class="dn">3</span></div><div class="d"><span class="dn">4</span><span class="ev c">Audit</span></div><div class="d"><span class="dn">5</span></div><div class="d"><span class="dn">6</span></div>
+      <div class="d"><span class="dn">7</span><span class="ev a">Shift A</span></div><div class="d"><span class="dn">8</span></div><div class="d"><span class="dn">9</span><span class="ev b">Release</span></div><div class="d"><span class="dn">10</span></div><div class="d"><span class="dn">11</span></div><div class="d"><span class="dn">12</span></div><div class="d"><span class="dn">13</span></div>
+      <div class="d"><span class="dn">14</span><span class="ev a">Shift B</span></div><div class="d"><span class="dn">15</span><span class="ev c">Filters</span></div><div class="d"><span class="dn">16</span></div><div class="d"><span class="dn">17</span><span class="ev b">Review</span></div><div class="d"><span class="dn">18</span></div><div class="d"><span class="dn">19</span></div><div class="d"><span class="dn">20</span></div>
+      <div class="d"><span class="dn">21</span></div><div class="d"><span class="dn">22</span><span class="ev a">Shift A</span></div><div class="d"><span class="dn">23</span></div><div class="d"><span class="dn">24</span></div><div class="d today"><span class="dn">25</span><span class="ev b">Holiday</span></div><div class="d"><span class="dn">26</span></div><div class="d"><span class="dn">27</span></div>
+      <div class="d"><span class="dn">28</span><span class="ev c">Maint.</span></div><div class="d"><span class="dn">29</span></div><div class="d"><span class="dn">30</span></div><div class="d"><span class="dn">31</span><span class="ev a">Shift B</span></div><div class="d out"><span class="dn">1</span></div><div class="d out"><span class="dn">2</span></div><div class="d out"><span class="dn">3</span></div>
+    </div>
+  </div>
+</hmi-card>
+            </section>
+            <section class="idea ideas-b3" id="gantt-chart">
+<hmi-card>
+  <div class="head"><hmi-heading level="2" size="small">42. Gantt chart</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
+  <p class="sub">Grouped rows that fold, dependency arrows, milestones, progress, late tasks, a today line, and day, week or month zoom. Bars can be dragged to move or resized from their end, or moved with the keyboard; a short bar puts its label beside it.</p>
+  <div class="stage gantt2">
+    <div class="gbar"><span class="grow">Plant upgrade · Jan 2027</span><span class="views"><span>Day</span><span class="on">Week</span><span>Month</span></span><hmi-button size="small" variant="ghost">Today</hmi-button></div>
+    <div class="grp axis"><div class="name"></div><div class="lane"><span class="gt" style="left:0">Mon 4</span><span class="gt" style="left:14.28%">Tue 5</span><span class="gt today" style="left:28.57%">Wed 6</span><span class="gt" style="left:42.85%">Thu 7</span><span class="gt" style="left:57.14%">Fri 8</span><span class="gt" style="left:71.42%">Sat 9</span><span class="gt" style="left:85.71%">Sun 10</span></div></div>
+    <div class="grp"><div class="name g">▾ Line 2</div><div class="lane"><div class="b2 sum" style="left:2%;width:62%"></div></div></div>
+    <div class="grp"><div class="name c">Drain and purge</div><div class="lane"><div class="b2 prog" style="left:2%;width:16%;background:var(--primary)">Done</div></div></div>
+    <div class="grp"><div class="name c">Replace pumps</div><div class="lane"><div class="b2 a" style="left:20%;width:26%;background:linear-gradient(90deg,var(--primary) 40%,var(--primary-container) 40%)"><span style="color:var(--on-primary)">40%</span></div></div></div>
+    <div class="grp"><div class="name c">Pressure test</div><div class="lane"><div class="b2 a drag" style="left:48%;width:12%">Test<span class="rh"></span></div></div></div>
+    <div class="grp"><div class="name c">Sign-off</div><div class="lane"><div class="ms" style="left:64%"></div><span class="msl" style="left:64%">Sign-off · Fri</span></div></div>
+    <div class="grp"><div class="name g">▸ Line 3 <span style="font-weight:400;color:var(--on-surface-variant)">(4)</span></div><div class="lane"><div class="b2 sum" style="left:10%;width:84%"></div></div></div>
+    <div class="grp"><div class="name">Spare parts</div><div class="lane"><div class="b2 late" style="left:6%;width:18%">Late 1 d</div><span class="outl" style="left:26%">waits on supplier</span></div></div>
+    <svg aria-hidden="true" class="deps" viewBox="0 0 100 100" preserveAspectRatio="none"></svg>
+    <div id="today2" class="now" style="left:0"></div>
+  </div>
+</hmi-card>
+            </section>
+            <section class="idea ideas-b7" id="slot-grid">
+<hmi-card>
+  <div class="head"><hmi-heading level="2" size="small">43. Slot grid</hmi-heading><hmi-badge variant="warning">Mockup</hmi-badge></div>
+  <p class="sub"><code>hmi-slot-grid</code>: rows of anything (days, dates, rooms, machines, people) by columns of time slots of any length, painted with values you define. Slots can be blocked, limited or booked by others. A weekly heating or opening-hours schedule is one setup of it.</p>
+  <div class="stage">
+    <div class="cap2" style="margin-top:0">Room booking · rooms by half hours, today</div>
+    <div class="sg" id="sgA" style="grid-template-columns:calc(var(--hmi-base) * 8) repeat(16, 1fr)"></div>
+    <div class="leg"><span><i style="background:var(--primary)"></i>Booked</span><span><i style="background:var(--tertiary-container);outline:calc(var(--hmi-base) * 0.25) solid var(--tertiary);outline-offset:calc(var(--hmi-base) * -0.25)"></i>Your pick</span><span><i style="background:repeating-linear-gradient(-45deg,var(--surface-container-high) 0 calc(var(--hmi-base) * 0.375),var(--surface-container-highest) calc(var(--hmi-base) * 0.375) calc(var(--hmi-base) * 0.75))"></i>Closed</span><span><i style="background:var(--surface-container-high)"></i>Free</span></div>
+    <div class="cap2">Shift rota · people by days, one value per cell</div>
+    <div class="sg" id="sgB" style="grid-template-columns:calc(var(--hmi-base) * 8) repeat(7, 1fr)"></div>
+    <div class="leg"><span><i style="background:#f6d28a"></i>Early</span><span><i style="background:#9cc4f2"></i>Late</span><span><i style="background:#5b5f9e"></i>Night</span><span><i style="background:var(--surface-container-high)"></i>Off</span><span><i style="outline:calc(var(--hmi-base) * 0.25) solid var(--error);outline-offset:calc(var(--hmi-base) * -0.25)"></i>Rule broken: night then early</span></div>
+  </div>
+</hmi-card>
+            </section>
+            </div>
+            <nav class="ideas-pager" aria-label="Idea groups">
+                <hmi-link href="../display/">Previous: Status and display</hmi-link>
+                <hmi-link href="../charts/">Next: Charts</hmi-link>
+            </nav>
+        </main>
+    </body>
+</html>

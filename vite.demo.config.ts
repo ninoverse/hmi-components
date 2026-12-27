@@ -66,6 +66,33 @@ export default defineConfig({
                 settings: resolve(dirname, 'demo/settings/index.html'),
                 inbox: resolve(dirname, 'demo/inbox/index.html'),
                 typography: resolve(dirname, 'demo/typography/index.html'),
+                ideas: resolve(dirname, 'demo/ideas/index.html'),
+                'ideas-forms': resolve(dirname, 'demo/ideas/forms/index.html'),
+                'ideas-actions': resolve(
+                    dirname,
+                    'demo/ideas/actions/index.html',
+                ),
+                'ideas-display': resolve(
+                    dirname,
+                    'demo/ideas/display/index.html',
+                ),
+                'ideas-layout': resolve(
+                    dirname,
+                    'demo/ideas/layout/index.html',
+                ),
+                'ideas-charts': resolve(
+                    dirname,
+                    'demo/ideas/charts/index.html',
+                ),
+                'ideas-diagrams': resolve(
+                    dirname,
+                    'demo/ideas/diagrams/index.html',
+                ),
+                'ideas-media': resolve(dirname, 'demo/ideas/media/index.html'),
+                'ideas-mockup-tools': resolve(
+                    dirname,
+                    'demo/ideas/mockup-tools/index.html',
+                ),
             },
         },
     },
