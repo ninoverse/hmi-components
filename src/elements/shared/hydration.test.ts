@@ -102,6 +102,18 @@ const cases: Case[] = [
         'hmi-gauge',
     )`<hmi-gauge value="72" hide-value label="Load"><span slot="caption">72%</span></hmi-gauge>`,
     row(
+        'hmi-heatmap',
+    )`<hmi-heatmap show-values .labels=${['Mon', 'Tue']} .series=${[
+        { label: 'Morning', data: [4, null] },
+        { label: 'Evening', data: [14, 18] },
+    ]}></hmi-heatmap>`,
+    row(
+        'hmi-heatmap',
+    )`<div dir="rtl"><hmi-heatmap width="320" pivot="0" show-values
+        .labels=${['Mon', 'Tue']} .series=${[
+            { label: 'Morning', data: [-4, 8] },
+        ]}></hmi-heatmap></div>`,
+    row(
         'hmi-hover-card',
     )`<hmi-hover-card><button slot="trigger">Ada</button>Card</hmi-hover-card>`,
     row('hmi-image')`<hmi-image alt="Cover" ratio="1.78"

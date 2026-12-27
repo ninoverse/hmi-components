@@ -573,6 +573,26 @@ const cases: ReadonlyArray<{
         </div>`,
     },
     {
+        name: 'hmi-heatmap right to left, diverging, with its colour key upright, a missing value and its values shown',
+        template: html`<div dir="rtl" lang="ar">
+            <hmi-heatmap
+                show-values
+                pivot="0"
+                legend-orientation="vertical"
+                .labels=${['الاثنين', 'الثلاثاء']}
+                .series=${[
+                    { label: 'صباحاً', data: [-4, 8] },
+                    { label: 'مساءً', data: [null, 14] },
+                ]}
+            ></hmi-heatmap>
+        </div>`,
+        act: (host) =>
+            host
+                .querySelector('hmi-heatmap')
+                ?.shadowRoot?.querySelector<HTMLElement>('.figure')
+                ?.focus(),
+    },
+    {
         name: 'hmi-scatter-plot, hmi-radar-chart, hmi-funnel-chart and hmi-sparkline, their tables out of sight',
         template: html`<div>
             <hmi-scatter-plot
