@@ -1932,6 +1932,32 @@ describe('hmi-combobox with multiple', () => {
             );
         });
 
+        it('puts the button inside the field on a line of its own, after the text', async () => {
+            const el = await multi('max-chips="1"');
+            el.value = ['ada', 'grace'];
+            await el.updateComplete;
+            const button = toggle(el) as HTMLElement;
+            expect(field(el).contains(button)).toBe(true);
+            const chip = el.shadowRoot?.querySelector(
+                '[part="chip"]',
+            ) as HTMLElement;
+            const line = (node: Element) => node.getBoundingClientRect().top;
+            // The text fits beside the chip; the button starts the next line.
+            expect(line(button)).toBeGreaterThanOrEqual(
+                Math.max(
+                    chip.getBoundingClientRect().bottom,
+                    input(el).getBoundingClientRect().bottom,
+                ),
+            );
+            expect(button.getBoundingClientRect().left).toBeLessThanOrEqual(
+                chip.getBoundingClientRect().left,
+            );
+            expect(
+                input(el).compareDocumentPosition(button) &
+                    Node.DOCUMENT_POSITION_FOLLOWING,
+            ).toBeTruthy();
+        });
+
         it('shows every chip with max-chips 0, or as many as it allows, without a button', async () => {
             const el = await multi();
             el.value = FIVE;

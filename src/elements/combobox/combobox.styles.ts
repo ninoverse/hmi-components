@@ -123,6 +123,13 @@ export const styles = css`
         transition: background var(--duration-short-2) var(--easing-standard);
     }
 
+    /* Inside the field, the button takes a line of its own, under the chips
+       and the text. */
+    .chips-more {
+        flex-basis: 100%;
+        display: flex;
+    }
+
     .chips-toggle:hover {
         background: var(--surface-container-high);
     }

@@ -219,8 +219,10 @@ const fold = (text: string) =>
  * `chip-position="outside"` moves the chips out of the field into a row under
  * it, so the field stays one line and keeps its placeholder. `max-chips` shows
  * that many chips, the first chosen, and a button, `show-all-label` with
- * `{count}` replaced by the number chosen, that shows the rest; it then reads
- * `show-fewer-label` and folds them back. `0`, the default, shows every chip.
+ * `{count}` replaced by the number chosen, that shows the rest: on a line of
+ * its own under the chips and the text inside the field, after the chips
+ * outside it. It then reads `show-fewer-label` and folds them back. `0`, the
+ * default, shows every chip.
  * The arrows into the chips show them all first, the field is still described
  * by every chosen label, and Backspace still removes the last one chosen.
  *
@@ -1168,11 +1170,6 @@ export class HmiCombobox extends HmiFormField {
 
     #renderChips(picked: readonly string[]): TemplateResult {
         const shown = picked.slice(0, picked.length - this.#hiddenChips);
-        const toggle = this.chipsExpanded
-            ? this.showFewerLabel
-            : applyTemplate(this.showAllLabel, {
-                  count: String(picked.length),
-              });
         return html`${repeat(
             shown,
             (value) => value,
@@ -1197,19 +1194,30 @@ export class HmiCombobox extends HmiFormField {
                     }</span
                 >`;
             },
-        )}${
-            this.#overLimit
-                ? html`<button
-                      part="chips-toggle"
-                      class="chips-toggle"
-                      type="button"
-                      aria-expanded=${this.chipsExpanded ? 'true' : 'false'}
-                      @click=${this.#toggleChips}
-                  >
-                      ${toggle}
-                  </button>`
-                : nothing
-        }`;
+        )}`;
+    }
+
+    // The button past `max-chips`: after the text, on a line of its own,
+    // inside the field; after the chips outside it.
+    #renderChipsToggle(picked: readonly string[], inside: boolean) {
+        if (!this.#overLimit) return nothing;
+        const text = this.chipsExpanded
+            ? this.showFewerLabel
+            : applyTemplate(this.showAllLabel, {
+                  count: String(picked.length),
+              });
+        const button = html`<button
+            part="chips-toggle"
+            class="chips-toggle"
+            type="button"
+            aria-expanded=${this.chipsExpanded ? 'true' : 'false'}
+            @click=${this.#toggleChips}
+        >
+            ${text}
+        </button>`;
+        return inside
+            ? html`<span class="chips-more">${button}</span>`
+            : button;
     }
 
     override render() {
@@ -1268,7 +1276,10 @@ export class HmiCombobox extends HmiFormField {
                 ${
                     multiple && !outside
                         ? html`<div part="chips" class="chips">
-                              ${this.#renderChips(picked)}${field}
+                              ${this.#renderChips(picked)}${field}${this.#renderChipsToggle(
+                                  picked,
+                                  true,
+                              )}
                           </div>`
                         : field
                 }
@@ -1296,7 +1307,10 @@ export class HmiCombobox extends HmiFormField {
                           @mousedown=${keepFocus}
                           @focusout=${this.#onFocusOut}
                       >
-                          ${this.#renderChips(picked)}
+                          ${this.#renderChips(picked)}${this.#renderChipsToggle(
+                              picked,
+                              false,
+                          )}
                       </div>`
                     : nothing
             }
