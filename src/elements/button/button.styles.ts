@@ -11,7 +11,11 @@ import { css } from 'lit';
 
    The inner button fills the host, and its label wraps when the host is too
    narrow for it. The focus ring is baseStyles' outline; `.base` outranks that
-   rule's radius, so focus keeps the leaf corner. */
+   rule's radius, so focus keeps the leaf corner. In a toolbar (.tool, while
+   toolCorners is set) every corner is the toolbar's even --_tool-corner,
+   but a corner that meets the bar's edge (a .nest-* class, from
+   toolCorners), which nests in the bar's corner, as the toolbar's
+   --_tool-corner-*. */
 export const styles = css`
     :host {
         --_fill: var(--primary);
@@ -150,6 +154,29 @@ export const styles = css`
             background: Highlight;
             color: HighlightText;
         }
+    }
+
+    .base.tool {
+        border-start-start-radius: var(--_tool-corner, var(--corner-tl));
+        border-start-end-radius: var(--_tool-corner, var(--corner-tr));
+        border-end-end-radius: var(--_tool-corner, var(--corner-br));
+        border-end-start-radius: var(--_tool-corner, var(--corner-bl));
+    }
+
+    .base.nest-tl {
+        border-start-start-radius: var(--_tool-corner-tl, var(--corner-tl));
+    }
+
+    .base.nest-tr {
+        border-start-end-radius: var(--_tool-corner-tr, var(--corner-tr));
+    }
+
+    .base.nest-br {
+        border-end-end-radius: var(--_tool-corner-br, var(--corner-br));
+    }
+
+    .base.nest-bl {
+        border-end-start-radius: var(--_tool-corner-bl, var(--corner-bl));
     }
 
     /* Sizes */

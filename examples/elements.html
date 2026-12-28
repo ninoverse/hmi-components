@@ -963,6 +963,46 @@ export function Example() {
         </section>
 
         <section>
+            <h2>Toolbar</h2>
+            <!-- One Tab stop; the arrow keys move between its tools, Home and End to
+                 the first and last, passing separators and disabled tools. A toggle
+                 group's toggles are tools, and so is the trigger of a tooltip or
+                 popover. It fires no events of its own: its tools fire theirs. -->
+            <div style="display: flex; flex-direction: column; align-items: flex-start; gap: 1rem">
+                <hmi-toolbar id="format-live" label="Formatting">
+                    <hmi-toggle-group id="format-style" label="Text style" multiple value="bold">
+                        <hmi-button variant="ghost" as-icon value="bold" label="Bold"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 5h6a3.5 3.5 0 0 1 0 7H7zM7 12h7a3.5 3.5 0 0 1 0 7H7z" /></svg></hmi-button>
+                        <hmi-button variant="ghost" as-icon value="italic" label="Italic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M14 5h-4M14 19h-4M14 5l-4 14" /></svg></hmi-button>
+                        <hmi-button variant="ghost" as-icon value="underline" label="Underline"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 4v7a5 5 0 0 0 10 0V4M5 21h14" /></svg></hmi-button>
+                    </hmi-toggle-group>
+                    <hmi-divider orientation="vertical"></hmi-divider>
+                    <hmi-toggle-group label="Alignment" value="left">
+                        <hmi-button variant="ghost" as-icon value="left" label="Align left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h14" /></svg></hmi-button>
+                        <hmi-button variant="ghost" as-icon value="center" label="Align centre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M5 18h14" /></svg></hmi-button>
+                        <hmi-button variant="ghost" as-icon value="right" label="Align right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M10 12h10M6 18h14" /></svg></hmi-button>
+                    </hmi-toggle-group>
+                    <hmi-divider orientation="vertical"></hmi-divider>
+                    <hmi-tooltip label="Insert link">
+                        <hmi-button slot="trigger" variant="ghost" as-icon><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 7H6a5 5 0 0 0 0 10h3M15 7h3a5 5 0 0 1 0 10h-3M8 12h8" /></svg></hmi-button>
+                    </hmi-tooltip>
+                    <hmi-popover>
+                        <hmi-button slot="trigger" variant="ghost" as-icon label="More"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5h.01M12 12h.01M12 19h.01" /></svg></hmi-button>
+                        <hmi-menu>
+                            <hmi-menu-item>Clear formatting</hmi-menu-item>
+                            <hmi-menu-item>Strikethrough</hmi-menu-item>
+                        </hmi-menu>
+                    </hmi-popover>
+                </hmi-toolbar>
+                <hmi-toolbar label="Drawing" orientation="vertical">
+                    <hmi-button variant="ghost">Pen</hmi-button>
+                    <hmi-button variant="ghost" disabled>Marker</hmi-button>
+                    <hmi-divider></hmi-divider>
+                    <hmi-button variant="ghost">Eraser</hmi-button>
+                </hmi-toolbar>
+            </div>
+        </section>
+
+        <section>
             <h2>ValueScaleSelector</h2>
             <!-- Each value is a native radio. hmi-change fires with { value } when a
                  different value is picked, and 0 when a click on the chosen icon clears
@@ -2024,6 +2064,7 @@ export function Example() {
             document.getElementById('view-live').addEventListener('hmi-change', (event) => console.log('view', event.detail));
             document.getElementById('align-live').addEventListener('hmi-change', (event) => console.log('align', event.detail));
             document.getElementById('style-live').addEventListener('hmi-change', (event) => console.log('style', event.detail));
+            document.getElementById('format-style').addEventListener('hmi-change', (event) => console.log('format', event.detail));
             document.getElementById('rating-live').addEventListener('hmi-change', (event) => console.log('rating', event.detail));
             document.getElementById('rating-readonly').valueText = (v, m) => `Rated ${v} out of ${m} stars`;
 

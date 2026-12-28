@@ -42,3 +42,7 @@ export function whenRendered(
     void Promise.all(pending.map((tool) => tool.updateComplete)).then(then);
     return false;
 }
+
+/** A corner of a tool, by the theme's logical names: `tl` is the start-start
+    corner, `br` the end-end one. */
+export type ToolCorner = 'tl' | 'tr' | 'br' | 'bl';

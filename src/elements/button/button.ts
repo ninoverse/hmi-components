@@ -1,7 +1,8 @@
-import { html, isServer, LitElement } from 'lit';
+import { html, isServer, LitElement, nothing } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { HostAriaController } from '../shared/aria.js';
 import { baseStyles } from '../shared/base.styles.js';
+import type { ToolCorner } from '../shared/tools.js';
 import { styles } from './button.styles.js';
 
 export type ButtonVariant =
@@ -105,6 +106,16 @@ export class HmiButton extends LitElement {
 
     /** Value a submit adds to the form data under `name`. @default '' */
     @property() accessor value = '';
+
+    /** Whether the button is its toolbar's one Tab stop; unset outside a toolbar. The toolbar sets it, on the inner button, so the host takes no `tabindex`. @internal */
+    @property({ type: Boolean, attribute: false }) accessor tabStop:
+        | boolean
+        | undefined;
+
+    /** The corners that meet the edge of the button's toolbar, which nest in the toolbar's own, while the others take the toolbar's even corner; unset outside a toolbar. The toolbar sets it. @internal */
+    @property({ attribute: false }) accessor toolCorners:
+        | readonly ToolCorner[]
+        | undefined;
 
     readonly #internals = this.attachInternals();
     readonly #aria = new HostAriaController(this, () =>
@@ -222,8 +233,9 @@ export class HmiButton extends LitElement {
         return html`
             <button
                 part="base"
-                class="base"
+                class=${this.toolCorners ? ['base tool', ...this.toolCorners.map((c) => `nest-${c}`)].join(' ') : 'base'}
                 type=${this.type}
+                tabindex=${this.tabStop === undefined ? nothing : this.tabStop ? '0' : '-1'}
                 aria-label=${this.label ?? aria('aria-label')}
                 aria-description=${aria('aria-description')}
                 aria-expanded=${aria('aria-expanded')}

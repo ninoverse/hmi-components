@@ -61685,6 +61685,143 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/elements/toolbar/toolbar.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A row of tools, as the ARIA toolbar pattern has it: one Tab stop for the\nwhole row, and the arrow keys between its tools.\n\nIts tools are its children, each its own tool, or the trigger of a tooltip\nor popover around it, which covers an icon button with a tooltip and a menu\nbutton; the toggles of an `hmi-toggle-group` are each a tool too.\n`hmi-divider`, `<hr>` and `role=\"separator\"` children are separators, which\nthe keyboard passes over.\n\nTab reaches the toolbar once, on the tool used last, else the first that\nisn't disabled. Arrow Right and Left (Down and Up when vertical) move to\nthe next and previous tool, wrapping at the ends and following the text's\ndirection, and Home and End to the first and last. Disabled tools are\npassed over. A tool that uses the arrow keys itself, such as a text field or\nan `hmi-segmented-control`, keeps them: put it last, as the pattern advises.\nThe toolbar makes the tool it reaches the Tab stop: an `hmi-button` on its\ninner button, so its host stays out of the tab order, and any other tool\nby its `tabindex`, `0` on that tool and `-1` on the others. A tool taken\nout of the toolbar gets its own tab order back.\n\nThe toolbar is a `role=\"toolbar\"` named by `label`, and lays its tools in a\nrow that wraps, or in a column with `orientation=\"vertical\"`, which a toggle\ngroup inside follows unless it has an orientation of its own.",
+          "name": "HmiToolbar",
+          "cssParts": [
+            {
+              "description": "The bar, the `role=\"toolbar\"` node.",
+              "name": "base"
+            }
+          ],
+          "slots": [
+            {
+              "description": "The tools: buttons, toggle groups, separators, and tooltips or popovers around a button.",
+              "name": ""
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The toolbar's name, for assistive technology.",
+              "default": "undefined",
+              "attribute": "label"
+            },
+            {
+              "kind": "field",
+              "name": "orientation",
+              "type": {
+                "text": "ToolbarOrientation"
+              },
+              "default": "'horizontal'",
+              "description": "A row, with Left and Right between tools, or a column, with Up and Down.",
+              "attribute": "orientation",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "#stop",
+              "privacy": "private",
+              "type": {
+                "text": "HTMLElement | undefined"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#observer",
+              "privacy": "private",
+              "type": {
+                "text": "MutationObserver | undefined"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#managed",
+              "privacy": "private",
+              "default": "new Set<HTMLElement>()"
+            },
+            {
+              "kind": "field",
+              "name": "#tools",
+              "privacy": "private",
+              "type": {
+                "text": "HTMLElement[]"
+              },
+              "description": "Every tool, in order, disabled ones included.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "#sync",
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "#onFocusIn",
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "#onKeydown",
+              "privacy": "private"
+            }
+          ],
+          "attributes": [
+            {
+              "name": "label",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The toolbar's name, for assistive technology.",
+              "default": "undefined",
+              "fieldName": "label"
+            },
+            {
+              "name": "orientation",
+              "type": {
+                "text": "ToolbarOrientation"
+              },
+              "default": "'horizontal'",
+              "description": "A row, with Left and Right between tools, or a column, with Up and Down.",
+              "fieldName": "orientation"
+            }
+          ],
+          "superclass": {
+            "name": "LitElement",
+            "package": "lit"
+          },
+          "tagName": "hmi-toolbar",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "HmiToolbar",
+          "declaration": {
+            "name": "HmiToolbar",
+            "module": "src/elements/toolbar/toolbar.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "hmi-toolbar",
+          "declaration": {
+            "name": "HmiToolbar",
+            "module": "src/elements/toolbar/toolbar.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/elements/tooltip/tooltip.ts",
       "declarations": [
         {

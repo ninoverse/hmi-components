@@ -690,6 +690,14 @@ export default defineConfig({
                     dirname,
                     'src/elements/toggle-group/toggle-group.react.ts',
                 ),
+                'wc/toolbar': resolve(
+                    dirname,
+                    'src/elements/toolbar/toolbar.ts',
+                ),
+                'react/toolbar': resolve(
+                    dirname,
+                    'src/elements/toolbar/toolbar.react.ts',
+                ),
                 'wc/tooltip': resolve(
                     dirname,
                     'src/elements/tooltip/tooltip.ts',
