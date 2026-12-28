@@ -1841,6 +1841,169 @@ describe('hmi-combobox with multiple', () => {
         expect(part(el, 'clear')).toBeNull();
     });
 
+    describe('chip-position and max-chips', () => {
+        const toggle = (el: HmiCombobox) =>
+            part(el, 'chips-toggle') as HTMLButtonElement | null;
+        const FIVE = ['ada', 'grace', 'alan', 'margaret', 'marvin'];
+
+        it('reflects chip-position, inside by default', async () => {
+            const el = await multi();
+            expect(el.chipPosition).toBe('inside');
+            expect(el.maxChips).toBe(0);
+            el.chipPosition = 'outside';
+            await el.updateComplete;
+            expect(el.getAttribute('chip-position')).toBe('outside');
+        });
+
+        it('puts the chips outside in a row under a one-line field, which keeps its placeholder', async () => {
+            const el = await multi('chip-position="outside"');
+            expect(part(el, 'chips')).toBeNull();
+            el.value = FIVE.slice(0, 4);
+            await el.updateComplete;
+            const row = part(el, 'chips') as HTMLElement;
+            expect(field(el).contains(row)).toBe(false);
+            expect(field(el).contains(input(el))).toBe(true);
+            expect(chips(el)).toEqual([
+                'Ada Lovelace',
+                'Grace Hopper',
+                'Alan Turing',
+                'Margaret Hamilton',
+            ]);
+            expect(field(el).getBoundingClientRect().height).toBe(40);
+            expect(row.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+                field(el).getBoundingClientRect().bottom,
+            );
+            expect(input(el).placeholder).toBe('Search…');
+        });
+
+        it('removes an outside chip with its button, keeping focus in the text and the list shut', async () => {
+            const el = await multi('chip-position="outside"');
+            el.value = ['ada', 'grace'];
+            await el.updateComplete;
+            const changes = listen<ComboboxChangeDetail>(el, 'hmi-change');
+            await userEvent.click(input(el));
+            await userEvent.keyboard('{Escape}');
+            await userEvent.click(removes(el)[0] as HTMLElement);
+            await settle(el);
+            expect(el.value).toEqual(['grace']);
+            expect(values(changes)).toEqual([['grace']]);
+            expect(said(el)).toBe('Ada Lovelace removed');
+            expect(focused(el)).toBe(input(el));
+            expect(el.open).toBe(false);
+        });
+
+        it('moves from the text into outside chips and back with the arrows', async () => {
+            const el = await multi('chip-position="outside"');
+            el.value = ['ada', 'grace'];
+            await el.updateComplete;
+            await userEvent.click(input(el));
+            await userEvent.keyboard('{ArrowLeft}');
+            await settle(el);
+            expect(focused(el)).toBe(removes(el)[1]);
+            await userEvent.keyboard('{ArrowRight}');
+            expect(focused(el)).toBe(input(el));
+        });
+
+        it('shows max-chips chips, the first chosen, and a button that shows them all and folds them back', async () => {
+            const el = await multi('max-chips="3"');
+            el.value = FIVE;
+            await el.updateComplete;
+            expect(chips(el)).toEqual([
+                'Ada Lovelace',
+                'Grace Hopper',
+                'Alan Turing',
+            ]);
+            expect(text(toggle(el))).toBe('Show all 5');
+            expect(toggle(el)?.getAttribute('aria-expanded')).toBe('false');
+            await userEvent.click(toggle(el) as HTMLElement);
+            await settle(el);
+            expect(chips(el)).toHaveLength(5);
+            expect(text(toggle(el))).toBe('Show fewer');
+            expect(toggle(el)?.getAttribute('aria-expanded')).toBe('true');
+            // The press keeps focus in the text, and opens nothing.
+            expect(focused(el)).toBe(input(el));
+            expect(el.open).toBe(false);
+            await userEvent.click(toggle(el) as HTMLElement);
+            await settle(el);
+            expect(chips(el)).toHaveLength(3);
+            // The field is still described by every chosen label.
+            expect(text(el.shadowRoot?.querySelector('#picked'))).toBe(
+                'Ada Lovelace, Grace Hopper, Alan Turing, Margaret Hamilton, Marvin Minsky',
+            );
+        });
+
+        it('shows every chip with max-chips 0, or as many as it allows, without a button', async () => {
+            const el = await multi();
+            el.value = FIVE;
+            await el.updateComplete;
+            expect(chips(el)).toHaveLength(5);
+            expect(toggle(el)).toBeNull();
+            el.maxChips = 5;
+            await el.updateComplete;
+            expect(chips(el)).toHaveLength(5);
+            expect(toggle(el)).toBeNull();
+        });
+
+        it('takes its button text from show-all-label and show-fewer-label', async () => {
+            const el = await multi(
+                'max-chips="1" show-all-label="Mostra tutti ({count})" show-fewer-label="Mostra meno"',
+            );
+            el.value = ['ada', 'grace'];
+            await el.updateComplete;
+            expect(text(toggle(el))).toBe('Mostra tutti (2)');
+            await userEvent.click(toggle(el) as HTMLElement);
+            await settle(el);
+            expect(text(toggle(el))).toBe('Mostra meno');
+        });
+
+        it('folds again once the chips fit and then pass max-chips again', async () => {
+            const el = await multi('max-chips="2"');
+            el.value = ['ada', 'grace', 'alan'];
+            await el.updateComplete;
+            await userEvent.click(toggle(el) as HTMLElement);
+            await settle(el);
+            expect(chips(el)).toHaveLength(3);
+            el.value = ['ada', 'grace'];
+            await el.updateComplete;
+            expect(toggle(el)).toBeNull();
+            el.value = ['ada', 'grace', 'alan'];
+            await el.updateComplete;
+            expect(chips(el)).toHaveLength(2);
+            expect(text(toggle(el))).toBe('Show all 3');
+        });
+
+        it('shows every chip when the arrows move into them, and Backspace removes the last chosen', async () => {
+            const el = await multi('max-chips="2"');
+            el.value = ['ada', 'grace', 'alan', 'margaret'];
+            await el.updateComplete;
+            await userEvent.click(input(el));
+            await userEvent.keyboard('{Backspace}');
+            await settle(el);
+            expect(el.value).toEqual(['ada', 'grace', 'alan']);
+            expect(said(el)).toBe('Margaret Hamilton removed');
+            expect(chips(el)).toHaveLength(2);
+            await userEvent.keyboard('{ArrowLeft}');
+            await settle(el);
+            expect(chips(el)).toHaveLength(3);
+            expect(focused(el)).toBe(removes(el)[2]);
+            expect(focused(el)?.getAttribute('aria-label')).toBe(
+                'Remove Alan Turing',
+            );
+        });
+
+        it('puts the button in the outside row, after its chips', async () => {
+            const el = await multi('chip-position="outside" max-chips="1"');
+            el.value = ['ada', 'grace'];
+            await el.updateComplete;
+            const row = part(el, 'chips') as HTMLElement;
+            expect(row.lastElementChild).toBe(toggle(el));
+            await userEvent.click(toggle(el) as HTMLElement);
+            await settle(el);
+            expect(chips(el)).toHaveLength(2);
+            expect(el.open).toBe(false);
+        });
+    });
+
     it('takes no chip away while disabled', async () => {
         const el = await multi('disabled');
         el.value = ['ada'];

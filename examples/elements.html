@@ -1566,7 +1566,8 @@ export function Example() {
                  opens on focus, typing and the arrow keys; hmi-change, hmi-input and
                  hmi-open-change are logged to the console. The third takes several cities as
                  chips, and a typed name no option has; its hmi-change and hmi-commit are
-                 logged. -->
+                 logged. The fourth puts its chips under the field, showing two before a
+                 "Show all" button. -->
             <div style="display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-end; padding-bottom: 288px; width: 100%">
                 <hmi-combobox id="combobox-city" label="City" placeholder="Search cities…" value="paris" style="width: 288px"></hmi-combobox>
                 <p style="margin: 0; font-size: 13px; color: var(--on-surface-variant)">Selected: <strong id="combobox-selected">paris</strong></p>
@@ -1575,6 +1576,7 @@ export function Example() {
                     <em slot="description-paris">City of light</em>
                 </hmi-combobox>
                 <hmi-combobox id="combobox-multiple" label="Cities (multiple, creatable)" multiple creatable placeholder="Add cities…" style="width: 288px"></hmi-combobox>
+                <hmi-combobox id="combobox-outside" label="Cities (chips outside, at most 2)" multiple chip-position="outside" max-chips="2" placeholder="Add cities…" style="width: 288px"></hmi-combobox>
             </div>
         </section>
 
@@ -2239,6 +2241,9 @@ export function Example() {
             comboboxMultiple.value = ['paris', 'rome'];
             comboboxMultiple.addEventListener('hmi-change', (event) => console.log('combobox (multiple) hmi-change', event.detail));
             comboboxMultiple.addEventListener('hmi-commit', (event) => console.log('combobox (multiple) hmi-commit', event.detail));
+            const comboboxOutside = document.getElementById('combobox-outside');
+            comboboxOutside.options = comboboxCities;
+            comboboxOutside.value = ['paris', 'rome', 'berlin'];
             const dateSingle = document.getElementById('date-single');
             dateSingle.addEventListener('hmi-change', (event) => {
                 console.log('date-picker hmi-change', event.detail);

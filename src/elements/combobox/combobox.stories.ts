@@ -30,6 +30,8 @@ type Args = Pick<
     | 'multiple'
     | 'creatable'
     | 'createLabel'
+    | 'chipPosition'
+    | 'maxChips'
 >;
 
 const CITIES: ComboboxOption[] = [
@@ -66,6 +68,8 @@ const meta = {
         multiple: false,
         creatable: false,
         createLabel: 'Add “{text}”',
+        chipPosition: 'inside',
+        maxChips: 0,
     },
     argTypes: {
         label: { control: 'text' },
@@ -89,6 +93,11 @@ const meta = {
         multiple: { control: 'boolean' },
         creatable: { control: 'boolean' },
         createLabel: { control: 'text' },
+        chipPosition: {
+            control: 'inline-radio',
+            options: ['inside', 'outside'],
+        },
+        maxChips: { control: { type: 'number', min: 0 } },
     },
     render: (args) =>
         html`<div style="width: 360px; padding-bottom: 320px">
@@ -114,6 +123,8 @@ const meta = {
                 ?multiple=${args.multiple}
                 ?creatable=${args.creatable}
                 create-label=${ifDefined(args.createLabel)}
+                chip-position=${ifDefined(args.chipPosition)}
+                max-chips=${ifDefined(args.maxChips)}
             ></hmi-combobox>
         </div>`,
     parameters: {
@@ -303,4 +314,28 @@ export const Creatable: Story = {
                     console.log('hmi-commit', e.detail.value)}
             ></hmi-combobox>
         </div>`,
+};
+
+/** `chip-position="outside"` puts the chips in a row under the field, which stays one line and keeps its placeholder: the form below moves as chips wrap, but the search box never does. */
+export const ChipsOutside: Story = {
+    args: {
+        label: 'Recipients',
+        multiple: true,
+        chipPosition: 'outside',
+        value: ['ada', 'grace', 'alan', 'margaret'],
+        options: PEOPLE,
+        placeholder: 'Add people…',
+    },
+};
+
+/** `max-chips` shows that many chips, the first chosen, and a "Show all" button (`show-all-label`) for the rest, which then folds them back (`show-fewer-label`). `0` shows every chip. It works inside the field and outside it. */
+export const MaxChips: Story = {
+    args: {
+        label: 'Recipients',
+        multiple: true,
+        maxChips: 2,
+        value: ['ada', 'grace', 'alan', 'margaret'],
+        options: PEOPLE,
+        placeholder: 'Add people…',
+    },
 };

@@ -64,6 +64,9 @@ export interface ComboboxChangeDetail {
     value: string | readonly string[];
 }
 
+/** Where `multiple` puts its chips: in the field, before the text, or in a row under it. */
+export type ComboboxChipPosition = 'inside' | 'outside';
+
 /** Detail of `hmi-commit`: the value the user leaves the combobox with, as `hmi-change` gives it. */
 export interface ComboboxCommitDetail {
     value: string | readonly string[];
@@ -213,6 +216,14 @@ const fold = (text: string) =>
  * gets one entry per value under `name`, as a native `select multiple` does,
  * and `required` asks for one at least. `auto-select` does nothing here.
  *
+ * `chip-position="outside"` moves the chips out of the field into a row under
+ * it, so the field stays one line and keeps its placeholder. `max-chips` shows
+ * that many chips, the first chosen, and a button, `show-all-label` with
+ * `{count}` replaced by the number chosen, that shows the rest; it then reads
+ * `show-fewer-label` and folds them back. `0`, the default, shows every chip.
+ * The arrows into the chips show them all first, the field is still described
+ * by every chosen label, and Backspace still removes the last one chosen.
+ *
  * With `multiple` and `creatable`, text that is no option's label, and no chip's,
  * can become a value of its own: the list ends with a row, `create-label` with
  * `{text}` replaced by the text, and choosing it adds the text, trimmed, as a
@@ -244,9 +255,10 @@ const fold = (text: string) =>
  * @fires {CustomEvent<ComboboxInputDetail>} hmi-input - The text in the field changed by typing or by the clear button.
  * @fires {CustomEvent<ComboboxOpenChangeDetail>} hmi-open-change - The user opened or closed the list. Not cancelable, and not fired when `open` is set from code.
  * @csspart base - The bordered field.
- * @csspart chips - With `multiple`, the row of chips and the text.
+ * @csspart chips - With `multiple`, the row of chips: with the text, inside the field; under it, with `chip-position="outside"`.
  * @csspart chip - With `multiple`, one chosen value's chip.
  * @csspart chip-remove - A chip's remove button.
+ * @csspart chips-toggle - The button that shows every chip past `max-chips`, or folds them back.
  * @csspart input - The native text input.
  * @csspart clear - The clear button.
  * @csspart chevron - The arrow in the field.
@@ -298,6 +310,21 @@ export class HmiCombobox extends HmiFormField {
 
     /** With `multiple`, typed text that is no option's label can be added as a value of its own. @default false */
     @property({ type: Boolean, reflect: true }) accessor creatable = false;
+
+    /** With `multiple`, where the chips go: `inside` the field, before the text, or `outside`, in a row under a one-line field. @default 'inside' */
+    @property({ reflect: true, attribute: 'chip-position' })
+    accessor chipPosition: ComboboxChipPosition = 'inside';
+
+    /** With `multiple`, how many chips show before a button shows them all; `0` shows every chip. @default 0 */
+    @property({ type: Number, attribute: 'max-chips' }) accessor maxChips = 0;
+
+    /** Text of the button that shows every chip, past `max-chips`: `{count}` is replaced by the number chosen. @default 'Show all {count}' */
+    @property({ attribute: 'show-all-label' }) accessor showAllLabel =
+        'Show all {count}';
+
+    /** Text of the button that folds the chips back to `max-chips`. @default 'Show fewer' */
+    @property({ attribute: 'show-fewer-label' }) accessor showFewerLabel =
+        'Show fewer';
 
     /** Text of the row that adds the typed text, with `creatable`: `{text}` is replaced by it. @default 'Add “{text}”' */
     @property({ attribute: 'create-label' }) accessor createLabel =
@@ -351,6 +378,8 @@ export class HmiCombobox extends HmiFormField {
     @state() private accessor byKeyboard = false;
     // What the live region says: the chip last removed.
     @state() private accessor announcement = '';
+    // Whether every chip shows, past `max-chips`.
+    @state() private accessor chipsExpanded = false;
 
     @query('.base') private accessor field!: HTMLElement;
     @query('.input') private accessor input!: HTMLInputElement;
@@ -531,6 +560,22 @@ export class HmiCombobox extends HmiFormField {
         return summary ? [summary] : [];
     }
 
+    // Whether there are more chips than `max-chips` lets show.
+    get #overLimit(): boolean {
+        return (
+            this.multiple &&
+            this.maxChips > 0 &&
+            this.#picked.length > this.maxChips
+        );
+    }
+
+    // How many chips `max-chips` hides now: none once they are all shown.
+    get #hiddenChips(): number {
+        return this.#overLimit && !this.chipsExpanded
+            ? this.#picked.length - this.maxChips
+            : 0;
+    }
+
     // Whether the text runs right to left, which turns the arrows around.
     get #rtl(): boolean {
         return this.matches(':dir(rtl)');
@@ -665,6 +710,8 @@ export class HmiCombobox extends HmiFormField {
                 this.#resync();
             }
         }
+        // Chips that fit under `max-chips` again fold next time they pass it.
+        if (!this.#overLimit) this.chipsExpanded = false;
         // A disabled combobox is closed, and cannot be opened from code. Only
         // `disabled` itself is read here: `isDisabled` still says disabled for one
         // update after it is set to false.
@@ -889,10 +936,19 @@ export class HmiCombobox extends HmiFormField {
         this.#leave();
     }
 
-    // Moves focus to the chip at `index`, the list closing.
-    #focusChip(index: number): void {
+    // Moves focus to the chip at `index`, the list closing. A chip that
+    // `max-chips` hides shows every chip first, so the arrows reach them all.
+    async #focusChip(index: number): Promise<void> {
         this.#setOpen(false);
+        if (index >= this.#picked.length - this.#hiddenChips) {
+            this.chipsExpanded = true;
+            await this.updateComplete;
+        }
         this.#chipButtons()[index]?.focus();
+    }
+
+    #toggleChips(): void {
+        this.chipsExpanded = !this.chipsExpanded;
     }
 
     // The keys on a chip: the arrows move along the chips and back to the
@@ -1018,7 +1074,7 @@ export class HmiCombobox extends HmiFormField {
         const path = event.composedPath();
         const on = (name: string) =>
             path.some((node) => (node as Element).classList?.contains(name));
-        if (on('clear') || on('chip-remove')) return;
+        if (on('clear') || on('chip-remove') || on('chips-toggle')) return;
         const onArrow = on('chevron');
         if (onArrow && this.open) {
             this.#dismiss();
@@ -1111,8 +1167,14 @@ export class HmiCombobox extends HmiFormField {
     }
 
     #renderChips(picked: readonly string[]): TemplateResult {
+        const shown = picked.slice(0, picked.length - this.#hiddenChips);
+        const toggle = this.chipsExpanded
+            ? this.showFewerLabel
+            : applyTemplate(this.showAllLabel, {
+                  count: String(picked.length),
+              });
         return html`${repeat(
-            picked,
+            shown,
             (value) => value,
             (value, index) => {
                 const label = this.#chipLabel(value);
@@ -1135,7 +1197,19 @@ export class HmiCombobox extends HmiFormField {
                     }</span
                 >`;
             },
-        )}`;
+        )}${
+            this.#overLimit
+                ? html`<button
+                      part="chips-toggle"
+                      class="chips-toggle"
+                      type="button"
+                      aria-expanded=${this.chipsExpanded ? 'true' : 'false'}
+                      @click=${this.#toggleChips}
+                  >
+                      ${toggle}
+                  </button>`
+                : nothing
+        }`;
     }
 
     override render() {
@@ -1147,6 +1221,7 @@ export class HmiCombobox extends HmiFormField {
         const multiple = this.multiple;
         const picked = this.#picked;
         const chosen = multiple && picked.length > 0;
+        const outside = multiple && this.chipPosition === 'outside';
         const classes = ['base'];
         if (this.invalid) classes.push('invalid');
         if (this.isDisabled) classes.push('disabled');
@@ -1176,7 +1251,7 @@ export class HmiCombobox extends HmiFormField {
             aria-invalid=${ifDefined(this.invalid)}
             aria-required=${ifDefined(this.required ? 'true' : undefined)}
             .value=${live(this.query)}
-            placeholder=${chosen ? '' : this.placeholder}
+            placeholder=${chosen && !outside ? '' : this.placeholder}
             ?disabled=${this.isDisabled}
             @input=${this.#onInput}
             @keydown=${this.#onKeydown}
@@ -1191,7 +1266,7 @@ export class HmiCombobox extends HmiFormField {
                 @focusout=${this.#onFocusOut}
             >
                 ${
-                    multiple
+                    multiple && !outside
                         ? html`<div part="chips" class="chips">
                               ${this.#renderChips(picked)}${field}
                           </div>`
@@ -1213,6 +1288,18 @@ export class HmiCombobox extends HmiFormField {
                 }
                 <span part="chevron" class="chevron">${chevron}</span>
             </div>
+            ${
+                outside && chosen
+                    ? html`<div
+                          part="chips"
+                          class="chips outside"
+                          @mousedown=${keepFocus}
+                          @focusout=${this.#onFocusOut}
+                      >
+                          ${this.#renderChips(picked)}
+                      </div>`
+                    : nothing
+            }
             <div
                 part="panel"
                 class="panel"

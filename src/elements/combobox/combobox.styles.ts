@@ -56,7 +56,7 @@ export const styles = css`
     /* With multiple, the field grows a line at a time as chips wrap, and is
        as tall as a single field while they fit on one. The text takes what
        is left of the last line, and a line of its own when too little is. */
-    :host([multiple]) .base {
+    :host([multiple]:not([chip-position='outside'])) .base {
         height: auto;
         min-height: calc(var(--_base) * 5);
         padding-block: calc(var(--_base) * 0.625);
@@ -69,6 +69,12 @@ export const styles = css`
         align-items: center;
         gap: var(--space-2);
         min-width: 0;
+    }
+
+    /* Outside, the chips sit in a row of their own under the field, which
+       stays one line. */
+    .chips.outside {
+        margin-top: var(--space-3);
     }
 
     .chips .input {
@@ -99,6 +105,26 @@ export const styles = css`
         overflow: hidden;
         text-overflow: ellipsis;
         white-space: nowrap;
+    }
+
+    /* The button past max-chips: text in the primary colour, a chip tall. */
+    .chips-toggle {
+        flex: none;
+        height: calc(var(--_base) * 3.5);
+        padding-inline: var(--space-3);
+        background: transparent;
+        border: 0;
+        border-radius: var(--corner-full);
+        color: var(--primary);
+        font-family: var(--font-default);
+        font-size: calc(var(--_base) * 1.625);
+        font-weight: 500;
+        cursor: pointer;
+        transition: background var(--duration-short-2) var(--easing-standard);
+    }
+
+    .chips-toggle:hover {
+        background: var(--surface-container-high);
     }
 
     /* The cross: a 20px circle, its pointer target reaching 24px. */
@@ -367,6 +393,10 @@ export const styles = css`
         .chip {
             border-color: CanvasText;
         }
+
+        .chips-toggle {
+            color: LinkText;
+        }
     }
 
     /* What the list says when no option matches, or while it loads: beside the
@@ -386,6 +416,7 @@ export const styles = css`
         .base,
         .clear,
         .chip-remove,
+        .chips-toggle,
         .chevron,
         .panel,
         .panel:popover-open {

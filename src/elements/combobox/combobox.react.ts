@@ -10,6 +10,7 @@ import {
 
 export type {
     ComboboxChangeDetail,
+    ComboboxChipPosition,
     ComboboxCommitDetail,
     ComboboxFilter,
     ComboboxFilterFn,
@@ -34,6 +35,8 @@ export type {
  * the whole list after each choice or removal; `creatable` lets typed text become
  * a value. `onCommit` receives the value once the user is done, with the list
  * closed or focus gone, and only when it changed: save or search there, once.
+ * `chipPosition="outside"` puts the chips under the field, and `maxChips` shows
+ * that many before a "Show all" button.
  *
  * @example
  * <Combobox
