@@ -8,6 +8,7 @@ import {
 import { customElement, property, query, state } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { live } from 'lit/directives/live.js';
+import { repeat } from 'lit/directives/repeat.js';
 import { HostAriaController } from '../shared/aria.js';
 import { baseStyles } from '../shared/base.styles.js';
 import { readSlots, supportsPopover } from '../shared/dom.js';
@@ -20,6 +21,7 @@ import {
     UserInvalidController,
 } from '../shared/form.js';
 import { formStyles } from '../shared/form.styles.js';
+import { applyTemplate } from '../shared/format.js';
 import {
     enabledIndexes,
     moveHighlight,
@@ -29,6 +31,7 @@ import {
 import { listboxStyles } from '../shared/listbox.styles.js';
 import { renderLiquidFilter } from '../shared/panel.js';
 import { PositionController } from '../shared/positioning.js';
+import { visuallyHiddenStyles } from '../shared/visually-hidden.styles.js';
 import { styles } from './combobox.styles.js';
 
 /** One option of a combobox. */
@@ -56,9 +59,17 @@ export type ComboboxFilter =
     | 'none'
     | ComboboxFilterFn;
 
-/** Detail of `hmi-change`: the value the combobox now holds, `''` when it was cleared. */
+/** Detail of `hmi-change`: the value the combobox now holds. With `multiple`, every chosen value, in the order chosen; else the chosen value, `''` when it was cleared. */
 export interface ComboboxChangeDetail {
-    value: string;
+    value: string | readonly string[];
+}
+
+/** Where `multiple` puts its chips: in the field, before the text, or in a row under it. */
+export type ComboboxChipPosition = 'inside' | 'outside';
+
+/** Detail of `hmi-commit`: the value the user leaves the combobox with, as `hmi-change` gives it. */
+export interface ComboboxCommitDetail {
+    value: string | readonly string[];
 }
 
 /** Detail of `hmi-input`: the text now in the field. */
@@ -96,7 +107,35 @@ const chevron = html`<svg
     <path d="M4 6l4 4 4-4" />
 </svg>`;
 
+const plusIcon = html`<svg
+    viewBox="0 0 16 16"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="2"
+    stroke-linecap="round"
+    aria-hidden="true"
+>
+    <path d="M8 3v10M3 8h10" />
+</svg>`;
+
 const keepFocus = (event: Event) => event.preventDefault();
+
+/* A row of the list: an option, or, with `creatable`, the row that adds the
+   typed text. */
+type Row = ComboboxOption & { create?: true };
+
+/* The values a value holds: a list with `multiple`, else one or none. */
+const valuesOf = (value: string | readonly string[]): readonly string[] =>
+    typeof value === 'string' ? (value ? [value] : []) : value;
+
+const sameValue = (
+    a: string | readonly string[],
+    b: string | readonly string[],
+) => {
+    const x = valuesOf(a);
+    const y = valuesOf(b);
+    return x.length === y.length && x.every((value, i) => value === y[i]);
+};
 
 /* Text as it is compared: without case and accents, so "zurich" finds
    "Zürich". */
@@ -160,6 +199,46 @@ const fold = (text: string) =>
  * element named `label-<value>` or `description-<value>`, and for an icon one
  * named `icon-<value>`; the field shows the label text.
  *
+ * With `multiple`, the combobox holds several values: `value` is a list, in
+ * the order they were chosen, set as a property (the attribute is one initial
+ * value). Each choice becomes a chip in the field, before the text, and the
+ * list stays open: a choice adds the option, or removes it when it is already
+ * chosen, and each row carries a box, ticked while chosen. The typed text stays
+ * after a choice, so several matches can be chosen in a row; Escape and leaving
+ * the field clear it, and leaving never chooses. A chip's remove button, named
+ * `remove-label` and the chip's label ("Remove Ada Lovelace"), removes it, and
+ * Backspace in an empty field removes the last one. ArrowLeft at the start of
+ * the text (ArrowRight in right-to-left text) moves into the chips, out of the
+ * Tab order; the arrows move along them, Delete, Backspace, Enter and Space
+ * remove the one focused, and Escape goes back to the text. A screen reader
+ * hears `removed-message` for each chip removed, and the field is described by
+ * the chosen labels. The clear button empties the text and every chip. The form
+ * gets one entry per value under `name`, as a native `select multiple` does,
+ * and `required` asks for one at least. `auto-select` does nothing here.
+ *
+ * `chip-position="outside"` moves the chips out of the field into a row under
+ * it, so the field stays one line and keeps its placeholder. `max-chips` shows
+ * that many chips, the first chosen, and a button, `show-all-label` with
+ * `{count}` replaced by the number chosen, that shows the rest: on a line of
+ * its own under the chips and the text inside the field, after the chips
+ * outside it. It then reads `show-fewer-label` and folds them back. `0`, the
+ * default, shows every chip.
+ * The arrows into the chips show them all first, the field is still described
+ * by every chosen label, and Backspace still removes the last one chosen.
+ *
+ * With `multiple` and `creatable`, text that is no option's label, and no chip's,
+ * can become a value of its own: the list ends with a row, `create-label` with
+ * `{text}` replaced by the text, and choosing it adds the text, trimmed, as a
+ * value and a chip, then empties the field. A created value is its own label;
+ * a page that wants it in the list adds it to `options`.
+ *
+ * `hmi-change` fires for each choice and removal. `hmi-commit` fires once the
+ * user is done: when the list closes by a choice without `multiple`, by Escape,
+ * Alt+ArrowUp, the arrow or a press outside, or when focus leaves the
+ * combobox, and only if the value is not the one the user started from. A page
+ * that saves or searches on a change listens for it, once, rather than for each
+ * chip.
+ *
  * It is named by `label`, else by an `aria-label` or `aria-labelledby` on the
  * host, else by a `<label>` on the page, as a native field is; the hint, the
  * error and the host's `aria-describedby` or `aria-description` describe it.
@@ -173,10 +252,15 @@ const fold = (text: string) =>
  * @slot label-<value> - Rich label for the option with that value, in the list.
  * @slot description-<value> - Rich description for the option with that value, in the list.
  * @slot icon-<value> - Icon for the option with that value, in the list.
- * @fires {CustomEvent<ComboboxChangeDetail>} hmi-change - The user chose a different option, or cleared the field.
+ * @fires {CustomEvent<ComboboxChangeDetail>} hmi-change - The user chose a different option, or cleared the field; with `multiple`, added or removed a value.
+ * @fires {CustomEvent<ComboboxCommitDetail>} hmi-commit - The user is done: the list closed or focus left the combobox, with a value other than the one they started from.
  * @fires {CustomEvent<ComboboxInputDetail>} hmi-input - The text in the field changed by typing or by the clear button.
  * @fires {CustomEvent<ComboboxOpenChangeDetail>} hmi-open-change - The user opened or closed the list. Not cancelable, and not fired when `open` is set from code.
  * @csspart base - The bordered field.
+ * @csspart chips - With `multiple`, the row of chips: with the text, inside the field; under it, with `chip-position="outside"`.
+ * @csspart chip - With `multiple`, one chosen value's chip.
+ * @csspart chip-remove - A chip's remove button.
+ * @csspart chips-toggle - The button that shows every chip past `max-chips`, or folds them back.
  * @csspart input - The native text input.
  * @csspart clear - The clear button.
  * @csspart chevron - The arrow in the field.
@@ -198,7 +282,13 @@ const fold = (text: string) =>
  */
 @customElement('hmi-combobox')
 export class HmiCombobox extends HmiFormField {
-    static override styles = [baseStyles, formStyles, listboxStyles, styles];
+    static override styles = [
+        baseStyles,
+        formStyles,
+        listboxStyles,
+        visuallyHiddenStyles,
+        styles,
+    ];
 
     protected static override readonly textField = true;
 
@@ -208,13 +298,46 @@ export class HmiCombobox extends HmiFormField {
     @property({ type: Array, attribute: false })
     accessor options: readonly ComboboxOption[] = [];
 
-    /** The chosen option's value, or `''` for none. The attribute is the initial value. @default '' */
-    @property() accessor value = '';
+    /** The chosen option's value, or `''` for none; with `multiple`, the list of chosen values, set as a property. The attribute is the initial value. @default '' */
+    @property() accessor value: string | readonly string[] = '';
 
-    /** Initial value, and what `form.reset()` restores. Defaults to the value at first render. */
+    /** Initial value, and what `form.reset()` restores; with `multiple`, a list, or one value as the attribute. Defaults to the value at first render. */
     @property({ attribute: 'default-value' }) accessor defaultValue:
         | string
+        | readonly string[]
         | undefined;
+
+    /** Several options can be chosen, each shown as a chip in the field. @default false */
+    @property({ type: Boolean, reflect: true }) accessor multiple = false;
+
+    /** With `multiple`, typed text that is no option's label can be added as a value of its own. @default false */
+    @property({ type: Boolean, reflect: true }) accessor creatable = false;
+
+    /** With `multiple`, where the chips go: `inside` the field, before the text, or `outside`, in a row under a one-line field. @default 'inside' */
+    @property({ reflect: true, attribute: 'chip-position' })
+    accessor chipPosition: ComboboxChipPosition = 'inside';
+
+    /** With `multiple`, how many chips show before a button shows them all; `0` shows every chip. @default 0 */
+    @property({ type: Number, attribute: 'max-chips' }) accessor maxChips = 0;
+
+    /** Text of the button that shows every chip, past `max-chips`: `{count}` is replaced by the number chosen. @default 'Show all {count}' */
+    @property({ attribute: 'show-all-label' }) accessor showAllLabel =
+        'Show all {count}';
+
+    /** Text of the button that folds the chips back to `max-chips`. @default 'Show fewer' */
+    @property({ attribute: 'show-fewer-label' }) accessor showFewerLabel =
+        'Show fewer';
+
+    /** Text of the row that adds the typed text, with `creatable`: `{text}` is replaced by it. @default 'Add “{text}”' */
+    @property({ attribute: 'create-label' }) accessor createLabel =
+        'Add “{text}”';
+
+    /** Accessible name of a chip's remove button, read before the chip's label: "Remove Ada Lovelace". @default 'Remove' */
+    @property({ attribute: 'remove-label' }) accessor removeLabel = 'Remove';
+
+    /** What a screen reader hears when a chip is removed: `{label}` is replaced by its label. @default '{label} removed' */
+    @property({ attribute: 'removed-message' }) accessor removedMessage =
+        '{label} removed';
 
     /** The text in the field. It follows `value`: the chosen option's label, unless the user has typed something else. Setting it filters the list. @default '' */
     @property() accessor query = '';
@@ -255,6 +378,10 @@ export class HmiCombobox extends HmiFormField {
     @state() private accessor highlight = -1;
     // Whether the keyboard moved the highlight last, which draws the ring.
     @state() private accessor byKeyboard = false;
+    // What the live region says: the chip last removed.
+    @state() private accessor announcement = '';
+    // Whether every chip shows, past `max-chips`.
+    @state() private accessor chipsExpanded = false;
 
     @query('.base') private accessor field!: HTMLElement;
     @query('.input') private accessor input!: HTMLInputElement;
@@ -283,7 +410,10 @@ export class HmiCombobox extends HmiFormField {
                 this.listbox && this.hasAttribute('aria-controls')
                     ? [this.listbox]
                     : [],
-            'aria-describedby': this.describedByElements,
+            'aria-describedby': [
+                ...this.#pickedSummary,
+                ...this.describedByElements,
+            ],
             'aria-labelledby': this.#ownLabels,
         }),
     );
@@ -295,7 +425,11 @@ export class HmiCombobox extends HmiFormField {
         () => Boolean(this.invalid),
     );
 
-    #initialValue = '';
+    #initialValue: string | readonly string[] = '';
+    // The value before the user's first change since they were last done, and
+    // whether they have changed it since: `hmi-commit` compares the two.
+    #before: string | readonly string[] = '';
+    #dirty = false;
     // The label last put in the field by the value: a field that still shows it is
     // not being edited, so `options` arriving later may change it.
     #synced = '';
@@ -340,8 +474,15 @@ export class HmiCombobox extends HmiFormField {
         return this.hasError || this.#userInvalid.failing ? 'true' : undefined;
     }
 
-    protected get formValue(): string | null {
-        return this.value || null;
+    /* With `multiple`, one entry per value under the name, as a native
+       `select multiple` submits. */
+    protected get formValue(): string | FormData | null {
+        if (!this.multiple) return this.#single || null;
+        const picked = this.#picked;
+        if (!this.name || picked.length === 0) return null;
+        const data = new FormData();
+        for (const value of picked) data.append(this.name, value);
+        return data;
     }
 
     /* The input validates the text, not the choice: `syncForm` reports validity itself. */
@@ -350,7 +491,8 @@ export class HmiCombobox extends HmiFormField {
     }
 
     protected resetFormValue(): void {
-        this.value = this.defaultValue ?? this.#initialValue;
+        this.value = this.#normalise(this.defaultValue ?? this.#initialValue);
+        this.#dirty = false;
         this.#resync();
         this.#userInvalid.reset();
     }
@@ -359,6 +501,11 @@ export class HmiCombobox extends HmiFormField {
         state: string | File | FormData | null,
     ) {
         if (typeof state === 'string') this.value = state;
+        else if (state instanceof FormData && this.multiple) {
+            this.value = state
+                .getAll(this.name)
+                .filter((value): value is string => typeof value === 'string');
+        }
     }
 
     /** Reports the chosen value, and a missing choice or an error anchored on the input. */
@@ -371,7 +518,11 @@ export class HmiCombobox extends HmiFormField {
                 this.error,
                 anchor,
             );
-        } else if (this.required && !this.value && this.requiredMessage) {
+        } else if (
+            this.required &&
+            this.#picked.length === 0 &&
+            this.requiredMessage
+        ) {
             this.internals.setValidity(
                 { valueMissing: true },
                 this.requiredMessage,
@@ -388,6 +539,50 @@ export class HmiCombobox extends HmiFormField {
         if (disabled) this.open = false;
     }
 
+    // The chosen values: a list with `multiple`, else one or none.
+    get #picked(): readonly string[] {
+        return valuesOf(this.value);
+    }
+
+    // The chosen value without `multiple`; with it, the first one chosen.
+    get #single(): string {
+        return this.#picked[0] ?? '';
+    }
+
+    // A value in the shape the mode takes: a list with `multiple`, else one.
+    #normalise(value: string | readonly string[]): string | readonly string[] {
+        if (this.multiple)
+            return typeof value === 'string' ? valuesOf(value) : value;
+        return typeof value === 'string' ? value : (value[0] ?? '');
+    }
+
+    // The hidden list of chosen labels that describes the field, with `multiple`.
+    get #pickedSummary(): Element[] {
+        const summary = this.renderRoot?.querySelector('#picked');
+        return summary ? [summary] : [];
+    }
+
+    // Whether there are more chips than `max-chips` lets show.
+    get #overLimit(): boolean {
+        return (
+            this.multiple &&
+            this.maxChips > 0 &&
+            this.#picked.length > this.maxChips
+        );
+    }
+
+    // How many chips `max-chips` hides now: none once they are all shown.
+    get #hiddenChips(): number {
+        return this.#overLimit && !this.chipsExpanded
+            ? this.#picked.length - this.maxChips
+            : 0;
+    }
+
+    // Whether the text runs right to left, which turns the arrows around.
+    get #rtl(): boolean {
+        return this.matches(':dir(rtl)');
+    }
+
     // The label of the chosen option: what the field shows when it is not edited.
     #labelOf(value: string): string {
         if (!value) return '';
@@ -396,11 +591,48 @@ export class HmiCombobox extends HmiFormField {
         );
     }
 
-    // Puts the chosen option's label back into the field.
+    // A chip's label: its option's, or, for a value no option has, the value.
+    #chipLabel(value: string): string {
+        return (
+            this.options.find((option) => option.value === value)?.label ??
+            value
+        );
+    }
+
+    // Puts the chosen option's label back into the field; with `multiple`,
+    // which shows chips, empties it.
     #resync(): void {
-        const label = this.#labelOf(this.value);
+        const label = this.multiple ? '' : this.#labelOf(this.#single);
         this.query = label;
         this.#synced = label;
+    }
+
+    // The rows of the list: the options the text leaves, then, with
+    // `creatable`, the row that adds the text.
+    #rows(): readonly Row[] {
+        const listed = this.#listed();
+        const create = this.#createRow();
+        return create ? [...listed, create] : listed;
+    }
+
+    // The row that adds the typed text, while it is no option's label and no
+    // chip's.
+    #createRow(): Row | undefined {
+        if (!this.multiple || !this.creatable) return undefined;
+        const text = this.query.trim();
+        if (!text) return undefined;
+        const needle = fold(text);
+        const taken = (label: string) => fold(label.trim()) === needle;
+        if (this.options.some((option) => taken(option.label)))
+            return undefined;
+        if (this.#picked.some((value) => taken(this.#chipLabel(value)))) {
+            return undefined;
+        }
+        return {
+            value: '',
+            label: applyTemplate(this.createLabel, { text }),
+            create: true,
+        };
     }
 
     // The options the text leaves in the list.
@@ -409,7 +641,11 @@ export class HmiCombobox extends HmiFormField {
         const filter = this.filter;
         if (!text || filter === 'none') return this.options;
         // While the field shows the chosen label verbatim it is not a search.
-        if (this.value && text === this.#labelOf(this.value)) {
+        if (
+            !this.multiple &&
+            this.#single &&
+            text === this.#labelOf(this.#single)
+        ) {
             return this.options;
         }
         if (typeof filter === 'function') {
@@ -435,12 +671,16 @@ export class HmiCombobox extends HmiFormField {
 
     // The highlighted position: the one the user moved to, else the chosen option's,
     // else the first that is not disabled.
-    #active(listed: readonly ComboboxOption[]): number {
+    #active(listed: readonly Row[]): number {
         const moved = listed[this.highlight];
         if (moved && !moved.disabled) return this.highlight;
-        const chosen = this.value
+        const first = this.#single;
+        const chosen = first
             ? listed.findIndex(
-                  (option) => option.value === this.value && !option.disabled,
+                  (option) =>
+                      !option.create &&
+                      option.value === first &&
+                      !option.disabled,
               )
             : -1;
         return chosen >= 0 ? chosen : (enabledIndexes(listed)[0] ?? -1);
@@ -448,18 +688,32 @@ export class HmiCombobox extends HmiFormField {
 
     override willUpdate(changed: PropertyValues<this>): void {
         if (!this.hasUpdated) {
-            if (this.defaultValue !== undefined && this.value === '') {
+            if (
+                this.defaultValue !== undefined &&
+                valuesOf(this.value).length === 0
+            ) {
                 this.value = this.defaultValue;
             }
+            this.value = this.#normalise(this.value);
             this.#initialValue = this.value;
-            const label = this.#labelOf(this.value);
+            const label = this.multiple ? '' : this.#labelOf(this.#single);
             if (this.query === '') this.query = label;
             this.#synced = label;
-        } else if (changed.has('value')) {
-            this.#resync();
-        } else if (changed.has('options') && this.query === this.#synced) {
-            this.#resync();
+        } else {
+            if (changed.has('value') || changed.has('multiple')) {
+                this.value = this.#normalise(this.value);
+            }
+            // With `multiple` the text is a search, never a value's label.
+            if (this.multiple) {
+                if (changed.has('multiple')) this.#resync();
+            } else if (changed.has('value') || changed.has('multiple')) {
+                this.#resync();
+            } else if (changed.has('options') && this.query === this.#synced) {
+                this.#resync();
+            }
         }
+        // Chips that fit under `max-chips` again fold next time they pass it.
+        if (!this.#overLimit) this.chipsExpanded = false;
         // A disabled combobox is closed, and cannot be opened from code. Only
         // `disabled` itself is read here: `isDisabled` still says disabled for one
         // update after it is set to false.
@@ -502,7 +756,7 @@ export class HmiCombobox extends HmiFormField {
         const block = this.#reveal;
         this.#reveal = undefined;
         if (block && this.open) {
-            revealOption(this.renderRoot, this.#active(this.#listed()), block);
+            revealOption(this.renderRoot, this.#active(this.#rows()), block);
         }
     }
 
@@ -554,68 +808,199 @@ export class HmiCombobox extends HmiFormField {
         emit<ComboboxOpenChangeDetail>(this, 'hmi-open-change', { open });
     }
 
-    // The list closes without a choice: the field goes back to the chosen label.
+    // The list closes without a choice: the field goes back to the chosen
+    // label, and the user is done.
     #dismiss(): void {
         this.#setOpen(false);
         this.#resync();
+        this.#settle();
     }
 
-    // The user leaves the field: text that is one option's label chooses it.
+    // The user leaves the field: text that is one option's label chooses it,
+    // unless several can be chosen.
     #leave(): void {
         const match =
-            this.query !== this.#synced
+            !this.multiple && this.query !== this.#synced
                 ? this.#exactMatch(this.query)
                 : undefined;
         if (match) this.#commit(match);
         else this.#dismiss();
     }
 
-    #commit(option: ComboboxOption): void {
-        if (option.disabled) return;
-        if (option.value !== this.value) {
-            this.value = option.value;
-            this.#userInvalid.commit();
-            emit<ComboboxChangeDetail>(this, 'hmi-change', {
-                value: this.value,
-            });
+    // The user changes the value: it is told at once, and remembered for
+    // `hmi-commit`.
+    #change(value: string | readonly string[]): void {
+        if (!this.#dirty) {
+            this.#before = this.value;
+            this.#dirty = true;
         }
+        this.value = value;
+        this.#userInvalid.commit();
+        emit<ComboboxChangeDetail>(this, 'hmi-change', { value });
+    }
+
+    // The user is done: `hmi-commit`, when the value is not the one they
+    // started from.
+    #settle(): void {
+        if (!this.#dirty) return;
+        this.#dirty = false;
+        if (sameValue(this.#before, this.value)) return;
+        emit<ComboboxCommitDetail>(this, 'hmi-commit', { value: this.value });
+    }
+
+    #commit(option: Row): void {
+        if (option.disabled) return;
+        if (this.multiple) {
+            this.#toggle(option);
+            return;
+        }
+        if (option.value !== this.#single) this.#change(option.value);
         this.#resync();
         this.#setOpen(false);
+        this.#settle();
+    }
+
+    // With `multiple`, a choice adds the option, or removes it when it is
+    // already chosen, and the list stays open; the row that adds the text adds
+    // it, and empties the field.
+    #toggle(option: Row): void {
+        const picked = this.#picked;
+        if (option.create) {
+            this.#change([...picked, this.query.trim()]);
+            this.query = '';
+            this.#synced = '';
+            this.highlight = -1;
+            return;
+        }
+        this.announcement = '';
+        this.#change(
+            picked.includes(option.value)
+                ? picked.filter((value) => value !== option.value)
+                : [...picked, option.value],
+        );
+    }
+
+    // Removes the chip at `index`, and says so. Focus goes to the chip that
+    // takes its place, or the text after the last one; before the chip goes,
+    // so focus never falls out of the combobox.
+    #remove(index: number, moveFocus: boolean): void {
+        const picked = this.#picked;
+        const value = picked[index];
+        if (value === undefined || this.isDisabled) return;
+        if (moveFocus) {
+            const next = this.#chipButtons()[index + 1];
+            (next ?? this.input)?.focus();
+        }
+        this.#change(picked.filter((_, i) => i !== index));
+        this.announcement = applyTemplate(this.removedMessage, {
+            label: this.#chipLabel(value),
+        });
+    }
+
+    #chipButtons(): HTMLButtonElement[] {
+        return Array.from(
+            this.renderRoot.querySelectorAll<HTMLButtonElement>('.chip-remove'),
+        );
     }
 
     // The text empties first, then the value, in the order typing reports them.
     #clear(): void {
+        const hadText = this.query !== '';
         this.query = '';
         this.#synced = '';
         this.highlight = -1;
-        emit<ComboboxInputDetail>(this, 'hmi-input', { value: '' });
-        if (this.value !== '') {
-            this.value = '';
-            this.#userInvalid.commit();
-            emit<ComboboxChangeDetail>(this, 'hmi-change', { value: '' });
-        }
+        if (hadText)
+            emit<ComboboxInputDetail>(this, 'hmi-input', { value: '' });
+        if (this.#picked.length > 0) this.#change(this.multiple ? [] : '');
         this.input?.focus();
     }
 
     #onInput(event: Event): void {
         const text = (event.target as HTMLInputElement).value;
         this.query = text;
+        this.announcement = '';
         emit<ComboboxInputDetail>(this, 'hmi-input', { value: text });
-        if (text === '' && this.value !== '') {
-            this.value = '';
-            this.#userInvalid.commit();
-            emit<ComboboxChangeDetail>(this, 'hmi-change', { value: '' });
+        if (!this.multiple && text === '' && this.#single !== '') {
+            this.#change('');
         }
         this.#setOpen(true);
-        this.highlight = enabledIndexes(this.#listed())[0] ?? -1;
+        this.highlight = enabledIndexes(this.#rows())[0] ?? -1;
         this.byKeyboard = true;
         this.#reveal = 'nearest';
     }
 
-    // Leaving the field closes the list. A press on the list or the clear button
-    // never gets here: it does not take focus.
-    #onBlur(): void {
+    // Leaving the combobox closes the list. A press on the list or the clear
+    // button never gets here: it does not take focus. Focus that moves between
+    // the text and the chips stays inside.
+    #onFocusOut(event: FocusEvent): void {
+        const to = event.relatedTarget as Node | null;
+        if (to && this.renderRoot.contains(to)) return;
         this.#leave();
+    }
+
+    // Moves focus to the chip at `index`, the list closing. A chip that
+    // `max-chips` hides shows every chip first, so the arrows reach them all.
+    async #focusChip(index: number): Promise<void> {
+        this.#setOpen(false);
+        if (index >= this.#picked.length - this.#hiddenChips) {
+            this.chipsExpanded = true;
+            await this.updateComplete;
+        }
+        this.#chipButtons()[index]?.focus();
+    }
+
+    #toggleChips(): void {
+        this.chipsExpanded = !this.chipsExpanded;
+    }
+
+    // The keys on a chip: the arrows move along the chips and back to the
+    // text, and Delete, Backspace, Enter and Space remove it.
+    #onChipKeydown(event: KeyboardEvent, index: number): void {
+        const back = this.#rtl ? 'ArrowRight' : 'ArrowLeft';
+        const forward = this.#rtl ? 'ArrowLeft' : 'ArrowRight';
+        switch (event.key) {
+            case back:
+                this.#focusChip(Math.max(0, index - 1));
+                break;
+            case forward:
+                if (index + 1 < this.#picked.length) this.#focusChip(index + 1);
+                else this.input?.focus();
+                break;
+            case 'Delete':
+            case 'Backspace':
+            case 'Enter':
+            case ' ':
+                this.#remove(index, true);
+                break;
+            case 'Escape':
+                this.input?.focus();
+                break;
+            default:
+                return;
+        }
+        event.preventDefault();
+    }
+
+    // With `multiple`, Backspace in an empty field removes the last chip, and
+    // the back arrow at the start of the text moves into the chips.
+    #onChipKeys(event: KeyboardEvent): boolean {
+        const count = this.#picked.length;
+        if (!this.multiple || count === 0) return false;
+        const field = this.input;
+        const atStart =
+            field?.selectionStart === 0 && field?.selectionEnd === 0;
+        if (event.key === 'Backspace' && this.query === '') {
+            this.#remove(count - 1, false);
+        } else if (
+            event.key === (this.#rtl ? 'ArrowRight' : 'ArrowLeft') &&
+            atStart
+        ) {
+            this.#focusChip(count - 1);
+        } else {
+            return false;
+        }
+        event.preventDefault();
+        return true;
     }
 
     #onKeydown(event: KeyboardEvent): void {
@@ -632,17 +1017,20 @@ export class HmiCombobox extends HmiFormField {
             }
             return;
         }
+        if (this.#onChipKeys(event)) return;
         if (!this.open) {
             if (key === 'ArrowDown' || key === 'ArrowUp') {
                 event.preventDefault();
                 this.byKeyboard = true;
                 this.#setOpen(true);
             } else {
+                // The user is done before the form is.
+                if (key === 'Enter') this.#settle();
                 submitOnEnter(this, event);
             }
             return;
         }
-        const listed = this.#listed();
+        const listed = this.#rows();
         const active = this.#active(listed);
         const option = listed[active];
         if (key === 'Enter') {
@@ -656,8 +1044,11 @@ export class HmiCombobox extends HmiFormField {
             // Focus moves on; with `auto-select` it takes the highlighted option.
             // The list is hidden now, before the browser moves focus: a list
             // that scrolls can take focus, and would close under it.
-            if (this.autoSelect && option) this.#commit(option);
-            else this.#leave();
+            if (this.autoSelect && !this.multiple && option) {
+                this.#commit(option);
+            } else {
+                this.#leave();
+            }
             this.#sync();
             return;
         }
@@ -683,11 +1074,10 @@ export class HmiCombobox extends HmiFormField {
     #onFieldClick(event: MouseEvent): void {
         if (this.isDisabled) return;
         const path = event.composedPath();
-        if (path.some((node) => (node as Element).classList?.contains('clear')))
-            return;
-        const onArrow = path.some((node) =>
-            (node as Element).classList?.contains('chevron'),
-        );
+        const on = (name: string) =>
+            path.some((node) => (node as Element).classList?.contains(name));
+        if (on('clear') || on('chip-remove') || on('chips-toggle')) return;
+        const onArrow = on('chevron');
         if (onArrow && this.open) {
             this.#dismiss();
         } else if (!this.open) {
@@ -727,7 +1117,7 @@ export class HmiCombobox extends HmiFormField {
     };
 
     #onPick = (index: number): void => {
-        const option = this.#listed()[index];
+        const option = this.#rows()[index];
         if (option) this.#commit(option);
     };
 
@@ -736,7 +1126,7 @@ export class HmiCombobox extends HmiFormField {
         readSlots(this.renderRoot);
     }
 
-    #renderMessage(listed: readonly ComboboxOption[]): TemplateResult {
+    #renderMessage(listed: readonly Row[]): TemplateResult {
         const message = this.loading
             ? html`<slot name="loading">${this.loadingMessage}</slot>`
             : listed.length === 0
@@ -751,15 +1141,129 @@ export class HmiCombobox extends HmiFormField {
         </div>`;
     }
 
+    // The row that adds the typed text: an option like the others, with a
+    // plus where the box is.
+    #renderCreateRow(row: Row, index: number, active: boolean): TemplateResult {
+        const classes = ['option', 'create'];
+        if (active) classes.push(this.byKeyboard ? 'active ring' : 'active');
+        return html`<div
+            id=${`option-${index}`}
+            part="option"
+            class=${classes.join(' ')}
+            role="option"
+            aria-selected="false"
+            @pointermove=${(event: PointerEvent) => {
+                if (event.pointerType !== 'touch' && !active) {
+                    this.#onHover(index);
+                }
+            }}
+            @click=${() => this.#onPick(index)}
+            ><span part="check" class="check" aria-hidden="true"
+                >${plusIcon}</span
+            ><span class="text"
+                ><span part="option-label" class="option-label"
+                    >${row.label}</span
+                ></span
+            ></div
+        >`;
+    }
+
+    #renderChips(picked: readonly string[]): TemplateResult {
+        const shown = picked.slice(0, picked.length - this.#hiddenChips);
+        return html`${repeat(
+            shown,
+            (value) => value,
+            (value, index) => {
+                const label = this.#chipLabel(value);
+                return html`<span part="chip" class="chip"
+                    ><span class="chip-label">${label}</span>${
+                        this.isDisabled
+                            ? nothing
+                            : html`<button
+                                  part="chip-remove"
+                                  class="chip-remove"
+                                  type="button"
+                                  tabindex="-1"
+                                  aria-label=${`${this.removeLabel} ${label}`}
+                                  @keydown=${(event: KeyboardEvent) =>
+                                      this.#onChipKeydown(event, index)}
+                                  @click=${() => this.#remove(index, false)}
+                              >
+                                  ${clearIcon}
+                              </button>`
+                    }</span
+                >`;
+            },
+        )}`;
+    }
+
+    // The button past `max-chips`: after the text, on a line of its own,
+    // inside the field; after the chips outside it.
+    #renderChipsToggle(picked: readonly string[], inside: boolean) {
+        if (!this.#overLimit) return nothing;
+        const text = this.chipsExpanded
+            ? this.showFewerLabel
+            : applyTemplate(this.showAllLabel, {
+                  count: String(picked.length),
+              });
+        const button = html`<button
+            part="chips-toggle"
+            class="chips-toggle"
+            type="button"
+            aria-expanded=${this.chipsExpanded ? 'true' : 'false'}
+            @click=${this.#toggleChips}
+        >
+            ${text}
+        </button>`;
+        return inside
+            ? html`<span class="chips-more">${button}</span>`
+            : button;
+    }
+
     override render() {
         this.#drawnInvalid = this.invalid;
-        const listed = this.#listed();
-        const active = this.#active(listed);
+        const rows = this.#rows();
+        const active = this.#active(rows);
         const showing = this.open && !this.isDisabled;
         const label = this.#pageLabel.text ?? this.#aria.aria('aria-label');
+        const multiple = this.multiple;
+        const picked = this.#picked;
+        const chosen = multiple && picked.length > 0;
+        const outside = multiple && this.chipPosition === 'outside';
         const classes = ['base'];
         if (this.invalid) classes.push('invalid');
         if (this.isDisabled) classes.push('disabled');
+        if (showing) classes.push('expanded');
+        const describedBy = isServer
+            ? [chosen ? 'picked' : '', this.describedBy ?? '']
+                  .filter(Boolean)
+                  .join(' ') || undefined
+            : undefined;
+        const field = html`<input
+            id="control"
+            part="input"
+            class="input"
+            type="text"
+            role="combobox"
+            autocomplete="off"
+            aria-label=${label}
+            aria-description=${this.#aria.aria('aria-description')}
+            aria-labelledby=${ifDefined(isServer && this.label ? 'label' : undefined)}
+            aria-describedby=${ifDefined(describedBy)}
+            aria-controls=${ifDefined(isServer ? 'listbox' : undefined)}
+            aria-expanded=${showing ? 'true' : 'false'}
+            aria-autocomplete="list"
+            aria-activedescendant=${ifDefined(
+                showing && active >= 0 ? `option-${active}` : undefined,
+            )}
+            aria-invalid=${ifDefined(this.invalid)}
+            aria-required=${ifDefined(this.required ? 'true' : undefined)}
+            .value=${live(this.query)}
+            placeholder=${chosen && !outside ? '' : this.placeholder}
+            ?disabled=${this.isDisabled}
+            @input=${this.#onInput}
+            @keydown=${this.#onKeydown}
+        />`;
         return html`
             ${this.renderLabel()}
             <div
@@ -767,35 +1271,20 @@ export class HmiCombobox extends HmiFormField {
                 class=${classes.join(' ')}
                 @mousedown=${this.#onFieldMouseDown}
                 @click=${this.#onFieldClick}
+                @focusout=${this.#onFocusOut}
             >
-                <input
-                    id="control"
-                    part="input"
-                    class="input"
-                    type="text"
-                    role="combobox"
-                    autocomplete="off"
-                    aria-label=${label}
-                    aria-description=${this.#aria.aria('aria-description')}
-                    aria-labelledby=${ifDefined(isServer && this.label ? 'label' : undefined)}
-                    aria-describedby=${ifDefined(isServer ? this.describedBy : undefined)}
-                    aria-controls=${ifDefined(isServer ? 'listbox' : undefined)}
-                    aria-expanded=${showing ? 'true' : 'false'}
-                    aria-autocomplete="list"
-                    aria-activedescendant=${ifDefined(
-                        showing && active >= 0 ? `option-${active}` : undefined,
-                    )}
-                    aria-invalid=${ifDefined(this.invalid)}
-                    aria-required=${ifDefined(this.required ? 'true' : undefined)}
-                    .value=${live(this.query)}
-                    placeholder=${this.placeholder}
-                    ?disabled=${this.isDisabled}
-                    @input=${this.#onInput}
-                    @blur=${this.#onBlur}
-                    @keydown=${this.#onKeydown}
-                />
                 ${
-                    this.query && !this.isDisabled
+                    multiple && !outside
+                        ? html`<div part="chips" class="chips">
+                              ${this.#renderChips(picked)}${field}${this.#renderChipsToggle(
+                                  picked,
+                                  true,
+                              )}
+                          </div>`
+                        : field
+                }
+                ${
+                    (this.query || chosen) && !this.isDisabled
                         ? html`<button
                               part="clear"
                               class="clear"
@@ -810,6 +1299,21 @@ export class HmiCombobox extends HmiFormField {
                 }
                 <span part="chevron" class="chevron">${chevron}</span>
             </div>
+            ${
+                outside && chosen
+                    ? html`<div
+                          part="chips"
+                          class="chips outside"
+                          @mousedown=${keepFocus}
+                          @focusout=${this.#onFocusOut}
+                      >
+                          ${this.#renderChips(picked)}${this.#renderChipsToggle(
+                              picked,
+                              false,
+                          )}
+                      </div>`
+                    : nothing
+            }
             <div
                 part="panel"
                 class="panel"
@@ -819,27 +1323,44 @@ export class HmiCombobox extends HmiFormField {
                 ${renderLiquidFilter()}
                 <div
                     id="listbox"
-                    class="listbox"
+                    class=${multiple ? 'listbox multiple' : 'listbox'}
                     role="listbox"
                     aria-labelledby=${ifDefined(isServer && this.label ? 'label' : undefined)}
                     aria-label=${label}
+                    aria-multiselectable=${ifDefined(multiple ? 'true' : undefined)}
                     aria-busy=${ifDefined(this.loading ? 'true' : undefined)}
-                    ?hidden=${listed.length === 0}
+                    ?hidden=${rows.length === 0}
                 >
-                    ${listed.map((option, index) =>
-                        renderListboxOption(option, {
-                            index,
-                            chosen: option.value === this.value,
-                            active: showing && index === active,
-                            ring: this.byKeyboard,
-                            described: true,
-                            onHover: this.#onHover,
-                            onPick: this.#onPick,
-                        }),
+                    ${rows.map((option, index) =>
+                        option.create
+                            ? this.#renderCreateRow(
+                                  option,
+                                  index,
+                                  showing && index === active,
+                              )
+                            : renderListboxOption(option, {
+                                  index,
+                                  chosen: multiple
+                                      ? picked.includes(option.value)
+                                      : option.value === this.#single,
+                                  active: showing && index === active,
+                                  ring: this.byKeyboard,
+                                  described: true,
+                                  onHover: this.#onHover,
+                                  onPick: this.#onPick,
+                              }),
                     )}
                 </div>
-                ${this.#renderMessage(listed)}
+                ${this.#renderMessage(rows)}
             </div>
+            ${
+                chosen
+                    ? html`<span id="picked" class="visually-hidden"
+                          >${picked.map((value) => this.#chipLabel(value)).join(', ')}</span
+                      >`
+                    : nothing
+            }
+            <div class="visually-hidden" role="status">${this.announcement}</div>
             ${this.renderMessage()}
         `;
     }

@@ -2,6 +2,7 @@ import { createComponent, type EventName } from '@lit/react';
 import * as React from 'react';
 import {
     type ComboboxChangeDetail,
+    type ComboboxCommitDetail,
     type ComboboxInputDetail,
     type ComboboxOpenChangeDetail,
     HmiCombobox,
@@ -9,6 +10,8 @@ import {
 
 export type {
     ComboboxChangeDetail,
+    ComboboxChipPosition,
+    ComboboxCommitDetail,
     ComboboxFilter,
     ComboboxFilterFn,
     ComboboxInputDetail,
@@ -28,6 +31,13 @@ export type {
  * `aria-label`), `emptyMessage` is `empty-message`, and an option's rich label or
  * description is a child with `slot="label-<value>"` or `slot="description-<value>"`.
  *
+ * With `multiple`, `value` and `defaultValue` are lists, and `onChange` receives
+ * the whole list after each choice or removal; `creatable` lets typed text become
+ * a value. `onCommit` receives the value once the user is done, with the list
+ * closed or focus gone, and only when it changed: save or search there, once.
+ * `chipPosition="outside"` puts the chips under the field, and `maxChips` shows
+ * that many before a "Show all" button.
+ *
  * @example
  * <Combobox
  *   name="city"
@@ -43,6 +53,7 @@ export const Combobox = createComponent({
     displayName: 'Combobox',
     events: {
         onChange: 'hmi-change' as EventName<CustomEvent<ComboboxChangeDetail>>,
+        onCommit: 'hmi-commit' as EventName<CustomEvent<ComboboxCommitDetail>>,
         onInput: 'hmi-input' as EventName<CustomEvent<ComboboxInputDetail>>,
         onOpenChange: 'hmi-open-change' as EventName<
             CustomEvent<ComboboxOpenChangeDetail>

@@ -59,6 +59,13 @@ const cases: Case[] = [
     row('hmi-combobox')`<hmi-combobox label="City" .options=${[
         { value: 'paris', label: 'Paris' },
     ]}><i slot="description-paris">France</i></hmi-combobox>`,
+    row('hmi-combobox')`<hmi-combobox multiple label="To" .value=${[
+        'ada',
+        'grace',
+    ]} .options=${[
+        { value: 'ada', label: 'Ada Lovelace' },
+        { value: 'grace', label: 'Grace Hopper' },
+    ]}><i slot="description-ada">Mathematician</i></hmi-combobox>`,
     row('hmi-command-palette')`<hmi-command-palette open .commands=${[
         { value: 'new', label: 'New' },
     ]}><i slot="description-new">A blank page</i><b slot="icon-new">+</b><kbd

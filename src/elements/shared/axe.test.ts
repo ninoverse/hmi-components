@@ -1635,6 +1635,67 @@ const cases: ReadonlyArray<{
             ></hmi-combobox>`,
     },
     {
+        name: 'hmi-combobox multiple and creatable, with chips, a hint and typed text, open',
+        template: html`<hmi-combobox
+            open
+            multiple
+            creatable
+            label="Recipients"
+            hint="Pick people, or type a new name."
+            query="mar"
+            .value=${['ada', 'grace', 'Hedy Lamarr']}
+            .options=${[
+                { value: 'ada', label: 'Ada Lovelace' },
+                { value: 'grace', label: 'Grace Hopper' },
+                { value: 'margaret', label: 'Margaret Hamilton' },
+                { value: 'mary', label: 'Mary Somerville', disabled: true },
+            ]}
+        ></hmi-combobox>`,
+    },
+    {
+        name: 'hmi-combobox multiple, required with an error, and disabled with chips, closed',
+        template: html`<hmi-combobox
+                multiple
+                required
+                label="To"
+                error="Pick someone."
+                .options=${[{ value: 'ada', label: 'Ada Lovelace' }]}
+            ></hmi-combobox
+            ><hmi-combobox
+                multiple
+                disabled
+                label="Locked"
+                .value=${['ada']}
+                .options=${[{ value: 'ada', label: 'Ada Lovelace' }]}
+            ></hmi-combobox>`,
+    },
+    {
+        name: 'hmi-combobox multiple with its chips outside, past max-chips, and inside, shown all',
+        template: html`<hmi-combobox
+                multiple
+                chip-position="outside"
+                max-chips="2"
+                label="Recipients"
+                hint="Pick people."
+                .value=${['ada', 'grace', 'margaret']}
+                .options=${[
+                    { value: 'ada', label: 'Ada Lovelace' },
+                    { value: 'grace', label: 'Grace Hopper' },
+                    { value: 'margaret', label: 'Margaret Hamilton' },
+                ]}
+            ></hmi-combobox
+            ><hmi-combobox
+                multiple
+                max-chips="1"
+                label="Reviewers"
+                .value=${['ada', 'grace']}
+                .options=${[
+                    { value: 'ada', label: 'Ada Lovelace' },
+                    { value: 'grace', label: 'Grace Hopper' },
+                ]}
+            ></hmi-combobox>`,
+    },
+    {
         name: 'hmi-date-picker with a label, a hint and a value, its calendar open',
         template: html`<hmi-date-picker
             open

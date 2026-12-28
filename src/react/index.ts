@@ -90,6 +90,8 @@ export {
 export {
     Combobox,
     type ComboboxChangeDetail,
+    type ComboboxChipPosition,
+    type ComboboxCommitDetail,
     type ComboboxFilter,
     type ComboboxFilterFn,
     type ComboboxInputDetail,

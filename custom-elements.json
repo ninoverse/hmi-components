@@ -10520,12 +10520,28 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Editable single-select: a text field that filters a list of options as you type,\nand a list under it. The list is a `popover=\"manual\"` panel in the top layer, so\nno overflowing ancestor clips it, placed under the field, or above it where there\nis more room, as wide as it, and no taller than the screen has room for. Focus\nstays in the field: the field is the `combobox`, and the highlighted option is\nits `aria-activedescendant`. The list's rows are the select's: the chosen option\ncarries a check mark. For a short list without typing, use `hmi-select`.\n\nA native form control: it submits `name=value` for the chosen option (nothing\nwhile none is chosen), `form.reset()` restores `default-value`, and `required`\nmakes an empty choice invalid, with `required-message` as the text. A non-empty\n`error` makes it invalid with that message. After a failed submit or\n`reportValidity()` it draws and reads invalid, and matches\n`:state(user-invalid)`, until the user chooses. Enter on the closed combobox\nsubmits its form, as a native text field does.\n\nThe element owns `value`: choosing a different option, or clearing the field,\nsets it and fires `hmi-change` with `{ value }`, `''` for none; to veto a change,\nset `value` back from a listener. The text in the field follows the value: it is\nthe chosen option's label. Leaving the field, by Tab or a press elsewhere, with\ntext that is exactly one option's label, ignoring case and accents, chooses that\noption; any other text goes back to the chosen label, as it does on Escape, so\nthe field never shows text the value does not match. With `auto-select`, Tab\nalso chooses the highlighted option. The text also follows a `value` set from\ncode, and `options` that arrive after it.\n\n`hmi-input` fires with `{ value }` for every keystroke and for the clear button,\nand `query` is the text, so a consumer can search a server and set `options` in\nresponse (with `filter=\"none\"`, so the element does not filter again), and set\n`loading` while it searches: the list then shows `loading-message` instead of\n`empty-message`, and is busy. A choice or a close that puts the label back into\nthe field changes `query` without firing `hmi-input`.\n\nThe element owns `open`, which follows the user: typing, ArrowDown, ArrowUp,\nAlt+ArrowDown and a press on the field open the list, and a press on the arrow\nopens or closes it; focus alone doesn't, so a click on the label only focuses\nit. A choice, Escape, Alt+ArrowUp, an outside press, leaving the field and the\nfield scrolled out of view close it; each fires `hmi-open-change`. Setting\n`open` from code opens or closes it and fires nothing. The list opens on the\nchosen option, in its middle. The arrows,\nPageUp and PageDown move the highlight over the options that are not disabled,\nwithout wrapping, and the pointer moves it too; Home and End move the caret in\nthe text. Enter chooses the highlighted option, but not while an input method\nis composing.\n\n`filter` is `includes` (the default: the label contains the text, ignoring case\nand accents), `startsWith`, `none`, or, set as a property, a function of the\noption and the text. While the field still shows the chosen option's label,\nevery option is listed, as a list that shrank to the one chosen would feel\nbroken. When nothing matches, the list shows `empty-message`, read out by a\nscreen reader.\n\nAn option's `label` and `description` are text. For richer content, slot an\nelement named `label-<value>` or `description-<value>`, and for an icon one\nnamed `icon-<value>`; the field shows the label text.\n\nIt is named by `label`, else by an `aria-label` or `aria-labelledby` on the\nhost, else by a `<label>` on the page, as a native field is; the hint, the\nerror and the host's `aria-describedby` or `aria-description` describe it.\n\nInside an ink or accent card its edge takes the card's `--on-panel-outline`,\nas a switch's off track does, so it reads against the card.",
+          "description": "Editable single-select: a text field that filters a list of options as you type,\nand a list under it. The list is a `popover=\"manual\"` panel in the top layer, so\nno overflowing ancestor clips it, placed under the field, or above it where there\nis more room, as wide as it, and no taller than the screen has room for. Focus\nstays in the field: the field is the `combobox`, and the highlighted option is\nits `aria-activedescendant`. The list's rows are the select's: the chosen option\ncarries a check mark. For a short list without typing, use `hmi-select`.\n\nA native form control: it submits `name=value` for the chosen option (nothing\nwhile none is chosen), `form.reset()` restores `default-value`, and `required`\nmakes an empty choice invalid, with `required-message` as the text. A non-empty\n`error` makes it invalid with that message. After a failed submit or\n`reportValidity()` it draws and reads invalid, and matches\n`:state(user-invalid)`, until the user chooses. Enter on the closed combobox\nsubmits its form, as a native text field does.\n\nThe element owns `value`: choosing a different option, or clearing the field,\nsets it and fires `hmi-change` with `{ value }`, `''` for none; to veto a change,\nset `value` back from a listener. The text in the field follows the value: it is\nthe chosen option's label. Leaving the field, by Tab or a press elsewhere, with\ntext that is exactly one option's label, ignoring case and accents, chooses that\noption; any other text goes back to the chosen label, as it does on Escape, so\nthe field never shows text the value does not match. With `auto-select`, Tab\nalso chooses the highlighted option. The text also follows a `value` set from\ncode, and `options` that arrive after it.\n\n`hmi-input` fires with `{ value }` for every keystroke and for the clear button,\nand `query` is the text, so a consumer can search a server and set `options` in\nresponse (with `filter=\"none\"`, so the element does not filter again), and set\n`loading` while it searches: the list then shows `loading-message` instead of\n`empty-message`, and is busy. A choice or a close that puts the label back into\nthe field changes `query` without firing `hmi-input`.\n\nThe element owns `open`, which follows the user: typing, ArrowDown, ArrowUp,\nAlt+ArrowDown and a press on the field open the list, and a press on the arrow\nopens or closes it; focus alone doesn't, so a click on the label only focuses\nit. A choice, Escape, Alt+ArrowUp, an outside press, leaving the field and the\nfield scrolled out of view close it; each fires `hmi-open-change`. Setting\n`open` from code opens or closes it and fires nothing. The list opens on the\nchosen option, in its middle. The arrows,\nPageUp and PageDown move the highlight over the options that are not disabled,\nwithout wrapping, and the pointer moves it too; Home and End move the caret in\nthe text. Enter chooses the highlighted option, but not while an input method\nis composing.\n\n`filter` is `includes` (the default: the label contains the text, ignoring case\nand accents), `startsWith`, `none`, or, set as a property, a function of the\noption and the text. While the field still shows the chosen option's label,\nevery option is listed, as a list that shrank to the one chosen would feel\nbroken. When nothing matches, the list shows `empty-message`, read out by a\nscreen reader.\n\nAn option's `label` and `description` are text. For richer content, slot an\nelement named `label-<value>` or `description-<value>`, and for an icon one\nnamed `icon-<value>`; the field shows the label text.\n\nWith `multiple`, the combobox holds several values: `value` is a list, in\nthe order they were chosen, set as a property (the attribute is one initial\nvalue). Each choice becomes a chip in the field, before the text, and the\nlist stays open: a choice adds the option, or removes it when it is already\nchosen, and each row carries a box, ticked while chosen. The typed text stays\nafter a choice, so several matches can be chosen in a row; Escape and leaving\nthe field clear it, and leaving never chooses. A chip's remove button, named\n`remove-label` and the chip's label (\"Remove Ada Lovelace\"), removes it, and\nBackspace in an empty field removes the last one. ArrowLeft at the start of\nthe text (ArrowRight in right-to-left text) moves into the chips, out of the\nTab order; the arrows move along them, Delete, Backspace, Enter and Space\nremove the one focused, and Escape goes back to the text. A screen reader\nhears `removed-message` for each chip removed, and the field is described by\nthe chosen labels. The clear button empties the text and every chip. The form\ngets one entry per value under `name`, as a native `select multiple` does,\nand `required` asks for one at least. `auto-select` does nothing here.\n\n`chip-position=\"outside\"` moves the chips out of the field into a row under\nit, so the field stays one line and keeps its placeholder. `max-chips` shows\nthat many chips, the first chosen, and a button, `show-all-label` with\n`{count}` replaced by the number chosen, that shows the rest: on a line of\nits own under the chips and the text inside the field, after the chips\noutside it. It then reads `show-fewer-label` and folds them back. `0`, the\ndefault, shows every chip.\nThe arrows into the chips show them all first, the field is still described\nby every chosen label, and Backspace still removes the last one chosen.\n\nWith `multiple` and `creatable`, text that is no option's label, and no chip's,\ncan become a value of its own: the list ends with a row, `create-label` with\n`{text}` replaced by the text, and choosing it adds the text, trimmed, as a\nvalue and a chip, then empties the field. A created value is its own label;\na page that wants it in the list adds it to `options`.\n\n`hmi-change` fires for each choice and removal. `hmi-commit` fires once the\nuser is done: when the list closes by a choice without `multiple`, by Escape,\nAlt+ArrowUp, the arrow or a press outside, or when focus leaves the\ncombobox, and only if the value is not the one the user started from. A page\nthat saves or searches on a change listens for it, once, rather than for each\nchip.\n\nIt is named by `label`, else by an `aria-label` or `aria-labelledby` on the\nhost, else by a `<label>` on the page, as a native field is; the hint, the\nerror and the host's `aria-describedby` or `aria-description` describe it.\n\nInside an ink or accent card its edge takes the card's `--on-panel-outline`,\nas a switch's off track does, so it reads against the card.",
           "name": "HmiCombobox",
           "cssParts": [
             {
               "description": "The bordered field.",
               "name": "base"
+            },
+            {
+              "description": "With `multiple`, the row of chips: with the text, inside the field; under it, with `chip-position=\"outside\"`.",
+              "name": "chips"
+            },
+            {
+              "description": "With `multiple`, one chosen value's chip.",
+              "name": "chip"
+            },
+            {
+              "description": "A chip's remove button.",
+              "name": "chip-remove"
+            },
+            {
+              "description": "The button that shows every chip past `max-chips`, or folds them back.",
+              "name": "chips-toggle"
             },
             {
               "description": "The native text input.",
@@ -10647,20 +10663,113 @@
               "kind": "field",
               "name": "value",
               "type": {
-                "text": "string"
+                "text": "string | readonly string[]"
               },
               "default": "''",
-              "description": "The chosen option's value, or `''` for none. The attribute is the initial value.",
+              "description": "The chosen option's value, or `''` for none; with `multiple`, the list of chosen values, set as a property. The attribute is the initial value.",
               "attribute": "value"
             },
             {
               "kind": "field",
               "name": "defaultValue",
               "type": {
-                "text": "| string\n        | undefined"
+                "text": "| string\n        | readonly string[]\n        | undefined"
               },
-              "description": "Initial value, and what `form.reset()` restores. Defaults to the value at first render.",
+              "description": "Initial value, and what `form.reset()` restores; with `multiple`, a list, or one value as the attribute. Defaults to the value at first render.",
               "attribute": "default-value"
+            },
+            {
+              "kind": "field",
+              "name": "multiple",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Several options can be chosen, each shown as a chip in the field.",
+              "attribute": "multiple",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "creatable",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "With `multiple`, typed text that is no option's label can be added as a value of its own.",
+              "attribute": "creatable",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "chipPosition",
+              "type": {
+                "text": "ComboboxChipPosition"
+              },
+              "default": "'inside'",
+              "description": "With `multiple`, where the chips go: `inside` the field, before the text, or `outside`, in a row under a one-line field.",
+              "attribute": "chip-position",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "maxChips",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "With `multiple`, how many chips show before a button shows them all; `0` shows every chip.",
+              "attribute": "max-chips"
+            },
+            {
+              "kind": "field",
+              "name": "showAllLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Show all {count}'",
+              "description": "Text of the button that shows every chip, past `max-chips`: `{count}` is replaced by the number chosen.",
+              "attribute": "show-all-label"
+            },
+            {
+              "kind": "field",
+              "name": "showFewerLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Show fewer'",
+              "description": "Text of the button that folds the chips back to `max-chips`.",
+              "attribute": "show-fewer-label"
+            },
+            {
+              "kind": "field",
+              "name": "createLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Add “{text}”'",
+              "description": "Text of the row that adds the typed text, with `creatable`: `{text}` is replaced by it.",
+              "attribute": "create-label"
+            },
+            {
+              "kind": "field",
+              "name": "removeLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Remove'",
+              "description": "Accessible name of a chip's remove button, read before the chip's label: \"Remove Ada Lovelace\".",
+              "attribute": "remove-label"
+            },
+            {
+              "kind": "field",
+              "name": "removedMessage",
+              "type": {
+                "text": "string"
+              },
+              "default": "'{label} removed'",
+              "description": "What a screen reader hears when a chip is removed: `{label}` is replaced by its label.",
+              "attribute": "removed-message"
             },
             {
               "kind": "field",
@@ -10783,6 +10892,24 @@
             },
             {
               "kind": "field",
+              "name": "announcement",
+              "type": {
+                "text": "string"
+              },
+              "privacy": "private",
+              "default": "''"
+            },
+            {
+              "kind": "field",
+              "name": "chipsExpanded",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false"
+            },
+            {
+              "kind": "field",
               "name": "field",
               "type": {
                 "text": "HTMLElement"
@@ -10832,7 +10959,7 @@
               "name": "#aria",
               "privacy": "private",
               "readonly": true,
-              "default": "new HostAriaController( this, () => this.input, () => ({ // Without the host's own, the field names the list by id: `updated`. 'aria-controls': this.listbox && this.hasAttribute('aria-controls') ? [this.listbox] : [], 'aria-describedby': this.describedByElements, 'aria-labelledby': this.#ownLabels, }), )"
+              "default": "new HostAriaController( this, () => this.input, () => ({ // Without the host's own, the field names the list by id: `updated`. 'aria-controls': this.listbox && this.hasAttribute('aria-controls') ? [this.listbox] : [], 'aria-describedby': [ ...this.#pickedSummary, ...this.describedByElements, ], 'aria-labelledby': this.#ownLabels, }), )"
             },
             {
               "kind": "field",
@@ -10846,9 +10973,27 @@
               "name": "#initialValue",
               "privacy": "private",
               "type": {
-                "text": "string"
+                "text": "string | readonly string[]"
               },
               "default": "''"
+            },
+            {
+              "kind": "field",
+              "name": "#before",
+              "privacy": "private",
+              "type": {
+                "text": "string | readonly string[]"
+              },
+              "default": "''"
+            },
+            {
+              "kind": "field",
+              "name": "#dirty",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false"
             },
             {
               "kind": "field",
@@ -11010,8 +11155,98 @@
               }
             },
             {
+              "kind": "field",
+              "name": "#picked",
+              "privacy": "private",
+              "type": {
+                "text": "readonly string[]"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "#single",
+              "privacy": "private",
+              "type": {
+                "text": "string"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "#normalise",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string | readonly string[]"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "value",
+                  "type": {
+                    "text": "string | readonly string[]"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "field",
+              "name": "#pickedSummary",
+              "privacy": "private",
+              "type": {
+                "text": "Element[]"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "#overLimit",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "#hiddenChips",
+              "privacy": "private",
+              "type": {
+                "text": "number"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "#rtl",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "readonly": true
+            },
+            {
               "kind": "method",
               "name": "#labelOf",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "value",
+                  "type": {
+                    "text": "string"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#chipLabel",
               "privacy": "private",
               "return": {
                 "type": {
@@ -11034,6 +11269,26 @@
               "return": {
                 "type": {
                   "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#rows",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "readonly Row[]"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#createRow",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "Row | undefined"
                 }
               }
             },
@@ -11078,7 +11333,7 @@
                 {
                   "name": "listed",
                   "type": {
-                    "text": "readonly ComboboxOption[]"
+                    "text": "readonly Row[]"
                   }
                 }
               ]
@@ -11143,6 +11398,34 @@
             },
             {
               "kind": "method",
+              "name": "#change",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "value",
+                  "type": {
+                    "text": "string | readonly string[]"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#settle",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
               "name": "#commit",
               "privacy": "private",
               "return": {
@@ -11154,10 +11437,62 @@
                 {
                   "name": "option",
                   "type": {
-                    "text": "ComboboxOption"
+                    "text": "Row"
                   }
                 }
               ]
+            },
+            {
+              "kind": "method",
+              "name": "#toggle",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "option",
+                  "type": {
+                    "text": "Row"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#remove",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "index",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "moveFocus",
+                  "type": {
+                    "text": "boolean"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#chipButtons",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "HTMLButtonElement[]"
+                }
+              }
             },
             {
               "kind": "method",
@@ -11189,13 +11524,91 @@
             },
             {
               "kind": "method",
-              "name": "#onBlur",
+              "name": "#onFocusOut",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "FocusEvent"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#focusChip",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "Promise<void>"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "index",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#toggleChips",
               "privacy": "private",
               "return": {
                 "type": {
                   "text": "void"
                 }
               }
+            },
+            {
+              "kind": "method",
+              "name": "#onChipKeydown",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "KeyboardEvent"
+                  }
+                },
+                {
+                  "name": "index",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#onChipKeys",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "KeyboardEvent"
+                  }
+                }
+              ]
             },
             {
               "kind": "method",
@@ -11307,7 +11720,74 @@
                 {
                   "name": "listed",
                   "type": {
-                    "text": "readonly ComboboxOption[]"
+                    "text": "readonly Row[]"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#renderCreateRow",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "TemplateResult"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "row",
+                  "type": {
+                    "text": "Row"
+                  }
+                },
+                {
+                  "name": "index",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "active",
+                  "type": {
+                    "text": "boolean"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#renderChips",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "TemplateResult"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "picked",
+                  "type": {
+                    "text": "readonly string[]"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#renderChipsToggle",
+              "privacy": "private",
+              "parameters": [
+                {
+                  "name": "picked",
+                  "type": {
+                    "text": "readonly string[]"
+                  }
+                },
+                {
+                  "name": "inside",
+                  "type": {
+                    "text": "boolean"
                   }
                 }
               ]
@@ -11682,8 +12162,15 @@
               "type": {
                 "text": "CustomEvent<ComboboxChangeDetail>"
               },
-              "description": "The user chose a different option, or cleared the field.",
+              "description": "The user chose a different option, or cleared the field; with `multiple`, added or removed a value.",
               "name": "hmi-change"
+            },
+            {
+              "type": {
+                "text": "CustomEvent<ComboboxCommitDetail>"
+              },
+              "description": "The user is done: the list closed or focus left the combobox, with a value other than the one they started from.",
+              "name": "hmi-commit"
             },
             {
               "type": {
@@ -11704,19 +12191,100 @@
             {
               "name": "value",
               "type": {
-                "text": "string"
+                "text": "string | readonly string[]"
               },
               "default": "''",
-              "description": "The chosen option's value, or `''` for none. The attribute is the initial value.",
+              "description": "The chosen option's value, or `''` for none; with `multiple`, the list of chosen values, set as a property. The attribute is the initial value.",
               "fieldName": "value"
             },
             {
               "name": "default-value",
               "type": {
-                "text": "| string\n        | undefined"
+                "text": "| string\n        | readonly string[]\n        | undefined"
               },
-              "description": "Initial value, and what `form.reset()` restores. Defaults to the value at first render.",
+              "description": "Initial value, and what `form.reset()` restores; with `multiple`, a list, or one value as the attribute. Defaults to the value at first render.",
               "fieldName": "defaultValue"
+            },
+            {
+              "name": "multiple",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Several options can be chosen, each shown as a chip in the field.",
+              "fieldName": "multiple"
+            },
+            {
+              "name": "creatable",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "With `multiple`, typed text that is no option's label can be added as a value of its own.",
+              "fieldName": "creatable"
+            },
+            {
+              "name": "chip-position",
+              "type": {
+                "text": "ComboboxChipPosition"
+              },
+              "default": "'inside'",
+              "description": "With `multiple`, where the chips go: `inside` the field, before the text, or `outside`, in a row under a one-line field.",
+              "fieldName": "chipPosition"
+            },
+            {
+              "name": "max-chips",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "With `multiple`, how many chips show before a button shows them all; `0` shows every chip.",
+              "fieldName": "maxChips"
+            },
+            {
+              "name": "show-all-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Show all {count}'",
+              "description": "Text of the button that shows every chip, past `max-chips`: `{count}` is replaced by the number chosen.",
+              "fieldName": "showAllLabel"
+            },
+            {
+              "name": "show-fewer-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Show fewer'",
+              "description": "Text of the button that folds the chips back to `max-chips`.",
+              "fieldName": "showFewerLabel"
+            },
+            {
+              "name": "create-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Add “{text}”'",
+              "description": "Text of the row that adds the typed text, with `creatable`: `{text}` is replaced by it.",
+              "fieldName": "createLabel"
+            },
+            {
+              "name": "remove-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Remove'",
+              "description": "Accessible name of a chip's remove button, read before the chip's label: \"Remove Ada Lovelace\".",
+              "fieldName": "removeLabel"
+            },
+            {
+              "name": "removed-message",
+              "type": {
+                "text": "string"
+              },
+              "default": "'{label} removed'",
+              "description": "What a screen reader hears when a chip is removed: `{label}` is replaced by its label.",
+              "fieldName": "removedMessage"
             },
             {
               "name": "query",
