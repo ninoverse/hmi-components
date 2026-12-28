@@ -135,6 +135,23 @@ export const styles = css`
         transform: none;
     }
 
+    /* A toggle, marked by aria-pressed: pressed, it fills with the secondary
+       container in every variant but a link, so a pressed ghost tool in a
+       toolbar reads at a glance. In forced colours it fills with Highlight. */
+    :host([aria-pressed='true']:not([variant='link'])) {
+        --_fill: var(--secondary-container);
+        --_ink: var(--on-secondary-container);
+        --_edge: transparent;
+    }
+
+    @media (forced-colors: active) {
+        :host([aria-pressed='true']:not([variant='link'])) .base {
+            forced-color-adjust: none;
+            background: Highlight;
+            color: HighlightText;
+        }
+    }
+
     /* Sizes */
     :host([size='small']) .base {
         min-height: calc(var(--_base) * 4);

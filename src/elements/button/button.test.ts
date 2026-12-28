@@ -564,6 +564,33 @@ describe('hmi-button', () => {
         expect(fill(removed)).toBe(fill(primary));
     });
 
+    it('fills with the secondary container while aria-pressed is "true", but as a link', async () => {
+        const host = document.createElement('div');
+        host.style.cssText = `${TOKENS}; --secondary-container: rgb(240, 210, 220); --on-secondary-container: rgb(50, 20, 30)`;
+        document.body.append(host);
+        const ghost = await fixture(
+            html`<hmi-button variant="ghost" aria-pressed="false">B</hmi-button>`,
+            host,
+        );
+        const link = await fixture(
+            html`<hmi-button variant="link" aria-pressed="true">L</hmi-button>`,
+            host,
+        );
+        const fill = (el: HmiButton) =>
+            getComputedStyle(inner(el)).backgroundColor;
+        expect(fill(ghost)).toBe('rgba(0, 0, 0, 0)');
+        ghost.setAttribute('aria-pressed', 'true');
+        await settle(ghost);
+        expect(fill(ghost)).toBe('rgb(240, 210, 220)');
+        expect(getComputedStyle(inner(ghost)).color).toBe('rgb(50, 20, 30)');
+        expect(fill(link)).toBe('rgba(0, 0, 0, 0)');
+        await withMedia([{ name: 'forced-colors', value: 'active' }], () => {
+            expect(getComputedStyle(inner(ghost)).forcedColorAdjust).toBe(
+                'none',
+            );
+        });
+    });
+
     /* BT11, BT13 */
     it('hovers as a state layer of its own text colour, and not when disabled', async () => {
         const host = document.createElement('div');

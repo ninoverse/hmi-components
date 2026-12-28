@@ -41,7 +41,9 @@ const submitsOnEnter = new Set([
  * `aria-controls` and `aria-details` as references to the elements they name
  * in the host's own document or shadow root, or to the elements set on the
  * host's `ariaDescribedByElements` and the like. So `aria-pressed` makes a
- * toggle button, and a popover, tooltip or hover card marks a button trigger
+ * toggle button, which fills with the secondary container while it is
+ * `"true"`, in every variant but `link`, and an `hmi-toggle-group` sets it
+ * for its toggles. A popover, tooltip or hover card marks a button trigger
  * as it would a native one. `label`
  * names the button too, before `aria-label`.
  *
