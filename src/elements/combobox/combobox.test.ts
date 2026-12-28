@@ -6,6 +6,7 @@ import { page, userEvent } from 'vitest/browser';
 import './combobox.js';
 import type {
     ComboboxChangeDetail,
+    ComboboxCommitDetail,
     ComboboxInputDetail,
     ComboboxOpenChangeDetail,
     ComboboxOption,
@@ -1581,6 +1582,459 @@ describe('hmi-combobox', () => {
     });
 });
 
+describe('hmi-combobox with multiple', () => {
+    const PEOPLE: ComboboxOption[] = [
+        { value: 'ada', label: 'Ada Lovelace' },
+        { value: 'grace', label: 'Grace Hopper' },
+        { value: 'alan', label: 'Alan Turing' },
+        { value: 'margaret', label: 'Margaret Hamilton' },
+        { value: 'marvin', label: 'Marvin Minsky' },
+        { value: 'mary', label: 'Mary Somerville', disabled: true },
+    ];
+
+    const multi = (attributes = '') => {
+        const host = document.createElement('div');
+        document.body.append(host);
+        host.innerHTML = `<div style="padding: 60px 120px; width: 360px"><hmi-combobox multiple aria-label="Recipients" ${attributes}></hmi-combobox></div>
+            <button id="elsewhere" style="position: fixed; right: 0; top: 0">Elsewhere</button>`;
+        const el = host.querySelector('hmi-combobox') as HmiCombobox;
+        el.options = PEOPLE;
+        return settle(el).then(() => el);
+    };
+
+    const chips = (el: HmiCombobox) =>
+        Array.from(
+            el.shadowRoot?.querySelectorAll<HTMLElement>('[part="chip"]') ?? [],
+        ).map((chip) => text(chip.querySelector('.chip-label')));
+    const removes = (el: HmiCombobox) =>
+        Array.from(
+            el.shadowRoot?.querySelectorAll<HTMLButtonElement>(
+                '[part="chip-remove"]',
+            ) ?? [],
+        );
+    const said = (el: HmiCombobox) =>
+        text(el.shadowRoot?.querySelector('[role="status"].visually-hidden'));
+    const values = (events: CustomEvent<ComboboxChangeDetail>[]) =>
+        events.map((e) => e.detail.value);
+
+    it('reflects multiple and creatable, and takes their bare attributes as true', async () => {
+        const el = await multi('creatable');
+        expect(el.multiple).toBe(true);
+        expect(el.creatable).toBe(true);
+        el.removeAttribute('creatable');
+        el.removeAttribute('multiple');
+        await el.updateComplete;
+        expect(el.multiple).toBe(false);
+        expect(el.creatable).toBe(false);
+        el.multiple = true;
+        el.creatable = true;
+        await el.updateComplete;
+        expect(el.hasAttribute('multiple')).toBe(true);
+        expect(el.hasAttribute('creatable')).toBe(true);
+    });
+
+    it('takes the value attribute as one value, and shows each value as a chip, in order', async () => {
+        const el = await multi('value="grace"');
+        expect(el.value).toEqual(['grace']);
+        expect(chips(el)).toEqual(['Grace Hopper']);
+        el.value = ['alan', 'ada', 'unknown'];
+        await el.updateComplete;
+        // A value no option has is its own label.
+        expect(chips(el)).toEqual(['Alan Turing', 'Ada Lovelace', 'unknown']);
+        expect(input(el).value).toBe('');
+        expect(input(el).placeholder).toBe('');
+        el.value = [];
+        await el.updateComplete;
+        expect(input(el).placeholder).toBe('Search…');
+    });
+
+    it('is as tall as a single field with one line of chips, and grows as they wrap', async () => {
+        const el = await multi();
+        el.value = ['ada'];
+        await el.updateComplete;
+        expect(field(el).getBoundingClientRect().height).toBe(40);
+        el.value = ['ada', 'grace', 'alan', 'margaret'];
+        await el.updateComplete;
+        expect(field(el).getBoundingClientRect().height).toBeGreaterThan(40);
+        const chip = el.shadowRoot?.querySelector(
+            '[part="chip"]',
+        ) as HTMLElement;
+        expect(chip.getBoundingClientRect().height).toBe(28);
+        const remove = removes(el)[0] as HTMLElement;
+        expect(remove.getBoundingClientRect().width).toBe(20);
+    });
+
+    it('adds a chosen option, keeps the list open and the text, and removes an option chosen again', async () => {
+        const el = await multi();
+        const changes = listen<ComboboxChangeDetail>(el, 'hmi-change');
+        await userEvent.type(input(el), 'mar');
+        await settle(el);
+        expect(labels(el)).toEqual([
+            'Margaret Hamilton',
+            'Marvin Minsky',
+            'Mary Somerville',
+        ]);
+        await userEvent.click(options(el)[0] as HTMLElement);
+        await settle(el);
+        expect(el.value).toEqual(['margaret']);
+        expect(el.open).toBe(true);
+        expect(isShown(el)).toBe(true);
+        expect(input(el).value).toBe('mar');
+        expect(focused(el)).toBe(input(el));
+        await userEvent.keyboard('{ArrowDown}{Enter}');
+        await settle(el);
+        expect(el.value).toEqual(['margaret', 'marvin']);
+        expect(chips(el)).toEqual(['Margaret Hamilton', 'Marvin Minsky']);
+        await userEvent.click(options(el)[0] as HTMLElement);
+        await settle(el);
+        expect(el.value).toEqual(['marvin']);
+        expect(values(changes)).toEqual([
+            ['margaret'],
+            ['margaret', 'marvin'],
+            ['marvin'],
+        ]);
+        // A disabled option is not chosen.
+        options(el)[2]?.click();
+        await settle(el);
+        expect(el.value).toEqual(['marvin']);
+    });
+
+    it('marks the list multi-selectable and each chosen option selected, and describes the field by the chosen labels', async () => {
+        const el = await multi();
+        el.value = ['ada', 'alan'];
+        el.open = true;
+        await settle(el);
+        expect(listbox(el).getAttribute('aria-multiselectable')).toBe('true');
+        expect(
+            options(el).map((option) => option.getAttribute('aria-selected')),
+        ).toEqual(['true', 'false', 'true', 'false', 'false', 'false']);
+        const described = (
+            input(el) as HTMLInputElement & {
+                ariaDescribedByElements: Element[] | null;
+            }
+        ).ariaDescribedByElements;
+        expect(described?.map((node) => text(node))).toEqual([
+            'Ada Lovelace, Alan Turing',
+        ]);
+        el.multiple = false;
+        await settle(el);
+        expect(listbox(el).hasAttribute('aria-multiselectable')).toBe(false);
+        expect(el.value).toBe('ada');
+    });
+
+    it('removes a chip with its button, named by remove-label and the label, and says so', async () => {
+        const el = await multi(
+            'remove-label="Rimuovi" removed-message="{label} rimosso"',
+        );
+        el.value = ['ada', 'grace'];
+        await el.updateComplete;
+        const changes = listen<ComboboxChangeDetail>(el, 'hmi-change');
+        const [first] = removes(el);
+        expect(first?.getAttribute('aria-label')).toBe('Rimuovi Ada Lovelace');
+        expect(first?.tabIndex).toBe(-1);
+        await userEvent.click(first as HTMLElement);
+        await settle(el);
+        expect(el.value).toEqual(['grace']);
+        expect(values(changes)).toEqual([['grace']]);
+        expect(said(el)).toBe('Ada Lovelace rimosso');
+        // The press keeps focus in the field, and opens nothing.
+        expect(focused(el)).toBe(input(el));
+        expect(el.open).toBe(false);
+    });
+
+    it('removes the last chip on Backspace in an empty field', async () => {
+        const el = await multi();
+        el.value = ['ada', 'grace'];
+        await el.updateComplete;
+        await userEvent.click(input(el));
+        await userEvent.keyboard('{Escape}');
+        await userEvent.keyboard('x{Backspace}');
+        await settle(el);
+        // The Backspace that empties the text removes nothing.
+        expect(el.value).toEqual(['ada', 'grace']);
+        await userEvent.keyboard('{Backspace}');
+        await settle(el);
+        expect(el.value).toEqual(['ada']);
+        expect(said(el)).toBe('Grace Hopper removed');
+        expect(focused(el)).toBe(input(el));
+    });
+
+    it('moves into the chips from the start of the text, along them with the arrows, and removes one with Delete', async () => {
+        const el = await multi();
+        el.value = ['ada', 'grace', 'alan'];
+        await el.updateComplete;
+        await userEvent.click(input(el));
+        await userEvent.keyboard('ab{ArrowLeft}');
+        // Not at the start yet: the caret moves.
+        expect(focused(el)).toBe(input(el));
+        await userEvent.keyboard('{ArrowLeft}{ArrowLeft}');
+        await settle(el);
+        expect(focused(el)).toBe(removes(el)[2]);
+        expect(el.open).toBe(false);
+        await userEvent.keyboard('{ArrowLeft}{ArrowLeft}{ArrowLeft}');
+        expect(focused(el)).toBe(removes(el)[0]);
+        await userEvent.keyboard('{ArrowRight}');
+        expect(focused(el)).toBe(removes(el)[1]);
+        await userEvent.keyboard('{Delete}');
+        await settle(el);
+        expect(el.value).toEqual(['ada', 'alan']);
+        expect(said(el)).toBe('Grace Hopper removed');
+        // The chip that took its place has focus.
+        expect(focused(el)).toBe(removes(el)[1]);
+        expect(focused(el)?.getAttribute('aria-label')).toBe(
+            'Remove Alan Turing',
+        );
+        await userEvent.keyboard('{Backspace}');
+        await settle(el);
+        // After the last chip, the text.
+        expect(el.value).toEqual(['ada']);
+        expect(focused(el)).toBe(input(el));
+        expect(input(el).value).toBe('ab');
+        await userEvent.keyboard('{Home}{ArrowLeft}');
+        expect(focused(el)).toBe(removes(el)[0]);
+        await userEvent.keyboard('{Escape}');
+        expect(focused(el)).toBe(input(el));
+        await userEvent.keyboard('{Home}{ArrowLeft}{ArrowRight}');
+        expect(focused(el)).toBe(input(el));
+    });
+
+    it('moves into the chips with ArrowRight in right-to-left text', async () => {
+        const el = await multi('dir="rtl"');
+        el.value = ['ada', 'grace'];
+        await el.updateComplete;
+        await userEvent.click(input(el));
+        await userEvent.keyboard('{Escape}{ArrowRight}');
+        expect(focused(el)).toBe(removes(el)[1]);
+        await userEvent.keyboard('{ArrowRight}');
+        expect(focused(el)).toBe(removes(el)[0]);
+        await userEvent.keyboard('{ArrowLeft}{ArrowLeft}');
+        expect(focused(el)).toBe(input(el));
+    });
+
+    it('clears the text on Escape and on leaving, and never chooses the typed label on leaving', async () => {
+        const el = await multi();
+        await userEvent.type(input(el), 'Alan Turing');
+        await userEvent.keyboard('{Escape}');
+        await settle(el);
+        expect(input(el).value).toBe('');
+        expect(el.value).toEqual([]);
+        await userEvent.type(input(el), 'Alan Turing');
+        await userEvent.click(elsewhere());
+        await settle(el);
+        expect(input(el).value).toBe('');
+        expect(el.value).toEqual([]);
+        expect(el.open).toBe(false);
+    });
+
+    it('empties the text and every chip with the clear button', async () => {
+        const el = await multi();
+        el.value = ['ada', 'grace'];
+        await el.updateComplete;
+        const changes = listen<ComboboxChangeDetail>(el, 'hmi-change');
+        const inputs = listen<ComboboxInputDetail>(el, 'hmi-input');
+        await userEvent.click(part(el, 'clear') as HTMLElement);
+        await settle(el);
+        expect(el.value).toEqual([]);
+        expect(values(changes)).toEqual([[]]);
+        // There was no text to empty.
+        expect(inputs).toHaveLength(0);
+        expect(part(el, 'clear')).toBeNull();
+    });
+
+    it('takes no chip away while disabled', async () => {
+        const el = await multi('disabled');
+        el.value = ['ada'];
+        await el.updateComplete;
+        expect(chips(el)).toEqual(['Ada Lovelace']);
+        expect(removes(el)).toHaveLength(0);
+        expect(part(el, 'clear')).toBeNull();
+    });
+
+    describe('in a form', () => {
+        async function inForm(attributes = '') {
+            const form = document.createElement('form');
+            form.innerHTML = `<hmi-combobox multiple name="to" ${attributes}></hmi-combobox>`;
+            document.body.append(form);
+            const el = form.querySelector('hmi-combobox') as HmiCombobox;
+            el.options = PEOPLE;
+            await settle(el);
+            return { form, el };
+        }
+
+        it('submits one entry per value under its name, and resets', async () => {
+            const { form, el } = await inForm('value="ada"');
+            expect(new FormData(form).getAll('to')).toEqual(['ada']);
+            await userEvent.click(input(el));
+            await userEvent.click(options(el)[1] as HTMLElement);
+            await settle(el);
+            expect(new FormData(form).getAll('to')).toEqual(['ada', 'grace']);
+            el.value = [];
+            await el.updateComplete;
+            expect(new FormData(form).has('to')).toBe(false);
+            form.reset();
+            await settle(el);
+            expect(el.value).toEqual(['ada']);
+        });
+
+        it('starts from a default-value list, and restores it on reset', async () => {
+            const { form, el } = await inForm();
+            el.defaultValue = ['alan', 'grace'];
+            form.reset();
+            await settle(el);
+            expect(el.value).toEqual(['alan', 'grace']);
+            expect(new FormData(form).getAll('to')).toEqual(['alan', 'grace']);
+        });
+
+        it('is invalid while required and nothing is chosen', async () => {
+            const { form, el } = await inForm('required');
+            expect(el.validity.valueMissing).toBe(true);
+            expect(form.checkValidity()).toBe(false);
+            el.value = ['ada'];
+            await el.updateComplete;
+            expect(el.validity.valid).toBe(true);
+            el.value = [];
+            await el.updateComplete;
+            expect(el.validity.valueMissing).toBe(true);
+        });
+    });
+
+    describe('with creatable', () => {
+        it('ends the list with a row that adds the typed text, and adds it as a chip', async () => {
+            const el = await multi('creatable');
+            const changes = listen<ComboboxChangeDetail>(el, 'hmi-change');
+            await userEvent.type(input(el), '  Hedy Lamarr ');
+            await settle(el);
+            expect(labels(el)).toEqual(['Add “Hedy Lamarr”']);
+            expect(options(el)[0]?.getAttribute('aria-selected')).toBe('false');
+            expect(highlighted(el)).toBe(0);
+            await userEvent.keyboard('{Enter}');
+            await settle(el);
+            expect(el.value).toEqual(['Hedy Lamarr']);
+            expect(chips(el)).toEqual(['Hedy Lamarr']);
+            expect(values(changes)).toEqual([['Hedy Lamarr']]);
+            expect(input(el).value).toBe('');
+            expect(el.open).toBe(true);
+            // The text is a chip's label now: no row adds it again.
+            await userEvent.type(input(el), 'hedy lamarr');
+            await settle(el);
+            expect(labels(el)).toEqual([]);
+        });
+
+        it('follows create-label, and lists the matches before the row', async () => {
+            const el = await multi('creatable create-label="Crea {text}"');
+            await userEvent.type(input(el), 'mar');
+            await settle(el);
+            expect(labels(el).at(-1)).toBe('Crea mar');
+            expect(highlighted(el)).toBe(0);
+            await userEvent.click(options(el).at(-1) as HTMLElement);
+            await settle(el);
+            expect(el.value).toEqual(['mar']);
+        });
+
+        it('offers no row for an option’s label, ignoring case and accents, or without multiple', async () => {
+            const el = await multi('creatable');
+            await userEvent.type(input(el), 'ALAN turing');
+            await settle(el);
+            expect(labels(el)).toEqual(['Alan Turing']);
+            const single = await fixture(
+                html`<hmi-combobox creatable .options=${PEOPLE}></hmi-combobox>`,
+            );
+            await userEvent.type(input(single), 'Hedy');
+            await settle(single);
+            expect(labels(single)).toEqual([]);
+        });
+    });
+
+    describe('hmi-commit', () => {
+        it('dispatches hmi-commit with detail once the user is done, after every change', async () => {
+            const el = await multi();
+            const commits = listen<ComboboxCommitDetail>(el, 'hmi-commit');
+            let seen: Event | undefined;
+            document.addEventListener('hmi-commit', (e) => (seen = e), {
+                once: true,
+            });
+            await userEvent.click(input(el));
+            await userEvent.click(options(el)[0] as HTMLElement);
+            await userEvent.click(options(el)[1] as HTMLElement);
+            await userEvent.click(options(el)[2] as HTMLElement);
+            await settle(el);
+            expect(commits).toHaveLength(0);
+            await userEvent.keyboard('{Escape}');
+            await settle(el);
+            expect(commits.map((e) => e.detail)).toEqual([
+                { value: ['ada', 'grace', 'alan'] },
+            ]);
+            expect(seen).toBe(commits[0]);
+            expect(seen?.bubbles).toBe(true);
+            expect(seen?.composed).toBe(true);
+            expect(seen?.cancelable).toBe(false);
+        });
+
+        it('waits while focus moves into the chips, and fires as focus leaves', async () => {
+            const el = await multi();
+            el.value = ['ada', 'grace'];
+            await el.updateComplete;
+            const commits = listen<ComboboxCommitDetail>(el, 'hmi-commit');
+            await userEvent.click(input(el));
+            await userEvent.click(options(el)[2] as HTMLElement);
+            await userEvent.keyboard('{ArrowLeft}{ArrowLeft}{ArrowLeft}');
+            await settle(el);
+            await userEvent.keyboard('{Delete}');
+            await settle(el);
+            expect(commits).toHaveLength(0);
+            await userEvent.click(elsewhere());
+            await settle(el);
+            expect(commits.map((e) => e.detail.value)).toEqual([
+                ['grace', 'alan'],
+            ]);
+        });
+
+        it('fires nothing when the user ends where they started, or for a value set from code', async () => {
+            const el = await multi();
+            const commits = listen<ComboboxCommitDetail>(el, 'hmi-commit');
+            await userEvent.click(input(el));
+            await userEvent.click(options(el)[0] as HTMLElement);
+            await userEvent.click(options(el)[0] as HTMLElement);
+            await userEvent.click(elsewhere());
+            await settle(el);
+            el.value = ['alan'];
+            await settle(el);
+            await userEvent.click(input(el));
+            await userEvent.click(elsewhere());
+            await settle(el);
+            expect(commits).toHaveLength(0);
+        });
+
+        it('fires after hmi-change for a choice without multiple, and on leaving after clearing', async () => {
+            const el = await plain();
+            const order: string[] = [];
+            for (const type of [
+                'hmi-change',
+                'hmi-open-change',
+                'hmi-commit',
+            ]) {
+                el.addEventListener(type, () => order.push(type));
+            }
+            await userEvent.click(input(el));
+            await userEvent.click(options(el)[1] as HTMLElement);
+            await settle(el);
+            expect(order).toEqual([
+                'hmi-open-change',
+                'hmi-change',
+                'hmi-open-change',
+                'hmi-commit',
+            ]);
+            order.length = 0;
+            await userEvent.clear(input(el));
+            await settle(el);
+            expect(order).toEqual(['hmi-change', 'hmi-open-change']);
+            await userEvent.click(elsewhere());
+            await settle(el);
+            expect(order.at(-1)).toBe('hmi-commit');
+        });
+    });
+});
+
 describe('Combobox (React wrapper)', () => {
     it('mounts through the React wrapper, with its properties and events', async () => {
         const host = document.createElement('div');
@@ -1589,6 +2043,7 @@ describe('Combobox (React wrapper)', () => {
         const onChange = vi.fn();
         const onInput = vi.fn();
         const onOpenChange = vi.fn();
+        const onCommit = vi.fn();
         await act(async () => {
             root.render(
                 createElement(Combobox, {
@@ -1602,6 +2057,7 @@ describe('Combobox (React wrapper)', () => {
                     onChange,
                     onInput,
                     onOpenChange,
+                    onCommit,
                 }),
             );
         });
@@ -1626,6 +2082,40 @@ describe('Combobox (React wrapper)', () => {
         expect(onChange).toHaveBeenCalled();
         expect(onChange.mock.calls.at(-1)?.[0].detail).toEqual({
             value: 'rome',
+        });
+        expect(onCommit.mock.calls.at(-1)?.[0].detail).toEqual({
+            value: 'rome',
+        });
+        await act(async () => root.unmount());
+    });
+
+    it('mounts a multiple combobox, with a list for its value', async () => {
+        const host = document.createElement('div');
+        document.body.append(host);
+        const root = createRoot(host);
+        const onChange = vi.fn();
+        await act(async () => {
+            root.render(
+                createElement(Combobox, {
+                    options: CITIES,
+                    multiple: true,
+                    creatable: true,
+                    value: ['rome', 'paris'],
+                    'aria-label': 'Cities',
+                    onChange,
+                }),
+            );
+        });
+        const el = host.querySelector('hmi-combobox') as HmiCombobox;
+        await el.updateComplete;
+        expect(el.multiple).toBe(true);
+        expect(el.creatable).toBe(true);
+        expect(el.value).toEqual(['rome', 'paris']);
+        await userEvent.click(
+            el.shadowRoot?.querySelector('[part="chip-remove"]') as HTMLElement,
+        );
+        expect(onChange.mock.calls.at(-1)?.[0].detail).toEqual({
+            value: ['paris'],
         });
         await act(async () => root.unmount());
     });

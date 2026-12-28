@@ -4,6 +4,7 @@ import { ifDefined } from 'lit/directives/if-defined.js';
 import '../button/button.js';
 import './combobox.js';
 import type {
+    ComboboxChangeDetail,
     ComboboxInputDetail,
     ComboboxOption,
     HmiCombobox,
@@ -26,6 +27,9 @@ type Args = Pick<
     | 'required'
     | 'requiredMessage'
     | 'disabled'
+    | 'multiple'
+    | 'creatable'
+    | 'createLabel'
 >;
 
 const CITIES: ComboboxOption[] = [
@@ -59,6 +63,9 @@ const meta = {
         required: false,
         requiredMessage: 'Please select an option.',
         disabled: false,
+        multiple: false,
+        creatable: false,
+        createLabel: 'Add “{text}”',
     },
     argTypes: {
         label: { control: 'text' },
@@ -79,6 +86,9 @@ const meta = {
         required: { control: 'boolean' },
         requiredMessage: { control: 'text' },
         disabled: { control: 'boolean' },
+        multiple: { control: 'boolean' },
+        creatable: { control: 'boolean' },
+        createLabel: { control: 'text' },
     },
     render: (args) =>
         html`<div style="width: 360px; padding-bottom: 320px">
@@ -87,7 +97,7 @@ const meta = {
                 label=${ifDefined(args.label)}
                 hint=${ifDefined(args.hint)}
                 error=${ifDefined(args.error)}
-                value=${ifDefined(args.value)}
+                .value=${args.value ?? ''}
                 placeholder=${ifDefined(args.placeholder)}
                 filter=${ifDefined(
                     typeof args.filter === 'string' ? args.filter : undefined,
@@ -101,13 +111,16 @@ const meta = {
                 ?open=${args.open}
                 ?required=${args.required}
                 ?disabled=${args.disabled}
+                ?multiple=${args.multiple}
+                ?creatable=${args.creatable}
+                create-label=${ifDefined(args.createLabel)}
             ></hmi-combobox>
         </div>`,
     parameters: {
         docs: {
             description: {
                 component:
-                    'React: `import { Combobox } from \'@ninoverse/hmi-components/react/combobox\'` — `<Combobox options={cities} label="City" onChange={(e) => setCity(e.detail.value)} />`. The combobox owns its value (`\'\'` for none, where v5 passed `null`): set `value` back from `onChange` to veto a choice. `onInput` receives the text on every keystroke, for searching a server, and `loading` marks the search busy. The list opens on typing, the arrow keys or a click, not on focus. Leaving the field chooses the option whose label is typed exactly; `autoSelect` makes Tab choose the highlighted option too. An option\'s rich label, description or icon is a child with `slot="label-<value>"`, `slot="description-<value>"` or `slot="icon-<value>"`.',
+                    'React: `import { Combobox } from \'@ninoverse/hmi-components/react/combobox\'` — `<Combobox options={cities} label="City" onChange={(e) => setCity(e.detail.value)} />`. The combobox owns its value (`\'\'` for none, where v5 passed `null`): set `value` back from `onChange` to veto a choice. `onInput` receives the text on every keystroke, for searching a server, and `loading` marks the search busy. The list opens on typing, the arrow keys or a click, not on focus. Leaving the field chooses the option whose label is typed exactly; `autoSelect` makes Tab choose the highlighted option too. An option\'s rich label, description or icon is a child with `slot="label-<value>"`, `slot="description-<value>"` or `slot="icon-<value>"`. With `multiple`, `value` is a list and each choice a chip, and `creatable` lets typed text become a value: `<Combobox multiple options={people} value={to} onChange={(e) => setTo(e.detail.value)} onCommit={(e) => save(e.detail.value)} />`. `onCommit` fires once the user is done, with the list closed or focus gone, and only for a changed value.',
             },
         },
     },
@@ -242,4 +255,52 @@ export const InAForm: Story = {
                 <hmi-button type="reset" variant="secondary">Reset</hmi-button>
             </div>
         </form>`,
+};
+
+const PEOPLE: ComboboxOption[] = [
+    { value: 'ada', label: 'Ada Lovelace' },
+    { value: 'grace', label: 'Grace Hopper' },
+    { value: 'alan', label: 'Alan Turing' },
+    { value: 'margaret', label: 'Margaret Hamilton' },
+    { value: 'marvin', label: 'Marvin Minsky' },
+    { value: 'mary', label: 'Mary Somerville' },
+    { value: 'katherine', label: 'Katherine Johnson' },
+];
+
+/** With `multiple`, each choice becomes a chip, and the list stays open: choosing an option again removes it. Backspace in an empty field removes the last chip, and the left arrow at the start of the text moves into the chips, where Delete removes one. The form gets one entry per value. */
+export const Multiple: Story = {
+    args: {
+        label: 'Recipients',
+        multiple: true,
+        value: ['ada', 'grace', 'alan'],
+        options: PEOPLE,
+        placeholder: 'Add people…',
+    },
+};
+
+/** With `multiple` and `creatable`, text that is no option's label can be added: the list ends with an "Add" row (`create-label`), and Enter on it adds the text as a chip. Type a name that isn't listed. `hmi-commit` fires once the user is done, here logged to the console. */
+export const Creatable: Story = {
+    render: () =>
+        html`<div style="width: 360px; padding-bottom: 320px">
+            <hmi-combobox
+                name="tags"
+                label="Tags"
+                hint="Pick a tag, or type a new one."
+                multiple
+                creatable
+                placeholder="Add tags…"
+                .value=${['ui', 'forms']}
+                .options=${[
+                    { value: 'ui', label: 'ui' },
+                    { value: 'forms', label: 'forms' },
+                    { value: 'charts', label: 'charts' },
+                    { value: 'a11y', label: 'a11y' },
+                    { value: 'theming', label: 'theming' },
+                ]}
+                @hmi-change=${(e: CustomEvent<ComboboxChangeDetail>) =>
+                    console.log('hmi-change', e.detail.value)}
+                @hmi-commit=${(e: CustomEvent<ComboboxChangeDetail>) =>
+                    console.log('hmi-commit', e.detail.value)}
+            ></hmi-combobox>
+        </div>`,
 };

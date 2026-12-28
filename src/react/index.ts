@@ -90,6 +90,7 @@ export {
 export {
     Combobox,
     type ComboboxChangeDetail,
+    type ComboboxCommitDetail,
     type ComboboxFilter,
     type ComboboxFilterFn,
     type ComboboxInputDetail,

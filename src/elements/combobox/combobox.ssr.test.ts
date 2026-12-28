@@ -49,3 +49,27 @@ it('renders the empty message on the server while there are no options', async (
     expect(out).toContain('part="empty"');
     expect(out).toContain('Nothing here');
 });
+
+it('renders the chips of a multiple combobox, and a multi-selectable list, on the server', async () => {
+    const options = [
+        { value: 'ada', label: 'Ada Lovelace' },
+        { value: 'grace', label: 'Grace Hopper' },
+    ];
+    const out = await collectResult(
+        render(
+            html`<hmi-combobox
+                multiple
+                label="Recipients"
+                hint="Pick people"
+                .value=${['ada', 'grace']}
+                .options=${options}
+            ></hmi-combobox>`,
+        ),
+    );
+    expect(out).toContain('part="chips"');
+    expect(out).toContain('part="chip"');
+    expect(out).toContain('aria-label="Remove Ada Lovelace"');
+    expect(out).toContain('aria-multiselectable="true"');
+    expect(out).toContain('Ada Lovelace, Grace Hopper');
+    expect(out).toContain('aria-describedby="picked hint"');
+});
