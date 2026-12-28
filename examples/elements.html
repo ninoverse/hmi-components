@@ -939,6 +939,30 @@ export function Example() {
         </section>
 
         <section>
+            <h2>ToggleGroup</h2>
+            <!-- The toggles are hmi-buttons, each with a value; the group sets their
+                 aria-pressed. One at a time by default; with multiple, each on and
+                 off by itself, and value is a list. hmi-change fires with { value }
+                 and can be cancelled. -->
+            <div style="display: flex; flex-wrap: wrap; gap: 1rem">
+                <hmi-toggle-group id="align-live" label="Alignment" value="left">
+                    <hmi-button variant="ghost" as-icon value="left" label="Align left"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h10M4 18h14" /></svg></hmi-button>
+                    <hmi-button variant="ghost" as-icon value="center" label="Align centre"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M7 12h10M5 18h14" /></svg></hmi-button>
+                    <hmi-button variant="ghost" as-icon value="right" label="Align right"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M10 12h10M6 18h14" /></svg></hmi-button>
+                </hmi-toggle-group>
+                <hmi-toggle-group id="style-live" label="Text style" multiple value="bold">
+                    <hmi-button variant="ghost" value="bold">Bold</hmi-button>
+                    <hmi-button variant="ghost" value="italic">Italic</hmi-button>
+                    <hmi-button variant="ghost" value="underline">Underline</hmi-button>
+                </hmi-toggle-group>
+                <hmi-toggle-group label="Disabled" disabled value="b">
+                    <hmi-button variant="secondary" value="a">A</hmi-button>
+                    <hmi-button variant="secondary" value="b">B</hmi-button>
+                </hmi-toggle-group>
+            </div>
+        </section>
+
+        <section>
             <h2>ValueScaleSelector</h2>
             <!-- Each value is a native radio. hmi-change fires with { value } when a
                  different value is picked, and 0 when a click on the chosen icon clears
@@ -1998,6 +2022,8 @@ export function Example() {
             document.getElementById('seg-error').options = views.slice(0, 3);
             document.getElementById('seg-disabled').options = views.slice(0, 3);
             document.getElementById('view-live').addEventListener('hmi-change', (event) => console.log('view', event.detail));
+            document.getElementById('align-live').addEventListener('hmi-change', (event) => console.log('align', event.detail));
+            document.getElementById('style-live').addEventListener('hmi-change', (event) => console.log('style', event.detail));
             document.getElementById('rating-live').addEventListener('hmi-change', (event) => console.log('rating', event.detail));
             document.getElementById('rating-readonly').valueText = (v, m) => `Rated ${v} out of ${m} stars`;
 

@@ -647,6 +647,10 @@
             "types": "./dist/elements/toast/toast.react.d.ts",
             "import": "./dist/react/toast.js"
         },
+        "./react/toggle-group": {
+            "types": "./dist/elements/toggle-group/toggle-group.react.d.ts",
+            "import": "./dist/react/toggle-group.js"
+        },
         "./react/tooltip": {
             "types": "./dist/elements/tooltip/tooltip.react.d.ts",
             "import": "./dist/react/tooltip.js"
@@ -1155,6 +1159,10 @@
         "./wc/toast": {
             "types": "./dist/elements/toast/toast.d.ts",
             "import": "./dist/wc/toast.js"
+        },
+        "./wc/toggle-group": {
+            "types": "./dist/elements/toggle-group/toggle-group.d.ts",
+            "import": "./dist/wc/toggle-group.js"
         },
         "./wc/tooltip": {
             "types": "./dist/elements/tooltip/tooltip.d.ts",

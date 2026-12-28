@@ -1862,6 +1862,24 @@ const cases: ReadonlyArray<{
         },
     },
     {
+        name: 'hmi-toggle-group, one at a time with icon toggles, several at a time, a toggle in a tooltip, and disabled',
+        template: html`<hmi-toggle-group label="Alignment" value="left"
+                ><hmi-button variant="ghost" as-icon value="left" label="Align left"
+                    ><svg aria-hidden="true" viewBox="0 0 24 24"></svg></hmi-button
+                ><hmi-button variant="ghost" as-icon value="right" label="Align right"
+                    ><svg aria-hidden="true" viewBox="0 0 24 24"></svg></hmi-button></hmi-toggle-group
+            ><hmi-toggle-group label="Text style" multiple .value=${['bold', 'italic']}
+                ><hmi-button value="bold">Bold</hmi-button
+                ><hmi-button value="italic">Italic</hmi-button
+                ><hmi-tooltip label="Underline"
+                    ><hmi-button slot="trigger" as-icon value="underline"
+                        ><svg aria-hidden="true" viewBox="0 0 24 24"></svg></hmi-button></hmi-tooltip></hmi-toggle-group
+            ><hmi-toggle-group label="Off" disabled value="a"
+                ><hmi-button value="a">A</hmi-button
+                ><hmi-button value="b">B</hmi-button></hmi-toggle-group
+            >`,
+    },
+    {
         name: 'hmi-tooltip open, describing a button',
         template: html`<hmi-tooltip open label="Copies the link"
             ><hmi-button slot="trigger" variant="secondary">Copy</hmi-button></hmi-tooltip

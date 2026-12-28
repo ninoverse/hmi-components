@@ -216,6 +216,9 @@ const cases: Case[] = [
     row(
         'hmi-tooltip',
     )`<hmi-tooltip><button slot="trigger">Save</button><span slot="label">Saves the file</span></hmi-tooltip>`,
+    row('hmi-toggle-group')`<hmi-toggle-group label="Alignment" value="right"
+        ><hmi-button value="left">Left</hmi-button
+        ><hmi-button value="right">Right</hmi-button></hmi-toggle-group>`,
     row('hmi-tree')`<hmi-tree selected="main"
         ><hmi-tree-item value="src" expanded
             ><span slot="icon">▸</span><b slot="label">src</b><i slot="end">4</i

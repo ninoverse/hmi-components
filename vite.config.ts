@@ -682,6 +682,14 @@ export default defineConfig({
                     dirname,
                     'src/elements/toast/toast.react.ts',
                 ),
+                'wc/toggle-group': resolve(
+                    dirname,
+                    'src/elements/toggle-group/toggle-group.ts',
+                ),
+                'react/toggle-group': resolve(
+                    dirname,
+                    'src/elements/toggle-group/toggle-group.react.ts',
+                ),
                 'wc/tooltip': resolve(
                     dirname,
                     'src/elements/tooltip/tooltip.ts',
