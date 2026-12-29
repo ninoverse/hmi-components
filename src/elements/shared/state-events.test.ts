@@ -36,8 +36,8 @@ interface Row {
     name: string;
     event: string;
     template: TemplateResult;
-    /** The user's action. */
-    act: (el: Host) => void;
+    /** The user's action; one that takes a render, such as opening an editor, returns a promise. */
+    act: (el: Host) => unknown;
     /** The state the event is about, as a comparable value. */
     read: (el: Host) => unknown;
     detail: object;
@@ -282,6 +282,45 @@ const cases: readonly Row[] = [
         },
     },
     {
+        name: 'hmi-table',
+        event: 'hmi-cell-change',
+        template: html`<hmi-table
+            editable
+            .columns=${[
+                { key: 'name', label: 'Name' },
+                { key: 'n', label: 'N', editable: true },
+            ]}
+            .rows=${[{ name: 'a', n: 1 }]}
+        ></hmi-table>`,
+        act: async (el) => {
+            part(el, 'cell', 1).dispatchEvent(
+                new MouseEvent('dblclick', { bubbles: true, composed: true }),
+            );
+            await el.updateComplete;
+            const input = part(el, 'editor') as HTMLInputElement;
+            input.value = '5';
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+            key(input, 'Enter');
+        },
+        read: (el) => (el as Host & { rows: { n: number }[] }).rows[0]?.n,
+        detail: {
+            key: 'n',
+            rowKey: '0',
+            value: 5,
+            previous: 1,
+            row: { name: 'a', n: 5 },
+        },
+        other: {
+            set: (el) => {
+                (el as Host & { rows: object[] }).rows = [{ name: 'a', n: 9 }];
+            },
+            state: 9,
+        },
+        program: (el) => {
+            (el as Host & { rows: object[] }).rows = [{ name: 'a', n: 2 }];
+        },
+    },
+    {
         name: 'hmi-tree',
         event: 'hmi-select',
         template: tree,
@@ -394,7 +433,7 @@ describe('state events', () => {
                 };
                 document.addEventListener(row.event, listen);
                 const before = row.read(el);
-                row.act(el);
+                await row.act(el);
                 await el.updateComplete;
                 document.removeEventListener(row.event, listen);
                 expect(event?.detail).toEqual(row.detail);
@@ -409,7 +448,7 @@ describe('state events', () => {
                 const el = await fixture(row.template);
                 const before = row.read(el);
                 el.addEventListener(row.event, (e) => e.preventDefault());
-                row.act(el);
+                await row.act(el);
                 await el.updateComplete;
                 expect(row.read(el)).toEqual(before);
             });
@@ -422,7 +461,7 @@ describe('state events', () => {
                         e.preventDefault();
                         other.set(el);
                     });
-                    row.act(el);
+                    await row.act(el);
                     await el.updateComplete;
                     expect(row.read(el)).toEqual(other.state);
                 });

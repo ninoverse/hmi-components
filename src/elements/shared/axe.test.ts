@@ -1469,6 +1469,42 @@ const cases: ReadonlyArray<{
             ></hmi-table>`,
     },
     {
+        name: 'hmi-table editable and selectable, a grid with a link, actions, read-only cells and a value that fails its check',
+        template: html`<hmi-table
+            editable
+            selectable
+            label="Recipes"
+            row-key="id"
+            .columns=${[
+                {
+                    key: 'recipe',
+                    label: 'Recipe',
+                    kind: 'link',
+                    href: '/r/{id}',
+                },
+                {
+                    key: 'temp',
+                    label: 'Temp °C',
+                    editable: true,
+                    min: 1,
+                    align: 'end',
+                },
+                { key: 'note', label: 'Note', editable: true },
+                {
+                    key: 'id',
+                    label: 'Actions',
+                    sortable: false,
+                    kind: 'actions',
+                    actions: [{ label: 'Open', value: 'open' }],
+                },
+            ]}
+            .rows=${[
+                { id: 'a', recipe: 'Base A', temp: 72, note: 'ok' },
+                { id: 'f', recipe: 'Filling', temp: -5, note: '' },
+            ]}
+        ></hmi-table>`,
+    },
+    {
         name: 'hmi-modal open, with a title, a description, a form, a close button and actions',
         template: html`<hmi-modal
             open

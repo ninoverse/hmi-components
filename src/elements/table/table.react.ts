@@ -3,6 +3,7 @@ import * as React from 'react';
 import {
     HmiTable,
     type TableActionDetail,
+    type TableCellChangeDetail,
     type TableSelectionChangeDetail,
     type TableSortDetail,
 } from './table.js';
@@ -11,9 +12,12 @@ export type {
     TableActionDetail,
     TableAlign,
     TableBadgeVariant,
+    TableCellChangeDetail,
     TableCellContent,
     TableCellKind,
+    TableCellRef,
     TableColumn,
+    TableEditor,
     TableRow,
     TableRowKeyFn,
     TableSelectionChangeDetail,
@@ -36,6 +40,11 @@ export type {
  * sort. `onSelectionChange` reads `event.detail.selected`, the keys of the
  * selected rows as strings; `event.preventDefault()` keeps the old selection.
  * Buttons for the selected rows go in as children with `slot="bulk-actions"`.
+ * `onCellChange` reads `event.detail` (`{ key, rowKey, value, previous, row }`)
+ * once `rows` holds the edit, and `event.preventDefault()` puts the old rows
+ * back. A component that keeps `rows` in state sets it from
+ * `event.target.rows`, or `event.detail.row`, so the next render keeps the
+ * edit.
  *
  * @example
  * <Table
@@ -54,6 +63,9 @@ export const Table = createComponent({
     events: {
         onSort: 'hmi-sort' as EventName<CustomEvent<TableSortDetail>>,
         onAction: 'hmi-action' as EventName<CustomEvent<TableActionDetail>>,
+        onCellChange: 'hmi-cell-change' as EventName<
+            CustomEvent<TableCellChangeDetail>
+        >,
         onSelectionChange: 'hmi-selection-change' as EventName<
             CustomEvent<TableSelectionChangeDetail>
         >,

@@ -24,6 +24,7 @@ type Args = Pick<
     | 'variant'
     | 'selectable'
     | 'selected'
+    | 'editable'
 >;
 
 const ROWS: TableRow[] = [
@@ -79,6 +80,7 @@ const meta = {
         variant: 'framed',
         selectable: false,
         selected: [],
+        editable: false,
     },
     argTypes: {
         columns: { control: 'object' },
@@ -92,6 +94,7 @@ const meta = {
         variant: { control: 'inline-radio', options: ['framed', 'plain'] },
         selectable: { control: 'boolean' },
         selected: { control: 'object' },
+        editable: { control: 'boolean' },
     },
     render: (args) =>
         html`<hmi-table
@@ -106,12 +109,13 @@ const meta = {
             variant=${args.variant}
             ?selectable=${args.selectable}
             .selected=${args.selected}
+            ?editable=${args.editable}
         ></hmi-table>`,
     parameters: {
         docs: {
             description: {
                 component:
-                    'React: `import { Table } from \'@ninoverse/hmi-components/react/table\'` — `<Table columns={columns} rows={rows} rowKey="id" onSort={(e) => …} />`. `rowKey` is v5\'s `getRowKey` and `noSort` is `sortable={false}`. A column\'s `render` returns a string, a Lit template or a DOM node, never JSX: put a React element in a cell as a child with `slot="cell-<rowKey>-<columnKey>"`. `onSelectionChange` reads `event.detail.selected`.',
+                    'React: `import { Table } from \'@ninoverse/hmi-components/react/table\'` — `<Table columns={columns} rows={rows} rowKey="id" onSort={(e) => …} />`. `rowKey` is v5\'s `getRowKey` and `noSort` is `sortable={false}`. A column\'s `render` returns a string, a Lit template or a DOM node, never JSX: put a React element in a cell as a child with `slot="cell-<rowKey>-<columnKey>"`. `onSelectionChange` reads `event.detail.selected`, and `onCellChange` `event.detail` once `rows` holds the edit.',
             },
         },
     },
@@ -342,4 +346,54 @@ export const Selectable: Story = {
                 ></hmi-table
             ></hmi-card>
         </div>`,
+};
+
+const RECIPES: TableRow[] = [
+    { id: 'a', recipe: 'Base A', temp: 72, time: 45, note: 'House blend' },
+    { id: 'b', recipe: 'Base B', temp: 78, time: 40, note: '' },
+    { id: 'g', recipe: 'Glaze', temp: 65, time: 30, note: 'Thin' },
+    { id: 'f', recipe: 'Filling', temp: 55, time: -5, note: '' },
+];
+
+/** `editable` makes a grid with one Tab stop and the arrow keys. A column with `editable: true` edits on Enter, F2, a double click or typing; Enter or Tab saves, Escape cancels. `min`, `max`, `step`, `required`, `pattern` and `validate` check a value: one that fails is refused, and one in `rows` that fails is marked, as the filling's time is. An edited cell stays marked until `clearChanges()`. */
+export const Editable: Story = {
+    args: { editable: true, columns: [], rows: RECIPES },
+    render: (args) =>
+        html`<hmi-table
+            editable
+            selectable
+            label="Recipes"
+            row-key="id"
+            .columns=${[
+                { key: 'recipe', label: 'Recipe' },
+                {
+                    key: 'temp',
+                    label: 'Temp °C',
+                    editable: true,
+                    min: 1,
+                    max: 120,
+                    align: 'end',
+                },
+                {
+                    key: 'time',
+                    label: 'Time min',
+                    editable: true,
+                    min: 1,
+                    align: 'end',
+                },
+                {
+                    key: 'note',
+                    label: 'Note',
+                    editable: true,
+                    sortable: false,
+                    validate: (value: unknown) =>
+                        String(value ?? '').length > 20
+                            ? 'At most 20 characters'
+                            : null,
+                },
+            ]}
+            .rows=${args.rows}
+            @hmi-cell-change=${(e: CustomEvent) =>
+                console.log('hmi-cell-change', e.detail)}
+        ></hmi-table>`,
 };

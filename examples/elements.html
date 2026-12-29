@@ -1611,7 +1611,11 @@ export function Example() {
                  described by it. The third is empty, and the fourth is plain in a card.
                  The fifth is selectable: a box per row, select all in the header, Shift
                  for a range, and the bar with its count and the page's buttons, which
-                 here acknowledge or delete the selected alarms. -->
+                 here acknowledge or delete the selected alarms. The sixth is editable:
+                 a grid with one Tab stop and the arrow keys, where Enter, F2 or typing
+                 edits the four figures; a value under 1 is refused, the filling's time
+                 in rows is marked as failing, an edit stays marked until Save, and
+                 hmi-cell-change is logged to the console. -->
             <div style="display: flex; flex-direction: column; gap: 2rem; width: 100%">
                 <hmi-table id="table-demo" row-key="id" label="Team"></hmi-table>
                 <hmi-table id="table-kinds" row-key="id" sort-key="commits" sort-dir="desc">
@@ -1626,6 +1630,8 @@ export function Example() {
                     <hmi-button slot="bulk-actions" size="small" variant="secondary" id="table-ack">Acknowledge</hmi-button>
                     <hmi-button slot="bulk-actions" size="small" variant="danger" id="table-delete">Delete</hmi-button>
                 </hmi-table>
+                <hmi-table id="table-edit" editable row-key="id" label="Recipes"></hmi-table>
+                <span><hmi-button size="small" id="table-save">Save</hmi-button> <span style="font-size: 14px; color: var(--on-surface-variant)">Unsaved cells: <strong id="table-changes">0</strong></span></span>
             </div>
         </section>
 
@@ -2336,6 +2342,31 @@ export function Example() {
                 const picked = new Set(tableSelect.selected);
                 tableSelect.rows = tableSelect.rows.map((row) => (picked.has(row.id) ? { ...row, state: 'Cleared' } : row));
                 tableSelect.selected = [];
+            });
+            const tableEdit = document.getElementById('table-edit');
+            const atLeastOne = { editable: true, editor: 'number', min: 1, align: 'end' };
+            tableEdit.columns = [
+                { key: 'recipe', label: 'Recipe' },
+                { key: 'temp', label: 'Temp °C', ...atLeastOne },
+                { key: 'time', label: 'Time min', ...atLeastOne },
+                { key: 'speed', label: 'Speed rpm', ...atLeastOne, min: 50, step: 50 },
+                { key: 'batch', label: 'Batch kg', ...atLeastOne, validate: (value) => (value > 500 ? 'At most 500 kg per batch' : null) },
+            ];
+            tableEdit.rows = [
+                { id: 'a', recipe: 'Base A', temp: 72, time: 45, speed: 1200, batch: 500 },
+                { id: 'b', recipe: 'Base B', temp: 78, time: 40, speed: 1250, batch: 450 },
+                { id: 'g', recipe: 'Glaze', temp: 65, time: 30, speed: 900, batch: 120 },
+                { id: 'f', recipe: 'Filling', temp: 55, time: -5, speed: 600, batch: 300 },
+            ];
+            const tableChanges = document.getElementById('table-changes');
+            tableEdit.addEventListener('hmi-cell-change', (event) => {
+                console.log('table hmi-cell-change', event.detail);
+                tableChanges.textContent = String(tableEdit.changes.length);
+            });
+            document.getElementById('table-save').addEventListener('click', () => {
+                console.log('table save', tableEdit.rows);
+                tableEdit.clearChanges();
+                tableChanges.textContent = '0';
             });
             document.getElementById('table-delete').addEventListener('click', () => {
                 const picked = new Set(tableSelect.selected);

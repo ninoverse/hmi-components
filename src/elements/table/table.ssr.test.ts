@@ -101,3 +101,24 @@ it('renders the checkbox column, the selected rows and the bar on the server', a
     expect(out).toContain('1 of 2 selected');
     expect(out).toContain('name="bulk-actions"');
 });
+
+it('renders an editable table as a grid on the server', async () => {
+    const out = await collectResult(
+        render(
+            html`<hmi-table
+                editable
+                label="Recipes"
+                .columns=${[
+                    { key: 'recipe', label: 'Recipe' },
+                    { key: 'temp', label: 'Temp', editable: true, min: 1 },
+                ]}
+                .rows=${[{ recipe: 'Filling', temp: -5 }]}
+            ></hmi-table>`,
+        ),
+    );
+    expect(out).toContain('role="grid"');
+    expect(out).toContain('aria-readonly="true"');
+    expect(out).toContain('-5');
+    // The checks run in the browser, after hydration.
+    expect(out).not.toContain('aria-invalid="true"');
+});

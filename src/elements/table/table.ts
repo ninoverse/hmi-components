@@ -1,10 +1,18 @@
-import { html, isServer, LitElement, nothing, type TemplateResult } from 'lit';
+import {
+    html,
+    isServer,
+    LitElement,
+    nothing,
+    type PropertyValues,
+    type TemplateResult,
+} from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { live } from 'lit/directives/live.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import '../badge/badge.js';
 import type { BadgeVariant } from '../badge/badge.js';
+import type { HmiButton } from '../button/button.js';
 import '../checkbox/checkbox.js';
 import '../link/link.js';
 import { HostAriaController } from '../shared/aria.js';
@@ -74,6 +82,47 @@ export interface TableColumn {
     render?: (row: TableRow) => TableCellContent;
     /** Styles for the header and every cell of the column, as camelCase or dashed names to strings with units: `{ width: '160px' }`. */
     style?: Readonly<Record<string, string>>;
+    /** In an `editable` table, whether the user can edit this column's cells. Only `text` and `format` cells without `render` can be edited. @default false */
+    editable?: boolean;
+    /** The editor of an editable cell: `number` keeps a number, `text` a string. @default 'number' when the cell's value is a number, else 'text' */
+    editor?: TableEditor;
+    /** An edited value must not be empty. @default false */
+    required?: boolean;
+    /** For `editor: 'number'`: the smallest value. */
+    min?: number;
+    /** For `editor: 'number'`: the largest value. */
+    max?: number;
+    /** For `editor: 'number'`: the steps a value takes from `min`, or from 0. @default 'any' */
+    step?: number;
+    /** For `editor: 'text'`: a pattern the whole value matches, as an `<input>`'s `pattern`. */
+    pattern?: string;
+    /** Checks a value after the constraints above: return a message to refuse it, or nothing to accept it. Called for an edit, and for each value in `rows`. */
+    validate?: (value: unknown, row: TableRow) => string | null | undefined;
+}
+
+/** The editor of an editable cell. */
+export type TableEditor = 'text' | 'number';
+
+/** One cell, by its row's key and its column's key. */
+export interface TableCellRef {
+    /** The row's key, as `selected` holds it. */
+    row: string;
+    /** The column's key. */
+    key: string;
+}
+
+/** Detail of `hmi-cell-change`. */
+export interface TableCellChangeDetail {
+    /** The column's key. */
+    key: string;
+    /** The row's key, as `selected` holds it. */
+    rowKey: string;
+    /** The new value: a number for a number editor, `null` for an empty one, else a string. */
+    value: unknown;
+    /** The value before the edit. */
+    previous: unknown;
+    /** The row with the new value: a copy, now in `rows`. */
+    row: TableRow;
 }
 
 /** Detail of `hmi-sort`. */
@@ -200,6 +249,23 @@ const sortableIcon = html`<svg
  * buttons in the `bulk-actions` slot, and a screen reader hears the count as
  * it changes.
  *
+ * `editable` makes the table a grid with one Tab stop: the arrow keys move
+ * between its cells, headers included, Home and End to the ends of a row, and
+ * Ctrl with Home or End to the first and last cells. A cell that holds a sort
+ * button, a checkbox or a link focuses it; Enter in a cell of `actions` moves
+ * into its buttons, the arrow keys between them, and Escape back out. Shift
+ * with Space selects the row of a `selectable` table. The cells of a column
+ * with `editable: true` open an editor on Enter, F2, a double click or a
+ * typed character. Enter or Tab saves the value, and Tab also moves on;
+ * Escape cancels. A value is checked against the column's `required`, `min`,
+ * `max`, `step` and `pattern`, then its `validate`: one that fails is refused,
+ * the editor stays open with the message, and a value in `rows` that fails is
+ * marked. An accepted value goes into a copy of its row, which replaces it in
+ * a copy of `rows`, so the page's own objects never change, and fires the
+ * cancelable `hmi-cell-change`; cancel it, or set `rows` from the listener,
+ * to keep the old value. Each edited cell is marked as changed until
+ * `clearChanges()`, and `changes` lists them.
+ *
  * Name the table with `label`, a `caption` slot, or `aria-label` or
  * `aria-labelledby` on the host. A table with no rows shows the `empty` slot,
  * whose fallback is `empty-label`. A table wider than its frame scrolls, and
@@ -228,8 +294,11 @@ const sortableIcon = html`<svg
  * @csspart select-box - A checkbox of the checkbox column.
  * @csspart bulk - The bar above a `selectable` table, shown while a row is selected.
  * @csspart bulk-count - The count in the bar.
+ * @csspart editor - The input of the cell being edited.
+ * @csspart edit-error - The message under an editor whose value was refused.
  * @fires {CustomEvent<TableSortDetail>} hmi-sort - The user sorted a column, or put back the order of `rows`, and `sortKey` and `sortDir` already hold it. Cancelable: `preventDefault()` puts the old sort back. `detail` is `{ key, dir }`, `key` `null` for the order of `rows`. Not fired when `sort-key` or `sort-dir` is set from code.
  * @fires {CustomEvent<TableActionDetail>} hmi-action - The user activated an `actions` button. `detail` is `{ value, row }`.
+ * @fires {CustomEvent<TableCellChangeDetail>} hmi-cell-change - The user edited a cell, and `rows` already holds the new value, in a copy of its row. Cancelable: `preventDefault()` puts the old `rows` back. `detail` is `{ key, rowKey, value, previous, row }`. Not fired when `rows` is set from code, or for a value that didn't change.
  * @fires {CustomEvent<TableSelectionChangeDetail>} hmi-selection-change - The user selected or cleared rows, and `selected` already holds them. Cancelable: `preventDefault()` puts the old selection back. `detail` is `{ selected }`. Not fired when `selected` is set from code.
  *
  * @example
@@ -297,10 +366,46 @@ export class HmiTable extends LitElement {
     @property({ attribute: 'select-row-label' })
     accessor selectRowLabel = 'Select {row}';
 
+    /** Make the table a grid with one Tab stop, the arrow keys between its cells, and an editor in the cells of each column with `editable: true`. @default false */
+    @property({ type: Boolean, reflect: true }) accessor editable = false;
+
+    /** The cells the user has edited since the last `clearChanges()`. */
+    get changes(): TableCellRef[] {
+        return [...this.changed].map((ref) => {
+            const [row = '', key = ''] = ref.split('\n');
+            return { row, key };
+        });
+    }
+
+    /** Forget the edited cells, such as once the page has saved them, and drop their changed marks. */
+    clearChanges(): void {
+        this.changed = new Set();
+    }
+
     /** Whether the table is wider than its frame, which then scrolls. */
     @state() private accessor scrolls = false;
 
     @state() private accessor captionSlotted = false;
+
+    /** The cell being edited: its row, its column, what the editor holds, and why a value was refused. */
+    @state() private accessor editing:
+        | { row: string; key: string; draft: string; error: string }
+        | undefined;
+
+    /** The cells edited since the last `clearChanges()`, as `<row>\n<key>`. */
+    @state() private accessor changed: ReadonlySet<string> = new Set();
+
+    /** The message of each value in `rows` that fails its column's checks, by `<row>\n<key>`. */
+    @state() private accessor invalid: ReadonlyMap<string, string> = new Map();
+
+    /** The grid's Tab stop: a row's key, or `null` for the header row, and a cell's index in it. */
+    #active: { row: string | null; col: number } = { row: null, col: 0 };
+
+    /** Whether the cells and widgets carry the grid's tab stops. */
+    #grid = false;
+
+    /** Checks the values in `rows`, as an editor checks a typed one. */
+    #probe: HTMLInputElement | undefined;
 
     #observer: ResizeObserver | undefined;
 
@@ -332,6 +437,519 @@ export class HmiTable extends LitElement {
         // A root hydrated from server output fires no slotchange for the
         // caption the server already filled.
         readSlots(this.renderRoot);
+    }
+
+    protected override updated(changed: PropertyValues<this>): void {
+        if (
+            changed.has('rows') ||
+            changed.has('columns') ||
+            changed.has('editable') ||
+            changed.has('rowKey')
+        ) {
+            this.#checkRows();
+        }
+        this.#tabStops();
+    }
+
+    /* Each value in `rows` that an editor would refuse is marked. In the
+       browser only, after the first render, so hydration sees what the
+       server sent. */
+    #checkRows(): void {
+        const invalid = new Map<string, string>();
+        if (this.editable) {
+            this.rows.forEach((row, index) => {
+                const name = this.#rowName(row, index);
+                for (const column of this.columns) {
+                    if (!this.#canEdit(column)) continue;
+                    const message = this.#check(column, row, row[column.key]);
+                    if (message) invalid.set(`${name}\n${column.key}`, message);
+                }
+            });
+        }
+        const same =
+            invalid.size === this.invalid.size &&
+            [...invalid].every(([k, v]) => this.invalid.get(k) === v);
+        if (!same) this.invalid = invalid;
+    }
+
+    #canEdit(column: TableColumn): boolean {
+        const kind =
+            column.kind ?? (column.format !== undefined ? 'format' : 'text');
+        return (
+            this.editable &&
+            column.editable === true &&
+            column.render === undefined &&
+            (kind === 'text' || kind === 'format')
+        );
+    }
+
+    #isNumber(column: TableColumn, row: TableRow): boolean {
+        return (
+            column.editor === 'number' ||
+            (column.editor === undefined && typeof row[column.key] === 'number')
+        );
+    }
+
+    /** Sets an input's constraints from its column. */
+    #constrain(input: HTMLInputElement, column: TableColumn, number: boolean) {
+        input.type = number ? 'number' : 'text';
+        input.required = column.required === true;
+        for (const name of ['min', 'max', 'pattern'] as const) {
+            const value = column[name];
+            if (value === undefined || (name === 'pattern') === number) {
+                input.removeAttribute(name);
+            } else {
+                input.setAttribute(name, String(value));
+            }
+        }
+        if (number) input.step = String(column.step ?? 'any');
+    }
+
+    /** Why a value of `rows` fails its column's checks, or `''`. */
+    #check(column: TableColumn, row: TableRow, value: unknown): string {
+        if (isServer) return '';
+        this.#probe ??= document.createElement('input');
+        const probe = this.#probe;
+        const number = this.#isNumber(column, row);
+        this.#constrain(probe, column, number);
+        probe.value = value == null ? '' : String(value);
+        if (!probe.checkValidity()) return probe.validationMessage;
+        return column.validate?.(value, row) || '';
+    }
+
+    /* The grid has one Tab stop: the active cell, or the sort button,
+       checkbox or link it holds. Every other cell and widget takes -1, and
+       the buttons of an actions cell are reached with Enter. */
+    #tabStops(): void {
+        const table = this.renderRoot.querySelector('table');
+        if (!table || (!this.editable && !this.#grid)) return;
+        const grid = this.editable;
+        this.#grid = grid;
+        const rows = this.#gridRows();
+        const active = this.#activeCell(rows);
+        for (const tr of rows) {
+            for (const cell of Array.from(tr.cells)) {
+                const target = this.#target(cell);
+                for (const widget of cell.querySelectorAll<HTMLElement>(
+                    ':scope > hmi-checkbox, :scope > .sort, :scope > slot > hmi-link',
+                )) {
+                    if (grid) widget.tabIndex = -1;
+                    else widget.removeAttribute('tabindex');
+                }
+                for (const button of cell.querySelectorAll<HmiButton>(
+                    '[part~="action"]',
+                )) {
+                    button.tabStop = grid ? false : undefined;
+                }
+                if (grid) {
+                    if (target !== cell) cell.removeAttribute('tabindex');
+                    target.tabIndex = cell === active ? 0 : -1;
+                } else {
+                    cell.removeAttribute('tabindex');
+                }
+            }
+        }
+    }
+
+    /** The rows the grid moves through: the header row, then each body row. */
+    #gridRows(): HTMLTableRowElement[] {
+        const table = this.renderRoot.querySelector('table');
+        if (!table) return [];
+        return Array.from(table.rows).filter(
+            (tr) =>
+                tr.closest('thead') !== null || tr.dataset.key !== undefined,
+        );
+    }
+
+    /** The active cell, kept inside the grid when rows or columns go. */
+    #activeCell(rows = this.#gridRows()): HTMLTableCellElement | undefined {
+        const tr =
+            rows.find((r) =>
+                this.#active.row === null
+                    ? r.closest('thead') !== null
+                    : r.dataset.key === this.#active.row,
+            ) ?? rows[0];
+        if (!tr) return undefined;
+        const col = Math.min(this.#active.col, tr.cells.length - 1);
+        return tr.cells[Math.max(col, 0)];
+    }
+
+    /** What takes focus in a cell: its sort button, checkbox or link, or the cell. */
+    #target(cell: HTMLTableCellElement): HTMLElement {
+        const widget = cell.querySelector<HTMLElement>(
+            ':scope > hmi-checkbox, :scope > .sort',
+        );
+        if (widget) return widget;
+        const slot = cell.querySelector<HTMLSlotElement>(':scope > slot');
+        const link = slot?.querySelector<HTMLElement>(':scope > hmi-link');
+        if (link && slot && slot.assignedNodes().length === 0) return link;
+        return cell;
+    }
+
+    #cellOf(event: Event): HTMLTableCellElement | undefined {
+        for (const node of event.composedPath()) {
+            if (node === this) return undefined;
+            if (
+                node instanceof HTMLTableCellElement &&
+                node.getRootNode() === this.renderRoot
+            ) {
+                return node;
+            }
+        }
+        return undefined;
+    }
+
+    #coords(cell: HTMLTableCellElement): { row: string | null; col: number } {
+        const tr = cell.parentElement as HTMLTableRowElement;
+        return {
+            row: tr.closest('thead') ? null : (tr.dataset.key ?? null),
+            col: cell.cellIndex,
+        };
+    }
+
+    #focusActive(): void {
+        const cell = this.#activeCell();
+        if (!cell) return;
+        this.#tabStops();
+        this.#target(cell).focus();
+    }
+
+    #moveTo(row: string | null, col: number): void {
+        this.#active = { row, col };
+        this.#focusActive();
+    }
+
+    /* The cell after or before the active one, in reading order. */
+    #step(by: 1 | -1): { row: string | null; col: number } | undefined {
+        const rows = this.#gridRows();
+        const cell = this.#activeCell(rows);
+        if (!cell) return undefined;
+        const tr = cell.parentElement as HTMLTableRowElement;
+        let r = rows.indexOf(tr);
+        let c = cell.cellIndex + by;
+        if (c < 0 || c >= tr.cells.length) {
+            r += by;
+            const next = rows[r];
+            if (!next) return undefined;
+            c = by === 1 ? 0 : next.cells.length - 1;
+        }
+        const next = rows[r] as HTMLTableRowElement;
+        return {
+            row: next.closest('thead') ? null : (next.dataset.key ?? null),
+            col: c,
+        };
+    }
+
+    #onFocusin(event: FocusEvent): void {
+        if (!this.editable) return;
+        const cell = this.#cellOf(event);
+        if (!cell?.closest('tr')) return;
+        const tr = cell.parentElement as HTMLTableRowElement;
+        if (!tr.closest('thead') && tr.dataset.key === undefined) return;
+        this.#active = this.#coords(cell);
+        this.#tabStops();
+    }
+
+    #onKeydown(event: KeyboardEvent): void {
+        // The editor's own keys, which may just have closed it, are not the
+        // grid's.
+        const path = event.composedPath();
+        const from = path[0];
+        if (
+            !this.editable ||
+            this.editing ||
+            (from instanceof HTMLElement && from.classList.contains('editor'))
+        ) {
+            return;
+        }
+        const cell = this.#cellOf(event);
+        if (!cell) return;
+        const tr = cell.parentElement as HTMLTableRowElement;
+        if (!tr.closest('thead') && tr.dataset.key === undefined) return;
+        const action = path.find(
+            (node): node is HmiButton =>
+                node instanceof HTMLElement && node.matches('[part~="action"]'),
+        );
+        if (action) {
+            this.#onActionKey(event, cell, action);
+            return;
+        }
+        const rows = this.#gridRows();
+        const r = rows.indexOf(tr);
+        const c = cell.cellIndex;
+        const rtl = getComputedStyle(this).direction === 'rtl';
+        const at = (row: number, col: number) => {
+            const target = rows[Math.max(0, Math.min(row, rows.length - 1))];
+            if (!target) return;
+            const coords = this.#coords(
+                target.cells[0] as HTMLTableCellElement,
+            );
+            this.#moveTo(
+                coords.row,
+                Math.max(0, Math.min(col, target.cells.length - 1)),
+            );
+        };
+        const ctrl = event.ctrlKey || event.metaKey;
+        let handled = true;
+        switch (event.key) {
+            case 'ArrowRight':
+                at(r, c + (rtl ? -1 : 1));
+                break;
+            case 'ArrowLeft':
+                at(r, c + (rtl ? 1 : -1));
+                break;
+            case 'ArrowDown':
+                at(r + 1, c);
+                break;
+            case 'ArrowUp':
+                at(r - 1, c);
+                break;
+            case 'Home':
+                at(ctrl ? 0 : r, 0);
+                break;
+            case 'End':
+                at(ctrl ? rows.length - 1 : r, Number.MAX_SAFE_INTEGER);
+                break;
+            default:
+                handled = this.#onCellKey(event, cell, tr);
+        }
+        if (handled) event.preventDefault();
+    }
+
+    /* Inside an actions cell: the arrow keys between its buttons, Escape back
+       to the cell. */
+    #onActionKey(
+        event: KeyboardEvent,
+        cell: HTMLTableCellElement,
+        action: HmiButton,
+    ): void {
+        const buttons = Array.from(
+            cell.querySelectorAll<HmiButton>('[part~="action"]'),
+        );
+        const i = buttons.indexOf(action);
+        const rtl = getComputedStyle(this).direction === 'rtl';
+        let next: HmiButton | undefined;
+        if (event.key === 'Escape') {
+            event.preventDefault();
+            event.stopPropagation();
+            cell.focus();
+            return;
+        }
+        if (event.key === 'ArrowRight') next = buttons[i + (rtl ? -1 : 1)];
+        else if (event.key === 'ArrowLeft') next = buttons[i + (rtl ? 1 : -1)];
+        else return;
+        event.preventDefault();
+        next?.focus();
+    }
+
+    /** Enter, F2, Space and typing in a cell; whether the key was the grid's. */
+    #onCellKey(
+        event: KeyboardEvent,
+        cell: HTMLTableCellElement,
+        tr: HTMLTableRowElement,
+    ): boolean {
+        const key = tr.dataset.key;
+        if (key === undefined) return false;
+        const column = this.#columnOf(cell);
+        const plain = !event.ctrlKey && !event.metaKey && !event.altKey;
+        if (event.key === ' ' && event.shiftKey && this.selectable) {
+            if (cell.classList.contains('select')) return false;
+            this.#shift = false;
+            this.#selectRow(key, !this.selected.includes(key));
+            return true;
+        }
+        if (event.key === 'Enter' || event.key === 'F2') {
+            if (column && this.#canEdit(column)) {
+                this.#startEdit(key, column);
+                return true;
+            }
+            const first = cell.querySelector<HmiButton>('[part~="action"]');
+            if (first && event.key === 'Enter') {
+                first.focus();
+                return true;
+            }
+            return false;
+        }
+        if (
+            column &&
+            this.#canEdit(column) &&
+            plain &&
+            event.key.length === 1
+        ) {
+            this.#startEdit(key, column, event.key);
+            return true;
+        }
+        return false;
+    }
+
+    /** The column a body cell shows, or `undefined` for the checkbox column. */
+    #columnOf(cell: HTMLTableCellElement): TableColumn | undefined {
+        const index = cell.cellIndex - (this.selectable ? 1 : 0);
+        return index < 0 ? undefined : this.columns[index];
+    }
+
+    #entry(name: string): { row: TableRow; index: number } | undefined {
+        const index = this.rows.findIndex(
+            (row, i) => this.#rowName(row, i) === name,
+        );
+        const row = this.rows[index];
+        return row === undefined ? undefined : { row, index };
+    }
+
+    /* Opens the editor: with the cell's value, selected, or with the
+       character typed. */
+    #startEdit(name: string, column: TableColumn, typed?: string): void {
+        const entry = this.#entry(name);
+        if (!entry) return;
+        const value = entry.row[column.key];
+        this.editing = {
+            row: name,
+            key: column.key,
+            draft: typed ?? (value == null ? '' : String(value)),
+            error: '',
+        };
+        this.updateComplete.then(() => {
+            const input = this.#editor();
+            if (!input) return;
+            input.focus();
+            if (typed === undefined) input.select();
+        });
+    }
+
+    #editor(): HTMLInputElement | null {
+        return this.renderRoot.querySelector<HTMLInputElement>('.editor');
+    }
+
+    #cancelEdit(): void {
+        this.editing = undefined;
+        this.updateComplete.then(() => this.#focusActive());
+    }
+
+    /* Checks the editor's value and saves it into a copy of its row; false
+       when it was refused, and the editor stays open with the message. */
+    #commitEdit(): boolean {
+        const edit = this.editing;
+        if (!edit) return true;
+        const input = this.#editor();
+        const column = this.columns.find((c) => c.key === edit.key);
+        const entry = this.#entry(edit.row);
+        if (!input || !column || !entry) {
+            this.editing = undefined;
+            return true;
+        }
+        const number = this.#isNumber(column, entry.row);
+        const refuse = (error: string) => {
+            this.editing = { ...edit, draft: input.value, error };
+            input.focus();
+            return false;
+        };
+        if (!input.checkValidity()) return refuse(input.validationMessage);
+        const value = number
+            ? input.value === ''
+                ? null
+                : input.valueAsNumber
+            : input.value;
+        const message = column.validate?.(value, entry.row);
+        if (message) return refuse(message);
+        this.editing = undefined;
+        const previous = entry.row[column.key];
+        if (
+            Object.is(previous, value) ||
+            (missing(previous) && missing(value))
+        ) {
+            return true;
+        }
+        const row = { ...entry.row, [column.key]: value };
+        const before = this.rows;
+        const next = [...before];
+        next[entry.index] = row;
+        const ref = `${edit.row}\n${column.key}`;
+        const marked = this.changed;
+        this.rows = next;
+        this.changed = new Set(marked).add(ref);
+        const proceed = emit<TableCellChangeDetail>(
+            this,
+            'hmi-cell-change',
+            { key: column.key, rowKey: edit.row, value, previous, row },
+            { cancelable: true },
+        );
+        // A listener that cancels puts the old rows back, unless it has set
+        // rows itself.
+        if (!proceed && this.rows === next) {
+            this.rows = before;
+            this.changed = marked;
+        }
+        return true;
+    }
+
+    #onEditorKeydown(event: KeyboardEvent): void {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            if (this.#commitEdit()) {
+                this.updateComplete.then(() => this.#focusActive());
+            }
+        } else if (event.key === 'Escape') {
+            event.preventDefault();
+            event.stopPropagation();
+            this.#cancelEdit();
+        } else if (event.key === 'Tab') {
+            if (!this.#commitEdit()) {
+                event.preventDefault();
+                return;
+            }
+            const next = this.#step(event.shiftKey ? -1 : 1);
+            if (next) {
+                event.preventDefault();
+                this.#active = next;
+            }
+            this.updateComplete.then(() => {
+                if (next) this.#focusActive();
+                else this.#tabStops();
+            });
+        }
+    }
+
+    /* Leaving the editor saves its value; one that is refused keeps it open. */
+    #onEditorBlur(): void {
+        if (this.editing) this.#commitEdit();
+    }
+
+    #renderEditor(column: TableColumn, row: TableRow) {
+        const edit = this.editing;
+        if (!edit) return nothing;
+        const number = this.#isNumber(column, row);
+        return html`<input
+                part="editor"
+                class="editor"
+                type=${number ? 'number' : 'text'}
+                .value=${live(edit.draft)}
+                ?required=${column.required === true}
+                min=${ifDefined(number ? column.min : undefined)}
+                max=${ifDefined(number ? column.max : undefined)}
+                step=${ifDefined(number ? String(column.step ?? 'any') : undefined)}
+                pattern=${ifDefined(number ? undefined : column.pattern)}
+                aria-label=${column.label}
+                aria-invalid=${edit.error ? 'true' : nothing}
+                aria-describedby=${edit.error ? 'edit-error' : nothing}
+                @input=${(event: Event) => {
+                    const draft = (event.target as HTMLInputElement).value;
+                    if (this.editing) {
+                        this.editing = { ...this.editing, draft, error: '' };
+                    }
+                }}
+                @keydown=${(event: KeyboardEvent) => this.#onEditorKeydown(event)}
+                @blur=${() => this.#onEditorBlur()}
+            />${
+                edit.error
+                    ? html`<span
+                          part="edit-error"
+                          class="edit-error"
+                          id="edit-error"
+                          role="alert"
+                          >${edit.error}</span
+                      >`
+                    : nothing
+            }`;
     }
 
     /* The frame resizes with the page and the table with its rows: either can
@@ -621,11 +1239,19 @@ export class HmiTable extends LitElement {
             part="base"
             class="base"
             role=${this.scrolls && (name !== nothing || this.captionSlotted) ? 'region' : nothing}
-            tabindex=${this.scrolls ? '0' : nothing}
+            tabindex=${this.scrolls && !this.editable ? '0' : nothing}
             aria-label=${this.scrolls ? name : nothing}
             aria-labelledby=${this.scrolls && name === nothing && this.captionSlotted ? 'caption' : nothing}
         >
-            <table part="table" class="table" aria-label=${name}>
+            <table
+                part="table"
+                class="table"
+                role=${this.editable ? 'grid' : nothing}
+                aria-label=${name}
+                @keydown=${(event: KeyboardEvent) => this.#onKeydown(event)}
+                @focusin=${(event: FocusEvent) => this.#onFocusin(event)}
+                @dblclick=${(event: MouseEvent) => this.#onDblclick(event)}
+            >
                 <caption
                     part="caption"
                     class="caption"
@@ -668,6 +1294,17 @@ export class HmiTable extends LitElement {
                 </tbody>
             </table>
         </div>`;
+    }
+
+    #onDblclick(event: MouseEvent): void {
+        if (!this.editable || this.editing) return;
+        const cell = this.#cellOf(event);
+        const key = (cell?.parentElement as HTMLTableRowElement | null)?.dataset
+            .key;
+        const column = cell && this.#columnOf(cell);
+        if (key !== undefined && column && this.#canEdit(column)) {
+            this.#startEdit(key, column);
+        }
     }
 
     /* The count, read out by a screen reader as it changes, and shown in a bar
@@ -739,7 +1376,12 @@ export class HmiTable extends LitElement {
             header !== undefined &&
             (header.render !== undefined || !missing(row[header.key]));
         const headerId = named ? `row-${position}` : undefined;
-        return html`<tr part="row" class="row" ?data-selected=${selected}>
+        return html`<tr
+            part="row"
+            class="row"
+            data-key=${name}
+            ?data-selected=${selected}
+        >
             ${
                 this.selectable
                     ? this.#selectCell(
@@ -750,9 +1392,20 @@ export class HmiTable extends LitElement {
                     : nothing
             }
             ${this.columns.map((column, i) => {
-                const content = html`<slot name=${`cell-${name}-${column.key}`}
-                    >${this.#cell(column, row, headerId)}</slot
-                >`;
+                const ref = `${name}\n${column.key}`;
+                const edited =
+                    this.editing?.row === name &&
+                    this.editing.key === column.key;
+                const grid = this.editable;
+                const content = edited
+                    ? this.#renderEditor(column, row)
+                    : html`<slot name=${`cell-${name}-${column.key}`}
+                          >${this.#cell(column, row, headerId)}</slot
+                      >`;
+                const invalid = grid ? this.invalid.get(ref) : undefined;
+                const changed = grid && this.changed.has(ref);
+                const readonly =
+                    grid && !this.#canEdit(column) ? 'true' : nothing;
                 return named && i === headerIndex
                     ? html`<th
                           part="cell row-header"
@@ -761,6 +1414,12 @@ export class HmiTable extends LitElement {
                           id=${ifDefined(headerId)}
                           data-align=${column.align ?? 'start'}
                           style=${styleMap(column.style ?? {})}
+                          ?data-editing=${edited}
+                          ?data-changed=${changed}
+                          ?data-invalid=${invalid !== undefined}
+                          aria-invalid=${invalid !== undefined ? 'true' : nothing}
+                          aria-description=${invalid ?? nothing}
+                          aria-readonly=${readonly}
                       >
                           ${content}
                       </th>`
@@ -769,6 +1428,12 @@ export class HmiTable extends LitElement {
                           class="cell"
                           data-align=${column.align ?? 'start'}
                           style=${styleMap(column.style ?? {})}
+                          ?data-editing=${edited}
+                          ?data-changed=${changed}
+                          ?data-invalid=${invalid !== undefined}
+                          aria-invalid=${invalid !== undefined ? 'true' : nothing}
+                          aria-description=${invalid ?? nothing}
+                          aria-readonly=${readonly}
                       >
                           ${content}
                       </td>`;

@@ -11,6 +11,7 @@ import './table.js';
 import type {
     HmiTable,
     TableActionDetail,
+    TableCellChangeDetail,
     TableColumn,
     TableRow,
     TableSelectionChangeDetail,
@@ -1435,6 +1436,513 @@ describe('hmi-table', () => {
         });
     });
 
+    describe('editing', () => {
+        const RECIPES: TableRow[] = [
+            { id: 'a', recipe: 'Base A', temp: 72, note: 'ok' },
+            { id: 'b', recipe: 'Base B', temp: 78, note: 'hot' },
+            { id: 'g', recipe: 'Glaze', temp: 65, note: '' },
+        ];
+        const EDIT_COLUMNS: TableColumn[] = [
+            { key: 'recipe', label: 'Recipe' },
+            { key: 'temp', label: 'Temp', editable: true, min: 1, max: 99 },
+            { key: 'note', label: 'Note', editable: true, sortable: false },
+        ];
+
+        const grid = (
+            columns: TableColumn[] = EDIT_COLUMNS,
+            rows: TableRow[] = RECIPES,
+        ) =>
+            fixture(html`<div>
+                <button id="before">Before</button
+                ><hmi-table
+                    editable
+                    row-key="id"
+                    label="Recipes"
+                    .columns=${columns}
+                    .rows=${rows}
+                ></hmi-table
+                ><button id="after">After</button>
+            </div>`).then((host) => {
+                const el = host.querySelector('hmi-table') as HmiTable;
+                return el.updateComplete.then(() => el);
+            });
+
+        const focused = (el: HmiTable) => {
+            const active = el.shadowRoot?.activeElement as HTMLElement | null;
+            return active?.textContent?.trim() ?? null;
+        };
+
+        const editor = (el: HmiTable) =>
+            el.shadowRoot?.querySelector<HTMLInputElement>(
+                '[part~="editor"]',
+            ) ?? null;
+
+        /** Tabs into the grid from the button before it. */
+        const enter = async (el: HmiTable) => {
+            (document.getElementById('before') as HTMLElement).focus();
+            await userEvent.tab();
+            await el.updateComplete;
+        };
+
+        const press = async (el: HmiTable, keys: string) => {
+            await userEvent.keyboard(keys);
+            await el.updateComplete;
+            await el.updateComplete;
+        };
+
+        /** Moves to the temperature of a row, from the grid's first cell. */
+        const toTemp = async (el: HmiTable, row: number) => {
+            await enter(el);
+            await press(el, `${'{ArrowDown}'.repeat(row + 1)}{ArrowRight}`);
+        };
+
+        it('is no grid, and adds no tab stops, unless editable', async () => {
+            const el = await plain();
+            const table = el.shadowRoot?.querySelector('table');
+            expect(table?.getAttribute('role')).toBeNull();
+            expect(el.shadowRoot?.querySelectorAll('[tabindex]')).toHaveLength(
+                0,
+            );
+        });
+
+        it('reflects editable, and drops the tab stops when turned off', async () => {
+            const el = await grid();
+            expect(el.hasAttribute('editable')).toBe(true);
+            expect(
+                el.shadowRoot?.querySelector('table')?.getAttribute('role'),
+            ).toBe('grid');
+            el.editable = false;
+            await el.updateComplete;
+            expect(
+                el.shadowRoot?.querySelector('table')?.getAttribute('role'),
+            ).toBeNull();
+            expect(el.shadowRoot?.querySelectorAll('[tabindex]')).toHaveLength(
+                0,
+            );
+        });
+
+        it('has one Tab stop, the first header, and Tab leaves it', async () => {
+            const el = await grid();
+            await enter(el);
+            expect(focused(el)).toBe('Recipe');
+            await userEvent.tab();
+            expect(document.activeElement?.id).toBe('after');
+            await userEvent.tab({ shift: true });
+            expect(focused(el)).toBe('Recipe');
+        });
+
+        it('moves with the arrow keys, Home, End and Ctrl', async () => {
+            const el = await grid();
+            await enter(el);
+            await press(el, '{ArrowDown}');
+            expect(focused(el)).toBe('Base A');
+            await press(el, '{ArrowRight}');
+            expect(focused(el)).toBe('72');
+            await press(el, '{ArrowDown}{ArrowDown}{ArrowDown}');
+            expect(focused(el)).toBe('65');
+            await press(el, '{End}');
+            expect(focused(el)).toBe('');
+            await press(el, '{Home}');
+            expect(focused(el)).toBe('Glaze');
+            await press(el, '{ArrowLeft}');
+            expect(focused(el)).toBe('Glaze');
+            await press(el, '{ArrowUp}{ArrowUp}{ArrowUp}{ArrowUp}');
+            expect(focused(el)).toBe('Recipe');
+            await press(el, '{Control>}{End}{/Control}');
+            expect(focused(el)).toBe('');
+            await press(el, '{ArrowLeft}');
+            expect(focused(el)).toBe('65');
+            await press(el, '{Control>}{Home}{/Control}');
+            expect(focused(el)).toBe('Recipe');
+        });
+
+        it('swaps Left and Right in right-to-left text', async () => {
+            const el = await grid();
+            el.dir = 'rtl';
+            await enter(el);
+            await press(el, '{ArrowDown}{ArrowLeft}');
+            expect(focused(el)).toBe('72');
+            await press(el, '{ArrowRight}');
+            expect(focused(el)).toBe('Base A');
+        });
+
+        it('comes back to the cell it left, and to one clicked', async () => {
+            const el = await grid();
+            await toTemp(el, 1);
+            expect(focused(el)).toBe('78');
+            await userEvent.tab();
+            await userEvent.tab({ shift: true });
+            expect(focused(el)).toBe('78');
+            await userEvent.click(cell(el, 2, 0));
+            await el.updateComplete;
+            expect(focused(el)).toBe('Glaze');
+            expect(
+                el.shadowRoot?.querySelectorAll('[tabindex="0"]'),
+            ).toHaveLength(1);
+        });
+
+        it('marks the cells that cannot be edited as read-only', async () => {
+            const el = await grid();
+            expect(cell(el, 0, 0).getAttribute('aria-readonly')).toBe('true');
+            expect(cell(el, 0, 1).hasAttribute('aria-readonly')).toBe(false);
+        });
+
+        it('edits on Enter with the value selected, saves on Enter, and fires hmi-cell-change', async () => {
+            const original = RECIPES.map((row) => ({ ...row }));
+            const el = await grid();
+            const before = el.rows;
+            const listener = vi.fn();
+            el.addEventListener('hmi-cell-change', listener);
+            await toTemp(el, 1);
+            await press(el, '{Enter}');
+            const input = editor(el) as HTMLInputElement;
+            expect(el.shadowRoot?.activeElement).toBe(input);
+            expect(input.type).toBe('number');
+            expect(input.value).toBe('78');
+            expect(input.getAttribute('aria-label')).toBe('Temp');
+            await press(el, '80{Enter}');
+            expect(editor(el)).toBeNull();
+            expect(focused(el)).toBe('80');
+            expect(listener).toHaveBeenCalledOnce();
+            const event = listener.mock
+                .calls[0]?.[0] as CustomEvent<TableCellChangeDetail>;
+            expect(event.detail).toEqual({
+                key: 'temp',
+                rowKey: 'b',
+                value: 80,
+                previous: 78,
+                row: { id: 'b', recipe: 'Base B', temp: 80, note: 'hot' },
+            });
+            expect(event.bubbles).toBe(true);
+            expect(event.composed).toBe(true);
+            expect(event.cancelable).toBe(true);
+            // A copy of rows, with a copy of the row; the page's own untouched.
+            expect(el.rows).not.toBe(before);
+            expect(el.rows[1]).toBe(event.detail.row);
+            expect(el.rows[0]).toBe(before[0]);
+            expect(RECIPES).toEqual(original);
+        });
+
+        it('starts an edit with a typed character, on F2 and on a double click', async () => {
+            const el = await grid();
+            await toTemp(el, 0);
+            await press(el, '5');
+            expect(editor(el)?.value).toBe('5');
+            await press(el, '1{Enter}');
+            expect(el.rows[0]?.temp).toBe(51);
+            await press(el, '{ArrowRight}{F2}');
+            expect(editor(el)?.value).toBe('ok');
+            await press(el, '{Escape}');
+            await userEvent.dblClick(cell(el, 2, 2));
+            await el.updateComplete;
+            expect(editor(el)?.value).toBe('');
+            expect(el.shadowRoot?.activeElement).toBe(editor(el));
+        });
+
+        it('cancels on Escape without an event, and keeps Escape inside', async () => {
+            const el = await grid();
+            const listener = vi.fn();
+            el.addEventListener('hmi-cell-change', listener);
+            const outside = vi.fn();
+            document.addEventListener('keydown', outside);
+            await toTemp(el, 0);
+            await press(el, '{Enter}9{Escape}');
+            expect(editor(el)).toBeNull();
+            expect(focused(el)).toBe('72');
+            expect(el.rows).toBe(RECIPES);
+            expect(listener).not.toHaveBeenCalled();
+            expect(
+                outside.mock.calls.some(
+                    ([e]) => (e as KeyboardEvent).key === 'Escape',
+                ),
+            ).toBe(false);
+            document.removeEventListener('keydown', outside);
+        });
+
+        it('saves on Tab and moves to the next cell, or back with Shift', async () => {
+            const el = await grid();
+            await toTemp(el, 0);
+            await press(el, '{Enter}60{Tab}');
+            expect(el.rows[0]?.temp).toBe(60);
+            expect(focused(el)).toBe('ok');
+            await press(el, '{Enter}fine{Shift>}{Tab}{/Shift}');
+            expect(el.rows[0]?.note).toBe('fine');
+            expect(focused(el)).toBe('60');
+        });
+
+        it('saves when the editor loses focus', async () => {
+            const el = await grid();
+            await toTemp(el, 0);
+            await press(el, '{Enter}61');
+            (document.getElementById('after') as HTMLElement).focus();
+            await el.updateComplete;
+            expect(editor(el)).toBeNull();
+            expect(el.rows[0]?.temp).toBe(61);
+        });
+
+        it('refuses a value outside min and max, keeps the editor open with the message, and fires nothing', async () => {
+            const el = await grid();
+            const listener = vi.fn();
+            el.addEventListener('hmi-cell-change', listener);
+            await toTemp(el, 0);
+            await press(el, '{Enter}0{Enter}');
+            const input = editor(el) as HTMLInputElement;
+            expect(input).not.toBeNull();
+            expect(el.shadowRoot?.activeElement).toBe(input);
+            expect(input.value).toBe('0');
+            expect(input.getAttribute('aria-invalid')).toBe('true');
+            const error = parts(el, 'edit-error')[0];
+            expect(error?.getAttribute('role')).toBe('alert');
+            expect(error?.textContent?.trim()).toBe(input.validationMessage);
+            expect(input.getAttribute('aria-describedby')).toBe(error?.id);
+            expect(listener).not.toHaveBeenCalled();
+            expect(el.rows[0]?.temp).toBe(72);
+            // Tab and leaving it refuse it too.
+            await press(el, '{Tab}');
+            expect(editor(el)).not.toBeNull();
+            (document.getElementById('after') as HTMLElement).focus();
+            await el.updateComplete;
+            expect(editor(el)).not.toBeNull();
+            // Typing clears the message; a good value saves.
+            editor(el)?.focus();
+            await press(el, '{Control>}a{/Control}5');
+            expect(parts(el, 'edit-error')).toHaveLength(0);
+            await press(el, '{Enter}');
+            expect(el.rows[0]?.temp).toBe(5);
+            expect(listener).toHaveBeenCalledOnce();
+        });
+
+        it('refuses an empty required value, a text off its pattern, and what validate refuses', async () => {
+            const el = await grid([
+                { key: 'recipe', label: 'Recipe' },
+                {
+                    key: 'temp',
+                    label: 'Temp',
+                    editable: true,
+                    required: true,
+                    validate: (value) =>
+                        typeof value === 'number' && value % 2 === 1
+                            ? 'Must be even'
+                            : null,
+                },
+                {
+                    key: 'note',
+                    label: 'Note',
+                    editable: true,
+                    pattern: '[a-z]*',
+                },
+            ]);
+            await toTemp(el, 0);
+            await press(el, '{Enter}{Backspace}{Enter}');
+            expect(editor(el)?.validity.valueMissing).toBe(true);
+            await press(el, '7{Enter}');
+            expect(parts(el, 'edit-error')[0]?.textContent?.trim()).toBe(
+                'Must be even',
+            );
+            await press(el, '{Backspace}8{Enter}');
+            expect(el.rows[0]?.temp).toBe(8);
+            await press(el, '{ArrowRight}{Enter}OK{Enter}');
+            expect(editor(el)?.validity.patternMismatch).toBe(true);
+            await press(el, '{Escape}');
+            expect(el.rows[0]?.note).toBe('ok');
+        });
+
+        it('keeps a number from a number editor, null for an empty one, and text from a text editor', async () => {
+            const el = await grid(
+                [
+                    { key: 'recipe', label: 'Recipe' },
+                    { key: 'temp', label: 'Temp', editable: true },
+                    {
+                        key: 'note',
+                        label: 'Note',
+                        editable: true,
+                        editor: 'number',
+                    },
+                    {
+                        key: 'code',
+                        label: 'Code',
+                        editable: true,
+                        editor: 'text',
+                    },
+                ],
+                [{ id: 'a', recipe: 'A', temp: 1, note: '', code: 7 }],
+            );
+            await toTemp(el, 0);
+            await press(el, '{Enter}{Backspace}{Enter}');
+            expect(el.rows[0]?.temp).toBeNull();
+            await press(el, '{ArrowRight}{Enter}2.5{Enter}');
+            expect(el.rows[0]?.note).toBe(2.5);
+            await press(el, '{ArrowRight}{Enter}{Backspace}8{Enter}');
+            expect(el.rows[0]?.code).toBe('8');
+        });
+
+        it('fires nothing for a value that did not change', async () => {
+            const el = await grid();
+            const listener = vi.fn();
+            el.addEventListener('hmi-cell-change', listener);
+            await toTemp(el, 0);
+            await press(el, '{Enter}{Enter}');
+            expect(listener).not.toHaveBeenCalled();
+            expect(el.rows).toBe(RECIPES);
+            expect(el.changes).toEqual([]);
+        });
+
+        it('puts the old rows back when a listener cancels, and keeps rows a listener sets', async () => {
+            const el = await grid();
+            const cancel = (e: Event) => e.preventDefault();
+            el.addEventListener('hmi-cell-change', cancel);
+            await toTemp(el, 0);
+            await press(el, '{Enter}50{Enter}');
+            expect(el.rows).toBe(RECIPES);
+            expect(focused(el)).toBe('72');
+            expect(cell(el, 0, 1).hasAttribute('data-changed')).toBe(false);
+            el.removeEventListener('hmi-cell-change', cancel);
+            const mine = [{ id: 'a', recipe: 'Mine', temp: 1, note: '' }];
+            el.addEventListener('hmi-cell-change', (e) => {
+                e.preventDefault();
+                el.rows = mine;
+            });
+            await press(el, '{Enter}50{Enter}');
+            expect(el.rows).toBe(mine);
+        });
+
+        it('marks the edited cells until clearChanges(), and lists them in changes', async () => {
+            const el = await grid();
+            await toTemp(el, 0);
+            await press(el, '{Enter}50{Enter}{ArrowDown}{Enter}51{Enter}');
+            expect(cell(el, 0, 1).hasAttribute('data-changed')).toBe(true);
+            expect(cell(el, 1, 1).hasAttribute('data-changed')).toBe(true);
+            expect(cell(el, 2, 1).hasAttribute('data-changed')).toBe(false);
+            expect(el.changes).toEqual([
+                { row: 'a', key: 'temp' },
+                { row: 'b', key: 'temp' },
+            ]);
+            el.clearChanges();
+            await el.updateComplete;
+            expect(el.changes).toEqual([]);
+            expect(cell(el, 0, 1).hasAttribute('data-changed')).toBe(false);
+        });
+
+        it('marks a value in rows that fails its checks, with the message', async () => {
+            const el = await grid(EDIT_COLUMNS, [
+                { id: 'a', recipe: 'Base A', temp: -5, note: '' },
+                { id: 'b', recipe: 'Base B', temp: 50, note: '' },
+            ]);
+            await el.updateComplete;
+            const bad = cell(el, 0, 1);
+            expect(bad.hasAttribute('data-invalid')).toBe(true);
+            expect(bad.getAttribute('aria-invalid')).toBe('true');
+            expect(bad.getAttribute('aria-description')).toMatch(/1/);
+            expect(cell(el, 1, 1).hasAttribute('data-invalid')).toBe(false);
+            el.rows = [{ id: 'a', recipe: 'Base A', temp: 5, note: '' }];
+            await el.updateComplete;
+            await el.updateComplete;
+            expect(cell(el, 0, 1).hasAttribute('data-invalid')).toBe(false);
+        });
+
+        it('edits only text and format cells of editable columns', async () => {
+            const el = await grid([
+                {
+                    key: 'recipe',
+                    label: 'Recipe',
+                    editable: true,
+                    kind: 'badge',
+                },
+                {
+                    key: 'temp',
+                    label: 'Temp',
+                    editable: true,
+                    render: (row) => `${row.temp}°`,
+                },
+                {
+                    key: 'note',
+                    label: 'Note',
+                    editable: true,
+                    format: '“{value}”',
+                },
+            ]);
+            await enter(el);
+            await press(el, '{ArrowDown}{Enter}');
+            expect(editor(el)).toBeNull();
+            await press(el, '{ArrowRight}{Enter}');
+            expect(editor(el)).toBeNull();
+            await press(el, '{ArrowRight}{Enter}');
+            expect(editor(el)?.value).toBe('ok');
+        });
+
+        it('focuses the sort button, the checkbox and the link a cell holds', async () => {
+            const el = await fixture(html`<hmi-table
+                editable
+                selectable
+                row-key="id"
+                .columns=${[
+                    { key: 'name', label: 'Name', kind: 'link', href: '/{id}' },
+                    { key: 'status', label: 'Status', sortable: false },
+                ]}
+                .rows=${ROWS.slice(0, 2)}
+            ></hmi-table>`);
+            const tabbable = Array.from(
+                el.shadowRoot?.querySelectorAll<HTMLElement>('[tabindex]') ??
+                    [],
+            ).filter((node) => node.tabIndex === 0);
+            expect(tabbable).toHaveLength(1);
+            expect(tabbable[0]?.localName).toBe('hmi-checkbox');
+            tabbable[0]?.focus();
+            await press(el, '{ArrowRight}');
+            expect(el.shadowRoot?.activeElement?.className).toBe('sort');
+            await press(el, '{ArrowDown}');
+            expect(el.shadowRoot?.activeElement?.localName).toBe('hmi-link');
+            await press(el, '{ArrowLeft}');
+            expect(el.shadowRoot?.activeElement?.localName).toBe(
+                'hmi-checkbox',
+            );
+            // Shift and Space select the row from any of its cells.
+            await press(el, '{ArrowRight}{ArrowRight}{Shift>} {/Shift}');
+            expect(el.selected).toEqual(['ada']);
+        });
+
+        it('moves into an actions cell with Enter, between its buttons with the arrows, and out with Escape', async () => {
+            const el = await grid([
+                { key: 'recipe', label: 'Recipe' },
+                {
+                    key: 'id',
+                    label: 'Actions',
+                    sortable: false,
+                    kind: 'actions',
+                    actions: [
+                        { label: 'Edit', value: 'edit' },
+                        { label: 'Delete', value: 'delete' },
+                    ],
+                },
+            ]);
+            const buttons = () =>
+                Array.from(
+                    cell(el, 0, 1).querySelectorAll<HmiButton>('hmi-button'),
+                );
+            expect(buttons().every((b) => b.tabStop === false)).toBe(true);
+            await enter(el);
+            await press(el, '{ArrowDown}{ArrowRight}');
+            expect(el.shadowRoot?.activeElement).toBe(cell(el, 0, 1));
+            await press(el, '{Enter}');
+            expect(el.shadowRoot?.activeElement).toBe(buttons()[0]);
+            await press(el, '{ArrowRight}');
+            expect(el.shadowRoot?.activeElement).toBe(buttons()[1]);
+            await press(el, '{Escape}');
+            expect(el.shadowRoot?.activeElement).toBe(cell(el, 0, 1));
+            el.editable = false;
+            await el.updateComplete;
+            expect(buttons().every((b) => b.tabStop === undefined)).toBe(true);
+        });
+
+        it('reads as a grid, with read-only and editable cells', async () => {
+            await grid();
+            const nodes = await axNodes(['grid', 'gridcell', 'rowheader']);
+            expect(nodes[0]).toBe('grid "Recipes"');
+            expect(nodes).toContain('rowheader "Base A"');
+            expect(nodes).toContain('gridcell "72"');
+        });
+    });
+
     it('exposes a table with column headers', async () => {
         const el = await plain();
         const table = el.shadowRoot?.querySelector('[part~="table"]');
@@ -1541,6 +2049,41 @@ describe('Table (React wrapper)', () => {
         expect(onSelectionChange).toHaveBeenCalledOnce();
         expect(onSelectionChange.mock.calls[0]?.[0].detail).toEqual({
             selected: ['ada', 'alan'],
+        });
+        await act(async () => root.unmount());
+    });
+
+    it('edits cells and calls onCellChange', async () => {
+        const host = document.createElement('div');
+        document.body.append(host);
+        const root = createRoot(host);
+        const onCellChange = vi.fn();
+        await act(async () => {
+            root.render(
+                createElement(Table, {
+                    columns: [
+                        { key: 'name', label: 'Name' },
+                        { key: 'commits', label: 'Commits', editable: true },
+                    ],
+                    rows: ROWS,
+                    rowKey: 'id',
+                    editable: true,
+                    onCellChange,
+                }),
+            );
+        });
+        const el = host.querySelector('hmi-table') as HmiTable;
+        await el.updateComplete;
+        expect(el.editable).toBe(true);
+        await userEvent.dblClick(cell(el, 0, 1));
+        await el.updateComplete;
+        await userEvent.keyboard('{Control>}a{/Control}150{Enter}');
+        expect(onCellChange).toHaveBeenCalledOnce();
+        expect(onCellChange.mock.calls[0]?.[0].detail).toMatchObject({
+            key: 'commits',
+            rowKey: 'ada',
+            value: 150,
+            previous: 142,
         });
         await act(async () => root.unmount());
     });

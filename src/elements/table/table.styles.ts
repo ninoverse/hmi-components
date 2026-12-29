@@ -203,6 +203,83 @@ export const styles = css`
         border-bottom: 0;
     }
 
+    /* An editable table is a grid: its focused cell draws the ring inside
+       its edges, where the frame can't clip it. */
+    .table[role='grid'] :is(.cell, .header, .select):focus-visible {
+        outline-offset: calc(var(--_base) * -0.25);
+        border-radius: 0;
+    }
+
+    /* A cell edited and not yet saved, and one whose value fails its checks. */
+    .cell[data-changed] {
+        background: color-mix(in srgb, var(--warning) 18%, transparent);
+    }
+
+    .cell[data-invalid] {
+        background: var(--error-container);
+        color: var(--on-error-container);
+    }
+
+    /* The cell being edited: its input fills it, its edge in the primary
+       colour, or the error colour once a value was refused. */
+    .cell[data-editing] {
+        padding: 0;
+        background: var(--surface-container-lowest);
+        outline: calc(var(--_base) * 0.25) solid var(--primary);
+        outline-offset: calc(var(--_base) * -0.25);
+    }
+
+    .cell[data-editing]:has(.editor[aria-invalid]) {
+        outline-color: var(--error);
+    }
+
+    .editor {
+        display: block;
+        width: 100%;
+        min-width: calc(var(--_base) * 8);
+        margin: 0;
+        padding: var(--space-6) var(--space-8);
+        border: 0;
+        background: none;
+        color: var(--on-surface);
+        font: inherit;
+        text-align: inherit;
+        appearance: textfield;
+    }
+
+    .editor:focus-visible {
+        outline: none;
+    }
+
+    .editor::-webkit-inner-spin-button,
+    .editor::-webkit-outer-spin-button {
+        appearance: none;
+        margin: 0;
+    }
+
+    .edit-error {
+        display: block;
+        padding: 0 var(--space-8) var(--space-4);
+        color: var(--error);
+        font-size: calc(var(--_base) * 1.5);
+        text-align: start;
+    }
+
+    @media (forced-colors: active) {
+        .cell[data-invalid] {
+            outline: calc(var(--_base) * 0.25) dashed CanvasText;
+            outline-offset: calc(var(--_base) * -0.25);
+        }
+
+        .cell[data-changed] {
+            text-decoration: underline dotted;
+        }
+
+        .cell[data-editing] {
+            outline-color: Highlight;
+        }
+    }
+
     .empty {
         color: var(--on-surface-variant);
     }
