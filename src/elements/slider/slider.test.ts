@@ -9,9 +9,9 @@ import type {
     SliderChangeDetail,
     SliderInputDetail,
     SliderMark,
-    SliderRangeDetail,
+    SliderRange,
 } from './slider.js';
-import { RangeSlider, Slider } from './slider.react.js';
+import { Slider } from './slider.react.js';
 
 async function fixture(template: ReturnType<typeof html>): Promise<HmiSlider> {
     const host = document.createElement('div');
@@ -869,7 +869,8 @@ describe('hmi-slider range', () => {
         const events: string[] = [];
         for (const type of ['hmi-input', 'hmi-change'])
             el.addEventListener(type, (e) => {
-                const d = (e as CustomEvent<SliderRangeDetail>).detail;
+                const d = (e as CustomEvent<SliderInputDetail>).detail
+                    .value as SliderRange;
                 events.push(`${type}:${d.start}-${d.end}`);
             });
         return events;
@@ -932,11 +933,11 @@ describe('hmi-slider range', () => {
         expect(a.getBoundingClientRect().width).toBe(18);
     });
 
-    it('fires hmi-input and hmi-change with { start, end }, bubbling and composed', async () => {
+    it('fires hmi-input and hmi-change with { value: { start, end } }, bubbling and composed', async () => {
         const el = await fixture(html`<hmi-slider range></hmi-slider>`);
-        const seen: CustomEvent<SliderRangeDetail>[] = [];
+        const seen: CustomEvent<SliderInputDetail>[] = [];
         const listen = (e: Event) =>
-            seen.push(e as CustomEvent<SliderRangeDetail>);
+            seen.push(e as CustomEvent<SliderInputDetail>);
         document.addEventListener('hmi-input', listen);
         document.addEventListener('hmi-change', listen);
         try {
@@ -947,8 +948,8 @@ describe('hmi-slider range', () => {
             document.removeEventListener('hmi-change', listen);
         }
         expect(seen.map((e) => [e.type, e.detail])).toEqual([
-            ['hmi-input', { start: 30, end: 100 }],
-            ['hmi-change', { start: 30, end: 100 }],
+            ['hmi-input', { value: { start: 30, end: 100 } }],
+            ['hmi-change', { value: { start: 30, end: 100 } }],
         ]);
         for (const e of seen) {
             expect(e.bubbles).toBe(true);
@@ -1210,8 +1211,8 @@ describe('Slider (React wrapper)', () => {
         await act(async () => {
             root.render(
                 createElement(Slider, {
-                    onInput: (e) => inputs.push(e.detail.value),
-                    onChange: (e) => changes.push(e.detail.value),
+                    onInput: (e) => inputs.push(e.detail.value as number),
+                    onChange: (e) => changes.push(e.detail.value as number),
                 }),
             );
         });
@@ -1263,17 +1264,18 @@ describe('Slider (React wrapper)', () => {
         await act(async () => root.unmount());
     });
 
-    it('renders RangeSlider as a range, with both values in its events', async () => {
+    it('takes range, with both values in its events', async () => {
         const host = document.createElement('div');
         document.body.append(host);
         const root = createRoot(host);
-        const seen: SliderRangeDetail[] = [];
+        const seen: (number | SliderRange)[] = [];
         await act(async () => {
             root.render(
-                createElement(RangeSlider, {
+                createElement(Slider, {
+                    range: true,
                     valueStart: 20,
                     valueEnd: 80,
-                    onInput: (e) => seen.push(e.detail),
+                    onInput: (e) => seen.push(e.detail.value),
                 }),
             );
         });

@@ -6,7 +6,7 @@ import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { expect, it } from 'vitest';
 import './slider.js';
-import { RangeSlider, Slider } from './slider.react.js';
+import { Slider } from './slider.react.js';
 
 it('renders declarative shadow DOM with a range input, the fill and the value in the label row on the server', async () => {
     const out = await collectResult(
@@ -90,14 +90,5 @@ it('renders a range with both thumbs, the fill between them and both values on t
     expect(out.match(/aria-describedby="hint"/g)).toHaveLength(2);
     expect(out).toMatch(
         /part="value"[^>]*>(<!--[^>]*-->)*€40(<!--[^>]*-->)* – (<!--[^>]*-->)*€120/,
-    );
-});
-
-it('renders RangeSlider on the server as the range attribute’s tag', () => {
-    const out = renderToString(
-        createElement(RangeSlider, { 'aria-label': 'Price', name: 'price' }),
-    );
-    expect(out).toMatch(
-        /^<hmi-slider[^>]*aria-label="Price"[^>]*><\/hmi-slider>$/,
     );
 });

@@ -331,13 +331,11 @@ export {
     type SkeletonVariant,
 } from '../elements/skeleton/skeleton.react.js';
 export {
-    RangeSlider,
-    type RangeSliderProps,
     Slider,
     type SliderChangeDetail,
     type SliderInputDetail,
     type SliderMark,
-    type SliderRangeDetail,
+    type SliderRange,
 } from '../elements/slider/slider.react.js';
 export {
     Spacer,

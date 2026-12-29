@@ -17,20 +17,20 @@ import { applyTemplate } from '../shared/format.js';
 import { visuallyHiddenStyles } from '../shared/visually-hidden.styles.js';
 import { styles } from './slider.styles.js';
 
-/** Detail of `hmi-input`: the value while the thumb moves. */
-export interface SliderInputDetail {
-    value: number;
-}
-
-/** Detail of `hmi-change`: the value the user settled on. */
-export interface SliderChangeDetail {
-    value: number;
-}
-
-/** Detail of `hmi-input` and `hmi-change` on a `range` slider: both values. */
-export interface SliderRangeDetail {
+/** The span a `range` slider reports: its two values. */
+export interface SliderRange {
     start: number;
     end: number;
+}
+
+/** Detail of `hmi-input`: the value while a thumb moves, a number, or with `range` both values. */
+export interface SliderInputDetail {
+    value: number | SliderRange;
+}
+
+/** Detail of `hmi-change`: the value the user settled on, a number, or with `range` both values. */
+export interface SliderChangeDetail {
+    value: number | SliderRange;
 }
 
 /** A thumb of a `range` slider. */
@@ -99,7 +99,7 @@ const decimals = (n: number) => (String(n).split('.')[1] ?? '').length;
  * `label-start` and `label-end`, "Minimum" and "Maximum" until set, inside a
  * group the slider's name names. A press on the track moves the nearer thumb,
  * and a drag carries it; where both sit together, the drag's direction picks
- * one. `hmi-input` and `hmi-change` carry `{ start, end }`. The form gets two
+ * one. `hmi-input` and `hmi-change` carry `{ value: { start, end } }`. The form gets two
  * entries, `<name>-start` and `<name>-end`, which `name-start` and `name-end`
  * rename; `show-value` shows both values, "40 – 120". The marks between the
  * thumbs are under the fill.
@@ -113,8 +113,8 @@ const decimals = (n: number) => (String(n).split('.')[1] ?? '').length;
  * and the fill takes `Highlight`, `GrayText` when disabled.
  *
  * @tag hmi-slider
- * @fires {CustomEvent<SliderInputDetail | SliderRangeDetail>} hmi-input - The value changed (while moving); `SliderRangeDetail` with `range`.
- * @fires {CustomEvent<SliderChangeDetail | SliderRangeDetail>} hmi-change - The value was committed (released); `SliderRangeDetail` with `range`.
+ * @fires {CustomEvent<SliderInputDetail>} hmi-input - The value changed (while moving): a number, or `{ start, end }` with `range`.
+ * @fires {CustomEvent<SliderChangeDetail>} hmi-change - The value was committed (released): a number, or `{ start, end }` with `range`.
  * @csspart base - The track's row, around the range input; with `range`, the group of both thumbs.
  * @csspart control - The native range input, the 24px row the pointer hits; with `range`, each thumb's input, hidden from sight.
  * @csspart thumb - With `range`, a thumb.
@@ -503,7 +503,7 @@ export class HmiSlider extends HmiFormField {
         if (start === before[0] && end === before[1]) return false;
         this.valueStart = start;
         this.valueEnd = end;
-        emit<SliderRangeDetail>(this, 'hmi-input', { start, end });
+        emit<SliderInputDetail>(this, 'hmi-input', { value: { start, end } });
         return true;
     }
 
@@ -544,7 +544,9 @@ export class HmiSlider extends HmiFormField {
     #onChange(): void {
         if (this.range) {
             const [start, end] = this.#ends;
-            emit<SliderRangeDetail>(this, 'hmi-change', { start, end });
+            emit<SliderChangeDetail>(this, 'hmi-change', {
+                value: { start, end },
+            });
             return;
         }
         emit<SliderChangeDetail>(this, 'hmi-change', { value: this.#current });

@@ -67,7 +67,7 @@ const meta = {
         docs: {
             description: {
                 component:
-                    'React: `import { Slider } from \'@ninoverse/hmi-components/react/slider\'` — `<Slider label="Volume" value={vol} onInput={(e) => setVol(e.detail.value)} showValue formatValue="{value}%" marks={[0, 50, 100]} />`. `onInput` is v5\'s `onChange` (while moving); `onChange` fires on release. `formatValue` is a `{value}` template string or, as a property, a function. `marks` takes numbers or `{ value, label }` objects; `snapToMarks` keeps the value on them and `stopIndicator` puts a dot at the end of the track.',
+                    'React: `import { Slider } from \'@ninoverse/hmi-components/react/slider\'` — `<Slider label="Volume" value={vol} onInput={(e) => setVol(e.detail.value as number)} showValue formatValue="{value}%" marks={[0, 50, 100]} />`. `onInput` is v5\'s `onChange` (while moving); `onChange` fires on release. `formatValue` is a `{value}` template string or, as a property, a function. `marks` takes numbers or `{ value, label }` objects; `snapToMarks` keeps the value on them and `stopIndicator` puts a dot at the end of the track.',
             },
         },
     },
@@ -187,7 +187,7 @@ const PRICES: SliderMark[] = [0, 50, 100, 150, 200].map((value) => ({
     label: `€${value}`,
 }));
 
-/** `range` gives two thumbs for a span. They meet but never cross, each has its own Tab stop and keys, and the form gets `price-start` and `price-end`. A press on the track moves the nearer thumb. React: `<RangeSlider label="Price" valueStart={lo} valueEnd={hi} onInput={(e) => { setLo(e.detail.start); setHi(e.detail.end); }} />`. */
+/** `range` gives two thumbs for a span. They meet but never cross, each has its own Tab stop and keys, and the form gets `price-start` and `price-end`. A press on the track moves the nearer thumb. `hmi-input` and `hmi-change` carry `{ value: { start, end } }`. React: `<Slider range label="Price" valueStart={lo} valueEnd={hi} onInput={(e) => { const { start, end } = e.detail.value as SliderRange; setLo(start); setHi(end); }} />`. */
 export const Range: Story = {
     render: () =>
         html`<form style=${column} @submit=${(event: Event) => event.preventDefault()}>

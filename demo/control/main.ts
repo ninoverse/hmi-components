@@ -169,7 +169,7 @@ function setpoint(
     unit: string,
 ) {
     return (event: CustomEvent<SliderChangeDetail>) => {
-        machine[key] = event.detail.value;
+        machine[key] = event.detail.value as number;
         record(`${label} set to ${event.detail.value} ${unit}`, 'default');
         update();
     };
