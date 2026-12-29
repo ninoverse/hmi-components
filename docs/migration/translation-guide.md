@@ -338,6 +338,8 @@ Wrapper prop = `on` + PascalCase of the event minus `hmi-`.
 | carousel | `onIndexChange(n)` | `hmi-index-change`, for a button, a dot, a key, a swipe or rotation (cancelable: `preventDefault()` keeps the slide, and a swipe scrolls back) | `{ index: number }` |
 | list | `onReorder(items)` | `hmi-reorder` (cancelable: `preventDefault()` keeps the old order) | `{ items: ListItem[] }` |
 | table | (internal sort state) | `hmi-sort` (cancelable: `preventDefault()` keeps the old sort) | `{ key: string \| null, dir: 'asc' \| 'desc' }`, `key` `null` once a third click puts back the order of `rows` |
+| table (`selectable`) | none in v5 (new) | `hmi-selection-change`, when the user ticks or clears rows (cancelable: `preventDefault()` keeps the old selection) | `{ selected: string[] }`, the row keys |
+| table (`editable`) | none in v5 (new) | `hmi-cell-change`, once `rows` holds an edit the user saved (cancelable: `preventDefault()` puts the old `rows` back) | `{ key: string, rowKey: string, value: unknown, previous: unknown, row: TableRow }` |
 | image | `onLoad` / `onError` (and those a `renderImage` was handed) | `hmi-load` / `hmi-error` | `{ src: string }` |
 | line, area, bar, scatter, radar, heatmap, donut and funnel charts | none in v5 (new) | `hmi-point-focus`, when the reader moves to a point by keyboard or pointer (reports only) | `{ series: number, index: number, value: number }` |
 | line, area, bar, scatter, radar and donut charts (`legend`) | none in v5 (new) | `hmi-hidden-series-change`, when a press on the legend hides or shows a series (cancelable: `preventDefault()` keeps it as it was) | `{ hiddenSeries: number[] }` |
@@ -447,7 +449,7 @@ cancelable:
 This is the shape of `hmi-pagination`, `hmi-tabs`, `hmi-stepper`, `hmi-list`
 (`hmi-reorder`), `hmi-accordion-item` (`hmi-open-change`), `hmi-carousel`
 (`hmi-index-change`), `hmi-tree` (`hmi-select`, `hmi-expanded-change`) and
-`hmi-table` (`hmi-sort`). A consumer that wants to veto a change calls
+`hmi-table` (`hmi-sort`, `hmi-selection-change`, `hmi-cell-change`). A consumer that wants to veto a change calls
 `event.preventDefault()`, or sets the property back from the listener. React
 consumers cancel: `@lit/react` passes a prop to the element when React
 re-renders, and a state set back to the value it already had does not re-render,
