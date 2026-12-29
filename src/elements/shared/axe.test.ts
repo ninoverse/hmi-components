@@ -860,6 +860,21 @@ const cases: ReadonlyArray<{
             ><label>News <hmi-checkbox></hmi-checkbox></label>`,
     },
     {
+        name: 'hmi-checkbox-group ticked, with option hints, a hint, select all, an error, horizontal over its max and disabled',
+        template: html`<hmi-checkbox-group name="axe-notify" label="Notify me by" min="1" hint="Pick at least one" select-all="All channels" .value=${['email']} .options=${[{ value: 'email', label: 'Email' }, { value: 'sms', label: 'Text message', hint: 'Standard rates apply' }, { value: 'fax', label: 'Fax', disabled: true }]}></hmi-checkbox-group
+            ><hmi-checkbox-group name="axe-alarm" label="Alarm channels" required error="Choose at least one channel." .options=${[{ value: 'siren', label: 'Siren' }, { value: 'beacon', label: 'Beacon' }]}></hmi-checkbox-group
+            ><hmi-checkbox-group name="axe-days" label="Days" orientation="horizontal" max="2" .value=${['mon', 'tue', 'wed']} .options=${[{ value: 'mon', label: 'Mon' }, { value: 'tue', label: 'Tue' }, { value: 'wed', label: 'Wed' }]}></hmi-checkbox-group
+            ><hmi-checkbox-group name="axe-off" label="Off" disabled select-all .options=${[{ value: 'a', label: 'A' }]}></hmi-checkbox-group>`,
+    },
+    {
+        name: 'hmi-checkbox-group named by the host ARIA or by a label on the page',
+        template: html`<hmi-checkbox-group name="axe-cg1" aria-label="Extras" .options=${[{ value: 'a', label: 'Gift wrap' }]}></hmi-checkbox-group
+            ><span id="axe-cg">Toppings</span><hmi-checkbox-group name="axe-cg2" aria-labelledby="axe-cg" .options=${[{ value: 'a', label: 'Cheese' }]}></hmi-checkbox-group
+            ><label for="axe-cg3">Sizes</label
+            ><hmi-checkbox-group id="axe-cg3" name="axe-cg3" .options=${[{ value: 'a', label: 'Small' }]}></hmi-checkbox-group
+            ><label>Colours <hmi-checkbox-group name="axe-cg4" .options=${[{ value: 'a', label: 'Red' }]}></hmi-checkbox-group></label>`,
+    },
+    {
         name: 'hmi-switch on, with a hint, an error, required and disabled',
         template: html`<hmi-switch label="Notifications" hint="On the tablet" checked></hmi-switch
             ><hmi-switch label="Consent" required error="Consent is required."></hmi-switch

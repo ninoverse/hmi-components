@@ -83,6 +83,7 @@ describe('every form element', () => {
         'hmi-multi-input',
         'hmi-file-upload',
         'hmi-checkbox',
+        'hmi-checkbox-group',
         'hmi-radio',
         'hmi-radio-group',
         'hmi-switch',

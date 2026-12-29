@@ -842,6 +842,26 @@ export function Example() {
         </section>
 
         <section>
+            <h2>CheckboxGroup</h2>
+            <!-- options and value are properties, set below. hmi-change fires
+                 with { value }, the ticked values, on every tick; the form gets
+                 one entry per ticked option. min and max are the rules, shown
+                 once the user leaves the group or goes over max. -->
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 40rem)); gap: 3rem">
+                <hmi-checkbox-group id="notify-live" name="notify" label="Notify me by" min="1" hint="Pick at least one."></hmi-checkbox-group>
+                <hmi-checkbox-group id="alarm-error" name="alarm" label="Alarm channels" required error="Choose at least one channel."></hmi-checkbox-group>
+            </div>
+            <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 40rem)); gap: 3rem; margin-top: 3rem">
+                <hmi-checkbox-group id="alarm-all" name="alarm-all" label="Select all" select-all="All channels"></hmi-checkbox-group>
+                <hmi-checkbox-group id="days-max" name="days" label="Up to two days" orientation="horizontal" max="2" hint="Ticking a third shows the limit."></hmi-checkbox-group>
+                <hmi-checkbox-group id="notify-rich" name="notify-rich" label="Rich label and option hints">
+                    <span slot="label-push"><strong>Push</strong> — fastest</span>
+                </hmi-checkbox-group>
+                <hmi-checkbox-group id="notify-off" name="notify-off" label="Disabled" disabled></hmi-checkbox-group>
+            </div>
+        </section>
+
+        <section>
             <h2>Switch</h2>
             <!-- A checkbox underneath: same hmi-change { checked }, same form
                  semantics. The thumb shadow is the --switch-thumb-shadow token. -->
@@ -1909,6 +1929,41 @@ export function Example() {
             ];
             document.getElementById('plan-live').addEventListener('hmi-change', (event) => console.log('plan', event.detail));
             document.getElementById('radio-live').addEventListener('hmi-change', (event) => console.log('radio', event.detail));
+
+            const channels = [
+                { value: 'email', label: 'Email' },
+                { value: 'sms', label: 'Text message' },
+                { value: 'push', label: 'Push notification' },
+            ];
+            for (const id of ['notify-live', 'notify-off']) {
+                const group = document.getElementById(id);
+                group.options = channels;
+                group.value = ['email', 'push'];
+            }
+            document.getElementById('alarm-error').options = [
+                { value: 'siren', label: 'Siren' },
+                { value: 'beacon', label: 'Beacon' },
+                { value: 'console', label: 'Operator console' },
+            ];
+            const alarmAll = document.getElementById('alarm-all');
+            alarmAll.options = [
+                { value: 'siren', label: 'Siren' },
+                { value: 'beacon', label: 'Beacon' },
+                { value: 'console', label: 'Operator console' },
+                { value: 'pager', label: 'Pager (disabled)', disabled: true },
+            ];
+            alarmAll.value = ['beacon'];
+            const days = document.getElementById('days-max');
+            days.options = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'].map((day) => ({ value: day.toLowerCase(), label: day }));
+            days.value = ['mon', 'wed'];
+            const rich = document.getElementById('notify-rich');
+            rich.options = [
+                { value: 'email', label: 'Email', hint: 'A digest every morning.' },
+                { value: 'sms', label: 'Text message', hint: 'Standard rates apply.' },
+                { value: 'push', label: 'Push notification' },
+            ];
+            rich.value = ['push'];
+            document.getElementById('notify-live').addEventListener('hmi-change', (event) => console.log('checkbox group', event.detail));
 
             const slider = document.getElementById('slider-live');
             slider.addEventListener('hmi-input', (event) => console.log('slider hmi-input', event.detail));

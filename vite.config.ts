@@ -192,6 +192,14 @@ export default defineConfig({
                     dirname,
                     'src/elements/checkbox/checkbox.react.ts',
                 ),
+                'wc/checkbox-group': resolve(
+                    dirname,
+                    'src/elements/checkbox-group/checkbox-group.ts',
+                ),
+                'react/checkbox-group': resolve(
+                    dirname,
+                    'src/elements/checkbox-group/checkbox-group.react.ts',
+                ),
                 'wc/chip': resolve(dirname, 'src/elements/chip/chip.ts'),
                 'react/chip': resolve(
                     dirname,

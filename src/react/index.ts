@@ -75,6 +75,11 @@ export {
     type CheckboxChangeDetail,
 } from '../elements/checkbox/checkbox.react.js';
 export {
+    CheckboxGroup,
+    type CheckboxGroupChangeDetail,
+    type CheckboxOption,
+} from '../elements/checkbox-group/checkbox-group.react.js';
+export {
     Chip,
     type ChipDismissDetail,
     type ChipSelectDetail,
