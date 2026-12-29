@@ -9,8 +9,9 @@ import type {
     SliderChangeDetail,
     SliderInputDetail,
     SliderMark,
+    SliderRangeDetail,
 } from './slider.js';
-import { Slider } from './slider.react.js';
+import { RangeSlider, Slider } from './slider.react.js';
 
 async function fixture(template: ReturnType<typeof html>): Promise<HmiSlider> {
     const host = document.createElement('div');
@@ -807,6 +808,398 @@ describe('hmi-slider', () => {
     });
 });
 
+describe('hmi-slider range', () => {
+    const inputs = (el: HmiSlider) =>
+        Array.from(
+            el.shadowRoot?.querySelectorAll<HTMLInputElement>(
+                'input[type="range"]',
+            ) ?? [],
+        ) as [HTMLInputElement, HTMLInputElement];
+    const thumbs = (el: HmiSlider) =>
+        Array.from(
+            el.shadowRoot?.querySelectorAll<HTMLElement>('[part~="thumb"]') ??
+                [],
+        );
+
+    /** Moves one thumb's native input: a key or a screen reader's step. */
+    async function nudge(el: HmiSlider, which: 0 | 1, value: number) {
+        const input = inputs(el)[which];
+        input.value = String(value);
+        input.dispatchEvent(
+            new Event('input', { bubbles: true, composed: true }),
+        );
+        await el.updateComplete;
+    }
+
+    /** Where a value's thumb centre sits on the row, in page pixels. */
+    const xOf = (el: HmiSlider, share: number, rtl = false) => {
+        const r = part(el, 'base').getBoundingClientRect();
+        const x = 9 + share * (r.width - 18);
+        return rtl ? r.right - x : r.left + x;
+    };
+    const yOf = (el: HmiSlider) => {
+        const r = part(el, 'base').getBoundingClientRect();
+        return r.top + r.height / 2;
+    };
+
+    /** A real mouse: press at the first x, move through the rest, release. */
+    async function drag(el: HmiSlider, ...xs: number[]) {
+        const session = cdp();
+        const y = yOf(el);
+        const [first, ...rest] = xs;
+        const at = (
+            type: 'mousePressed' | 'mouseMoved' | 'mouseReleased',
+            x: number,
+        ) =>
+            session.send('Input.dispatchMouseEvent', {
+                type,
+                x,
+                y,
+                button: 'left',
+                buttons: type === 'mouseReleased' ? 0 : 1,
+                clickCount: 1,
+            });
+        await at('mousePressed', first as number);
+        for (const x of rest) await at('mouseMoved', x);
+        await at('mouseReleased', (rest.at(-1) ?? first) as number);
+        await el.updateComplete;
+    }
+
+    function record(el: HmiSlider) {
+        const events: string[] = [];
+        for (const type of ['hmi-input', 'hmi-change'])
+            el.addEventListener(type, (e) => {
+                const d = (e as CustomEvent<SliderRangeDetail>).detail;
+                events.push(`${type}:${d.start}-${d.end}`);
+            });
+        return events;
+    }
+
+    it('has two thumbs from min to max, each a native range named Minimum and Maximum, in a group the label names', async () => {
+        const el = await fixture(
+            html`<hmi-slider range label="Price" min="10" max="90"></hmi-slider>`,
+        );
+        expect(el.valueStart).toBe(10);
+        expect(el.valueEnd).toBe(90);
+        const [start, end] = inputs(el);
+        expect(start.getAttribute('aria-label')).toBe('Minimum');
+        expect(end.getAttribute('aria-label')).toBe('Maximum');
+        const group = part(el, 'base');
+        expect(group.getAttribute('role')).toBe('group');
+        expect(group.getAttribute('aria-label')).toBe('Price');
+        expect(thumbs(el)).toHaveLength(2);
+        el.labelStart = 'From';
+        el.labelEnd = 'To';
+        await el.updateComplete;
+        expect(start.getAttribute('aria-label')).toBe('From');
+        expect(end.getAttribute('aria-label')).toBe('To');
+    });
+
+    it('bounds each thumb’s input by the other’s value', async () => {
+        const el = await fixture(
+            html`<hmi-slider range value-start="40" value-end="120" max="200"></hmi-slider>`,
+        );
+        const [start, end] = inputs(el);
+        expect([start.min, start.max, start.value]).toEqual(['0', '120', '40']);
+        expect([end.min, end.max, end.value]).toEqual(['40', '200', '120']);
+    });
+
+    it('sanitises both values, holding a start above the end at the end, without firing', async () => {
+        const el = await fixture(
+            html`<hmi-slider range step="10" value-start="47" value-end="300"></hmi-slider>`,
+        );
+        const events = record(el);
+        expect([el.valueStart, el.valueEnd]).toEqual([50, 100]);
+        el.valueStart = 120;
+        await el.updateComplete;
+        expect([el.valueStart, el.valueEnd]).toEqual([100, 100]);
+        el.valueStart = 20;
+        el.valueEnd = 60;
+        await el.updateComplete;
+        expect([el.valueStart, el.valueEnd]).toEqual([20, 60]);
+        expect(events).toEqual([]);
+    });
+
+    it('draws the fill between the thumbs, and each thumb where a native thumb’s centre would be', async () => {
+        const el = await fixture(
+            html`<hmi-slider range value-start="25" value-end="75" style="width: 400px"></hmi-slider>`,
+        );
+        expect(part(el, 'base').style.getPropertyValue('--_p0')).toBe('0.25');
+        expect(part(el, 'base').style.getPropertyValue('--_p1')).toBe('0.75');
+        const [a, b] = thumbs(el) as [HTMLElement, HTMLElement];
+        expect(centre(a)).toBeCloseTo(xOf(el, 0.25), 0);
+        expect(centre(b)).toBeCloseTo(xOf(el, 0.75), 0);
+        expect(a.getBoundingClientRect().width).toBe(18);
+    });
+
+    it('fires hmi-input and hmi-change with { start, end }, bubbling and composed', async () => {
+        const el = await fixture(html`<hmi-slider range></hmi-slider>`);
+        const seen: CustomEvent<SliderRangeDetail>[] = [];
+        const listen = (e: Event) =>
+            seen.push(e as CustomEvent<SliderRangeDetail>);
+        document.addEventListener('hmi-input', listen);
+        document.addEventListener('hmi-change', listen);
+        try {
+            await nudge(el, 0, 30);
+            inputs(el)[0].dispatchEvent(new Event('change', { bubbles: true }));
+        } finally {
+            document.removeEventListener('hmi-input', listen);
+            document.removeEventListener('hmi-change', listen);
+        }
+        expect(seen.map((e) => [e.type, e.detail])).toEqual([
+            ['hmi-input', { start: 30, end: 100 }],
+            ['hmi-change', { start: 30, end: 100 }],
+        ]);
+        for (const e of seen) {
+            expect(e.bubbles).toBe(true);
+            expect(e.composed).toBe(true);
+            expect(e.cancelable).toBe(false);
+        }
+    });
+
+    it('never lets the thumbs cross: a thumb stops at the other’s value', async () => {
+        const el = await fixture(
+            html`<hmi-slider range value-start="40" value-end="60"></hmi-slider>`,
+        );
+        const events = record(el);
+        await nudge(el, 0, 80);
+        expect([el.valueStart, el.valueEnd]).toEqual([60, 60]);
+        expect(inputs(el)[0].value).toBe('60');
+        await nudge(el, 1, 10);
+        expect([el.valueStart, el.valueEnd]).toEqual([60, 60]);
+        await nudge(el, 1, 70);
+        expect([el.valueStart, el.valueEnd]).toEqual([60, 70]);
+        expect(events).toEqual(['hmi-input:60-60', 'hmi-input:60-70']);
+    });
+
+    it('moves each thumb with its own keys, and stops them where they meet', async () => {
+        const el = await fixture(
+            html`<hmi-slider range value-start="48" value-end="50"></hmi-slider>`,
+        );
+        const [start, end] = inputs(el);
+        start.focus();
+        await userEvent.keyboard('{ArrowRight}{ArrowRight}{ArrowRight}');
+        await el.updateComplete;
+        expect([el.valueStart, el.valueEnd]).toEqual([50, 50]);
+        await userEvent.keyboard('{Home}');
+        await el.updateComplete;
+        expect(el.valueStart).toBe(0);
+        await userEvent.keyboard('{Tab}');
+        expect(el.shadowRoot?.activeElement).toBe(end);
+        await userEvent.keyboard('{End}');
+        await el.updateComplete;
+        expect([el.valueStart, el.valueEnd]).toEqual([0, 100]);
+    });
+
+    it('moves the nearer thumb on a press on the track, and carries it in a drag', async () => {
+        const el = await fixture(
+            html`<hmi-slider range value-start="20" value-end="80" style="width: 400px"></hmi-slider>`,
+        );
+        const events = record(el);
+        await drag(el, xOf(el, 0.7));
+        expect([el.valueStart, el.valueEnd]).toEqual([20, 70]);
+        expect(el.shadowRoot?.activeElement).toBe(inputs(el)[1]);
+        await drag(el, xOf(el, 0.3), xOf(el, 0.1), xOf(el, 0.05));
+        expect([el.valueStart, el.valueEnd]).toEqual([5, 70]);
+        expect(el.shadowRoot?.activeElement).toBe(inputs(el)[0]);
+        expect(events).toEqual([
+            'hmi-input:20-70',
+            'hmi-change:20-70',
+            'hmi-input:30-70',
+            'hmi-input:10-70',
+            'hmi-input:5-70',
+            'hmi-change:5-70',
+        ]);
+    });
+
+    it('stops a dragged thumb at the other one', async () => {
+        const el = await fixture(
+            html`<hmi-slider range value-start="20" value-end="60" style="width: 400px"></hmi-slider>`,
+        );
+        await drag(el, xOf(el, 0.2), xOf(el, 0.9));
+        expect([el.valueStart, el.valueEnd]).toEqual([60, 60]);
+    });
+
+    it('picks the thumb by the drag’s direction where both sit together', async () => {
+        const el = await fixture(
+            html`<hmi-slider range value-start="50" value-end="50" style="width: 400px"></hmi-slider>`,
+        );
+        await drag(el, xOf(el, 0.5), xOf(el, 0.3));
+        expect([el.valueStart, el.valueEnd]).toEqual([30, 50]);
+        el.valueStart = 50;
+        await el.updateComplete;
+        await drag(el, xOf(el, 0.5), xOf(el, 0.8));
+        expect([el.valueStart, el.valueEnd]).toEqual([50, 80]);
+    });
+
+    it('mirrors the track and the pointer in right-to-left text', async () => {
+        const host = document.createElement('div');
+        host.dir = 'rtl';
+        host.style.width = '400px';
+        document.body.append(host);
+        render(
+            html`<hmi-slider range value-start="20" value-end="80"></hmi-slider>`,
+            host,
+        );
+        const el = host.querySelector('hmi-slider') as HmiSlider;
+        await el.updateComplete;
+        const [a] = thumbs(el) as [HTMLElement];
+        expect(centre(a)).toBeCloseTo(xOf(el, 0.2, true), 0);
+        await drag(el, xOf(el, 0.9, true));
+        expect([el.valueStart, el.valueEnd]).toEqual([20, 90]);
+    });
+
+    it('fires no change for a press that moves nothing, and ignores the pointer when disabled', async () => {
+        const el = await fixture(
+            html`<hmi-slider range value-start="20" value-end="80" style="width: 400px"></hmi-slider>`,
+        );
+        const events = record(el);
+        await drag(el, xOf(el, 0.8));
+        expect(events).toEqual([]);
+        el.disabled = true;
+        await el.updateComplete;
+        await drag(el, xOf(el, 0.5));
+        expect([el.valueStart, el.valueEnd]).toEqual([20, 80]);
+        expect(inputs(el).every((i) => i.disabled)).toBe(true);
+    });
+
+    it('shows both values, formatted, and reads each with its format and mark', async () => {
+        const el = await fixture(
+            html`<hmi-slider range label="Price" show-value format-value="€{value}" value-start="40" value-end="120" max="200" .marks=${[{ value: 40, label: 'Budget' }]}></hmi-slider>`,
+        );
+        expect(part(el, 'value').textContent?.trim()).toBe('€40 – €120');
+        const [start, end] = inputs(el);
+        expect(start.getAttribute('aria-valuetext')).toBe('€40, Budget');
+        expect(end.getAttribute('aria-valuetext')).toBe('€120');
+    });
+
+    it('puts the marks between the thumbs under the fill', async () => {
+        const el = await fixture(
+            html`<hmi-slider range value-start="20" value-end="60" .marks=${[0, 25, 50, 75]}></hmi-slider>`,
+        );
+        expect(dots(el).map((d) => d.classList.contains('on'))).toEqual([
+            false,
+            true,
+            true,
+            false,
+        ]);
+    });
+
+    it('moves each thumb from mark to mark when snapping, stopping at the other', async () => {
+        const el = await fixture(
+            html`<hmi-slider range snap-to-marks value-start="10" value-end="60" .marks=${FAN}></hmi-slider>`,
+        );
+        const events = record(el);
+        const [start, end] = inputs(el);
+        expect([el.valueStart, el.valueEnd]).toEqual([10, 60]);
+        start.focus();
+        await userEvent.keyboard('{ArrowRight}');
+        await el.updateComplete;
+        expect(el.valueStart).toBe(25);
+        await userEvent.keyboard('{End}');
+        await el.updateComplete;
+        expect(el.valueStart).toBe(60);
+        end.focus();
+        await userEvent.keyboard('{ArrowRight}');
+        await el.updateComplete;
+        expect(el.valueEnd).toBe(100);
+        expect(events).toEqual([
+            'hmi-input:25-60',
+            'hmi-change:25-60',
+            'hmi-input:60-60',
+            'hmi-change:60-60',
+            'hmi-input:60-100',
+            'hmi-change:60-100',
+        ]);
+    });
+
+    it('describes each thumb by the hint or error, and the group by the host’s ARIA', async () => {
+        const host = document.createElement('div');
+        document.body.append(host);
+        render(
+            html`<span id="rs-name">Band</span><span id="rs-desc">Both alarms</span>
+                <hmi-slider range label="Alarm" hint="In °C" aria-labelledby="rs-name" aria-describedby="rs-desc"></hmi-slider>`,
+            host,
+        );
+        const el = host.querySelector('hmi-slider') as HmiSlider;
+        await el.updateComplete;
+        const group = part(el, 'base');
+        expect(group.ariaLabelledByElements).toEqual([
+            host.querySelector('#rs-name'),
+        ]);
+        expect(group.ariaDescribedByElements).toEqual([
+            host.querySelector('#rs-desc'),
+        ]);
+        for (const input of inputs(el)) {
+            expect(input.ariaDescribedByElements).toEqual([part(el, 'hint')]);
+        }
+        el.error = 'Too wide';
+        await el.updateComplete;
+        for (const input of inputs(el)) {
+            expect(input.ariaDescribedByElements).toEqual([part(el, 'error')]);
+            expect(input.getAttribute('aria-invalid')).toBe('true');
+        }
+    });
+
+    describe('form', () => {
+        async function formFixture(inner: ReturnType<typeof html>) {
+            const host = document.createElement('div');
+            document.body.append(host);
+            render(html`<form>${inner}</form>`, host);
+            const el = host.querySelector('hmi-slider') as HmiSlider;
+            await el.updateComplete;
+            return { form: host.querySelector('form') as HTMLFormElement, el };
+        }
+
+        it('submits each value under its own name, from name or name-start and name-end', async () => {
+            const { form, el } = await formFixture(
+                html`<hmi-slider range name="price" value-start="40" value-end="120" max="200"></hmi-slider>`,
+            );
+            expect([...new FormData(form)]).toEqual([
+                ['price-start', '40'],
+                ['price-end', '120'],
+            ]);
+            await nudge(el, 1, 150);
+            expect(new FormData(form).get('price-end')).toBe('150');
+            el.nameStart = 'lo';
+            el.nameEnd = 'hi';
+            await el.updateComplete;
+            expect([...new FormData(form)]).toEqual([
+                ['lo', '40'],
+                ['hi', '150'],
+            ]);
+        });
+
+        it('submits nothing without a name', async () => {
+            const { form } = await formFixture(
+                html`<hmi-slider range></hmi-slider>`,
+            );
+            expect([...new FormData(form)]).toEqual([]);
+        });
+
+        it('restores the initial values on reset, or the defaults', async () => {
+            const { form, el } = await formFixture(
+                html`<hmi-slider range name="p" value-start="30" default-value-end="70"></hmi-slider>`,
+            );
+            expect([el.valueStart, el.valueEnd]).toEqual([30, 70]);
+            await nudge(el, 0, 10);
+            await nudge(el, 1, 90);
+            form.reset();
+            await el.updateComplete;
+            expect([el.valueStart, el.valueEnd]).toEqual([30, 70]);
+            expect(inputs(el).map((i) => i.value)).toEqual(['30', '70']);
+        });
+
+        it('is invalid with the error text, anchored on the start thumb', async () => {
+            const { el } = await formFixture(
+                html`<hmi-slider range name="p" error="Too wide"></hmi-slider>`,
+            );
+            expect(el.validity.customError).toBe(true);
+            expect(el.validationMessage).toBe('Too wide');
+        });
+    });
+});
+
 describe('Slider (React wrapper)', () => {
     it('maps onInput and onChange to the events', async () => {
         const host = document.createElement('div');
@@ -867,6 +1260,35 @@ describe('Slider (React wrapper)', () => {
         const el = host.querySelector('hmi-slider') as HmiSlider;
         await el.updateComplete;
         expect(part(el, 'value').textContent?.trim()).toBe('40%');
+        await act(async () => root.unmount());
+    });
+
+    it('renders RangeSlider as a range, with both values in its events', async () => {
+        const host = document.createElement('div');
+        document.body.append(host);
+        const root = createRoot(host);
+        const seen: SliderRangeDetail[] = [];
+        await act(async () => {
+            root.render(
+                createElement(RangeSlider, {
+                    valueStart: 20,
+                    valueEnd: 80,
+                    onInput: (e) => seen.push(e.detail),
+                }),
+            );
+        });
+        const el = host.querySelector('hmi-slider') as HmiSlider;
+        await el.updateComplete;
+        expect(el.range).toBe(true);
+        expect([el.valueStart, el.valueEnd]).toEqual([20, 80]);
+        const end = el.shadowRoot?.querySelectorAll(
+            'input',
+        )[1] as HTMLInputElement;
+        end.value = '90';
+        end.dispatchEvent(
+            new Event('input', { bubbles: true, composed: true }),
+        );
+        expect(seen).toEqual([{ start: 20, end: 90 }]);
         await act(async () => root.unmount());
     });
 });

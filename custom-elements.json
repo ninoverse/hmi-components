@@ -53514,16 +53514,20 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Range slider over a native `range` input, with an optional value display,\nformatting and marks. A native form control: `name` plus `value` reach\n`FormData`, `form.reset()` restores the initial value, and a non-empty\n`error` marks it invalid with that message. `required` doesn't apply, as on\na native range: a slider always has a value, so it draws no `*`.\n\n`value` is sanitised as a native range's is: kept within `min` and `max`\nand on the `step` grid from `min`, and it reads back that way. It is `min`\nuntil set. `hmi-input` fires with `{ value }` while the thumb moves and\n`hmi-change` when it is released or a key press settles; nothing fires for a\nvalue set from code. The element owns its value: to veto a change, set\n`value` back from a listener.\n\n`formatValue` is a `{value}` template string such as `\"{value}%\"`, or, set\nas a property, a function `(value) => string`: one property that plain HTML\nand script both use, the one function-valued property with an attribute.\nIt formats the shown value and the `aria-valuetext` assistive technology\nreads. With `show-value` the value sits at the end of the label row, so\nevery track spans its row.\n\n`marks` draws a dot on the track at each value, and a mark's `label` under\nthe track; a label that would touch the one before is hidden. On a labelled\nmark the value is read with its label: \"70%, High\". The marks are guides;\nwith `snap-to-marks` they are the only values: `value` snaps to the nearest,\na drag jumps from mark to mark, and the arrow and Page keys move to the next\nmark, Home and End to the first and last. `stop-indicator` draws a dot at\nthe track's end, which shows where the range ends.\n\nThe slider is named as a native field is: by `label`, by `aria-label` or\n`aria-labelledby` on the host, which win over `label`, or by a\n`<label for>` naming the host or a `<label>` around it. `aria-describedby`\nand `aria-description` on the host describe it, after its hint or error.\nThe keyboard is the native range's, mirrored in right-to-left text, where\nthe fill runs from the right too. In forced colours the track keeps an edge\nand the fill takes `Highlight`, `GrayText` when disabled.",
+          "description": "Range slider over a native `range` input, with an optional value display,\nformatting and marks. A native form control: `name` plus `value` reach\n`FormData`, `form.reset()` restores the initial value, and a non-empty\n`error` marks it invalid with that message. `required` doesn't apply, as on\na native range: a slider always has a value, so it draws no `*`.\n\n`value` is sanitised as a native range's is: kept within `min` and `max`\nand on the `step` grid from `min`, and it reads back that way. It is `min`\nuntil set. `hmi-input` fires with `{ value }` while the thumb moves and\n`hmi-change` when it is released or a key press settles; nothing fires for a\nvalue set from code. The element owns its value: to veto a change, set\n`value` back from a listener.\n\n`formatValue` is a `{value}` template string such as `\"{value}%\"`, or, set\nas a property, a function `(value) => string`: one property that plain HTML\nand script both use, the one function-valued property with an attribute.\nIt formats the shown value and the `aria-valuetext` assistive technology\nreads. With `show-value` the value sits at the end of the label row, so\nevery track spans its row.\n\n`marks` draws a dot on the track at each value, and a mark's `label` under\nthe track; a label that would touch the one before is hidden. On a labelled\nmark the value is read with its label: \"70%, High\". The marks are guides;\nwith `snap-to-marks` they are the only values: `value` snaps to the nearest,\na drag jumps from mark to mark, and the arrow and Page keys move to the next\nmark, Home and End to the first and last. `stop-indicator` draws a dot at\nthe track's end, which shows where the range ends.\n\nWith `range` the slider has two thumbs, for a span such as a price from 40\nto 120: `value-start` and `value-end`, from `min` and `max` until set, each\nsanitised as `value` is. The thumbs meet but never cross: each stops at the\nother's value, which is its bound, and a `value-start` set above `value-end`\nis held at it. Each thumb takes its own Tab stop and keys, and is read as\n`label-start` and `label-end`, \"Minimum\" and \"Maximum\" until set, inside a\ngroup the slider's name names. A press on the track moves the nearer thumb,\nand a drag carries it; where both sit together, the drag's direction picks\none. `hmi-input` and `hmi-change` carry `{ start, end }`. The form gets two\nentries, `<name>-start` and `<name>-end`, which `name-start` and `name-end`\nrename; `show-value` shows both values, \"40 – 120\". The marks between the\nthumbs are under the fill.\n\nThe slider is named as a native field is: by `label`, by `aria-label` or\n`aria-labelledby` on the host, which win over `label`, or by a\n`<label for>` naming the host or a `<label>` around it. `aria-describedby`\nand `aria-description` on the host describe it, after its hint or error.\nThe keyboard is the native range's, mirrored in right-to-left text, where\nthe fill runs from the right too. In forced colours the track keeps an edge\nand the fill takes `Highlight`, `GrayText` when disabled.",
           "name": "HmiSlider",
           "cssParts": [
             {
-              "description": "The track's row, around the range input.",
+              "description": "The track's row, around the range input; with `range`, the group of both thumbs.",
               "name": "base"
             },
             {
-              "description": "The native range input, the 24px row the pointer hits.",
+              "description": "The native range input, the 24px row the pointer hits; with `range`, each thumb's input, hidden from sight.",
               "name": "control"
+            },
+            {
+              "description": "With `range`, a thumb.",
+              "name": "thumb"
             },
             {
               "description": "The shown value, at the end of the label row.",
@@ -53669,11 +53673,116 @@
             },
             {
               "kind": "field",
+              "name": "range",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Two thumbs, for a span from `value-start` to `value-end`.",
+              "attribute": "range"
+            },
+            {
+              "kind": "field",
+              "name": "valueStart",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "With `range`, the start of the span. The attribute is the initial value.",
+              "default": "`min`",
+              "attribute": "value-start"
+            },
+            {
+              "kind": "field",
+              "name": "valueEnd",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "With `range`, the end of the span. The attribute is the initial value.",
+              "default": "`max`",
+              "attribute": "value-end"
+            },
+            {
+              "kind": "field",
+              "name": "defaultValueStart",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "Initial `value-start`, and what `form.reset()` restores. Defaults to the value at first render.",
+              "attribute": "default-value-start"
+            },
+            {
+              "kind": "field",
+              "name": "defaultValueEnd",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "Initial `value-end`, and what `form.reset()` restores. Defaults to the value at first render.",
+              "attribute": "default-value-end"
+            },
+            {
+              "kind": "field",
+              "name": "labelStart",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "With `range`, the start thumb's name, read out.",
+              "attribute": "label-start"
+            },
+            {
+              "kind": "field",
+              "name": "labelEnd",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "With `range`, the end thumb's name, read out.",
+              "attribute": "label-end"
+            },
+            {
+              "kind": "field",
+              "name": "nameStart",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "With `range`, the name `value-start` is submitted under.",
+              "attribute": "name-start"
+            },
+            {
+              "kind": "field",
+              "name": "nameEnd",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "With `range`, the name `value-end` is submitted under.",
+              "attribute": "name-end"
+            },
+            {
+              "kind": "field",
               "name": "input",
               "type": {
                 "text": "HTMLInputElement | null"
               },
               "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "base",
+              "type": {
+                "text": "HTMLElement | null"
+              },
+              "privacy": "private"
+            },
+            {
+              "kind": "field",
+              "name": "active",
+              "type": {
+                "text": "Thumb | undefined"
+              },
+              "privacy": "private",
+              "description": "With `range`, the thumb a pointer carries."
             },
             {
               "kind": "field",
@@ -53687,7 +53796,7 @@
               "name": "#aria",
               "privacy": "private",
               "readonly": true,
-              "default": "new HostAriaController( this, () => this.input, () => ({ 'aria-describedby': this.describedByElements, 'aria-labelledby': this.#pageLabel.references, }), )"
+              "default": "new HostAriaController( this, () => (this.range ? this.base : this.input), () => ({ 'aria-describedby': this.range ? [] : this.describedByElements, 'aria-labelledby': this.#pageLabel.references, }), )"
             },
             {
               "kind": "field",
@@ -53697,6 +53806,24 @@
                 "text": "number"
               },
               "default": "0"
+            },
+            {
+              "kind": "field",
+              "name": "#initialEnds",
+              "privacy": "private",
+              "type": {
+                "text": "[number, number]"
+              },
+              "default": "[0, 100]"
+            },
+            {
+              "kind": "field",
+              "name": "#press",
+              "privacy": "private",
+              "type": {
+                "text": "{ id: number; thumb?: Thumb; from: [number, number] } | undefined"
+              },
+              "description": "With `range`, the pointer on the track: its id, the thumb it carries once one is picked, and the values it started from."
             },
             {
               "kind": "field",
@@ -53760,6 +53887,26 @@
               "type": {
                 "text": "number"
               },
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "#ends",
+              "privacy": "private",
+              "type": {
+                "text": "[number, number]"
+              },
+              "description": "With `range`, both values, sanitised, the start held at the end.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "#names",
+              "privacy": "private",
+              "type": {
+                "text": "[string, string]"
+              },
+              "description": "With `range`, the names the two values are submitted under.",
               "readonly": true
             },
             {
@@ -53887,6 +54034,21 @@
             },
             {
               "kind": "method",
+              "name": "syncForm",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "With `range`, both values, each under its own name.",
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "method",
               "name": "#thinLabels",
               "privacy": "private",
               "return": {
@@ -53912,6 +54074,94 @@
                   }
                 }
               ]
+            },
+            {
+              "kind": "method",
+              "name": "#valueText",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string | undefined"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "value",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "What assistive technology reads for a value: formatted, with the label of a mark it sits on."
+            },
+            {
+              "kind": "method",
+              "name": "#thumbOf",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "Thumb | undefined"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "Event"
+                  }
+                }
+              ],
+              "description": "The thumb an event's input belongs to, with `range`."
+            },
+            {
+              "kind": "method",
+              "name": "#heldAt",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "[number, number]"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "thumb",
+                  "type": {
+                    "text": "Thumb"
+                  }
+                },
+                {
+                  "name": "next",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "The value the thumb would take at `next`, held at the other thumb."
+            },
+            {
+              "kind": "method",
+              "name": "#moveThumb",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "thumb",
+                  "type": {
+                    "text": "Thumb"
+                  }
+                },
+                {
+                  "name": "next",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "Moves a thumb of a `range` slider, firing `hmi-input` when a value changed."
             },
             {
               "kind": "method",
@@ -53968,6 +54218,108 @@
                   "text": "void"
                 }
               }
+            },
+            {
+              "kind": "method",
+              "name": "#valueAt",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "number"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "clientX",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "The value under a pointer on the track of a `range` slider, sanitised."
+            },
+            {
+              "kind": "method",
+              "name": "#carry",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "thumb",
+                  "type": {
+                    "text": "Thumb"
+                  }
+                },
+                {
+                  "name": "value",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#onTrackDown",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "PointerEvent"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#onTrackMove",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "PointerEvent"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#onTrackUp",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "PointerEvent"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#renderRange",
+              "privacy": "private"
             },
             {
               "kind": "field",
@@ -54348,21 +54700,6 @@
             },
             {
               "kind": "method",
-              "name": "syncForm",
-              "privacy": "protected",
-              "return": {
-                "type": {
-                  "text": "void"
-                }
-              },
-              "description": "Reports the current value and validity to the form.",
-              "inheritedFrom": {
-                "name": "HmiFormField",
-                "module": "src/elements/shared/form.ts"
-              }
-            },
-            {
-              "kind": "method",
               "name": "renderLabel",
               "privacy": "protected",
               "return": {
@@ -54404,16 +54741,16 @@
           "events": [
             {
               "type": {
-                "text": "CustomEvent<SliderInputDetail>"
+                "text": "CustomEvent<SliderInputDetail | SliderRangeDetail>"
               },
-              "description": "The value changed (while moving).",
+              "description": "The value changed (while moving); `SliderRangeDetail` with `range`.",
               "name": "hmi-input"
             },
             {
               "type": {
-                "text": "CustomEvent<SliderChangeDetail>"
+                "text": "CustomEvent<SliderChangeDetail | SliderRangeDetail>"
               },
-              "description": "The value was committed (released).",
+              "description": "The value was committed (released); `SliderRangeDetail` with `range`.",
               "name": "hmi-change"
             }
           ],
@@ -54496,6 +54833,85 @@
               "default": "false",
               "description": "A dot at the track's end, showing where the range ends.",
               "fieldName": "stopIndicator"
+            },
+            {
+              "name": "range",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Two thumbs, for a span from `value-start` to `value-end`.",
+              "fieldName": "range"
+            },
+            {
+              "name": "value-start",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "With `range`, the start of the span. The attribute is the initial value.",
+              "default": "`min`",
+              "fieldName": "valueStart"
+            },
+            {
+              "name": "value-end",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "With `range`, the end of the span. The attribute is the initial value.",
+              "default": "`max`",
+              "fieldName": "valueEnd"
+            },
+            {
+              "name": "default-value-start",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "Initial `value-start`, and what `form.reset()` restores. Defaults to the value at first render.",
+              "fieldName": "defaultValueStart"
+            },
+            {
+              "name": "default-value-end",
+              "type": {
+                "text": "number | undefined"
+              },
+              "description": "Initial `value-end`, and what `form.reset()` restores. Defaults to the value at first render.",
+              "fieldName": "defaultValueEnd"
+            },
+            {
+              "name": "label-start",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "With `range`, the start thumb's name, read out.",
+              "fieldName": "labelStart"
+            },
+            {
+              "name": "label-end",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "With `range`, the end thumb's name, read out.",
+              "fieldName": "labelEnd"
+            },
+            {
+              "name": "name-start",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "With `range`, the name `value-start` is submitted under.",
+              "fieldName": "nameStart"
+            },
+            {
+              "name": "name-end",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "With `range`, the name `value-end` is submitted under.",
+              "fieldName": "nameEnd"
             },
             {
               "name": "name",

@@ -6,7 +6,7 @@ import { createElement } from 'react';
 import { renderToString } from 'react-dom/server';
 import { expect, it } from 'vitest';
 import './slider.js';
-import { Slider } from './slider.react.js';
+import { RangeSlider, Slider } from './slider.react.js';
 
 it('renders declarative shadow DOM with a range input, the fill and the value in the label row on the server', async () => {
     const out = await collectResult(
@@ -61,5 +61,43 @@ it('renders the React wrapper on the server', () => {
     );
     expect(out).toMatch(
         /^<hmi-slider[^>]*aria-label="Volume"[^>]*><\/hmi-slider>$/,
+    );
+});
+
+it('renders a range with both thumbs, the fill between them and both values on the server', async () => {
+    const out = await collectResult(
+        render(
+            html`<hmi-slider
+                range
+                label="Price"
+                hint="In euros"
+                value-start="40"
+                value-end="120"
+                max="200"
+                show-value
+                format-value="€{value}"
+            ></hmi-slider>`,
+        ),
+    );
+    expect(out).toContain('role="group"');
+    expect(out).toContain('aria-label="Price"');
+    expect(out.match(/type="range"/g)).toHaveLength(2);
+    expect(out.match(/part="thumb"/g)).toHaveLength(2);
+    expect(out).toContain('--_p0:0.2');
+    expect(out).toContain('--_p1:0.6');
+    expect(out).toContain('aria-label="Minimum"');
+    expect(out).toContain('aria-label="Maximum"');
+    expect(out.match(/aria-describedby="hint"/g)).toHaveLength(2);
+    expect(out).toMatch(
+        /part="value"[^>]*>(<!--[^>]*-->)*€40(<!--[^>]*-->)* – (<!--[^>]*-->)*€120/,
+    );
+});
+
+it('renders RangeSlider on the server as the range attribute’s tag', () => {
+    const out = renderToString(
+        createElement(RangeSlider, { 'aria-label': 'Price', name: 'price' }),
+    );
+    expect(out).toMatch(
+        /^<hmi-slider[^>]*aria-label="Price"[^>]*><\/hmi-slider>$/,
     );
 });

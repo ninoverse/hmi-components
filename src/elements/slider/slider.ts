@@ -1,5 +1,5 @@
 import { html, isServer, nothing, type PropertyValues } from 'lit';
-import { customElement, property, query } from 'lit/decorators.js';
+import { customElement, property, query, state } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 import { live } from 'lit/directives/live.js';
 import { styleMap } from 'lit/directives/style-map.js';
@@ -10,9 +10,11 @@ import {
     type FormKind,
     HmiFormField,
     PageLabelController,
+    syncValidity,
 } from '../shared/form.js';
 import { formStyles } from '../shared/form.styles.js';
 import { applyTemplate } from '../shared/format.js';
+import { visuallyHiddenStyles } from '../shared/visually-hidden.styles.js';
 import { styles } from './slider.styles.js';
 
 /** Detail of `hmi-input`: the value while the thumb moves. */
@@ -24,6 +26,15 @@ export interface SliderInputDetail {
 export interface SliderChangeDetail {
     value: number;
 }
+
+/** Detail of `hmi-input` and `hmi-change` on a `range` slider: both values. */
+export interface SliderRangeDetail {
+    start: number;
+    end: number;
+}
+
+/** A thumb of a `range` slider. */
+type Thumb = 'start' | 'end';
 
 /** A point marked on the track: a value, or a value with a label shown under it. */
 export type SliderMark = number | { value: number; label?: string };
@@ -80,6 +91,19 @@ const decimals = (n: number) => (String(n).split('.')[1] ?? '').length;
  * mark, Home and End to the first and last. `stop-indicator` draws a dot at
  * the track's end, which shows where the range ends.
  *
+ * With `range` the slider has two thumbs, for a span such as a price from 40
+ * to 120: `value-start` and `value-end`, from `min` and `max` until set, each
+ * sanitised as `value` is. The thumbs meet but never cross: each stops at the
+ * other's value, which is its bound, and a `value-start` set above `value-end`
+ * is held at it. Each thumb takes its own Tab stop and keys, and is read as
+ * `label-start` and `label-end`, "Minimum" and "Maximum" until set, inside a
+ * group the slider's name names. A press on the track moves the nearer thumb,
+ * and a drag carries it; where both sit together, the drag's direction picks
+ * one. `hmi-input` and `hmi-change` carry `{ start, end }`. The form gets two
+ * entries, `<name>-start` and `<name>-end`, which `name-start` and `name-end`
+ * rename; `show-value` shows both values, "40 – 120". The marks between the
+ * thumbs are under the fill.
+ *
  * The slider is named as a native field is: by `label`, by `aria-label` or
  * `aria-labelledby` on the host, which win over `label`, or by a
  * `<label for>` naming the host or a `<label>` around it. `aria-describedby`
@@ -89,10 +113,11 @@ const decimals = (n: number) => (String(n).split('.')[1] ?? '').length;
  * and the fill takes `Highlight`, `GrayText` when disabled.
  *
  * @tag hmi-slider
- * @fires {CustomEvent<SliderInputDetail>} hmi-input - The value changed (while moving).
- * @fires {CustomEvent<SliderChangeDetail>} hmi-change - The value was committed (released).
- * @csspart base - The track's row, around the range input.
- * @csspart control - The native range input, the 24px row the pointer hits.
+ * @fires {CustomEvent<SliderInputDetail | SliderRangeDetail>} hmi-input - The value changed (while moving); `SliderRangeDetail` with `range`.
+ * @fires {CustomEvent<SliderChangeDetail | SliderRangeDetail>} hmi-change - The value was committed (released); `SliderRangeDetail` with `range`.
+ * @csspart base - The track's row, around the range input; with `range`, the group of both thumbs.
+ * @csspart control - The native range input, the 24px row the pointer hits; with `range`, each thumb's input, hidden from sight.
+ * @csspart thumb - With `range`, a thumb.
  * @csspart value - The shown value, at the end of the label row.
  * @csspart mark - A dot on the track: a mark, or the stop indicator.
  * @csspart mark-labels - The row of mark labels under the track.
@@ -103,10 +128,16 @@ const decimals = (n: number) => (String(n).split('.')[1] ?? '').length;
  *
  * @example
  * <hmi-slider name="volume" label="Volume" value="40" show-value format-value="{value}%"></hmi-slider>
+ * <hmi-slider range name="price" label="Price" value-start="40" value-end="120" max="200" show-value format-value="€{value}"></hmi-slider>
  */
 @customElement('hmi-slider')
 export class HmiSlider extends HmiFormField {
-    static override styles = [baseStyles, formStyles, styles];
+    static override styles = [
+        baseStyles,
+        formStyles,
+        visuallyHiddenStyles,
+        styles,
+    ];
 
     protected readonly formKind: FormKind = 'numeric';
 
@@ -155,20 +186,63 @@ export class HmiSlider extends HmiFormField {
     @property({ type: Boolean, attribute: 'stop-indicator' })
     accessor stopIndicator = false;
 
+    /** Two thumbs, for a span from `value-start` to `value-end`. @default false */
+    @property({ type: Boolean }) accessor range = false;
+
+    /** With `range`, the start of the span. The attribute is the initial value. @default `min` */
+    @property({ attribute: 'value-start', converter: optionalNumber })
+    accessor valueStart: number | undefined;
+
+    /** With `range`, the end of the span. The attribute is the initial value. @default `max` */
+    @property({ attribute: 'value-end', converter: optionalNumber })
+    accessor valueEnd: number | undefined;
+
+    /** Initial `value-start`, and what `form.reset()` restores. Defaults to the value at first render. */
+    @property({ attribute: 'default-value-start', converter: optionalNumber })
+    accessor defaultValueStart: number | undefined;
+
+    /** Initial `value-end`, and what `form.reset()` restores. Defaults to the value at first render. */
+    @property({ attribute: 'default-value-end', converter: optionalNumber })
+    accessor defaultValueEnd: number | undefined;
+
+    /** With `range`, the start thumb's name, read out. @default 'Minimum' */
+    @property({ attribute: 'label-start' }) accessor labelStart = '';
+
+    /** With `range`, the end thumb's name, read out. @default 'Maximum' */
+    @property({ attribute: 'label-end' }) accessor labelEnd = '';
+
+    /** With `range`, the name `value-start` is submitted under. @default `<name>-start` */
+    @property({ attribute: 'name-start' }) accessor nameStart = '';
+
+    /** With `range`, the name `value-end` is submitted under. @default `<name>-end` */
+    @property({ attribute: 'name-end' }) accessor nameEnd = '';
+
     @query('input') private accessor input!: HTMLInputElement | null;
+
+    @query('.base') private accessor base!: HTMLElement | null;
+
+    /** With `range`, the thumb a pointer carries. */
+    @state() private accessor active: Thumb | undefined;
 
     readonly #pageLabel = new PageLabelController(this, () => this.pageLabels);
 
+    /* With `range`, the host's ARIA names and describes the group, and the
+       hint or error describes each thumb. */
     readonly #aria = new HostAriaController(
         this,
-        () => this.input,
+        () => (this.range ? this.base : this.input),
         () => ({
-            'aria-describedby': this.describedByElements,
+            'aria-describedby': this.range ? [] : this.describedByElements,
             'aria-labelledby': this.#pageLabel.references,
         }),
     );
 
     #initialValue = 0;
+
+    #initialEnds: [number, number] = [0, 100];
+
+    /** With `range`, the pointer on the track: its id, the thumb it carries once one is picked, and the values it started from. */
+    #press: { id: number; thumb?: Thumb; from: [number, number] } | undefined;
 
     /** A pointer is down on the slider: input comes from dragging. */
     #dragging = false;
@@ -208,6 +282,27 @@ export class HmiSlider extends HmiFormField {
 
     get #current(): number {
         return this.#sanitize(this.value ?? this.defaultValue ?? this.min);
+    }
+
+    /** With `range`, both values, sanitised, the start held at the end. */
+    get #ends(): [number, number] {
+        const [min, max] = this.#bounds;
+        const end = this.#sanitize(
+            this.valueEnd ?? this.defaultValueEnd ?? max,
+        );
+        const start = this.#sanitize(
+            this.valueStart ?? this.defaultValueStart ?? min,
+        );
+        return [Math.min(start, end), end];
+    }
+
+    /** With `range`, the names the two values are submitted under. */
+    get #names(): [string, string] {
+        const name = this.name;
+        return [
+            this.nameStart || (name ? `${name}-start` : ''),
+            this.nameEnd || (name ? `${name}-end` : ''),
+        ];
     }
 
     /* A native range's sanitisation: within min and max, and on the step grid
@@ -256,6 +351,8 @@ export class HmiSlider extends HmiFormField {
 
     protected resetFormValue(): void {
         this.value = this.defaultValue ?? this.#initialValue;
+        this.valueStart = this.defaultValueStart ?? this.#initialEnds[0];
+        this.valueEnd = this.defaultValueEnd ?? this.#initialEnds[1];
     }
 
     protected override restoreFormValue(
@@ -263,7 +360,32 @@ export class HmiSlider extends HmiFormField {
     ) {
         if (typeof state === 'string' && state.trim() !== '') {
             this.value = Number(state);
+        } else if (state instanceof FormData) {
+            const [nameStart, nameEnd] = this.#names;
+            const start = state.get(nameStart);
+            const end = state.get(nameEnd);
+            if (typeof start === 'string') this.valueStart = Number(start);
+            if (typeof end === 'string') this.valueEnd = Number(end);
         }
+    }
+
+    /** With `range`, both values, each under its own name. */
+    protected override syncForm(): void {
+        if (!this.range) {
+            super.syncForm();
+            return;
+        }
+        const data = new FormData();
+        const [nameStart, nameEnd] = this.#names;
+        const [start, end] = this.#ends;
+        if (nameStart) data.append(nameStart, String(start));
+        if (nameEnd) data.append(nameEnd, String(end));
+        this.internals.setFormValue(nameStart || nameEnd ? data : null);
+        syncValidity(
+            this.internals,
+            this.control,
+            this.hasError ? this.error : '',
+        );
     }
 
     override connectedCallback(): void {
@@ -288,12 +410,26 @@ export class HmiSlider extends HmiFormField {
     override willUpdate(changed: PropertyValues<this>): void {
         const current = this.#current;
         if (this.value !== current) this.value = current;
-        if (!this.hasUpdated) this.#initialValue = current;
+        const ends = this.#ends;
+        if (this.valueStart !== ends[0]) this.valueStart = ends[0];
+        if (this.valueEnd !== ends[1]) this.valueEnd = ends[1];
+        if (!this.hasUpdated) {
+            this.#initialValue = current;
+            this.#initialEnds = ends;
+        }
         super.willUpdate(changed);
     }
 
     override updated(changed: PropertyValues<this>): void {
         super.updated(changed);
+        if (this.range) {
+            const described = this.describedByElements;
+            for (const input of this.renderRoot.querySelectorAll('input')) {
+                input.ariaDescribedByElements = described.length
+                    ? described
+                    : null;
+            }
+        }
         for (const label of this.renderRoot.querySelectorAll('.mark-label')) {
             this.#resize?.observe(label);
         }
@@ -337,9 +473,55 @@ export class HmiSlider extends HmiFormField {
             : undefined;
     }
 
+    /** What assistive technology reads for a value: formatted, with the label of a mark it sits on. */
+    #valueText(value: number): string | undefined {
+        const formatted = this.#formatted(value);
+        const onMark = this.#marks.find((m) => m.value === value && m.label);
+        return onMark ? `${formatted ?? value}, ${onMark.label}` : formatted;
+    }
+
+    /** The thumb an event's input belongs to, with `range`. */
+    #thumbOf(event: Event): Thumb | undefined {
+        if (!this.range) return undefined;
+        return (event.target as HTMLElement).dataset.thumb === 'end'
+            ? 'end'
+            : 'start';
+    }
+
+    /** The value the thumb would take at `next`, held at the other thumb. */
+    #heldAt(thumb: Thumb, next: number): [number, number] {
+        const [start, end] = this.#ends;
+        return thumb === 'start'
+            ? [Math.min(next, end), end]
+            : [start, Math.max(next, start)];
+    }
+
+    /** Moves a thumb of a `range` slider, firing `hmi-input` when a value changed. */
+    #moveThumb(thumb: Thumb, next: number): boolean {
+        const before = this.#ends;
+        const [start, end] = this.#heldAt(thumb, next);
+        if (start === before[0] && end === before[1]) return false;
+        this.valueStart = start;
+        this.valueEnd = end;
+        emit<SliderRangeDetail>(this, 'hmi-input', { start, end });
+        return true;
+    }
+
     #onInput(event: Event): void {
         const input = event.target as HTMLInputElement;
         const raw = Number(input.value);
+        const thumb = this.#thumbOf(event);
+        if (thumb) {
+            const before = this.#ends[thumb === 'start' ? 0 : 1];
+            let next = this.#sanitize(raw);
+            if (this.#snapping && next === before && raw !== before) {
+                next = this.#stepMark(before, raw > before ? 1 : -1);
+            }
+            const held = this.#heldAt(thumb, next)[thumb === 'start' ? 0 : 1];
+            input.value = String(held);
+            this.#moveThumb(thumb, held);
+            return;
+        }
         const before = this.#current;
         let next = this.#sanitize(raw);
         /* A step from neither a key nor a pointer, such as a screen reader's
@@ -360,6 +542,11 @@ export class HmiSlider extends HmiFormField {
     }
 
     #onChange(): void {
+        if (this.range) {
+            const [start, end] = this.#ends;
+            emit<SliderRangeDetail>(this, 'hmi-change', { start, end });
+            return;
+        }
         emit<SliderChangeDetail>(this, 'hmi-change', { value: this.#current });
     }
 
@@ -372,7 +559,10 @@ export class HmiSlider extends HmiFormField {
         }
         const forward = this.matches(':dir(rtl)') ? -1 : 1;
         const values = this.#marks.map((m) => m.value);
-        const before = this.#current;
+        const thumb = this.#thumbOf(event);
+        const before = thumb
+            ? this.#ends[thumb === 'start' ? 0 : 1]
+            : this.#current;
         const next = {
             ArrowUp: this.#stepMark(before, 1),
             PageUp: this.#stepMark(before, 1),
@@ -385,6 +575,10 @@ export class HmiSlider extends HmiFormField {
         }[event.key];
         if (next === undefined) return;
         event.preventDefault();
+        if (thumb) {
+            if (this.#moveThumb(thumb, next)) this.#onChange();
+            return;
+        }
         if (next === before) return;
         this.value = next;
         emit<SliderInputDetail>(this, 'hmi-input', { value: next });
@@ -395,7 +589,198 @@ export class HmiSlider extends HmiFormField {
         this.#dragging = true;
     }
 
+    /** The value under a pointer on the track of a `range` slider, sanitised. */
+    #valueAt(clientX: number): number {
+        const [min, max] = this.#bounds;
+        const box = this.base?.getBoundingClientRect();
+        const thumb = this.renderRoot.querySelector('.thumb');
+        if (!box || !thumb) return min;
+        const r = thumb.getBoundingClientRect().width / 2;
+        const travel = box.width - 2 * r;
+        let share = travel > 0 ? (clientX - box.left - r) / travel : 0;
+        if (this.matches(':dir(rtl)')) share = 1 - share;
+        share = Math.min(1, Math.max(0, share));
+        return this.#sanitize(min + share * (max - min));
+    }
+
+    #carry(thumb: Thumb, value: number): void {
+        if (this.#press) this.#press.thumb = thumb;
+        this.active = thumb;
+        this.renderRoot
+            .querySelector<HTMLInputElement>(`input[data-thumb="${thumb}"]`)
+            ?.focus({ preventScroll: true });
+        this.#moveThumb(thumb, value);
+    }
+
+    /* The pointer is the track's: the inputs are hidden from sight, and a
+       press anywhere on the row moves the nearer thumb. Where both thumbs sit
+       together, the first move picks the one that can go that way. Cancelling
+       the press keeps the browser from moving focus itself. */
+    #onTrackDown(event: PointerEvent): void {
+        if (this.isDisabled || event.button !== 0 || !this.base) return;
+        event.preventDefault();
+        this.base.setPointerCapture?.(event.pointerId);
+        const value = this.#valueAt(event.clientX);
+        const [start, end] = this.#ends;
+        this.#press = { id: event.pointerId, from: [start, end] };
+        if (start === end) {
+            if (value === start) {
+                this.renderRoot
+                    .querySelector<HTMLInputElement>('input[data-thumb="end"]')
+                    ?.focus({ preventScroll: true });
+                return;
+            }
+            this.#carry(value < start ? 'start' : 'end', value);
+            return;
+        }
+        this.#carry(
+            Math.abs(value - start) <= Math.abs(value - end) ? 'start' : 'end',
+            value,
+        );
+    }
+
+    #onTrackMove(event: PointerEvent): void {
+        const press = this.#press;
+        if (!press || press.id !== event.pointerId) return;
+        const value = this.#valueAt(event.clientX);
+        if (press.thumb) {
+            this.#moveThumb(press.thumb, value);
+            return;
+        }
+        const [start] = this.#ends;
+        if (value !== start)
+            this.#carry(value < start ? 'start' : 'end', value);
+    }
+
+    #onTrackUp(event: PointerEvent): void {
+        const press = this.#press;
+        if (!press || press.id !== event.pointerId) return;
+        this.#press = undefined;
+        this.active = undefined;
+        const [start, end] = this.#ends;
+        if (start !== press.from[0] || end !== press.from[1]) this.#onChange();
+    }
+
+    #renderRange() {
+        const [start, end] = this.#ends;
+        const [min, max] = this.#bounds;
+        const at = (value: number) =>
+            max === min
+                ? 0
+                : Math.min(1, Math.max(0, (value - min) / (max - min)));
+        const shown = (v: number) => this.#formatted(v) ?? String(v);
+        const marks = this.#marks;
+        const dots = [
+            ...marks.map((m) => m.value),
+            ...(this.stopIndicator ? [max] : []),
+        ];
+        const labelled = marks.filter((m) => m.label);
+        const classes = ['base', 'range'];
+        if (this.hasError) classes.push('invalid');
+        if (this.isDisabled) classes.push('disabled');
+        const label = this.renderLabel();
+        const thumb = (which: Thumb) => {
+            const value = which === 'start' ? start : end;
+            return html`<input
+                    id=${which === 'start' ? 'control' : 'control-end'}
+                    part="control"
+                    class="visually-hidden"
+                    data-thumb=${which}
+                    type="range"
+                    min=${which === 'start' ? min : start}
+                    max=${which === 'start' ? end : max}
+                    step=${this.#snapping ? 'any' : this.step}
+                    .value=${live(String(value))}
+                    ?disabled=${this.isDisabled}
+                    aria-label=${
+                        which === 'start'
+                            ? this.labelStart || 'Minimum'
+                            : this.labelEnd || 'Maximum'
+                    }
+                    aria-describedby=${ifDefined(isServer ? this.describedBy : undefined)}
+                    aria-valuetext=${ifDefined(this.#valueText(value))}
+                    aria-invalid=${ifDefined(this.invalid)}
+                    @input=${this.#onInput}
+                    @change=${this.#onChange}
+                    @keydown=${this.#onKeydown}
+                /><span
+                    part="thumb"
+                    class=${this.active === which ? 'thumb active' : 'thumb'}
+                    style=${styleMap({ '--_at': String(at(value)) })}
+                    aria-hidden="true"
+                ></span>`;
+        };
+        return html`
+            ${
+                label === nothing && !this.showValue
+                    ? nothing
+                    : html`<div class="header">
+                          ${label}
+                          ${
+                              this.showValue
+                                  ? html`<span part="value" class="value" aria-hidden="true">${shown(start)} – ${shown(end)}</span>`
+                                  : nothing
+}
+                      </div>`
+            }
+            <div
+                part="base"
+                class=${classes.join(' ')}
+                role="group"
+                aria-label=${
+                    this.#pageLabel.text ??
+                    this.getAttribute('aria-label') ??
+                    (this.label || nothing)
+                }
+                aria-description=${this.#aria.aria('aria-description')}
+                style=${styleMap({
+                    '--_p0': String(at(start)),
+                    '--_p1': String(at(end)),
+                })}
+                @pointerdown=${this.#onTrackDown}
+                @pointermove=${this.#onTrackMove}
+                @pointerup=${this.#onTrackUp}
+                @pointercancel=${this.#onTrackUp}
+                @lostpointercapture=${this.#onTrackUp}
+            >
+                <div class="track" aria-hidden="true"></div>
+                ${
+                    dots.length
+                        ? html`<div class="dots" aria-hidden="true">
+                              ${dots.map(
+                                  (v) =>
+                                      html`<span
+                                          part="mark"
+                                          class=${v >= start && v <= end ? 'dot on' : 'dot'}
+                                          style=${styleMap({ '--_at': String(at(v)) })}
+                                      ></span>`,
+                              )}
+                          </div>`
+                        : nothing
+                }
+                ${thumb('start')}${thumb('end')}
+            </div>
+            ${
+                labelled.length
+                    ? html`<div part="mark-labels" class="mark-labels" aria-hidden="true">
+                          ${labelled.map(
+                              (m) =>
+                                  html`<span
+                                      part="mark-label"
+                                      class="mark-label"
+                                      style=${styleMap({ '--_at': String(at(m.value)) })}
+                                      >${m.label}</span
+                                  >`,
+                          )}
+                      </div>`
+                    : nothing
+            }
+            ${this.renderMessage()}
+        `;
+    }
+
     override render() {
+        if (this.range) return this.#renderRange();
         const current = this.#current;
         const [min, max] = this.#bounds;
         const at = (value: number) =>
@@ -404,10 +789,7 @@ export class HmiSlider extends HmiFormField {
                 : Math.min(1, Math.max(0, (value - min) / (max - min)));
         const formatted = this.#formatted(current);
         const marks = this.#marks;
-        const onMark = marks.find((m) => m.value === current && m.label);
-        const valueText = onMark
-            ? `${formatted ?? current}, ${onMark.label}`
-            : formatted;
+        const valueText = this.#valueText(current);
         const dots = [
             ...marks.map((m) => m.value),
             ...(this.stopIndicator ? [max] : []),

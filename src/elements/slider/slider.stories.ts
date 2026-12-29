@@ -181,3 +181,34 @@ export const RightToLeft: Story = {
             ]}></hmi-slider>
         </div>`,
 };
+
+const PRICES: SliderMark[] = [0, 50, 100, 150, 200].map((value) => ({
+    value,
+    label: `€${value}`,
+}));
+
+/** `range` gives two thumbs for a span. They meet but never cross, each has its own Tab stop and keys, and the form gets `price-start` and `price-end`. A press on the track moves the nearer thumb. React: `<RangeSlider label="Price" valueStart={lo} valueEnd={hi} onInput={(e) => { setLo(e.detail.start); setHi(e.detail.end); }} />`. */
+export const Range: Story = {
+    render: () =>
+        html`<form style=${column} @submit=${(event: Event) => event.preventDefault()}>
+            <hmi-slider range name="price" label="Price" value-start="40" value-end="120" max="200" step="5" show-value format-value="€{value}" .marks=${PRICES}></hmi-slider>
+            <hmi-slider range name="band" label="Alarm band (°C)" label-start="Low alarm" label-end="High alarm" value-start="18" value-end="26" min="10" max="34" .marks=${[
+                { value: 18, label: '18' },
+                { value: 26, label: '26' },
+            ]}></hmi-slider>
+            <hmi-slider range label="Shift" snap-to-marks value-start="8" value-end="16" max="24" .marks=${[0, 6, 8, 12, 16, 18, 24].map((value) => ({ value, label: `${value}:00` }))}></hmi-slider>
+            <hmi-slider range label="Off" disabled value-start="20" value-end="60"></hmi-slider>
+            <div style="display: flex; gap: var(--space-4)">
+                <button type="submit">Submit</button>
+                <button type="reset">Reset</button>
+            </div>
+        </form>`,
+};
+
+/** A range in right-to-left text: the fill and the thumbs mirror, and the pointer follows. */
+export const RangeRightToLeft: Story = {
+    render: () =>
+        html`<div dir="rtl" lang="ar" style="max-width: calc(var(--hmi-base, 8px) * 60)">
+            <hmi-slider range label="السعر" value-start="40" value-end="120" max="200" show-value></hmi-slider>
+        </div>`,
+};
