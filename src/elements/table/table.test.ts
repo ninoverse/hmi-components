@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { cdp, userEvent } from 'vitest/browser';
 import type { HmiBadge } from '../badge/badge.js';
 import type { HmiButton } from '../button/button.js';
+import type { HmiCheckbox } from '../checkbox/checkbox.js';
 import type { HmiLink } from '../link/link.js';
 import './table.js';
 import type {
@@ -12,6 +13,7 @@ import type {
     TableActionDetail,
     TableColumn,
     TableRow,
+    TableSelectionChangeDetail,
     TableSortDetail,
 } from './table.js';
 import { Table } from './table.react.js';
@@ -1131,6 +1133,308 @@ describe('hmi-table', () => {
         });
     });
 
+    describe('selection', () => {
+        const selectable = (selected: string[] = []) =>
+            fixture(html`<hmi-table
+                selectable
+                row-key="id"
+                .columns=${COLUMNS}
+                .rows=${ROWS}
+                .selected=${selected}
+                ><button slot="bulk-actions">Delete</button></hmi-table
+            >`);
+
+        const boxes = (el: HmiTable) =>
+            parts(el, 'select-box') as unknown as HmiCheckbox[];
+
+        /** The box of the header, then of each row, as the user sees them. */
+        const ticks = (el: HmiTable) =>
+            boxes(el).map((box) =>
+                box.indeterminate ? '-' : box.checked ? 'x' : ' ',
+            );
+
+        /** Clicks a box where a user would: on its label, the box itself. */
+        const click = async (
+            el: HmiTable,
+            index: number,
+            options: { shift?: boolean } = {},
+        ) => {
+            const box = boxes(el)[index]?.shadowRoot?.querySelector(
+                '[part~="box"]',
+            ) as HTMLElement;
+            if (options.shift) await userEvent.keyboard('{Shift>}');
+            await userEvent.click(box);
+            if (options.shift) await userEvent.keyboard('{/Shift}');
+            await el.updateComplete;
+        };
+
+        it('adds no checkbox column unless selectable', async () => {
+            const el = await plain();
+            expect(parts(el, 'select')).toHaveLength(0);
+            expect(parts(el, 'bulk')).toHaveLength(0);
+        });
+
+        it('reflects selectable', async () => {
+            const el = await selectable();
+            expect(el.hasAttribute('selectable')).toBe(true);
+            el.selectable = false;
+            await el.updateComplete;
+            expect(el.hasAttribute('selectable')).toBe(false);
+            expect(parts(el, 'select')).toHaveLength(0);
+        });
+
+        it('puts a box first in the header and in each row, before the cells', async () => {
+            const el = await selectable();
+            const headerRow = el.shadowRoot?.querySelector('thead tr');
+            expect(headerRow?.firstElementChild?.getAttribute('part')).toBe(
+                'header select',
+            );
+            expect(boxes(el)).toHaveLength(5);
+            for (const row of parts(el, 'row')) {
+                expect(row.firstElementChild?.getAttribute('part')).toBe(
+                    'select',
+                );
+            }
+            expect(columnText(el, 0)).toEqual([
+                'Ada Lovelace',
+                'Alan Turing',
+                'Grace Hopper',
+                'Linus Torvalds',
+            ]);
+        });
+
+        it('names each box after its row, and the header box after all rows', async () => {
+            const el = await selectable();
+            expect(
+                boxes(el).map((box) => box.getAttribute('aria-label')),
+            ).toEqual([
+                'Select all rows',
+                'Select Ada Lovelace',
+                'Select Alan Turing',
+                'Select Grace Hopper',
+                'Select Linus Torvalds',
+            ]);
+            el.selectAllLabel = 'Alle auswählen';
+            el.selectRowLabel = '{row} auswählen';
+            await el.updateComplete;
+            expect(boxes(el)[1]?.getAttribute('aria-label')).toBe(
+                'Ada Lovelace auswählen',
+            );
+            expect(boxes(el)[0]?.getAttribute('aria-label')).toBe(
+                'Alle auswählen',
+            );
+        });
+
+        it('names a box by its position when its row has no header', async () => {
+            const el = await fixture(html`<hmi-table
+                selectable
+                .columns=${[{ key: 'name', label: 'Name', rowHeader: false }]}
+                .rows=${ROWS.slice(0, 2)}
+            ></hmi-table>`);
+            expect(boxes(el)[2]?.getAttribute('aria-label')).toBe('Select 2');
+        });
+
+        it('shows selected from code without an event', async () => {
+            const listener = vi.fn();
+            document.addEventListener('hmi-selection-change', listener);
+            const el = await selectable(['alan']);
+            expect(ticks(el)).toEqual(['-', ' ', 'x', ' ', ' ']);
+            el.selected = ['ada', 'alan', 'grace', 'linus'];
+            await el.updateComplete;
+            expect(ticks(el)).toEqual(['x', 'x', 'x', 'x', 'x']);
+            expect(listener).not.toHaveBeenCalled();
+            document.removeEventListener('hmi-selection-change', listener);
+        });
+
+        it('selects one row, marks it, and fires hmi-selection-change', async () => {
+            const el = await selectable();
+            const listener = vi.fn();
+            el.addEventListener('hmi-selection-change', listener);
+            await click(el, 2);
+            expect(el.selected).toEqual(['alan']);
+            expect(ticks(el)).toEqual(['-', ' ', 'x', ' ', ' ']);
+            expect(
+                parts(el, 'row').map((row) =>
+                    row.hasAttribute('data-selected'),
+                ),
+            ).toEqual([false, true, false, false]);
+            expect(listener).toHaveBeenCalledOnce();
+            const event = listener.mock
+                .calls[0]?.[0] as CustomEvent<TableSelectionChangeDetail>;
+            expect(event.detail).toEqual({ selected: ['alan'] });
+            expect(event.bubbles).toBe(true);
+            expect(event.composed).toBe(true);
+            expect(event.cancelable).toBe(true);
+            await click(el, 2);
+            expect(el.selected).toEqual([]);
+            expect(ticks(el)).toEqual([' ', ' ', ' ', ' ', ' ']);
+        });
+
+        it("lets no box's own hmi-change out of the table", async () => {
+            const el = await selectable();
+            const listener = vi.fn();
+            document.addEventListener('hmi-change', listener);
+            await click(el, 1);
+            await click(el, 0);
+            expect(listener).not.toHaveBeenCalled();
+            document.removeEventListener('hmi-change', listener);
+        });
+
+        it('selects every row from the header, shows a dash for some, and clears all', async () => {
+            const el = await selectable();
+            await click(el, 0);
+            expect(el.selected).toEqual(['ada', 'alan', 'grace', 'linus']);
+            expect(ticks(el)).toEqual(['x', 'x', 'x', 'x', 'x']);
+            await click(el, 3);
+            expect(ticks(el)).toEqual(['-', 'x', 'x', ' ', 'x']);
+            // A box showing a dash selects every row.
+            await click(el, 0);
+            expect(ticks(el)).toEqual(['x', 'x', 'x', 'x', 'x']);
+            await click(el, 0);
+            expect(el.selected).toEqual([]);
+            expect(ticks(el)).toEqual([' ', ' ', ' ', ' ', ' ']);
+        });
+
+        it('selects a range with Shift and a click, in the order shown', async () => {
+            const el = await selectable();
+            // Sorted by commits ascending: Linus, Alan, Ada, Grace.
+            sortButton(el, 'Commits')?.click();
+            await el.updateComplete;
+            await click(el, 1);
+            await click(el, 3, { shift: true });
+            expect([...el.selected].sort()).toEqual(['ada', 'alan', 'linus']);
+            expect(ticks(el)).toEqual(['-', 'x', 'x', 'x', ' ']);
+            // Shift on a selected row clears from the last pick to it.
+            await click(el, 2, { shift: true });
+            expect(el.selected).toEqual(['linus']);
+        });
+
+        it('selects a range with Shift and Space', async () => {
+            const el = await selectable();
+            await click(el, 1);
+            boxes(el)[3]?.focus();
+            await userEvent.keyboard('{Shift>} {/Shift}');
+            await el.updateComplete;
+            expect(el.selected).toEqual(['ada', 'alan', 'grace']);
+        });
+
+        it('keeps the old selection when a listener cancels', async () => {
+            const el = await selectable(['ada']);
+            el.addEventListener('hmi-selection-change', (e) =>
+                e.preventDefault(),
+            );
+            await click(el, 2);
+            expect(el.selected).toEqual(['ada']);
+            expect(ticks(el)).toEqual(['-', 'x', ' ', ' ', ' ']);
+            await click(el, 0);
+            expect(el.selected).toEqual(['ada']);
+            expect(ticks(el)).toEqual(['-', 'x', ' ', ' ', ' ']);
+        });
+
+        it('keeps a selection a listener sets itself', async () => {
+            const el = await selectable();
+            el.addEventListener('hmi-selection-change', () => {
+                el.selected = ['grace'];
+            });
+            await click(el, 1);
+            expect(el.selected).toEqual(['grace']);
+            expect(ticks(el)).toEqual(['-', ' ', ' ', 'x', ' ']);
+        });
+
+        it('keeps keys with no row, without counting them', async () => {
+            const el = await selectable(['gone', 'ada']);
+            expect(parts(el, 'bulk-count')[0]?.textContent?.trim()).toBe(
+                '1 of 4 selected',
+            );
+            await click(el, 0);
+            expect(el.selected).toEqual([
+                'gone',
+                'ada',
+                'alan',
+                'grace',
+                'linus',
+            ]);
+            await click(el, 0);
+            expect(el.selected).toEqual(['gone']);
+        });
+
+        it('names rows by position without a row-key', async () => {
+            const el = await fixture(html`<hmi-table
+                selectable
+                .columns=${COLUMNS}
+                .rows=${ROWS}
+            ></hmi-table>`);
+            await click(el, 3);
+            expect(el.selected).toEqual(['2']);
+        });
+
+        it('shows the bar with the count and the buttons only while a row is selected', async () => {
+            const el = await selectable();
+            const bar = parts(el, 'bulk')[0] as HTMLElement;
+            expect(bar.hidden).toBe(true);
+            expect(bar.checkVisibility()).toBe(false);
+            await click(el, 1);
+            await click(el, 3);
+            expect(bar.checkVisibility()).toBe(true);
+            expect(parts(el, 'bulk-count')[0]?.textContent?.trim()).toBe(
+                '2 of 4 selected',
+            );
+            const button = el.querySelector('button');
+            expect(button?.assignedSlot?.name).toBe('bulk-actions');
+            expect(button?.checkVisibility()).toBe(true);
+            el.selectionLabel = '{count}/{total}';
+            await el.updateComplete;
+            expect(parts(el, 'bulk-count')[0]?.textContent?.trim()).toBe('2/4');
+        });
+
+        it('announces the count in a status, as it changes', async () => {
+            const el = await selectable();
+            const status = el.shadowRoot?.querySelector('[role="status"]');
+            expect(status?.textContent?.trim()).toBe('0 of 4 selected');
+            await click(el, 1);
+            expect(status?.textContent?.trim()).toBe('1 of 4 selected');
+            expect(
+                parts(el, 'bulk-count')[0]?.getAttribute('aria-hidden'),
+            ).toBe('true');
+            expect(await axNodes(['status'])).toEqual(['status ""']);
+        });
+
+        it('reaches the bar buttons and the boxes from the keyboard', async () => {
+            const el = await selectable(['ada']);
+            const button = el.querySelector('button') as HTMLButtonElement;
+            button.focus();
+            await userEvent.tab();
+            expect(el.shadowRoot?.activeElement).toBe(boxes(el)[0]);
+            await userEvent.tab();
+            // The sort button of the first column comes next.
+            await userEvent.tab();
+            await userEvent.tab();
+            expect(el.shadowRoot?.activeElement).toBe(boxes(el)[1]);
+        });
+
+        it('disables the header box and spans the checkbox column when there are no rows', async () => {
+            const el = await fixture(html`<hmi-table
+                selectable
+                .columns=${COLUMNS}
+                .rows=${[]}
+            ></hmi-table>`);
+            expect(boxes(el)[0]?.disabled).toBe(true);
+            expect(parts(el, 'empty')[0]?.getAttribute('colspan')).toBe('4');
+        });
+
+        it('reads the boxes in the accessibility tree', async () => {
+            await selectable(['alan']);
+            // The tree lists the header's box last, so compare them sorted.
+            expect((await axNodes(['checkbox'])).sort()).toEqual([
+                'checkbox "Select Ada Lovelace"',
+                'checkbox "Select Alan Turing"',
+                'checkbox "Select Grace Hopper"',
+                'checkbox "Select Linus Torvalds"',
+                'checkbox "Select all rows"',
+            ]);
+        });
+    });
+
     it('exposes a table with column headers', async () => {
         const el = await plain();
         const table = el.shadowRoot?.querySelector('[part~="table"]');
@@ -1205,6 +1509,39 @@ describe('Table (React wrapper)', () => {
         await el.updateComplete;
         expect(el.noSort).toBe(true);
         expect(parts(el, 'sort')).toHaveLength(0);
+        await act(async () => root.unmount());
+    });
+
+    it('selects rows and calls onSelectionChange', async () => {
+        const host = document.createElement('div');
+        document.body.append(host);
+        const root = createRoot(host);
+        const onSelectionChange = vi.fn();
+        await act(async () => {
+            root.render(
+                createElement(Table, {
+                    columns: COLUMNS,
+                    rows: ROWS,
+                    rowKey: 'id',
+                    selectable: true,
+                    selected: ['ada'],
+                    onSelectionChange,
+                }),
+            );
+        });
+        const el = host.querySelector('hmi-table') as HmiTable;
+        await el.updateComplete;
+        expect(el.selectable).toBe(true);
+        expect(el.selected).toEqual(['ada']);
+        await userEvent.click(
+            parts(el, 'select-box')[2]?.shadowRoot?.querySelector(
+                '[part~="box"]',
+            ) as HTMLElement,
+        );
+        expect(onSelectionChange).toHaveBeenCalledOnce();
+        expect(onSelectionChange.mock.calls[0]?.[0].detail).toEqual({
+            selected: ['ada', 'alan'],
+        });
         await act(async () => root.unmount());
     });
 });

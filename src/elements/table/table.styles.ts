@@ -14,6 +14,7 @@ export const styles = css`
         --_rule: var(--outline-variant);
         --_hover: var(--surface-container);
         --_arrow: var(--primary);
+        --_selected: color-mix(in srgb, var(--primary) 10%, transparent);
         overflow-x: auto;
         /* A column is never narrower than its longest word, whatever a panel
            around the table sets, such as a card's overflow-wrap: anywhere:
@@ -45,6 +46,7 @@ export const styles = css`
 
     .header,
     .cell,
+    .select,
     .empty {
         text-align: start;
         padding: var(--space-6) var(--space-8);
@@ -144,6 +146,58 @@ export const styles = css`
         background: var(--_hover);
     }
 
+    .row[data-selected] {
+        background: var(--_selected);
+    }
+
+    .row[data-selected]:hover {
+        background: color-mix(in srgb, var(--_selected), var(--_hover));
+    }
+
+    /* The checkbox column: as narrow as its box, which sits on the text's
+       first line. */
+    .select {
+        width: 0;
+        padding-inline-end: 0;
+        vertical-align: top;
+    }
+
+    .header.select {
+        vertical-align: middle;
+    }
+
+    .row:last-child .select {
+        border-bottom: 0;
+    }
+
+    /* The bar of a selectable table, over it while a row is selected. */
+    .bulk {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--space-2) var(--space-4);
+        margin-bottom: var(--space-4);
+        padding: var(--space-4) var(--space-6);
+        background: var(--secondary-container);
+        color: var(--on-secondary-container);
+        font-family: var(--font-default);
+        font-size: calc(var(--_base) * 1.625);
+        border-start-start-radius: var(--corner-tl);
+        border-start-end-radius: var(--corner-tr);
+        border-end-end-radius: var(--corner-br);
+        border-end-start-radius: var(--corner-bl);
+    }
+
+    .bulk[hidden] {
+        display: none;
+    }
+
+    .bulk-count {
+        flex: 1 1 auto;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+    }
+
     .row:last-child .cell,
     .empty {
         border-bottom: 0;
@@ -173,6 +227,11 @@ export const styles = css`
             transparent
         );
         --_arrow: var(--on-panel-link, var(--primary));
+        --_selected: color-mix(
+            in srgb,
+            var(--on-panel-link, var(--primary)) 14%,
+            transparent
+        );
         background: transparent;
         border: 0;
         border-radius: 0;
@@ -193,7 +252,7 @@ export const styles = css`
     }
 
     :host([variant='plain']) .caption,
-    :host([variant='plain']) :is(.header, .cell):first-child {
+    :host([variant='plain']) :is(.header, .cell, .select):first-child {
         padding-inline-start: 0;
     }
 

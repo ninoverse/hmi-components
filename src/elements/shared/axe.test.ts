@@ -1436,6 +1436,39 @@ const cases: ReadonlyArray<{
         ></div>`,
     },
     {
+        name: 'hmi-table selectable, with some rows selected, its bar and buttons; one plain in a card with every row selected; one empty',
+        template: html`<hmi-table
+                selectable
+                label="Alarms"
+                row-key="id"
+                .selected=${['p3']}
+                .columns=${[
+                    { key: 'alarm', label: 'Alarm' },
+                    { key: 'area', label: 'Area' },
+                ]}
+                .rows=${[
+                    { id: 'p3', alarm: 'Pump P-3 overheat', area: 'Line 2' },
+                    { id: 'd4', alarm: 'Door 4 open', area: 'Bay B' },
+                ]}
+                ><hmi-button slot="bulk-actions" size="small"
+                    >Acknowledge</hmi-button
+                ></hmi-table
+            ><hmi-card
+                ><hmi-table
+                    selectable
+                    variant="plain"
+                    label="Doors"
+                    .selected=${['0']}
+                    .columns=${[{ key: 'door', label: 'Door' }]}
+                    .rows=${[{ door: 'Door 4' }]}
+                ></hmi-table></hmi-card
+            ><hmi-table
+                selectable
+                label="Nothing"
+                .columns=${[{ key: 'door', label: 'Door' }]}
+            ></hmi-table>`,
+    },
+    {
         name: 'hmi-modal open, with a title, a description, a form, a close button and actions',
         template: html`<hmi-modal
             open

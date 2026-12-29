@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/web-components-vite';
 import { html } from 'lit';
 import { ifDefined } from 'lit/directives/if-defined.js';
+import '../button/button.js';
 import '../card/card.js';
 import './table.js';
 import type {
@@ -21,6 +22,8 @@ type Args = Pick<
     | 'label'
     | 'emptyLabel'
     | 'variant'
+    | 'selectable'
+    | 'selected'
 >;
 
 const ROWS: TableRow[] = [
@@ -74,6 +77,8 @@ const meta = {
         label: 'Contributors',
         emptyLabel: 'No data',
         variant: 'framed',
+        selectable: false,
+        selected: [],
     },
     argTypes: {
         columns: { control: 'object' },
@@ -85,6 +90,8 @@ const meta = {
         label: { control: 'text' },
         emptyLabel: { control: 'text' },
         variant: { control: 'inline-radio', options: ['framed', 'plain'] },
+        selectable: { control: 'boolean' },
+        selected: { control: 'object' },
     },
     render: (args) =>
         html`<hmi-table
@@ -97,12 +104,14 @@ const meta = {
             label=${ifDefined(args.label)}
             empty-label=${args.emptyLabel}
             variant=${args.variant}
+            ?selectable=${args.selectable}
+            .selected=${args.selected}
         ></hmi-table>`,
     parameters: {
         docs: {
             description: {
                 component:
-                    'React: `import { Table } from \'@ninoverse/hmi-components/react/table\'` — `<Table columns={columns} rows={rows} rowKey="id" onSort={(e) => …} />`. `rowKey` is v5\'s `getRowKey` and `noSort` is `sortable={false}`. A column\'s `render` returns a string, a Lit template or a DOM node, never JSX: put a React element in a cell as a child with `slot="cell-<rowKey>-<columnKey>"`.',
+                    'React: `import { Table } from \'@ninoverse/hmi-components/react/table\'` — `<Table columns={columns} rows={rows} rowKey="id" onSort={(e) => …} />`. `rowKey` is v5\'s `getRowKey` and `noSort` is `sortable={false}`. A column\'s `render` returns a string, a Lit template or a DOM node, never JSX: put a React element in a cell as a child with `slot="cell-<rowKey>-<columnKey>"`. `onSelectionChange` reads `event.detail.selected`.',
             },
         },
     },
@@ -298,5 +307,39 @@ export const AlignmentAndRowHeader: Story = {
         html`<div style="display: grid; gap: 16px">
             <hmi-table .columns=${args.columns} .rows=${args.rows} label="Left to right"></hmi-table>
             <hmi-table dir="rtl" .columns=${args.columns} .rows=${args.rows} label="Right to left"></hmi-table>
+        </div>`,
+};
+
+/** `selectable` adds a box per row and one in the header, which shows a dash while only some rows are selected; Shift with a click or Space selects a range. `selected` holds the row keys. While a row is selected, a bar shows the count and the buttons in the `bulk-actions` slot. */
+export const Selectable: Story = {
+    args: { selectable: true, selected: ['ada', 'grace'] },
+    render: (args) =>
+        html`<div style="display: grid; gap: 16px">
+            <hmi-table
+                selectable
+                label="Contributors"
+                row-key="id"
+                .columns=${args.columns}
+                .rows=${args.rows}
+                .selected=${args.selected}
+                @hmi-selection-change=${(e: CustomEvent) =>
+                    console.log('hmi-selection-change', e.detail)}
+                ><hmi-button slot="bulk-actions" size="small" variant="secondary"
+                    >Export</hmi-button
+                ><hmi-button slot="bulk-actions" size="small" variant="danger"
+                    >Remove</hmi-button
+                ></hmi-table
+            >
+            <hmi-card
+                ><hmi-table
+                    selectable
+                    variant="plain"
+                    label="Contributors in a card"
+                    row-key="id"
+                    .columns=${args.columns}
+                    .rows=${args.rows}
+                    .selected=${args.selected}
+                ></hmi-table
+            ></hmi-card>
         </div>`,
 };

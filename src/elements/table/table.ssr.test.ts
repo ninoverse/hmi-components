@@ -78,3 +78,26 @@ it('renders the empty slot and its label for a table with no rows', async () => 
     expect(out).toContain('name="empty"');
     expect(out).toContain('Nobody yet');
 });
+
+it('renders the checkbox column, the selected rows and the bar on the server', async () => {
+    const out = await collectResult(
+        render(
+            html`<hmi-table
+                selectable
+                row-key="id"
+                .selected=${['ada']}
+                .columns=${[{ key: 'name', label: 'Name' }]}
+                .rows=${[
+                    { id: 'ada', name: 'Ada' },
+                    { id: 'alan', name: 'Alan' },
+                ]}
+            ></hmi-table>`,
+        ),
+    );
+    expect(out).toContain('<hmi-checkbox');
+    expect(out).toContain('aria-label="Select all rows"');
+    expect(out).toContain('aria-label="Select Ada"');
+    expect(out).toContain('data-selected');
+    expect(out).toContain('1 of 2 selected');
+    expect(out).toContain('name="bulk-actions"');
+});

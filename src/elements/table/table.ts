@@ -1,9 +1,11 @@
 import { html, isServer, LitElement, nothing, type TemplateResult } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
+import { live } from 'lit/directives/live.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import '../badge/badge.js';
 import type { BadgeVariant } from '../badge/badge.js';
+import '../checkbox/checkbox.js';
 import '../link/link.js';
 import { HostAriaController } from '../shared/aria.js';
 import { baseStyles } from '../shared/base.styles.js';
@@ -11,8 +13,10 @@ import {
     type DialogAction,
     renderDialogActions,
 } from '../shared/dialog-actions.js';
+import { readSlots } from '../shared/dom.js';
 import { emit } from '../shared/events.js';
 import { applyTemplate } from '../shared/format.js';
+import { visuallyHiddenStyles } from '../shared/visually-hidden.styles.js';
 import { styles } from './table.styles.js';
 
 /** One row: the values its columns read by `key`. */
@@ -86,6 +90,12 @@ export interface TableActionDetail {
     value: string;
     /** The row of the cell the action sits in. */
     row: TableRow;
+}
+
+/** Detail of `hmi-selection-change`. */
+export interface TableSelectionChangeDetail {
+    /** The keys of the selected rows, as `selected` now holds them. */
+    selected: string[];
 }
 
 const SAFE_PROTOCOLS = new Set(['http:', 'https:', 'mailto:', 'tel:']);
@@ -174,6 +184,22 @@ const sortableIcon = html`<svg
  * moves that role, and `rowHeader: false` on the first drops it. A column's
  * `align` puts its header and cells at the `start`, `center` or `end`.
  *
+ * `selectable` adds a first column of checkboxes: one per row, named after
+ * its row header ("Select Ada Lovelace"), and one in the header that selects
+ * every row, or clears them once all are selected, and shows a dash while
+ * only some are. Shift with a click, or with Space, selects or clears every
+ * row from the one picked last to this one, in the order shown. `selected`
+ * holds the keys of the selected rows: each a row's `row-key` value, or its
+ * position in `rows` without one, as a string. Give a `row-key` so the
+ * selection stays with its rows when `rows` changes. Each change the user
+ * makes fires the cancelable `hmi-selection-change`; cancel it, or set
+ * `selected` back from the listener, to keep the old selection. A key in
+ * `selected` with no row in `rows` stays there, so a page can keep a selection
+ * across pages of data, and isn't counted. While a row is selected, a bar
+ * above the table shows the count, `selection-label`, beside the page's
+ * buttons in the `bulk-actions` slot, and a screen reader hears the count as
+ * it changes.
+ *
  * Name the table with `label`, a `caption` slot, or `aria-label` or
  * `aria-labelledby` on the host. A table with no rows shows the `empty` slot,
  * whose fallback is `empty-label`. A table wider than its frame scrolls, and
@@ -186,6 +212,7 @@ const sortableIcon = html`<svg
  * @slot header-<columnKey> - Rich header content for that column, replacing its `label`.
  * @slot cell-<rowKey>-<columnKey> - The cell of that row and column, replacing what its column renders.
  * @slot empty - What a table with no rows shows, replacing `empty-label`.
+ * @slot bulk-actions - Buttons for the selected rows, in the bar a `selectable` table shows while a row is selected.
  * @csspart base - The scrolling frame around the table.
  * @csspart table - The `<table>`.
  * @csspart caption - The caption.
@@ -197,8 +224,13 @@ const sortableIcon = html`<svg
  * @csspart row-header - A body cell that names its row.
  * @csspart empty - The cell that holds the `empty` slot.
  * @csspart action - A button of an `actions` cell.
+ * @csspart select - A cell of the checkbox column, in the header and in each row.
+ * @csspart select-box - A checkbox of the checkbox column.
+ * @csspart bulk - The bar above a `selectable` table, shown while a row is selected.
+ * @csspart bulk-count - The count in the bar.
  * @fires {CustomEvent<TableSortDetail>} hmi-sort - The user sorted a column, or put back the order of `rows`, and `sortKey` and `sortDir` already hold it. Cancelable: `preventDefault()` puts the old sort back. `detail` is `{ key, dir }`, `key` `null` for the order of `rows`. Not fired when `sort-key` or `sort-dir` is set from code.
  * @fires {CustomEvent<TableActionDetail>} hmi-action - The user activated an `actions` button. `detail` is `{ value, row }`.
+ * @fires {CustomEvent<TableSelectionChangeDetail>} hmi-selection-change - The user selected or cleared rows, and `selected` already holds them. Cancelable: `preventDefault()` puts the old selection back. `detail` is `{ selected }`. Not fired when `selected` is set from code.
  *
  * @example
  * const table = document.querySelector('hmi-table');
@@ -210,7 +242,7 @@ const sortableIcon = html`<svg
  */
 @customElement('hmi-table')
 export class HmiTable extends LitElement {
-    static override styles = [baseStyles, styles];
+    static override styles = [baseStyles, visuallyHiddenStyles, styles];
 
     readonly #aria = new HostAriaController(this, () =>
         this.renderRoot?.querySelector('table'),
@@ -246,12 +278,40 @@ export class HmiTable extends LitElement {
     /** The direction of the sort. Updated when the user sorts. @default 'asc' */
     @property({ attribute: 'sort-dir' }) accessor sortDir: TableSortDir = 'asc';
 
+    /** Add a checkbox column to select rows, and a bar for bulk actions. @default false */
+    @property({ type: Boolean, reflect: true }) accessor selectable = false;
+
+    /** The keys of the selected rows: each a row's `row-key` value, or its position in `rows`, as a string. Updated when the user selects. Set it as a property. @default [] */
+    @property({ type: Array, attribute: false })
+    accessor selected: readonly string[] = [];
+
+    /** The count in the bar, a template with `{count}`, the selected rows, and `{total}`, all the rows. @default '{count} of {total} selected' */
+    @property({ attribute: 'selection-label' })
+    accessor selectionLabel = '{count} of {total} selected';
+
+    /** The name of the header's checkbox. @default 'Select all rows' */
+    @property({ attribute: 'select-all-label' })
+    accessor selectAllLabel = 'Select all rows';
+
+    /** The name of a row's checkbox, a template with `{row}`: the text of the row's header, or its position from 1 when it has none. @default 'Select {row}' */
+    @property({ attribute: 'select-row-label' })
+    accessor selectRowLabel = 'Select {row}';
+
     /** Whether the table is wider than its frame, which then scrolls. */
     @state() private accessor scrolls = false;
 
     @state() private accessor captionSlotted = false;
 
     #observer: ResizeObserver | undefined;
+
+    /** The keys of the rows, in the order last shown. */
+    #shown: string[] = [];
+
+    /** The row picked last, where a Shift range starts. */
+    #anchor: string | undefined;
+
+    /** Whether Shift was held for the click that toggles a row's box. */
+    #shift = false;
 
     override connectedCallback(): void {
         super.connectedCallback();
@@ -269,6 +329,9 @@ export class HmiTable extends LitElement {
     protected override firstUpdated(): void {
         this.#observe();
         this.#measure();
+        // A root hydrated from server output fires no slotchange for the
+        // caption the server already filled.
+        readSlots(this.renderRoot);
     }
 
     /* The frame resizes with the page and the table with its rows: either can
@@ -359,6 +422,71 @@ export class HmiTable extends LitElement {
             this.sortKey = previous.key;
             this.sortDir = previous.dir;
         }
+    }
+
+    /* A box in a row: with Shift, every row from the one picked last to this
+       one, in the order shown, takes the box's new state. */
+    #selectRow(name: string, checked: boolean): void {
+        const from =
+            this.#anchor === undefined ? -1 : this.#shown.indexOf(this.#anchor);
+        const to = this.#shown.indexOf(name);
+        const names =
+            this.#shift && from !== -1 && to !== -1
+                ? this.#shown.slice(Math.min(from, to), Math.max(from, to) + 1)
+                : [name];
+        this.#shift = false;
+        this.#anchor = name;
+        this.#select(names, checked);
+    }
+
+    /* The header's box selects every row, or clears them once all are. */
+    #selectAll(): void {
+        const current = new Set(this.selected);
+        const all =
+            this.#shown.length > 0 && this.#shown.every((k) => current.has(k));
+        this.#anchor = undefined;
+        this.#select(this.#shown, !all);
+    }
+
+    #select(names: readonly string[], checked: boolean): void {
+        const previous = this.selected;
+        const current = new Set(previous);
+        const change = new Set(names);
+        const next = checked
+            ? [...previous, ...names.filter((k) => !current.has(k))]
+            : previous.filter((k) => !change.has(k));
+        if (next.length === previous.length) {
+            // Nothing changed, so nothing fires; the box shows the old state.
+            this.requestUpdate();
+            return;
+        }
+        this.selected = next;
+        const proceed = emit<TableSelectionChangeDetail>(
+            this,
+            'hmi-selection-change',
+            { selected: [...next] },
+            { cancelable: true },
+        );
+        // A listener that cancels puts the old selection back, unless it has
+        // set one itself.
+        if (!proceed && this.selected === next) this.selected = previous;
+    }
+
+    /** The text that names a row: its row header's, as a box's name reads it. */
+    #rowText(row: TableRow, headerIndex: number, position: number): string {
+        const column = this.columns[headerIndex];
+        if (column === undefined || missing(row[column.key])) {
+            return String(position + 1);
+        }
+        if (column.render) {
+            const content = column.render(row);
+            return typeof content === 'string'
+                ? content
+                : content instanceof Node
+                  ? (content.textContent ?? '').trim()
+                  : this.#text(column, row);
+        }
+        return this.#text(column, row);
     }
 
     /** The row's values for a `{token}` template, dates shown as the cells show them. */
@@ -482,7 +610,14 @@ export class HmiTable extends LitElement {
     override render() {
         const headerIndex = this.#rowHeaderIndex();
         const name = this.label ?? this.#aria.aria('aria-label');
-        return html`<div
+        const entries = this.#sortedRows();
+        this.#shown = entries.map(({ row, index }) =>
+            this.#rowName(row, index),
+        );
+        const picked = new Set(this.selected);
+        const count = this.#shown.filter((k) => picked.has(k)).length;
+        const span = this.columns.length + (this.selectable ? 1 : 0);
+        return html`${this.selectable ? this.#bulk(count) : nothing}<div
             part="base"
             class="base"
             role=${this.scrolls && (name !== nothing || this.captionSlotted) ? 'region' : nothing}
@@ -504,6 +639,7 @@ export class HmiTable extends LitElement {
                 </caption>
                 <thead>
                     <tr>
+                        ${this.selectable ? this.#selectHeader(count) : nothing}
                         ${this.columns.map((column) => this.#header(column))}
                     </tr>
                 </thead>
@@ -514,19 +650,19 @@ export class HmiTable extends LitElement {
                                   <td
                                       part="empty"
                                       class="empty"
-                                      colspan=${this.columns.length}
+                                      colspan=${span}
                                   >
                                       <slot name="empty">${this.emptyLabel}</slot>
                                   </td>
                               </tr>`
-                            : this.#sortedRows().map(
-                                  ({ row, index }, position) =>
-                                      this.#row(
-                                          row,
-                                          index,
-                                          position,
-                                          headerIndex,
-                                      ),
+                            : entries.map(({ row, index }, position) =>
+                                  this.#row(
+                                      row,
+                                      index,
+                                      position,
+                                      headerIndex,
+                                      picked,
+                                  ),
                               )
                     }
                 </tbody>
@@ -534,8 +670,68 @@ export class HmiTable extends LitElement {
         </div>`;
     }
 
-    #row(row: TableRow, index: number, position: number, headerIndex: number) {
+    /* The count, read out by a screen reader as it changes, and shown in a bar
+       with the page's buttons while a row is selected. */
+    #bulk(count: number) {
+        const text = applyTemplate(this.selectionLabel, {
+            count,
+            total: this.#shown.length,
+        });
+        return html`<div part="bulk" class="bulk" ?hidden=${count === 0}>
+                <span part="bulk-count" class="bulk-count" aria-hidden="true"
+                    >${text}</span
+                >
+                <slot name="bulk-actions"></slot>
+            </div>
+            <span class="visually-hidden" role="status">${text}</span>`;
+    }
+
+    #selectHeader(count: number) {
+        const total = this.#shown.length;
+        return html`<th part="header select" class="header select" scope="col">
+            <hmi-checkbox
+                part="select-box"
+                aria-label=${this.selectAllLabel}
+                ?disabled=${total === 0}
+                .checked=${live(total > 0 && count === total)}
+                .indeterminate=${live(count > 0 && count < total)}
+                @hmi-change=${(event: Event) => {
+                    event.stopPropagation();
+                    this.#selectAll();
+                }}
+            ></hmi-checkbox>
+        </th>`;
+    }
+
+    #selectCell(name: string, label: string, checked: boolean) {
+        return html`<td
+            part="select"
+            class="select"
+            @click=${(event: MouseEvent) => {
+                this.#shift = event.shiftKey;
+            }}
+        >
+            <hmi-checkbox
+                part="select-box"
+                aria-label=${applyTemplate(this.selectRowLabel, { row: label })}
+                .checked=${live(checked)}
+                @hmi-change=${(event: CustomEvent<{ checked: boolean }>) => {
+                    event.stopPropagation();
+                    this.#selectRow(name, event.detail.checked);
+                }}
+            ></hmi-checkbox>
+        </td>`;
+    }
+
+    #row(
+        row: TableRow,
+        index: number,
+        position: number,
+        headerIndex: number,
+        picked: ReadonlySet<string>,
+    ) {
         const name = this.#rowName(row, index);
+        const selected = this.selectable && picked.has(name);
         /* A row whose naming value is missing has no row header: an empty
            header cell would name nothing. */
         const header = this.columns[headerIndex];
@@ -543,7 +739,16 @@ export class HmiTable extends LitElement {
             header !== undefined &&
             (header.render !== undefined || !missing(row[header.key]));
         const headerId = named ? `row-${position}` : undefined;
-        return html`<tr part="row" class="row">
+        return html`<tr part="row" class="row" ?data-selected=${selected}>
+            ${
+                this.selectable
+                    ? this.#selectCell(
+                          name,
+                          this.#rowText(row, headerIndex, position),
+                          selected,
+                      )
+                    : nothing
+            }
             ${this.columns.map((column, i) => {
                 const content = html`<slot name=${`cell-${name}-${column.key}`}
                     >${this.#cell(column, row, headerId)}</slot

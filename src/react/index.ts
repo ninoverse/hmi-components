@@ -373,6 +373,7 @@ export {
     type TableColumn,
     type TableRow,
     type TableRowKeyFn,
+    type TableSelectionChangeDetail,
     type TableSortDetail,
     type TableSortDir,
 } from '../elements/table/table.react.js';

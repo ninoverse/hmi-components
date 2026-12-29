@@ -256,6 +256,32 @@ const cases: readonly Row[] = [
         },
     },
     {
+        name: 'hmi-table',
+        event: 'hmi-selection-change',
+        template: html`<hmi-table
+            selectable
+            .columns=${[{ key: 'name', label: 'Name' }]}
+            .rows=${[{ name: 'a' }, { name: 'b' }]}
+        ></hmi-table>`,
+        act: (el) =>
+            (
+                part(el, 'select-box', 1).shadowRoot?.querySelector(
+                    'input',
+                ) as HTMLInputElement
+            ).click(),
+        read: (el) => (el as Host & { selected: string[] }).selected.join(),
+        detail: { selected: ['0'] },
+        other: {
+            set: (el) => {
+                (el as Host & { selected: string[] }).selected = ['1'];
+            },
+            state: '1',
+        },
+        program: (el) => {
+            (el as Host & { selected: string[] }).selected = ['0', '1'];
+        },
+    },
+    {
         name: 'hmi-tree',
         event: 'hmi-select',
         template: tree,

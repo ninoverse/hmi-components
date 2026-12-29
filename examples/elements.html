@@ -1608,7 +1608,10 @@ export function Example() {
                  caption and shows the cell kinds, a slotted cell and header, and the events:
                  hmi-sort and hmi-action are logged to the console, and hmi-action also
                  below. The first column of each names its rows, and each action is
-                 described by it. The third is empty, and the fourth is plain in a card. -->
+                 described by it. The third is empty, and the fourth is plain in a card.
+                 The fifth is selectable: a box per row, select all in the header, Shift
+                 for a range, and the bar with its count and the page's buttons, which
+                 here acknowledge or delete the selected alarms. -->
             <div style="display: flex; flex-direction: column; gap: 2rem; width: 100%">
                 <hmi-table id="table-demo" row-key="id" label="Team"></hmi-table>
                 <hmi-table id="table-kinds" row-key="id" sort-key="commits" sort-dir="desc">
@@ -1619,6 +1622,10 @@ export function Example() {
                 <span style="font-size: 14px; color: var(--on-surface-variant)">Last action: <strong id="table-last">none</strong></span>
                 <hmi-table id="table-empty" label="Invitations" empty-label="No invitations yet"></hmi-table>
                 <hmi-card><hmi-table id="table-plain" variant="plain" label="Team in a card" row-key="id"></hmi-table></hmi-card>
+                <hmi-table id="table-select" selectable row-key="id" label="Alarms">
+                    <hmi-button slot="bulk-actions" size="small" variant="secondary" id="table-ack">Acknowledge</hmi-button>
+                    <hmi-button slot="bulk-actions" size="small" variant="danger" id="table-delete">Delete</hmi-button>
+                </hmi-table>
             </div>
         </section>
 
@@ -2309,6 +2316,32 @@ export function Example() {
             tablePlain.columns = tableDemo.columns;
             tablePlain.rows = tablePeople;
             tableKinds.addEventListener('hmi-sort', (event) => console.log('table hmi-sort', event.detail));
+            const tableSelect = document.getElementById('table-select');
+            tableSelect.columns = [
+                { key: 'alarm', label: 'Alarm' },
+                { key: 'area', label: 'Area' },
+                { key: 'raised', label: 'Raised', align: 'end' },
+                { key: 'state', label: 'State', kind: 'badge', badgeDot: true, badgeVariant: { Active: 'danger', Warning: 'warning' } },
+            ];
+            tableSelect.rows = [
+                { id: 'p3', alarm: 'Pump P-3 overheat', area: 'Line 2', raised: '21:04', state: 'Active' },
+                { id: 'f1', alarm: 'Filter pressure low', area: 'Line 1', raised: '20:47', state: 'Warning' },
+                { id: 'd4', alarm: 'Door 4 open', area: 'Bay B', raised: '20:31', state: 'Active' },
+                { id: 't9', alarm: 'Sensor T-9 offline', area: 'Line 3', raised: '19:58', state: 'Cleared' },
+                { id: 'k1', alarm: 'Tank level high', area: 'Tank 1', raised: '19:12', state: 'Warning' },
+            ];
+            tableSelect.selected = ['p3', 'd4'];
+            tableSelect.addEventListener('hmi-selection-change', (event) => console.log('table hmi-selection-change', event.detail));
+            document.getElementById('table-ack').addEventListener('click', () => {
+                const picked = new Set(tableSelect.selected);
+                tableSelect.rows = tableSelect.rows.map((row) => (picked.has(row.id) ? { ...row, state: 'Cleared' } : row));
+                tableSelect.selected = [];
+            });
+            document.getElementById('table-delete').addEventListener('click', () => {
+                const picked = new Set(tableSelect.selected);
+                tableSelect.rows = tableSelect.rows.filter((row) => !picked.has(row.id));
+                tableSelect.selected = [];
+            });
             tableKinds.addEventListener('hmi-action', (event) => {
                 console.log('table hmi-action', event.detail);
                 document.getElementById('table-last').textContent = `${event.detail.value} ${event.detail.row.name}`;

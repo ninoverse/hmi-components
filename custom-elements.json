@@ -58390,7 +58390,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Data table with click-to-sort headers. `columns` and `rows` are properties.\nA cell shows `row[column.key]` as text, and can show it as a `format`ted\ntemplate, a `badge`, a `link` or a row of `actions` buttons with the column's\n`kind`. For anything else there are two ways, in this order of precedence:\na slotted element named `cell-<rowKey>-<columnKey>`, and the column's `render`\nfunction, which returns a string, a Lit template or a DOM node. A header's\nlabel can likewise be replaced by an element slotted as `header-<columnKey>`.\n\n`row-key` names the row property that identifies a row (or, as a property, a\nfunction of the row), and is the `<rowKey>` of the slot names, so give it a\nunique field when you slot cells: the slot then stays with its row when the\ntable is sorted. Without it a row is named by its position in `rows`.\n\nSorting is the table's own: a click on a header sorts by its column\nascending, a second descending, and a third puts back the order of `rows`.\nEach fires the cancelable `hmi-sort`; cancel it, or set `sort-key` and\n`sort-dir` back from the listener, to keep the old sort. `sort-key` and\n`sort-dir` set it from outside. `rows` is never reordered, only shown sorted.\nNumbers and dates sort by value, text in the page's language with its digits\nread as numbers, and empty values go last either way. `no-sort` turns\nsorting off for every column.\n\nThe first column names its rows: its cells are row headers, which a screen\nreader reads as it moves to another row, and which describe the row's\n`actions` buttons (\"Edit, Ada Lovelace\"). `rowHeader` on another column\nmoves that role, and `rowHeader: false` on the first drops it. A column's\n`align` puts its header and cells at the `start`, `center` or `end`.\n\nName the table with `label`, a `caption` slot, or `aria-label` or\n`aria-labelledby` on the host. A table with no rows shows the `empty` slot,\nwhose fallback is `empty-label`. A table wider than its frame scrolls, and\nthe frame takes focus so the keyboard can scroll it. `variant=\"plain\"` drops\nthe frame and the surface, for a table inside a card, and takes the card's\ncolours.",
+          "description": "Data table with click-to-sort headers. `columns` and `rows` are properties.\nA cell shows `row[column.key]` as text, and can show it as a `format`ted\ntemplate, a `badge`, a `link` or a row of `actions` buttons with the column's\n`kind`. For anything else there are two ways, in this order of precedence:\na slotted element named `cell-<rowKey>-<columnKey>`, and the column's `render`\nfunction, which returns a string, a Lit template or a DOM node. A header's\nlabel can likewise be replaced by an element slotted as `header-<columnKey>`.\n\n`row-key` names the row property that identifies a row (or, as a property, a\nfunction of the row), and is the `<rowKey>` of the slot names, so give it a\nunique field when you slot cells: the slot then stays with its row when the\ntable is sorted. Without it a row is named by its position in `rows`.\n\nSorting is the table's own: a click on a header sorts by its column\nascending, a second descending, and a third puts back the order of `rows`.\nEach fires the cancelable `hmi-sort`; cancel it, or set `sort-key` and\n`sort-dir` back from the listener, to keep the old sort. `sort-key` and\n`sort-dir` set it from outside. `rows` is never reordered, only shown sorted.\nNumbers and dates sort by value, text in the page's language with its digits\nread as numbers, and empty values go last either way. `no-sort` turns\nsorting off for every column.\n\nThe first column names its rows: its cells are row headers, which a screen\nreader reads as it moves to another row, and which describe the row's\n`actions` buttons (\"Edit, Ada Lovelace\"). `rowHeader` on another column\nmoves that role, and `rowHeader: false` on the first drops it. A column's\n`align` puts its header and cells at the `start`, `center` or `end`.\n\n`selectable` adds a first column of checkboxes: one per row, named after\nits row header (\"Select Ada Lovelace\"), and one in the header that selects\nevery row, or clears them once all are selected, and shows a dash while\nonly some are. Shift with a click, or with Space, selects or clears every\nrow from the one picked last to this one, in the order shown. `selected`\nholds the keys of the selected rows: each a row's `row-key` value, or its\nposition in `rows` without one, as a string. Give a `row-key` so the\nselection stays with its rows when `rows` changes. Each change the user\nmakes fires the cancelable `hmi-selection-change`; cancel it, or set\n`selected` back from the listener, to keep the old selection. A key in\n`selected` with no row in `rows` stays there, so a page can keep a selection\nacross pages of data, and isn't counted. While a row is selected, a bar\nabove the table shows the count, `selection-label`, beside the page's\nbuttons in the `bulk-actions` slot, and a screen reader hears the count as\nit changes.\n\nName the table with `label`, a `caption` slot, or `aria-label` or\n`aria-labelledby` on the host. A table with no rows shows the `empty` slot,\nwhose fallback is `empty-label`. A table wider than its frame scrolls, and\nthe frame takes focus so the keyboard can scroll it. `variant=\"plain\"` drops\nthe frame and the surface, for a table inside a card, and takes the card's\ncolours.",
           "name": "HmiTable",
           "cssParts": [
             {
@@ -58436,6 +58436,22 @@
             {
               "description": "A button of an `actions` cell.",
               "name": "action"
+            },
+            {
+              "description": "A cell of the checkbox column, in the header and in each row.",
+              "name": "select"
+            },
+            {
+              "description": "A checkbox of the checkbox column.",
+              "name": "select-box"
+            },
+            {
+              "description": "The bar above a `selectable` table, shown while a row is selected.",
+              "name": "bulk"
+            },
+            {
+              "description": "The count in the bar.",
+              "name": "bulk-count"
             }
           ],
           "slots": [
@@ -58454,6 +58470,10 @@
             {
               "description": "What a table with no rows shows, replacing `empty-label`.",
               "name": "empty"
+            },
+            {
+              "description": "Buttons for the selected rows, in the bar a `selectable` table shows while a row is selected.",
+              "name": "bulk-actions"
             }
           ],
           "members": [
@@ -58554,6 +58574,56 @@
             },
             {
               "kind": "field",
+              "name": "selectable",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Add a checkbox column to select rows, and a bar for bulk actions.",
+              "attribute": "selectable",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "selected",
+              "type": {
+                "text": "readonly string[]"
+              },
+              "default": "[]",
+              "description": "The keys of the selected rows: each a row's `row-key` value, or its position in `rows`, as a string. Updated when the user selects. Set it as a property."
+            },
+            {
+              "kind": "field",
+              "name": "selectionLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'{count} of {total} selected'",
+              "description": "The count in the bar, a template with `{count}`, the selected rows, and `{total}`, all the rows.",
+              "attribute": "selection-label"
+            },
+            {
+              "kind": "field",
+              "name": "selectAllLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Select all rows'",
+              "description": "The name of the header's checkbox.",
+              "attribute": "select-all-label"
+            },
+            {
+              "kind": "field",
+              "name": "selectRowLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Select {row}'",
+              "description": "The name of a row's checkbox, a template with `{row}`: the text of the row's header, or its position from 1 when it has none.",
+              "attribute": "select-row-label"
+            },
+            {
+              "kind": "field",
               "name": "scrolls",
               "type": {
                 "text": "boolean"
@@ -58578,6 +58648,35 @@
               "type": {
                 "text": "ResizeObserver | undefined"
               }
+            },
+            {
+              "kind": "field",
+              "name": "#shown",
+              "privacy": "private",
+              "type": {
+                "text": "string[]"
+              },
+              "default": "[]",
+              "description": "The keys of the rows, in the order last shown."
+            },
+            {
+              "kind": "field",
+              "name": "#anchor",
+              "privacy": "private",
+              "type": {
+                "text": "string | undefined"
+              },
+              "description": "The row picked last, where a Shift range starts."
+            },
+            {
+              "kind": "field",
+              "name": "#shift",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Whether Shift was held for the click that toggles a row's box."
             },
             {
               "kind": "method",
@@ -58685,6 +58784,95 @@
                   }
                 }
               ]
+            },
+            {
+              "kind": "method",
+              "name": "#selectRow",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "name",
+                  "type": {
+                    "text": "string"
+                  }
+                },
+                {
+                  "name": "checked",
+                  "type": {
+                    "text": "boolean"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#selectAll",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#select",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "names",
+                  "type": {
+                    "text": "readonly string[]"
+                  }
+                },
+                {
+                  "name": "checked",
+                  "type": {
+                    "text": "boolean"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#rowText",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "row",
+                  "type": {
+                    "text": "TableRow"
+                  }
+                },
+                {
+                  "name": "headerIndex",
+                  "type": {
+                    "text": "number"
+                  }
+                },
+                {
+                  "name": "position",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ],
+              "description": "The text that names a row: its row header's, as a box's name reads it."
             },
             {
               "kind": "method",
@@ -58817,6 +59005,57 @@
             },
             {
               "kind": "method",
+              "name": "#bulk",
+              "privacy": "private",
+              "parameters": [
+                {
+                  "name": "count",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#selectHeader",
+              "privacy": "private",
+              "parameters": [
+                {
+                  "name": "count",
+                  "type": {
+                    "text": "number"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#selectCell",
+              "privacy": "private",
+              "parameters": [
+                {
+                  "name": "name",
+                  "type": {
+                    "text": "string"
+                  }
+                },
+                {
+                  "name": "label",
+                  "type": {
+                    "text": "string"
+                  }
+                },
+                {
+                  "name": "checked",
+                  "type": {
+                    "text": "boolean"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
               "name": "#row",
               "privacy": "private",
               "parameters": [
@@ -58843,6 +59082,12 @@
                   "type": {
                     "text": "number"
                   }
+                },
+                {
+                  "name": "picked",
+                  "type": {
+                    "text": "ReadonlySet<string>"
+                  }
                 }
               ]
             }
@@ -58861,6 +59106,13 @@
               },
               "description": "The user activated an `actions` button. `detail` is `{ value, row }`.",
               "name": "hmi-action"
+            },
+            {
+              "type": {
+                "text": "CustomEvent<TableSelectionChangeDetail>"
+              },
+              "description": "The user selected or cleared rows, and `selected` already holds them. Cancelable: `preventDefault()` puts the old selection back. `detail` is `{ selected }`. Not fired when `selected` is set from code.",
+              "name": "hmi-selection-change"
             }
           ],
           "attributes": [
@@ -58925,6 +59177,42 @@
               "default": "'asc'",
               "description": "The direction of the sort. Updated when the user sorts.",
               "fieldName": "sortDir"
+            },
+            {
+              "name": "selectable",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Add a checkbox column to select rows, and a bar for bulk actions.",
+              "fieldName": "selectable"
+            },
+            {
+              "name": "selection-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'{count} of {total} selected'",
+              "description": "The count in the bar, a template with `{count}`, the selected rows, and `{total}`, all the rows.",
+              "fieldName": "selectionLabel"
+            },
+            {
+              "name": "select-all-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Select all rows'",
+              "description": "The name of the header's checkbox.",
+              "fieldName": "selectAllLabel"
+            },
+            {
+              "name": "select-row-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Select {row}'",
+              "description": "The name of a row's checkbox, a template with `{row}`: the text of the row's header, or its position from 1 when it has none.",
+              "fieldName": "selectRowLabel"
             }
           ],
           "superclass": {

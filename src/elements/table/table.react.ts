@@ -3,6 +3,7 @@ import * as React from 'react';
 import {
     HmiTable,
     type TableActionDetail,
+    type TableSelectionChangeDetail,
     type TableSortDetail,
 } from './table.js';
 
@@ -15,6 +16,7 @@ export type {
     TableColumn,
     TableRow,
     TableRowKeyFn,
+    TableSelectionChangeDetail,
     TableSortDetail,
     TableSortDir,
     TableVariant,
@@ -31,7 +33,9 @@ export type {
  * a table with no rows `slot="empty"`. `onSort` and `onAction` receive the
  * event, so read `event.detail`, whose `key` is `null` once a third click puts
  * back the order of `rows`; `event.preventDefault()` in `onSort` keeps the old
- * sort.
+ * sort. `onSelectionChange` reads `event.detail.selected`, the keys of the
+ * selected rows as strings; `event.preventDefault()` keeps the old selection.
+ * Buttons for the selected rows go in as children with `slot="bulk-actions"`.
  *
  * @example
  * <Table
@@ -50,5 +54,8 @@ export const Table = createComponent({
     events: {
         onSort: 'hmi-sort' as EventName<CustomEvent<TableSortDetail>>,
         onAction: 'hmi-action' as EventName<CustomEvent<TableActionDetail>>,
+        onSelectionChange: 'hmi-selection-change' as EventName<
+            CustomEvent<TableSelectionChangeDetail>
+        >,
     },
 });
