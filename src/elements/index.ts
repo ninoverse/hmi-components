@@ -99,6 +99,8 @@ export * from './textarea/textarea.js';
 export * from './timeline/timeline.js';
 export * from './timeline-item/timeline-item.js';
 export * from './toast/toast.js';
+export * from './toggle-group/toggle-group.js';
+export * from './toolbar/toolbar.js';
 export * from './tooltip/tooltip.js';
 export * from './tree/tree.js';
 export * from './tree-item/tree-item.js';

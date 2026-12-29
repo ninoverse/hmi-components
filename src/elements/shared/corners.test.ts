@@ -332,6 +332,12 @@ const cases: ReadonlyArray<{
         ltr: LEAF,
     },
     {
+        name: 'hmi-toolbar',
+        template: html`<hmi-toolbar label="Tools"><hmi-button>A</hmi-button></hmi-toolbar>`,
+        node: (el) => el.shadowRoot?.querySelector('.base'),
+        ltr: LEAF,
+    },
+    {
         name: 'hmi-toast',
         template: html`<hmi-toast></hmi-toast>`,
         setup: () => {

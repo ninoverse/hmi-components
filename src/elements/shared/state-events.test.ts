@@ -108,6 +108,27 @@ const cases: readonly Row[] = [
         },
     },
     {
+        name: 'hmi-toggle-group',
+        event: 'hmi-change',
+        template: html`<hmi-toggle-group value="a"
+            ><hmi-button value="a">A</hmi-button><hmi-button value="b">B</hmi-button
+            ><hmi-button value="c">C</hmi-button></hmi-toggle-group
+        >`,
+        act: (el) =>
+            (el.querySelectorAll('hmi-button')[1] as HTMLElement).click(),
+        read: (el) => (el as Host & { value: string }).value,
+        detail: { value: 'b' },
+        other: {
+            set: (el) => {
+                (el as Host & { value: string }).value = 'c';
+            },
+            state: 'c',
+        },
+        program: (el) => {
+            (el as Host & { value: string }).value = 'b';
+        },
+    },
+    {
         name: 'hmi-pagination',
         event: 'hmi-change',
         template: html`<hmi-pagination page="1" total="5"></hmi-pagination>`,
