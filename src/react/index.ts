@@ -410,6 +410,15 @@ export {
     toast,
 } from '../elements/toast/toast.react.js';
 export {
+    ToggleGroup,
+    type ToggleGroupChangeDetail,
+    type ToggleGroupOrientation,
+} from '../elements/toggle-group/toggle-group.react.js';
+export {
+    Toolbar,
+    type ToolbarOrientation,
+} from '../elements/toolbar/toolbar.react.js';
+export {
     Tooltip,
     type TooltipOpenChangeDetail,
     type TooltipSide,

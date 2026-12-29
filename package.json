@@ -1,6 +1,6 @@
 {
     "name": "@ninoverse/hmi-components",
-    "version": "5.63.0",
+    "version": "5.64.0",
     "type": "module",
     "license": "MIT",
     "description": "HMI component library: Lit web components with React wrappers, Material Design 3 token system and warm asymmetric styling.",
@@ -647,6 +647,14 @@
             "types": "./dist/elements/toast/toast.react.d.ts",
             "import": "./dist/react/toast.js"
         },
+        "./react/toggle-group": {
+            "types": "./dist/elements/toggle-group/toggle-group.react.d.ts",
+            "import": "./dist/react/toggle-group.js"
+        },
+        "./react/toolbar": {
+            "types": "./dist/elements/toolbar/toolbar.react.d.ts",
+            "import": "./dist/react/toolbar.js"
+        },
         "./react/tooltip": {
             "types": "./dist/elements/tooltip/tooltip.react.d.ts",
             "import": "./dist/react/tooltip.js"
@@ -1155,6 +1163,14 @@
         "./wc/toast": {
             "types": "./dist/elements/toast/toast.d.ts",
             "import": "./dist/wc/toast.js"
+        },
+        "./wc/toggle-group": {
+            "types": "./dist/elements/toggle-group/toggle-group.d.ts",
+            "import": "./dist/wc/toggle-group.js"
+        },
+        "./wc/toolbar": {
+            "types": "./dist/elements/toolbar/toolbar.d.ts",
+            "import": "./dist/wc/toolbar.js"
         },
         "./wc/tooltip": {
             "types": "./dist/elements/tooltip/tooltip.d.ts",

@@ -1872,6 +1872,53 @@ const cases: ReadonlyArray<{
         },
     },
     {
+        name: 'hmi-toggle-group, one at a time with icon toggles, several at a time, a toggle in a tooltip, and disabled',
+        template: html`<hmi-toggle-group label="Alignment" value="left"
+                ><hmi-button variant="ghost" as-icon value="left" label="Align left"
+                    ><svg aria-hidden="true" viewBox="0 0 24 24"></svg></hmi-button
+                ><hmi-button variant="ghost" as-icon value="right" label="Align right"
+                    ><svg aria-hidden="true" viewBox="0 0 24 24"></svg></hmi-button></hmi-toggle-group
+            ><hmi-toggle-group label="Text style" multiple .value=${['bold', 'italic']}
+                ><hmi-button value="bold">Bold</hmi-button
+                ><hmi-button value="italic">Italic</hmi-button
+                ><hmi-tooltip label="Underline"
+                    ><hmi-button slot="trigger" as-icon value="underline"
+                        ><svg aria-hidden="true" viewBox="0 0 24 24"></svg></hmi-button></hmi-tooltip></hmi-toggle-group
+            ><hmi-toggle-group label="Off" disabled value="a"
+                ><hmi-button value="a">A</hmi-button
+                ><hmi-button value="b">B</hmi-button></hmi-toggle-group
+            >`,
+    },
+    {
+        name: 'hmi-toolbar with toggle groups, separators, a tooltip and a menu button; and a vertical one',
+        template: html`<hmi-toolbar label="Formatting"
+                ><hmi-toggle-group label="Text style" multiple .value=${['bold']}
+                    ><hmi-button variant="ghost" as-icon value="bold" label="Bold"
+                        ><svg aria-hidden="true" viewBox="0 0 24 24"></svg></hmi-button
+                    ><hmi-button variant="ghost" as-icon value="italic" label="Italic"
+                        ><svg aria-hidden="true" viewBox="0 0 24 24"></svg></hmi-button></hmi-toggle-group
+                ><hmi-divider orientation="vertical"></hmi-divider
+                ><hmi-toggle-group label="Alignment" value="left"
+                    ><hmi-button variant="ghost" as-icon value="left" label="Align left"
+                        ><svg aria-hidden="true" viewBox="0 0 24 24"></svg></hmi-button
+                    ><hmi-button variant="ghost" as-icon value="right" label="Align right"
+                        ><svg aria-hidden="true" viewBox="0 0 24 24"></svg></hmi-button></hmi-toggle-group
+                ><hmi-divider orientation="vertical"></hmi-divider
+                ><hmi-tooltip label="Insert link"
+                    ><hmi-button slot="trigger" variant="ghost" as-icon
+                        ><svg aria-hidden="true" viewBox="0 0 24 24"></svg></hmi-button></hmi-tooltip
+                ><hmi-popover
+                    ><hmi-button slot="trigger" variant="ghost" as-icon label="More"
+                        ><svg aria-hidden="true" viewBox="0 0 24 24"></svg></hmi-button
+                    ><hmi-menu><hmi-menu-item>Clear formatting</hmi-menu-item></hmi-menu></hmi-popover
+                ></hmi-toolbar
+            ><hmi-toolbar label="Drawing" orientation="vertical"
+                ><hmi-button label="Pen">P</hmi-button
+                ><hmi-divider></hmi-divider
+                ><hmi-button label="Eraser" disabled>E</hmi-button></hmi-toolbar
+            >`,
+    },
+    {
         name: 'hmi-tooltip open, describing a button',
         template: html`<hmi-tooltip open label="Copies the link"
             ><hmi-button slot="trigger" variant="secondary">Copy</hmi-button></hmi-tooltip
