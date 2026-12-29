@@ -7369,6 +7369,1044 @@
     },
     {
       "kind": "javascript-module",
+      "path": "src/elements/checkbox-group/checkbox-group.ts",
+      "declarations": [
+        {
+          "kind": "class",
+          "description": "A set of checkboxes under one label, hint and error, built from an `options`\narray, a property only, set from a script. A native form control: it\nsubmits one `name=value` entry for each ticked option, in the options'\norder, and nothing while none is ticked; a disabled option, as a native\ndisabled checkbox, submits nothing and counts toward no rule.\n`form.reset()` restores `default-value`.\n\n`value` is the list of ticked values, a property only. A value no option has\nstays in it, ticks nothing and submits nothing, until an option has it.\n`hmi-change` fires with `{ value }` each time the user ticks or unticks a\nbox, never for `value` set from code. The element owns its value: to veto a\nchange, set `value` back from a listener. Each box is its own Tab stop, and\nSpace ticks it, as on native checkboxes.\n\nThe rules: `min`, at least that many ticked, and `max`, at most that many;\n`required` alone means at least one. A broken rule makes the group invalid\nwith `min-message` or `max-message`, where `{min}` and `{max}` stand for the\nnumbers. It shows, as the error, once the user leaves the group after a\nchange, as soon as a tick goes over `max`, or after a failed submit; it then\nfollows the boxes until the form resets. A non-empty `error` makes the group\ninvalid with that message, and wins over the rules. While invalid, the\ngroup's enabled boxes take the error colour, and the host matches\n`:state(user-invalid)`. In forced colours they keep the checkbox's system\ncolours.\n\n`select-all` adds a box above the options that ticks every enabled option,\nor clears them once all are ticked, and shows a dash while only some are;\nits value is its label, \"Select all\" when empty. It never shows with `max`.\n\n`orientation=\"horizontal\"` lays the options out in a row that wraps. An\noption's `label` is text and its `hint` a line under it, which describes it;\nfor richer content, slot an element named `label-<value>`, which replaces the\nlabel's text.\n\nThe group is named by `label`, which carries the required `*` when a rule\nasks for at least one, or as a native field is: by a host `aria-label` or\n`aria-labelledby`, which win over `label`, or by a `<label for>` or a\nwrapping `<label>`; the hint or error, then a host `aria-describedby` or\n`aria-description`, describe it.",
+          "name": "HmiCheckboxGroup",
+          "cssParts": [
+            {
+              "description": "The group of checkboxes.",
+              "name": "base"
+            },
+            {
+              "description": "The \"Select all\" checkbox.",
+              "name": "select-all"
+            },
+            {
+              "description": "One option's checkbox.",
+              "name": "checkbox"
+            },
+            {
+              "description": "A checkbox's box.",
+              "name": "box"
+            },
+            {
+              "description": "An option's label.",
+              "name": "option-label"
+            },
+            {
+              "description": "An option's hint.",
+              "name": "option-hint"
+            },
+            {
+              "description": "The group label.",
+              "name": "label"
+            },
+            {
+              "description": "The hint text.",
+              "name": "hint"
+            },
+            {
+              "description": "The error message.",
+              "name": "error"
+            }
+          ],
+          "slots": [
+            {
+              "description": "Rich label for the option with that value.",
+              "name": "label-<value>"
+            }
+          ],
+          "members": [
+            {
+              "kind": "field",
+              "name": "formKind",
+              "type": {
+                "text": "FormKind"
+              },
+              "privacy": "protected",
+              "readonly": true,
+              "description": "How `formValue` is turned into the submitted string.",
+              "default": "'text'",
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "options",
+              "type": {
+                "text": "readonly CheckboxOption[]"
+              },
+              "default": "[]",
+              "description": "The choices. A property only: set it from a script."
+            },
+            {
+              "kind": "field",
+              "name": "orientation",
+              "type": {
+                "text": "| 'vertical'\n        | 'horizontal'"
+              },
+              "default": "'vertical'",
+              "description": "Lays the options out in a column, or in a row that wraps.",
+              "attribute": "orientation",
+              "reflects": true
+            },
+            {
+              "kind": "field",
+              "name": "value",
+              "type": {
+                "text": "readonly string[]"
+              },
+              "default": "[]",
+              "description": "The ticked options' values, in the options' order. A property only."
+            },
+            {
+              "kind": "field",
+              "name": "defaultValue",
+              "type": {
+                "text": "readonly string[] | undefined"
+              },
+              "description": "Initial value, and what `form.reset()` restores. A property only; defaults to the value at first render."
+            },
+            {
+              "kind": "field",
+              "name": "min",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "At least this many options must be ticked; 0 sets no minimum.",
+              "attribute": "min"
+            },
+            {
+              "kind": "field",
+              "name": "max",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "At most this many options may be ticked; 0 sets no maximum.",
+              "attribute": "max"
+            },
+            {
+              "kind": "field",
+              "name": "minMessage",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Choose at least {min}.'",
+              "description": "The error shown while fewer than the minimum are ticked; `{min}` is the number.",
+              "attribute": "min-message"
+            },
+            {
+              "kind": "field",
+              "name": "maxMessage",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Choose at most {max}.'",
+              "description": "The error shown while more than `max` are ticked; `{max}` is the number.",
+              "attribute": "max-message"
+            },
+            {
+              "kind": "field",
+              "name": "selectAll",
+              "type": {
+                "text": "| string\n        | null\n        | undefined"
+              },
+              "description": "The label of a \"Select all\" box above the options, shown while set; empty is \"Select all\". Never shown with `max`.",
+              "attribute": "select-all"
+            },
+            {
+              "kind": "field",
+              "name": "#initialValue",
+              "privacy": "private",
+              "type": {
+                "text": "readonly string[]"
+              },
+              "default": "[]"
+            },
+            {
+              "kind": "field",
+              "name": "#dirty",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false"
+            },
+            {
+              "kind": "field",
+              "name": "#pageLabel",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new PageLabelController(this, () => this.pageLabels)"
+            },
+            {
+              "kind": "field",
+              "name": "#aria",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new HostAriaController( this, () => this.renderRoot?.querySelector('[part~=\"base\"]'), () => ({ 'aria-describedby': this.describedByElements, 'aria-labelledby': this.#ownLabels, }), )"
+            },
+            {
+              "kind": "field",
+              "name": "#userInvalid",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new UserInvalidController( this, this.internals, () => ({ validity: { valid: !this.#broken } as ValidityState }), () => Boolean(this.invalid), )"
+            },
+            {
+              "kind": "field",
+              "name": "#ownLabels",
+              "privacy": "private",
+              "type": {
+                "text": "Element[]"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "#values",
+              "privacy": "private",
+              "type": {
+                "text": "readonly string[]"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "#enabled",
+              "privacy": "private",
+              "type": {
+                "text": "readonly CheckboxOption[]"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "#picked",
+              "privacy": "private",
+              "type": {
+                "text": "string[]"
+              },
+              "description": "The ticked enabled options' values, in the options' order: what submits and counts.",
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "#minimum",
+              "privacy": "private",
+              "type": {
+                "text": "number"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "#broken",
+              "privacy": "private",
+              "type": {
+                "text": "Broken | undefined"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "#shownError",
+              "privacy": "private",
+              "type": {
+                "text": "string"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "invalid",
+              "type": {
+                "text": "'true' | undefined"
+              },
+              "privacy": "protected",
+              "description": "`aria-invalid` for the control.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "describedBy",
+              "type": {
+                "text": "string | undefined"
+              },
+              "privacy": "protected",
+              "description": "The `id` of the hint or error element to point `aria-describedby` at.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#boxes",
+              "privacy": "private",
+              "type": {
+                "text": "HmiCheckbox[]"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "field",
+              "name": "formValue",
+              "type": {
+                "text": "unknown"
+              },
+              "privacy": "protected",
+              "description": "One entry per ticked enabled option, under the group's name.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "control",
+              "type": {
+                "text": "ValidatableControl | null"
+              },
+              "privacy": "protected",
+              "description": "The first enabled box, so `reportValidity()` focuses it.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "syncForm",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Reports the ticked values, and `error` or a broken rule, anchored on the first enabled box.",
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "resetFormValue",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "description": "Puts the value back to its initial state (`form.reset()`).",
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "restoreFormValue",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "state",
+                  "type": {
+                    "text": "string | File | FormData | null"
+                  }
+                }
+              ],
+              "description": "Restores a value the browser saved (history, autofill). Optional.",
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#ordered",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "string[]"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "values",
+                  "type": {
+                    "text": "Set<string>"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#commit",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "values",
+                  "type": {
+                    "text": "Set<string>"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#onOptionChange",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "Event"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#onSelectAllChange",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "Event"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "field",
+              "name": "#allTicked",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "readonly": true
+            },
+            {
+              "kind": "method",
+              "name": "renderLabel",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "TemplateResult | typeof nothing"
+                }
+              },
+              "description": "The label names the group.",
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "renderMessage",
+              "privacy": "protected",
+              "return": {
+                "type": {
+                  "text": "TemplateResult | typeof nothing"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "trailing",
+                  "default": "nothing",
+                  "type": {
+                    "text": "TemplateResult | typeof nothing"
+                  }
+                }
+              ],
+              "description": "The error shown, as an alert, or, without one, the hint.",
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "#renderSelectAll",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "TemplateResult | typeof nothing"
+                }
+              }
+            },
+            {
+              "kind": "field",
+              "name": "formAssociated",
+              "type": {
+                "text": "boolean"
+              },
+              "static": true,
+              "default": "true",
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "shadowRootOptions",
+              "type": {
+                "text": "object"
+              },
+              "static": true,
+              "default": "{ ...LitElement.shadowRootOptions, delegatesFocus: true, }",
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "textField",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "static": true,
+              "readonly": true,
+              "default": "false",
+              "description": "Whether the element is a text field, for a form's implicit submission.",
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Name under which the value is submitted with the form. Reflected: a\nform-associated element submits under its `name` attribute.",
+              "attribute": "name",
+              "reflects": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Disables the control.",
+              "attribute": "disabled",
+              "reflects": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "The control must have a value for the form to be valid.",
+              "attribute": "required",
+              "reflects": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Text shown above the control.",
+              "attribute": "label",
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "hint",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Helper text shown below the control; hidden while `error` is set.",
+              "attribute": "hint",
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Error message shown below the control. Text in it, not whitespace alone, makes the control invalid.",
+              "attribute": "error",
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "internals",
+              "privacy": "protected",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "#fieldsetDisabled",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "formDisabledCallback",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "disabled",
+                  "type": {
+                    "text": "boolean"
+                  }
+                }
+              ],
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "formResetCallback",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "formStateRestoreCallback",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "state",
+                  "type": {
+                    "text": "string | File | FormData | null"
+                  }
+                }
+              ],
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "isDisabled",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether the control is disabled, by `disabled` or an ancestor fieldset.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "describedByElements",
+              "type": {
+                "text": "Element[]"
+              },
+              "privacy": "protected",
+              "description": "The hint or error element, then a counter's, for an `aria-describedby` given as elements.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "pageLabels",
+              "type": {
+                "text": "Element[]"
+              },
+              "privacy": "protected",
+              "description": "A `<label for>` naming the host, or a `<label>` around it, labels the\nhost; these name the control when nothing else does, as a native\ncontrol's labels: no `label`, `aria-label` or `aria-labelledby`.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "hasError",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether `error` holds a message: whitespace alone, or a removed attribute, is none.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "form",
+              "type": {
+                "text": "HTMLFormElement | null"
+              },
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "validity",
+              "type": {
+                "text": "ValidityState"
+              },
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "validationMessage",
+              "type": {
+                "text": "string"
+              },
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "willValidate",
+              "type": {
+                "text": "boolean"
+              },
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "labels",
+              "type": {
+                "text": "NodeList"
+              },
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "checkValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "method",
+              "name": "reportValidity",
+              "return": {
+                "type": {
+                  "text": "boolean"
+                }
+              },
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "kind": "field",
+              "name": "marksRequired",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "protected",
+              "description": "Whether a required control draws the `*` after its label. A slider, which always has a value, doesn't.",
+              "readonly": true,
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            }
+          ],
+          "events": [
+            {
+              "type": {
+                "text": "CustomEvent<CheckboxGroupChangeDetail>"
+              },
+              "description": "The user ticked or unticked a box.",
+              "name": "hmi-change"
+            }
+          ],
+          "attributes": [
+            {
+              "name": "orientation",
+              "type": {
+                "text": "| 'vertical'\n        | 'horizontal'"
+              },
+              "default": "'vertical'",
+              "description": "Lays the options out in a column, or in a row that wraps.",
+              "fieldName": "orientation"
+            },
+            {
+              "name": "min",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "At least this many options must be ticked; 0 sets no minimum.",
+              "fieldName": "min"
+            },
+            {
+              "name": "max",
+              "type": {
+                "text": "number"
+              },
+              "default": "0",
+              "description": "At most this many options may be ticked; 0 sets no maximum.",
+              "fieldName": "max"
+            },
+            {
+              "name": "min-message",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Choose at least {min}.'",
+              "description": "The error shown while fewer than the minimum are ticked; `{min}` is the number.",
+              "fieldName": "minMessage"
+            },
+            {
+              "name": "max-message",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Choose at most {max}.'",
+              "description": "The error shown while more than `max` are ticked; `{max}` is the number.",
+              "fieldName": "maxMessage"
+            },
+            {
+              "name": "select-all",
+              "type": {
+                "text": "| string\n        | null\n        | undefined"
+              },
+              "description": "The label of a \"Select all\" box above the options, shown while set; empty is \"Select all\". Never shown with `max`.",
+              "fieldName": "selectAll"
+            },
+            {
+              "name": "name",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Name under which the value is submitted with the form. Reflected: a\nform-associated element submits under its `name` attribute.",
+              "fieldName": "name",
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "name": "disabled",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Disables the control.",
+              "fieldName": "disabled",
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "name": "required",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "The control must have a value for the form to be valid.",
+              "fieldName": "required",
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "name": "label",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Text shown above the control.",
+              "fieldName": "label",
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "name": "hint",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Helper text shown below the control; hidden while `error` is set.",
+              "fieldName": "hint",
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            },
+            {
+              "name": "error",
+              "type": {
+                "text": "string"
+              },
+              "default": "''",
+              "description": "Error message shown below the control. Text in it, not whitespace alone, makes the control invalid.",
+              "fieldName": "error",
+              "inheritedFrom": {
+                "name": "HmiFormField",
+                "module": "src/elements/shared/form.ts"
+              }
+            }
+          ],
+          "superclass": {
+            "name": "HmiFormField",
+            "module": "/src/elements/shared/form.js"
+          },
+          "tagName": "hmi-checkbox-group",
+          "customElement": true
+        }
+      ],
+      "exports": [
+        {
+          "kind": "js",
+          "name": "HmiCheckboxGroup",
+          "declaration": {
+            "name": "HmiCheckboxGroup",
+            "module": "src/elements/checkbox-group/checkbox-group.ts"
+          }
+        },
+        {
+          "kind": "custom-element-definition",
+          "name": "hmi-checkbox-group",
+          "declaration": {
+            "name": "HmiCheckboxGroup",
+            "module": "src/elements/checkbox-group/checkbox-group.ts"
+          }
+        }
+      ]
+    },
+    {
+      "kind": "javascript-module",
       "path": "src/elements/checkbox/checkbox.ts",
       "declarations": [
         {

@@ -359,6 +359,10 @@
             "types": "./dist/elements/checkbox/checkbox.react.d.ts",
             "import": "./dist/react/checkbox.js"
         },
+        "./react/checkbox-group": {
+            "types": "./dist/elements/checkbox-group/checkbox-group.react.d.ts",
+            "import": "./dist/react/checkbox-group.js"
+        },
         "./react/chip": {
             "types": "./dist/elements/chip/chip.react.d.ts",
             "import": "./dist/react/chip.js"
@@ -859,6 +863,10 @@
         "./wc/checkbox": {
             "types": "./dist/elements/checkbox/checkbox.d.ts",
             "import": "./dist/wc/checkbox.js"
+        },
+        "./wc/checkbox-group": {
+            "types": "./dist/elements/checkbox-group/checkbox-group.d.ts",
+            "import": "./dist/wc/checkbox-group.js"
         },
         "./wc/chip": {
             "types": "./dist/elements/chip/chip.d.ts",

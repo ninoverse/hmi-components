@@ -56,6 +56,14 @@ const cases: Case[] = [
         { label: 'Revenue', value: '$48k', color: 'red' },
     ]}><b slot="heading">Jan 2026</b><i slot="label-0">Net revenue</i></hmi-chart-tooltip>`,
     row('hmi-checkbox')`<hmi-checkbox>I <b>agree</b></hmi-checkbox>`,
+    row(
+        'hmi-checkbox-group',
+    )`<hmi-checkbox-group label="Notify me by" select-all .value=${[
+        'sms',
+    ]} .options=${[
+        { value: 'email', label: 'Email' },
+        { value: 'sms', label: 'Text message', hint: 'Rates apply' },
+    ]}><b slot="label-email">Email</b></hmi-checkbox-group>`,
     row('hmi-combobox')`<hmi-combobox label="City" .options=${[
         { value: 'paris', label: 'Paris' },
     ]}><i slot="description-paris">France</i></hmi-combobox>`,

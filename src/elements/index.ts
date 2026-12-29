@@ -23,6 +23,7 @@ export * from './carousel/carousel.js';
 export * from './carousel-item/carousel-item.js';
 export * from './chart-tooltip/chart-tooltip.js';
 export * from './checkbox/checkbox.js';
+export * from './checkbox-group/checkbox-group.js';
 export * from './chip/chip.js';
 export * from './code/code.js';
 export * from './color-picker/color-picker.js';
