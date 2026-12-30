@@ -377,14 +377,26 @@ export const styles = css`
         stroke-linejoin: round;
     }
 
-    /* A refused value's message, floating against its cell in the top
-       layer, so it covers the row under it rather than moving it. */
+    /* A refused value's message, floating under its field in the top layer,
+       so it covers the row under it rather than moving it: at least as wide
+       as the field, its start lined up with the field's, and an arrow at the
+       field's middle. Above the field when there is no room below. */
     .edit-error {
+        --_arrow: calc(var(--_base) * 1.25);
         position: fixed;
         inset: auto;
         margin: 0;
+        overflow: visible;
+        box-sizing: border-box;
+        display: flex;
+        align-items: flex-start;
+        gap: var(--space-4);
         width: max-content;
-        max-width: min(calc(var(--_base) * 32), calc(100vw - 16px));
+        min-width: var(--_anchor-width, 0px);
+        max-width: min(
+            max(var(--_anchor-width, 0px), calc(var(--_base) * 30)),
+            calc(100vw - 16px)
+        );
         padding: var(--space-4) var(--space-6);
         border: 0;
         border-radius: var(--corner-extra-small);
@@ -392,11 +404,40 @@ export const styles = css`
         color: var(--on-error-container);
         box-shadow: var(--elevation-2);
         font-family: var(--font-default);
-        font-size: calc(var(--_base) * 1.5);
-        line-height: 1.3;
+        font-size: calc(var(--_base) * 1.625);
+        font-weight: 400;
+        line-height: 1.35;
         text-align: start;
         text-decoration: none;
-        font-weight: 400;
+    }
+
+    .edit-error > svg {
+        flex: none;
+        inline-size: calc(var(--_base) * 2.25);
+        block-size: calc(var(--_base) * 2.25);
+        color: var(--error);
+    }
+
+    .edit-error::after {
+        content: '';
+        position: absolute;
+        left: clamp(
+            var(--_arrow) * 0.5,
+            var(--_anchor-middle, 50%) - var(--_arrow) * 0.5,
+            100% - var(--_arrow) * 1.5
+        );
+        width: var(--_arrow);
+        height: var(--_arrow);
+        background: inherit;
+        transform: rotate(45deg);
+    }
+
+    .edit-error:not([data-side='top'])::after {
+        top: calc(var(--_arrow) * -0.375);
+    }
+
+    .edit-error[data-side='top']::after {
+        bottom: calc(var(--_arrow) * -0.375);
     }
 
     .edit-error[data-hidden] {
@@ -437,6 +478,10 @@ export const styles = css`
 
         .edit-error {
             border: calc(var(--_base) * 0.125) solid CanvasText;
+        }
+
+        .edit-error::after {
+            display: none;
         }
     }
 

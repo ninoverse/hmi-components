@@ -2029,7 +2029,7 @@ describe('hmi-table', () => {
             );
         });
 
-        it("floats a refused value's message in the top layer, against its cell", async () => {
+        it("floats a refused value's message in the top layer, under its field and as wide", async () => {
             const el = await grid();
             await toTemp(el, 0);
             await press(el, '{Enter}0');
@@ -2040,9 +2040,10 @@ describe('hmi-table', () => {
             const error = parts(el, 'edit-error')[0] as HTMLElement;
             expect(error.matches(':popover-open')).toBe(true);
             const box = error.getBoundingClientRect();
-            const anchor = cell(el, 0, 1)?.getBoundingClientRect() as DOMRect;
+            const anchor = editor(el)?.getBoundingClientRect() as DOMRect;
             expect(box.top).toBeGreaterThanOrEqual(anchor.bottom);
             expect(Math.abs(box.left - anchor.left)).toBeLessThan(2);
+            expect(box.width).toBeGreaterThanOrEqual(anchor.width - 1);
             // Its row keeps its height.
             expect(row?.getBoundingClientRect().height).toBe(height);
         });

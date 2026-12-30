@@ -25,6 +25,7 @@ import { readSlots, supportsPopover } from '../shared/dom.js';
 import { emit } from '../shared/events.js';
 import { applyTemplate } from '../shared/format.js';
 import { PositionController } from '../shared/positioning.js';
+import { statusIcon } from '../shared/status-icon.js';
 import { visuallyHiddenStyles } from '../shared/visually-hidden.styles.js';
 import { styles } from './table.styles.js';
 
@@ -278,7 +279,7 @@ const sortableIcon = html`<svg
  * checks. Enter, Tab or the save button saves the value, and Tab also moves
  * on; Escape or the cancel button cancels. A value is checked against the column's `required`, `min`,
  * `max`, `step` and `pattern`, then its `validate`: one that fails is refused,
- * the editor stays open with the message under the cell, and a value in `rows` that fails is
+ * the editor stays open with the message under its field, and a value in `rows` that fails is
  * marked. An accepted value goes into a copy of its row, which replaces it in
  * a copy of `rows`, so the page's own objects never change, and fires the
  * cancelable `hmi-cell-change`; cancel it, or set `rows` from the listener,
@@ -317,7 +318,7 @@ const sortableIcon = html`<svg
  * @csspart edit-button - The cancel and the save button in the editor.
  * @csspart edit-cancel - The cancel button.
  * @csspart edit-save - The save button: `aria-disabled` until the value is new and passes its checks.
- * @csspart edit-error - The message under the cell whose value was refused, floating above the page.
+ * @csspart edit-error - The message under the field whose value was refused, at least as wide as it, floating above the page.
  * @fires {CustomEvent<TableSortDetail>} hmi-sort - The user sorted a column, or put back the order of `rows`, and `sortKey` and `sortDir` already hold it. Cancelable: `preventDefault()` puts the old sort back. `detail` is `{ key, dir }`, `key` `null` for the order of `rows`. Not fired when `sort-key` or `sort-dir` is set from code.
  * @fires {CustomEvent<TableActionDetail>} hmi-action - The user activated an `actions` button. `detail` is `{ value, row }`.
  * @fires {CustomEvent<TableCellChangeDetail>} hmi-cell-change - The user edited a cell, and `rows` already holds the new value, in a copy of its row. Cancelable: `preventDefault()` puts the old `rows` back. `detail` is `{ key, rowKey, value, previous, row }`. Not fired when `rows` is set from code, or for a value that didn't change.
@@ -445,11 +446,12 @@ export class HmiTable extends LitElement {
 
     #observer: ResizeObserver | undefined;
 
-    /** Keeps a refused value's message against its cell, in the top layer. */
+    /** Keeps a refused value's message under its field, at least as wide, in the top layer. */
     readonly #errorPosition = new PositionController(this, {
-        anchor: () => this.renderRoot.querySelector('.cell[data-editing]'),
+        anchor: () => this.#editor(),
         panel: () => this.renderRoot.querySelector<HTMLElement>('.edit-error'),
-        offset: 4,
+        offset: 8,
+        matchWidth: true,
         onAnchorHidden: (hidden) => {
             this.renderRoot
                 .querySelector('.edit-error')
@@ -1067,7 +1069,9 @@ export class HmiTable extends LitElement {
                           id="edit-error"
                           role="alert"
                           popover="manual"
-                          >${edit.error}</span
+                          >${statusIcon('danger')}<span class="edit-error-text"
+                              >${edit.error}</span
+                          ></span
                       >`
                     : nothing
             }`;
