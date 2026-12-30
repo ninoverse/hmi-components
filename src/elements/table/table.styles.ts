@@ -1,4 +1,5 @@
 import { css } from 'lit';
+import { bubbleStyles } from '../shared/bubble.styles.js';
 
 /* Table — wrapped in a surface card with asymmetric leaf corners, or plain
    inside a panel. Sortable headers hold a <button>, so the keyboard works
@@ -298,11 +299,11 @@ export const styles = css`
         /* The field takes the cell's width, and widens only a column too
            narrow for a value and its two buttons. */
         width: 0;
-        min-width: max(100%, calc(var(--_base) * 16));
+        min-width: max(100%, calc(var(--_base) * 17));
         margin: 0;
         padding: calc(var(--space-6) - var(--_base) * 0.625)
             calc(var(--space-8) - var(--_base) * 0.625);
-        padding-inline-end: calc(var(--_base) * 9);
+        padding-inline-end: calc(var(--_base) * 9.75);
         border: calc(var(--_base) * 0.125) solid var(--outline);
         border-radius: var(--corner-extra-small);
         background: var(--surface-container-lowest);
@@ -335,35 +336,8 @@ export const styles = css`
         padding-inline: calc(var(--_base) * 0.5);
     }
 
-    .edit-button {
-        display: grid;
-        place-items: center;
-        inline-size: calc(var(--_base) * 3.5);
-        block-size: calc(var(--_base) * 3.5);
-        padding: 0;
-        border: 0;
-        border-radius: var(--corner-full);
-        background: none;
-        color: var(--on-surface-variant);
-        cursor: pointer;
-    }
-
-    .edit-button:hover {
-        background: color-mix(in srgb, var(--on-surface) 8%, transparent);
-    }
-
-    .edit-save {
-        background: var(--primary);
-        color: var(--on-primary);
-    }
-
-    .edit-save:hover {
-        background: color-mix(in srgb, var(--on-primary) 12%, var(--primary));
-    }
-
+    /* Save waits, dimmed, until the value is new and passes its checks. */
     .edit-save[aria-disabled='true'] {
-        background: none;
-        color: var(--on-surface-variant);
         opacity: 0.38;
     }
 
@@ -379,8 +353,9 @@ export const styles = css`
 
     /* A refused value's message, floating under its field in the top layer,
        so it covers the row under it rather than moving it: at least as wide
-       as the field, its start lined up with the field's, and an arrow at the
-       field's middle. Above the field when there is no room below. */
+       as the field, its start lined up with the field's, and the shared
+       bubble's arrow at the field's middle. Above the field when there is no
+       room below. */
     .edit-error {
         --_arrow: calc(var(--_base) * 1.25);
         position: fixed;
@@ -418,28 +393,6 @@ export const styles = css`
         color: var(--error);
     }
 
-    .edit-error::after {
-        content: '';
-        position: absolute;
-        left: clamp(
-            var(--_arrow) * 0.5,
-            var(--_anchor-middle, 50%) - var(--_arrow) * 0.5,
-            100% - var(--_arrow) * 1.5
-        );
-        width: var(--_arrow);
-        height: var(--_arrow);
-        background: inherit;
-        transform: rotate(45deg);
-    }
-
-    .edit-error:not([data-side='top'])::after {
-        top: calc(var(--_arrow) * -0.375);
-    }
-
-    .edit-error[data-side='top']::after {
-        bottom: calc(var(--_arrow) * -0.375);
-    }
-
     .edit-error[data-hidden] {
         visibility: hidden;
     }
@@ -472,17 +425,15 @@ export const styles = css`
         }
 
         .edit-save[aria-disabled='true'] {
-            color: GrayText;
             opacity: 1;
         }
 
-        .edit-error {
-            border: calc(var(--_base) * 0.125) solid CanvasText;
+        .edit-save[aria-disabled='true']::part(base) {
+            color: GrayText;
+            border-color: GrayText;
         }
 
-        .edit-error::after {
-            display: none;
-        }
+
     }
 
     .empty {
@@ -550,4 +501,6 @@ export const styles = css`
             transition: none;
         }
     }
+
+    ${bubbleStyles(css`.edit-error`)}
 `;

@@ -12,6 +12,7 @@ import { live } from 'lit/directives/live.js';
 import { styleMap } from 'lit/directives/style-map.js';
 import '../badge/badge.js';
 import type { BadgeVariant } from '../badge/badge.js';
+import '../button/button.js';
 import type { HmiButton } from '../button/button.js';
 import '../checkbox/checkbox.js';
 import '../link/link.js';
@@ -1039,28 +1040,30 @@ export class HmiTable extends LitElement {
                 @keydown=${(event: KeyboardEvent) => this.#onEditorKeydown(event)}
                 @blur=${() => this.#onEditorBlur()}
             /><span class="edit-tools"
-                ><button
-                    type="button"
+                ><hmi-button
                     part="edit-button edit-cancel"
                     class="edit-button edit-cancel"
-                    tabindex="-1"
-                    aria-label=${this.cancelEditLabel}
+                    variant="ghost"
+                    size="small"
+                    as-icon
+                    .tabStop=${false}
+                    label=${this.cancelEditLabel}
                     @pointerdown=${keepFocus}
                     @click=${() => this.#cancelEdit()}
-                >
-                    ${cancelIcon}</button
-                ><button
-                    type="button"
+                    >${cancelIcon}</hmi-button
+                ><hmi-button
                     part="edit-button edit-save"
                     class="edit-button edit-save"
-                    tabindex="-1"
-                    aria-label=${this.saveEditLabel}
+                    variant=${edit.ready ? 'primary' : 'ghost'}
+                    size="small"
+                    as-icon
+                    .tabStop=${false}
+                    label=${this.saveEditLabel}
                     aria-disabled=${edit.ready ? nothing : 'true'}
                     @pointerdown=${keepFocus}
                     @click=${() => this.#onSave()}
-                >
-                    ${saveIcon}
-                </button></span
+                    >${saveIcon}</hmi-button
+                ></span
             >${
                 edit.error
                     ? html`<span

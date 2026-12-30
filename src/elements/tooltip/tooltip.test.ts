@@ -845,7 +845,7 @@ describe('hmi-tooltip', () => {
         el.open = true;
         await el.updateComplete;
         expect(getComputedStyle(panel(el)).animationName).toContain(
-            'tooltip-in',
+            'bubble-in',
         );
     });
 });

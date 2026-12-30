@@ -203,6 +203,7 @@ describe('hmi-button', () => {
                 aria-expanded="false"
                 aria-haspopup="menu"
                 aria-current="page"
+                aria-disabled="true"
                 aria-description="Makes the text bold"
                 >Bold</hmi-button
             >`,
@@ -212,6 +213,9 @@ describe('hmi-button', () => {
         expect(button.getAttribute('aria-expanded')).toBe('false');
         expect(button.getAttribute('aria-haspopup')).toBe('menu');
         expect(button.getAttribute('aria-current')).toBe('page');
+        // Still focusable and clickable: only announced as unavailable.
+        expect(button.getAttribute('aria-disabled')).toBe('true');
+        expect(button.disabled).toBe(false);
         expect(button.getAttribute('aria-description')).toBe(
             'Makes the text bold',
         );

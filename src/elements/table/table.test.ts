@@ -1963,10 +1963,10 @@ describe('hmi-table', () => {
             await toTemp(el, 0);
             await press(el, '{Enter}');
             const save = () => parts(el, 'edit-save')[0];
-            expect(save()?.getAttribute('aria-label')).toBe('Save');
-            expect(
-                parts(el, 'edit-cancel')[0]?.getAttribute('aria-label'),
-            ).toBe('Cancel');
+            expect(save()?.getAttribute('label')).toBe('Save');
+            expect(parts(el, 'edit-cancel')[0]?.getAttribute('label')).toBe(
+                'Cancel',
+            );
             // The value it opened with.
             expect(save()?.getAttribute('aria-disabled')).toBe('true');
             await press(el, '{Control>}a{/Control}50');
@@ -2021,10 +2021,10 @@ describe('hmi-table', () => {
             el.setAttribute('save-edit-label', 'Salva');
             await toTemp(el, 0);
             await press(el, '{Enter}');
-            expect(
-                parts(el, 'edit-cancel')[0]?.getAttribute('aria-label'),
-            ).toBe('Annulla');
-            expect(parts(el, 'edit-save')[0]?.getAttribute('aria-label')).toBe(
+            expect(parts(el, 'edit-cancel')[0]?.getAttribute('label')).toBe(
+                'Annulla',
+            );
+            expect(parts(el, 'edit-save')[0]?.getAttribute('label')).toBe(
                 'Salva',
             );
         });
