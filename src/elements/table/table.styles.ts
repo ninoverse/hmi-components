@@ -210,45 +210,113 @@ export const styles = css`
         border-radius: 0;
     }
 
-    /* A cell edited and not yet saved, and one whose value fails its checks. */
+    /* A cell that opens an editor: its value underlined with dots, and a
+       pencil at its start under the pointer or with focus. */
+    .cell[data-editable] {
+        position: relative;
+        text-decoration: underline dotted
+            color-mix(in srgb, currentColor 55%, transparent);
+        text-decoration-thickness: calc(var(--_base) * 0.1875);
+        text-underline-offset: 0.3em;
+    }
+
+    .cell[data-editable]:not([data-editing]):focus-visible::before {
+        content: '';
+        float: inline-start;
+        inline-size: calc(var(--_base) * 1.75);
+        block-size: calc(var(--_base) * 1.75);
+        margin-block-start: 0.15em;
+        margin-inline-end: var(--space-4);
+        background: currentColor;
+        opacity: 0.7;
+        mask: var(--_pencil) center / contain no-repeat;
+    }
+
+    @media (hover: hover) {
+        .cell[data-editable]:not([data-editing]):hover {
+            background: color-mix(in srgb, var(--primary) 8%, transparent);
+            box-shadow: inset 0 0 0 calc(var(--_base) * 0.125) var(--outline);
+            cursor: text;
+        }
+
+        .cell[data-editable]:not([data-editing]):hover::before {
+            content: '';
+            float: inline-start;
+            inline-size: calc(var(--_base) * 1.75);
+            block-size: calc(var(--_base) * 1.75);
+            margin-block-start: 0.15em;
+            margin-inline-end: var(--space-4);
+            background: currentColor;
+            opacity: 0.7;
+            mask: var(--_pencil) center / contain no-repeat;
+        }
+    }
+
+    .base {
+        --_pencil: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h4L19 9l-4-4L4 16z'/%3E%3Cpath d='M13.5 6.5l4 4'/%3E%3C/svg%3E");
+    }
+
+    /* A cell edited and not yet saved, and one whose value fails its checks:
+       a corner at the cell's top end, and the failing value in the error
+       colour. */
+    .cell:is([data-changed], [data-invalid]):not([data-editing])::after {
+        content: '';
+        position: absolute;
+        inset-block-start: 0;
+        inset-inline-end: 0;
+        inline-size: calc(var(--_base) * 1.25);
+        block-size: calc(var(--_base) * 1.25);
+        background: var(--_mark);
+        clip-path: polygon(0 0, 100% 0, 100% 100%);
+        pointer-events: none;
+    }
+
+    .cell:dir(rtl):is([data-changed], [data-invalid])::after {
+        clip-path: polygon(0 0, 100% 0, 0 100%);
+    }
+
     .cell[data-changed] {
-        background: color-mix(in srgb, var(--warning) 18%, transparent);
+        --_mark: var(--warning);
     }
 
     .cell[data-invalid] {
-        background: var(--error-container);
-        color: var(--on-error-container);
+        --_mark: var(--error);
+        color: var(--error);
+        font-weight: 600;
     }
 
-    /* The cell being edited: its input fills it, its edge in the primary
-       colour, or the error colour once a value was refused. */
+    /* The cell being edited holds a field: the value, a cancel and a save
+       button, its edge in the primary colour, or the error colour once a
+       value was refused. */
     .cell[data-editing] {
-        padding: 0;
-        background: var(--surface-container-lowest);
-        outline: calc(var(--_base) * 0.25) solid var(--primary);
-        outline-offset: calc(var(--_base) * -0.25);
-    }
-
-    .cell[data-editing]:has(.editor[aria-invalid]) {
-        outline-color: var(--error);
+        padding: calc(var(--_base) * 0.5);
+        text-decoration: none;
     }
 
     .editor {
         display: block;
-        width: 100%;
-        min-width: calc(var(--_base) * 8);
+        /* The field takes the cell's width, and widens only a column too
+           narrow for a value and its two buttons. */
+        width: 0;
+        min-width: max(100%, calc(var(--_base) * 16));
         margin: 0;
-        padding: var(--space-6) var(--space-8);
-        border: 0;
-        background: none;
+        padding: calc(var(--space-6) - var(--_base) * 0.625)
+            calc(var(--space-8) - var(--_base) * 0.625);
+        padding-inline-end: calc(var(--_base) * 9);
+        border: calc(var(--_base) * 0.125) solid var(--outline);
+        border-radius: var(--corner-extra-small);
+        background: var(--surface-container-lowest);
         color: var(--on-surface);
         font: inherit;
         text-align: inherit;
+        outline: calc(var(--_base) * 0.25) solid var(--primary);
+        outline-offset: calc(var(--_base) * -0.125);
         appearance: textfield;
     }
 
-    .editor:focus-visible {
-        outline: none;
+    .editor[aria-invalid] {
+        border-color: var(--error);
+        outline-color: var(--error);
     }
 
     .editor::-webkit-inner-spin-button,
@@ -257,12 +325,88 @@ export const styles = css`
         margin: 0;
     }
 
+    .edit-tools {
+        position: absolute;
+        inset-block: calc(var(--_base) * 0.5);
+        inset-inline-end: calc(var(--_base) * 0.5);
+        display: flex;
+        align-items: center;
+        gap: calc(var(--_base) * 0.25);
+        padding-inline: calc(var(--_base) * 0.5);
+    }
+
+    .edit-button {
+        display: grid;
+        place-items: center;
+        inline-size: calc(var(--_base) * 3.5);
+        block-size: calc(var(--_base) * 3.5);
+        padding: 0;
+        border: 0;
+        border-radius: var(--corner-full);
+        background: none;
+        color: var(--on-surface-variant);
+        cursor: pointer;
+    }
+
+    .edit-button:hover {
+        background: color-mix(in srgb, var(--on-surface) 8%, transparent);
+    }
+
+    .edit-save {
+        background: var(--primary);
+        color: var(--on-primary);
+    }
+
+    .edit-save:hover {
+        background: color-mix(in srgb, var(--on-primary) 12%, var(--primary));
+    }
+
+    .edit-save[aria-disabled='true'] {
+        background: none;
+        color: var(--on-surface-variant);
+        opacity: 0.38;
+    }
+
+    .edit-icon {
+        inline-size: calc(var(--_base) * 2);
+        block-size: calc(var(--_base) * 2);
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.4;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    /* A refused value's message, floating against its cell in the top
+       layer, so it covers the row under it rather than moving it. */
     .edit-error {
-        display: block;
-        padding: 0 var(--space-8) var(--space-4);
-        color: var(--error);
+        position: fixed;
+        inset: auto;
+        margin: 0;
+        width: max-content;
+        max-width: min(calc(var(--_base) * 32), calc(100vw - 16px));
+        padding: var(--space-4) var(--space-6);
+        border: 0;
+        border-radius: var(--corner-extra-small);
+        background: var(--error-container);
+        color: var(--on-error-container);
+        box-shadow: var(--elevation-2);
+        font-family: var(--font-default);
         font-size: calc(var(--_base) * 1.5);
+        line-height: 1.3;
         text-align: start;
+        text-decoration: none;
+        font-weight: 400;
+    }
+
+    .edit-error[data-hidden] {
+        visibility: hidden;
+    }
+
+    @supports not selector(:popover-open) {
+        .edit-error {
+            z-index: 1000;
+        }
     }
 
     @media (forced-colors: active) {
@@ -271,12 +415,28 @@ export const styles = css`
             outline-offset: calc(var(--_base) * -0.25);
         }
 
-        .cell[data-changed] {
-            text-decoration: underline dotted;
+        .cell:is([data-changed], [data-invalid]):not([data-editing])::after,
+        .cell[data-editable]:not([data-editing]):is(:hover, :focus-visible)::before {
+            forced-color-adjust: none;
+            background: CanvasText;
         }
 
-        .cell[data-editing] {
+        .editor {
             outline-color: Highlight;
+        }
+
+        .cell[data-editable]:not([data-editing]):hover {
+            outline: calc(var(--_base) * 0.125) solid CanvasText;
+            outline-offset: calc(var(--_base) * -0.125);
+        }
+
+        .edit-save[aria-disabled='true'] {
+            color: GrayText;
+            opacity: 1;
+        }
+
+        .edit-error {
+            border: calc(var(--_base) * 0.125) solid CanvasText;
         }
     }
 

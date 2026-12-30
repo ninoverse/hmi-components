@@ -58390,7 +58390,7 @@
       "declarations": [
         {
           "kind": "class",
-          "description": "Data table with click-to-sort headers. `columns` and `rows` are properties.\nA cell shows `row[column.key]` as text, and can show it as a `format`ted\ntemplate, a `badge`, a `link` or a row of `actions` buttons with the column's\n`kind`. For anything else there are two ways, in this order of precedence:\na slotted element named `cell-<rowKey>-<columnKey>`, and the column's `render`\nfunction, which returns a string, a Lit template or a DOM node. A header's\nlabel can likewise be replaced by an element slotted as `header-<columnKey>`.\n\n`row-key` names the row property that identifies a row (or, as a property, a\nfunction of the row), and is the `<rowKey>` of the slot names, so give it a\nunique field when you slot cells: the slot then stays with its row when the\ntable is sorted. Without it a row is named by its position in `rows`.\n\nSorting is the table's own: a click on a header sorts by its column\nascending, a second descending, and a third puts back the order of `rows`.\nEach fires the cancelable `hmi-sort`; cancel it, or set `sort-key` and\n`sort-dir` back from the listener, to keep the old sort. `sort-key` and\n`sort-dir` set it from outside. `rows` is never reordered, only shown sorted.\nNumbers and dates sort by value, text in the page's language with its digits\nread as numbers, and empty values go last either way. `no-sort` turns\nsorting off for every column.\n\nThe first column names its rows: its cells are row headers, which a screen\nreader reads as it moves to another row, and which describe the row's\n`actions` buttons (\"Edit, Ada Lovelace\"). `rowHeader` on another column\nmoves that role, and `rowHeader: false` on the first drops it. A column's\n`align` puts its header and cells at the `start`, `center` or `end`.\n\n`selectable` adds a first column of checkboxes: one per row, named after\nits row header (\"Select Ada Lovelace\"), and one in the header that selects\nevery row, or clears them once all are selected, and shows a dash while\nonly some are. Shift with a click, or with Space, selects or clears every\nrow from the one picked last to this one, in the order shown. `selected`\nholds the keys of the selected rows: each a row's `row-key` value, or its\nposition in `rows` without one, as a string. Give a `row-key` so the\nselection stays with its rows when `rows` changes. Each change the user\nmakes fires the cancelable `hmi-selection-change`; cancel it, or set\n`selected` back from the listener, to keep the old selection. A key in\n`selected` with no row in `rows` stays there, so a page can keep a selection\nacross pages of data, and isn't counted. While a row is selected, a bar\nabove the table shows the count, `selection-label`, beside the page's\nbuttons in the `bulk-actions` slot, and a screen reader hears the count as\nit changes.\n\n`editable` makes the table a grid with one Tab stop: the arrow keys move\nbetween its cells, headers included, Home and End to the ends of a row, and\nCtrl with Home or End to the first and last cells. A cell that holds a sort\nbutton, a checkbox or a link focuses it; Enter in a cell of `actions` moves\ninto its buttons, the arrow keys between them, and Escape back out. Shift\nwith Space selects the row of a `selectable` table. The cells of a column\nwith `editable: true` open an editor on Enter, F2, a double click or a\ntyped character. Enter or Tab saves the value, and Tab also moves on;\nEscape cancels. A value is checked against the column's `required`, `min`,\n`max`, `step` and `pattern`, then its `validate`: one that fails is refused,\nthe editor stays open with the message, and a value in `rows` that fails is\nmarked. An accepted value goes into a copy of its row, which replaces it in\na copy of `rows`, so the page's own objects never change, and fires the\ncancelable `hmi-cell-change`; cancel it, or set `rows` from the listener,\nto keep the old value. Each edited cell is marked as changed until\n`clearChanges()`, and `changes` lists them.\n\nName the table with `label`, a `caption` slot, or `aria-label` or\n`aria-labelledby` on the host. A table with no rows shows the `empty` slot,\nwhose fallback is `empty-label`. A table wider than its frame scrolls, and\nthe frame takes focus so the keyboard can scroll it. `variant=\"plain\"` drops\nthe frame and the surface, for a table inside a card, and takes the card's\ncolours.",
+          "description": "Data table with click-to-sort headers. `columns` and `rows` are properties.\nA cell shows `row[column.key]` as text, and can show it as a `format`ted\ntemplate, a `badge`, a `link` or a row of `actions` buttons with the column's\n`kind`. For anything else there are two ways, in this order of precedence:\na slotted element named `cell-<rowKey>-<columnKey>`, and the column's `render`\nfunction, which returns a string, a Lit template or a DOM node. A header's\nlabel can likewise be replaced by an element slotted as `header-<columnKey>`.\n\n`row-key` names the row property that identifies a row (or, as a property, a\nfunction of the row), and is the `<rowKey>` of the slot names, so give it a\nunique field when you slot cells: the slot then stays with its row when the\ntable is sorted. Without it a row is named by its position in `rows`.\n\nSorting is the table's own: a click on a header sorts by its column\nascending, a second descending, and a third puts back the order of `rows`.\nEach fires the cancelable `hmi-sort`; cancel it, or set `sort-key` and\n`sort-dir` back from the listener, to keep the old sort. `sort-key` and\n`sort-dir` set it from outside. `rows` is never reordered, only shown sorted.\nNumbers and dates sort by value, text in the page's language with its digits\nread as numbers, and empty values go last either way. `no-sort` turns\nsorting off for every column.\n\nThe first column names its rows: its cells are row headers, which a screen\nreader reads as it moves to another row, and which describe the row's\n`actions` buttons (\"Edit, Ada Lovelace\"). `rowHeader` on another column\nmoves that role, and `rowHeader: false` on the first drops it. A column's\n`align` puts its header and cells at the `start`, `center` or `end`.\n\n`selectable` adds a first column of checkboxes: one per row, named after\nits row header (\"Select Ada Lovelace\"), and one in the header that selects\nevery row, or clears them once all are selected, and shows a dash while\nonly some are. Shift with a click, or with Space, selects or clears every\nrow from the one picked last to this one, in the order shown. `selected`\nholds the keys of the selected rows: each a row's `row-key` value, or its\nposition in `rows` without one, as a string. Give a `row-key` so the\nselection stays with its rows when `rows` changes. Each change the user\nmakes fires the cancelable `hmi-selection-change`; cancel it, or set\n`selected` back from the listener, to keep the old selection. A key in\n`selected` with no row in `rows` stays there, so a page can keep a selection\nacross pages of data, and isn't counted. While a row is selected, a bar\nabove the table shows the count, `selection-label`, beside the page's\nbuttons in the `bulk-actions` slot, and a screen reader hears the count as\nit changes.\n\n`editable` makes the table a grid with one Tab stop: the arrow keys move\nbetween its cells, headers included, Home and End to the ends of a row, and\nCtrl with Home or End to the first and last cells. A cell that holds a sort\nbutton, a checkbox or a link focuses it; Enter in a cell of `actions` moves\ninto its buttons, the arrow keys between them, and Escape back out. Shift\nwith Space selects the row of a `selectable` table. The cells of a column\nwith `editable: true` open an editor on Enter, F2, a double click or a\ntyped character. Their values carry a dotted underline, and a pencil shows\non the cell under the pointer or with focus. The editor holds a cancel and\na save button, the save one dimmed until the value is new and passes its\nchecks. Enter, Tab or the save button saves the value, and Tab also moves\non; Escape or the cancel button cancels. A value is checked against the column's `required`, `min`,\n`max`, `step` and `pattern`, then its `validate`: one that fails is refused,\nthe editor stays open with the message under the cell, and a value in `rows` that fails is\nmarked. An accepted value goes into a copy of its row, which replaces it in\na copy of `rows`, so the page's own objects never change, and fires the\ncancelable `hmi-cell-change`; cancel it, or set `rows` from the listener,\nto keep the old value. Each edited cell is marked as changed until\n`clearChanges()`, and `changes` lists them.\n\nName the table with `label`, a `caption` slot, or `aria-label` or\n`aria-labelledby` on the host. A table with no rows shows the `empty` slot,\nwhose fallback is `empty-label`. A table wider than its frame scrolls, and\nthe frame takes focus so the keyboard can scroll it. `variant=\"plain\"` drops\nthe frame and the surface, for a table inside a card, and takes the card's\ncolours.",
           "name": "HmiTable",
           "cssParts": [
             {
@@ -58458,7 +58458,19 @@
               "name": "editor"
             },
             {
-              "description": "The message under an editor whose value was refused.",
+              "description": "The cancel and the save button in the editor.",
+              "name": "edit-button"
+            },
+            {
+              "description": "The cancel button.",
+              "name": "edit-cancel"
+            },
+            {
+              "description": "The save button: `aria-disabled` until the value is new and passes its checks.",
+              "name": "edit-save"
+            },
+            {
+              "description": "The message under the cell whose value was refused, floating above the page.",
               "name": "edit-error"
             }
           ],
@@ -58632,6 +58644,26 @@
             },
             {
               "kind": "field",
+              "name": "cancelEditLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Cancel'",
+              "description": "The name of the editor's cancel button.",
+              "attribute": "cancel-edit-label"
+            },
+            {
+              "kind": "field",
+              "name": "saveEditLabel",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Save'",
+              "description": "The name of the editor's save button.",
+              "attribute": "save-edit-label"
+            },
+            {
+              "kind": "field",
               "name": "editable",
               "type": {
                 "text": "boolean"
@@ -58683,10 +58715,10 @@
               "kind": "field",
               "name": "editing",
               "type": {
-                "text": "| { row: string; key: string; draft: string; error: string }\n        | undefined"
+                "text": "| {\n              row: string;\n              key: string;\n              draft: string;\n              ready: boolean;\n              error: string;\n          }\n        | undefined"
               },
               "privacy": "private",
-              "description": "The cell being edited: its row, its column, what the editor holds, and why a value was refused."
+              "description": "The cell being edited: its row, its column, what the editor holds, whether it can be saved as a new value, and why a value was refused."
             },
             {
               "kind": "field",
@@ -58747,6 +58779,24 @@
             },
             {
               "kind": "field",
+              "name": "#errorPosition",
+              "privacy": "private",
+              "readonly": true,
+              "default": "new PositionController(this, { anchor: () => this.renderRoot.querySelector('.cell[data-editing]'), panel: () => this.renderRoot.querySelector<HTMLElement>('.edit-error'), offset: 4, onAnchorHidden: (hidden) => { this.renderRoot .querySelector('.edit-error') ?.toggleAttribute('data-hidden', hidden); }, })",
+              "description": "Keeps a refused value's message against its cell, in the top layer."
+            },
+            {
+              "kind": "field",
+              "name": "#errorShown",
+              "privacy": "private",
+              "type": {
+                "text": "boolean"
+              },
+              "default": "false",
+              "description": "Whether the message is placed and followed."
+            },
+            {
+              "kind": "field",
               "name": "#shown",
               "privacy": "private",
               "type": {
@@ -58773,6 +58823,16 @@
               },
               "default": "false",
               "description": "Whether Shift was held for the click that toggles a row's box."
+            },
+            {
+              "kind": "method",
+              "name": "#placeError",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
             },
             {
               "kind": "method",
@@ -59240,6 +59300,34 @@
                   }
                 }
               ]
+            },
+            {
+              "kind": "method",
+              "name": "#onEditorInput",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "input",
+                  "type": {
+                    "text": "HTMLInputElement"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#onSave",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              }
             },
             {
               "kind": "method",
@@ -59830,6 +59918,24 @@
               "default": "'Select {row}'",
               "description": "The name of a row's checkbox, a template with `{row}`: the text of the row's header, or its position from 1 when it has none.",
               "fieldName": "selectRowLabel"
+            },
+            {
+              "name": "cancel-edit-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Cancel'",
+              "description": "The name of the editor's cancel button.",
+              "fieldName": "cancelEditLabel"
+            },
+            {
+              "name": "save-edit-label",
+              "type": {
+                "text": "string"
+              },
+              "default": "'Save'",
+              "description": "The name of the editor's save button.",
+              "fieldName": "saveEditLabel"
             },
             {
               "name": "editable",

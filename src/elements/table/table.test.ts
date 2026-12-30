@@ -1941,6 +1941,111 @@ describe('hmi-table', () => {
             expect(nodes).toContain('rowheader "Base A"');
             expect(nodes).toContain('gridcell "72"');
         });
+
+        it('marks the cells that open an editor', async () => {
+            const el = await grid();
+            const row = el.shadowRoot?.querySelectorAll('[part~="row"]')[0];
+            const cells = Array.from(
+                row?.querySelectorAll<HTMLElement>('[part~="cell"]') ?? [],
+            );
+            expect(cells.map((c) => c.hasAttribute('data-editable'))).toEqual([
+                false,
+                true,
+                true,
+            ]);
+            el.editable = false;
+            await el.updateComplete;
+            expect(el.shadowRoot?.querySelector('[data-editable]')).toBeNull();
+        });
+
+        it('lights the save button only for a new value that passes its checks', async () => {
+            const el = await grid();
+            await toTemp(el, 0);
+            await press(el, '{Enter}');
+            const save = () => parts(el, 'edit-save')[0];
+            expect(save()?.getAttribute('aria-label')).toBe('Save');
+            expect(
+                parts(el, 'edit-cancel')[0]?.getAttribute('aria-label'),
+            ).toBe('Cancel');
+            // The value it opened with.
+            expect(save()?.getAttribute('aria-disabled')).toBe('true');
+            await press(el, '{Control>}a{/Control}50');
+            expect(save()?.hasAttribute('aria-disabled')).toBe(false);
+            // Over max: dimmed, and no message until a save is refused.
+            await press(el, '0');
+            expect(save()?.getAttribute('aria-disabled')).toBe('true');
+            expect(parts(el, 'edit-error')).toHaveLength(0);
+            // Back to the old value.
+            await press(el, '{Control>}a{/Control}72');
+            expect(save()?.getAttribute('aria-disabled')).toBe('true');
+            // A typed character opens it lit, when it is a new value.
+            await press(el, '{Escape}5');
+            expect(save()?.hasAttribute('aria-disabled')).toBe(false);
+        });
+
+        it('saves and cancels with its buttons, keeping focus in the editor', async () => {
+            const el = await grid();
+            const listener = vi.fn();
+            el.addEventListener('hmi-cell-change', listener);
+            await toTemp(el, 0);
+            await press(el, '{Enter}{Control>}a{/Control}50');
+            // Cancel: no blur saves the value first.
+            await userEvent.click(parts(el, 'edit-cancel')[0] as HTMLElement);
+            await el.updateComplete;
+            expect(editor(el)).toBeNull();
+            expect(listener).not.toHaveBeenCalled();
+            expect(el.rows[0]?.temp).toBe(72);
+            expect(el.shadowRoot?.activeElement).toBe(cell(el, 0, 1));
+            // Save.
+            await press(el, '{Enter}{Control>}a{/Control}50');
+            await userEvent.click(parts(el, 'edit-save')[0] as HTMLElement);
+            await el.updateComplete;
+            expect(editor(el)).toBeNull();
+            expect(listener).toHaveBeenCalledOnce();
+            expect(el.rows[0]?.temp).toBe(50);
+            expect(el.shadowRoot?.activeElement).toBe(cell(el, 0, 1));
+            // A dimmed save refuses a failing value, with its message.
+            await press(el, '{Enter}{Control>}a{/Control}0');
+            // Playwright counts aria-disabled as disabled; the button still works.
+            await userEvent.click(parts(el, 'edit-save')[0] as HTMLElement, {
+                force: true,
+            });
+            await el.updateComplete;
+            expect(editor(el)).not.toBeNull();
+            expect(parts(el, 'edit-error')).toHaveLength(1);
+        });
+
+        it('names its buttons from cancel-edit-label and save-edit-label', async () => {
+            const el = await grid();
+            el.setAttribute('cancel-edit-label', 'Annulla');
+            el.setAttribute('save-edit-label', 'Salva');
+            await toTemp(el, 0);
+            await press(el, '{Enter}');
+            expect(
+                parts(el, 'edit-cancel')[0]?.getAttribute('aria-label'),
+            ).toBe('Annulla');
+            expect(parts(el, 'edit-save')[0]?.getAttribute('aria-label')).toBe(
+                'Salva',
+            );
+        });
+
+        it("floats a refused value's message in the top layer, against its cell", async () => {
+            const el = await grid();
+            await toTemp(el, 0);
+            await press(el, '{Enter}0');
+            const row =
+                el.shadowRoot?.querySelector<HTMLElement>('[part~="row"]');
+            const height = row?.getBoundingClientRect().height;
+            await press(el, '{Enter}');
+            const error = parts(el, 'edit-error')[0] as HTMLElement;
+            expect(error.matches(':popover-open')).toBe(true);
+            const box = error.getBoundingClientRect();
+            const anchor = cell(el, 0, 1)?.getBoundingClientRect() as DOMRect;
+            expect(box.top).toBeGreaterThanOrEqual(anchor.bottom);
+            expect(Math.abs(box.left - anchor.left)).toBeLessThan(2);
+            // Its row keeps its height.
+            expect(row?.getBoundingClientRect().height).toBe(height);
+        });
     });
 
     it('exposes a table with column headers', async () => {
