@@ -196,6 +196,11 @@ const cases: Case[] = [
         ><hmi-sidebar-group><span slot="label">Mail <i>2</i></span
         ><hmi-sidebar-item href="#" value="inbox"><span slot="icon">✉</span>Inbox<i slot="end">12</i></hmi-sidebar-item
         ></hmi-sidebar-group><a href="/help">Help</a></hmi-sidebar>`,
+    row(
+        'hmi-slider',
+    )`<hmi-slider range label="Price" hint="In euros" value-start="40" value-end="120" max="200" show-value format-value="€{value}" .marks=${[
+        { value: 100, label: '€100' },
+    ]}></hmi-slider>`,
     row('hmi-stat')`<hmi-stat trend="up"
         ><span slot="label">Revenue</span><span slot="value">$12.4k</span
         ><span slot="delta">8%</span><span slot="help-text">vs last month</span></hmi-stat>`,

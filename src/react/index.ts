@@ -335,6 +335,7 @@ export {
     type SliderChangeDetail,
     type SliderInputDetail,
     type SliderMark,
+    type SliderRange,
 } from '../elements/slider/slider.react.js';
 export {
     Spacer,
