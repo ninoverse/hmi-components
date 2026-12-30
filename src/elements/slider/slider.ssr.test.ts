@@ -63,3 +63,32 @@ it('renders the React wrapper on the server', () => {
         /^<hmi-slider[^>]*aria-label="Volume"[^>]*><\/hmi-slider>$/,
     );
 });
+
+it('renders a range with both thumbs, the fill between them and both values on the server', async () => {
+    const out = await collectResult(
+        render(
+            html`<hmi-slider
+                range
+                label="Price"
+                hint="In euros"
+                value-start="40"
+                value-end="120"
+                max="200"
+                show-value
+                format-value="€{value}"
+            ></hmi-slider>`,
+        ),
+    );
+    expect(out).toContain('role="group"');
+    expect(out).toContain('aria-label="Price"');
+    expect(out.match(/type="range"/g)).toHaveLength(2);
+    expect(out.match(/part="thumb"/g)).toHaveLength(2);
+    expect(out).toContain('--_p0:0.2');
+    expect(out).toContain('--_p1:0.6');
+    expect(out).toContain('aria-label="Minimum"');
+    expect(out).toContain('aria-label="Maximum"');
+    expect(out.match(/aria-describedby="hint"/g)).toHaveLength(2);
+    expect(out).toMatch(
+        /part="value"[^>]*>(<!--[^>]*-->)*€40(<!--[^>]*-->)* – (<!--[^>]*-->)*€120/,
+    );
+});

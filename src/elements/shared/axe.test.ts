@@ -952,6 +952,16 @@ const cases: ReadonlyArray<{
             ><label>Brightness <hmi-slider name="axe-r4"></hmi-slider></label>`,
     },
     {
+        name: 'hmi-slider range with a hint, both values, marks, an error, snapping, disabled and the host ARIA',
+        template: html`<hmi-slider range name="axe-price" label="Price" hint="In euros" value-start="40" value-end="120" max="200" show-value format-value="€{value}" .marks=${[{ value: 0, label: '€0' }, { value: 100, label: '€100' }, { value: 200, label: '€200' }]}></hmi-slider
+            ><hmi-slider range name="axe-band" label="Alarm band" label-start="Low alarm" label-end="High alarm" error="Too wide." value-start="10" value-end="30" max="40"></hmi-slider
+            ><hmi-slider range name="axe-rfan" label="Fan" snap-to-marks .marks=${[0, 25, 60, 100]}></hmi-slider
+            ><hmi-slider range name="axe-roff" label="Off" disabled></hmi-slider
+            ><hmi-slider range name="axe-raria" aria-label="Balance"></hmi-slider
+            ><span id="axe-rsl">Treble</span><hmi-slider range name="axe-rlb" aria-labelledby="axe-rsl"></hmi-slider
+            ><label>Brightness <hmi-slider range name="axe-rlabel"></hmi-slider></label>`,
+    },
+    {
         name: 'hmi-value-scale-selector rated, half, with a hint, an error, required, readonly, a line icon and disabled',
         template: html`<hmi-value-scale-selector name="axe-rate" label="Rating" value="3" hint="Goes into the report"></hmi-value-scale-selector
             ><hmi-value-scale-selector name="axe-half" label="Half" allow-half value="2.5" size="large"></hmi-value-scale-selector

@@ -197,12 +197,90 @@ export const styles = css`
         transform: none;
     }
 
+    /* Range: the row is the pointer's, as tall as the native row. */
+    .range {
+        block-size: calc(var(--_base) * 3);
+        cursor: pointer;
+        touch-action: pan-y;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    /* In the flow, so the row is as wide as a native range would make it
+       where nothing stretches it: 16 bases, about the native 129px. */
+    .track {
+        flex: 1;
+        min-inline-size: 0;
+        inline-size: calc(var(--_base) * 16);
+        block-size: var(--_base);
+        border-radius: var(--corner-full);
+        background: linear-gradient(
+            var(--_dir),
+            var(--_track) calc(var(--_r) + var(--_p0, 0) * (100% - 2 * var(--_r))),
+            var(--_fill) calc(var(--_r) + var(--_p0, 0) * (100% - 2 * var(--_r))),
+            var(--_fill) calc(var(--_r) + var(--_p1, 1) * (100% - 2 * var(--_r))),
+            var(--_track) calc(var(--_r) + var(--_p1, 1) * (100% - 2 * var(--_r)))
+        );
+    }
+
+    .thumb {
+        position: absolute;
+        inset-block-start: 50%;
+        inset-inline-start: calc(var(--_r) + var(--_at) * (100% - 2 * var(--_r)));
+        display: block;
+        inline-size: calc(var(--_r) * 2);
+        block-size: calc(var(--_r) * 2);
+        margin-block-start: calc(var(--_r) * -1);
+        margin-inline-start: calc(var(--_r) * -1);
+        background: var(--surface-container-lowest);
+        border: calc(var(--_base) * 0.25) solid var(--_fill);
+        border-radius: 50%;
+        box-shadow: var(--elevation-1);
+        transition: transform var(--duration-short-2) var(--easing-standard);
+    }
+
+    .thumb:hover {
+        transform: scale(1.1);
+    }
+
+    .thumb.active {
+        transform: scale(1.2);
+    }
+
+    /* The keyboard's ring only: focus the pointer gave a thumb draws none,
+       as a native range's doesn't. */
+    .range:not(.pointer) input:focus-visible + .thumb {
+        outline: calc(var(--_base) * 0.25) solid var(--_focus-ring);
+        outline-offset: calc(var(--_base) * 0.25);
+    }
+
+    .disabled.range {
+        cursor: not-allowed;
+    }
+
+    /* Faded as one, as a native range is, so the fill doesn't show through
+       the thumbs. */
+    .disabled.range {
+        opacity: var(--state-disabled-opacity);
+    }
+
+    .disabled.range .dots {
+        opacity: 1;
+    }
+
+    .disabled .thumb {
+        transform: none;
+    }
+
     @media (prefers-reduced-motion: reduce) {
         .control::-webkit-slider-thumb {
             transition: none;
         }
 
         .control::-moz-range-thumb {
+            transition: none;
+        }
+
+        .thumb {
             transition: none;
         }
     }
@@ -249,6 +327,20 @@ export const styles = css`
         }
 
         .control::-moz-range-thumb {
+            forced-color-adjust: none;
+            background: Canvas;
+        }
+
+        .track {
+            forced-color-adjust: none;
+            border: 1px solid CanvasText;
+        }
+
+        .disabled.range {
+            opacity: 1;
+        }
+
+        .thumb {
             forced-color-adjust: none;
             background: Canvas;
         }

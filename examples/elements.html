@@ -919,6 +919,16 @@ export function Example() {
                 <hmi-slider id="slider-snap" label="Fan" value="60" snap-to-marks></hmi-slider>
                 <hmi-slider label="Brightness" value="30" stop-indicator></hmi-slider>
             </div>
+            <!-- range: two thumbs, value-start and value-end. hmi-input and
+                 hmi-change fire with { value: { start, end } }; the form gets
+                 <name>-start and <name>-end. -->
+            <h3>Range</h3>
+            <div style="display: flex; flex-direction: column; gap: 1rem; max-width: 30rem">
+                <hmi-slider id="slider-range" range name="price" label="Price" value-start="40" value-end="120" max="200" step="5" show-value format-value="€{value}"></hmi-slider>
+                <hmi-slider id="slider-band" range name="band" label="Alarm band (°C)" label-start="Low alarm" label-end="High alarm" value-start="18" value-end="26" min="10" max="34"></hmi-slider>
+                <hmi-slider range label="Range with an error" value-start="10" value-end="90" error="Pick a narrower span."></hmi-slider>
+                <hmi-slider range label="Range disabled" value-start="20" value-end="60" disabled></hmi-slider>
+            </div>
         </section>
 
         <section>
@@ -2037,6 +2047,13 @@ export function Example() {
                 { value: 30, label: 'Low' },
                 { value: 70, label: 'High' },
                 { value: 100, label: 'Full' },
+            ];
+            const priceRange = document.getElementById('slider-range');
+            priceRange.marks = [0, 50, 100, 150, 200].map((value) => ({ value, label: `€${value}` }));
+            priceRange.addEventListener('hmi-change', (event) => console.log('range slider hmi-change', event.detail));
+            document.getElementById('slider-band').marks = [
+                { value: 18, label: '18' },
+                { value: 26, label: '26' },
             ];
             document.getElementById('slider-snap').marks = [
                 { value: 0, label: 'Off' },
