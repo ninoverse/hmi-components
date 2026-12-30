@@ -224,6 +224,9 @@ export class HmiSlider extends HmiFormField {
     /** With `range`, the thumb a pointer carries. */
     @state() private accessor active: Thumb | undefined;
 
+    /** With `range`, focus came from the pointer, which draws no ring, until a key is pressed or focus leaves. */
+    @state() private accessor pointerFocus = false;
+
     readonly #pageLabel = new PageLabelController(this, () => this.pageLabels);
 
     /* With `range`, the host's ARIA names and describes the group, and the
@@ -556,6 +559,7 @@ export class HmiSlider extends HmiFormField {
        from mark to mark here, mirrored in right to left as a native range's
        are; Alt, Ctrl and Meta are left to the browser. */
     #onKeydown(event: KeyboardEvent): void {
+        this.pointerFocus = false;
         if (!this.#snapping || event.altKey || event.ctrlKey || event.metaKey) {
             return;
         }
@@ -608,6 +612,7 @@ export class HmiSlider extends HmiFormField {
     #carry(thumb: Thumb, value: number): void {
         if (this.#press) this.#press.thumb = thumb;
         this.active = thumb;
+        this.pointerFocus = true;
         this.renderRoot
             .querySelector<HTMLInputElement>(`input[data-thumb="${thumb}"]`)
             ?.focus({ preventScroll: true });
@@ -627,6 +632,7 @@ export class HmiSlider extends HmiFormField {
         this.#press = { id: event.pointerId, from: [start, end] };
         if (start === end) {
             if (value === start) {
+                this.pointerFocus = true;
                 this.renderRoot
                     .querySelector<HTMLInputElement>('input[data-thumb="end"]')
                     ?.focus({ preventScroll: true });
@@ -639,6 +645,13 @@ export class HmiSlider extends HmiFormField {
             Math.abs(value - start) <= Math.abs(value - end) ? 'start' : 'end',
             value,
         );
+    }
+
+    /* Focus leaving for anything but the other thumb, which the pointer
+       may move it to, ends the pointer's focus. */
+    #onThumbBlur(event: FocusEvent): void {
+        if (event.relatedTarget instanceof HTMLInputElement) return;
+        this.pointerFocus = false;
     }
 
     #onTrackMove(event: PointerEvent): void {
@@ -678,6 +691,7 @@ export class HmiSlider extends HmiFormField {
         ];
         const labelled = marks.filter((m) => m.label);
         const classes = ['base', 'range'];
+        if (this.pointerFocus) classes.push('pointer');
         if (this.hasError) classes.push('invalid');
         if (this.isDisabled) classes.push('disabled');
         const label = this.renderLabel();
@@ -705,6 +719,7 @@ export class HmiSlider extends HmiFormField {
                     @input=${this.#onInput}
                     @change=${this.#onChange}
                     @keydown=${this.#onKeydown}
+                    @focusout=${this.#onThumbBlur}
                 /><span
                     part="thumb"
                     class=${this.active === which ? 'thumb active' : 'thumb'}

@@ -246,7 +246,9 @@ export const styles = css`
         transform: scale(1.2);
     }
 
-    input:focus-visible + .thumb {
+    /* The keyboard's ring only: focus the pointer gave a thumb draws none,
+       as a native range's doesn't. */
+    .range:not(.pointer) input:focus-visible + .thumb {
         outline: calc(var(--_base) * 0.25) solid var(--_focus-ring);
         outline-offset: calc(var(--_base) * 0.25);
     }

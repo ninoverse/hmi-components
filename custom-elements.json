@@ -53786,6 +53786,16 @@
             },
             {
               "kind": "field",
+              "name": "pointerFocus",
+              "type": {
+                "text": "boolean"
+              },
+              "privacy": "private",
+              "default": "false",
+              "description": "With `range`, focus came from the pointer, which draws no ring, until a key is pressed or focus leaves."
+            },
+            {
+              "kind": "field",
               "name": "#pageLabel",
               "privacy": "private",
               "readonly": true,
@@ -54276,6 +54286,24 @@
                   "name": "event",
                   "type": {
                     "text": "PointerEvent"
+                  }
+                }
+              ]
+            },
+            {
+              "kind": "method",
+              "name": "#onThumbBlur",
+              "privacy": "private",
+              "return": {
+                "type": {
+                  "text": "void"
+                }
+              },
+              "parameters": [
+                {
+                  "name": "event",
+                  "type": {
+                    "text": "FocusEvent"
                   }
                 }
               ]

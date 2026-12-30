@@ -1013,6 +1013,21 @@ describe('hmi-slider range', () => {
         ]);
     });
 
+    it('rings a thumb for the keyboard’s focus, not for the pointer’s', async () => {
+        const el = await fixture(
+            html`<hmi-slider range value-start="20" value-end="80" style="width: 400px; --focus-ring: blue"></hmi-slider>`,
+        );
+        const ring = (i: number) =>
+            getComputedStyle(thumbs(el)[i] as HTMLElement).outlineStyle;
+        await drag(el, xOf(el, 0.7));
+        expect(el.shadowRoot?.activeElement).toBe(inputs(el)[1]);
+        expect(ring(1)).toBe('none');
+        await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
+        await el.updateComplete;
+        expect(el.shadowRoot?.activeElement).toBe(inputs(el)[0]);
+        expect(ring(0)).toBe('solid');
+    });
+
     it('stops a dragged thumb at the other one', async () => {
         const el = await fixture(
             html`<hmi-slider range value-start="20" value-end="60" style="width: 400px"></hmi-slider>`,
