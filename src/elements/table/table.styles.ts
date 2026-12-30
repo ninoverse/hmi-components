@@ -326,14 +326,29 @@ export const styles = css`
         margin: 0;
     }
 
+    /* The buttons sit inside the field's edge, as tall as it less the same
+       gap on every side, so a filled save never reaches the edge. The gap
+       is the cell's padding, the field's border and --_tool-gap. */
     .edit-tools {
+        --_tool-gap: calc(var(--_base) * 0.375);
         position: absolute;
-        inset-block: calc(var(--_base) * 0.5);
-        inset-inline-end: calc(var(--_base) * 0.5);
+        inset-block: calc(var(--_base) * 0.625 + var(--_tool-gap));
+        inset-inline-end: calc(var(--_base) * 0.625 + var(--_tool-gap));
         display: flex;
-        align-items: center;
-        gap: calc(var(--_base) * 0.25);
-        padding-inline: calc(var(--_base) * 0.5);
+        align-items: stretch;
+        gap: var(--_tool-gap);
+    }
+
+    .edit-button {
+        display: block;
+        height: 100%;
+    }
+
+    .edit-button::part(base) {
+        width: auto;
+        height: 100%;
+        min-height: 0;
+        aspect-ratio: 1;
     }
 
     /* Save waits, dimmed, until the value is new and passes its checks. */
