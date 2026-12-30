@@ -43,6 +43,7 @@ const PAGES = [
     { value: 'home', label: 'Overview', path: '' },
     { value: 'dashboard', label: 'Dashboard', path: 'dashboard/' },
     { value: 'control', label: 'Control panel', path: 'control/' },
+    { value: 'alarms', label: 'Alarm limits', path: 'alarms/' },
     { value: 'settings', label: 'Settings', path: 'settings/' },
     { value: 'inbox', label: 'Inbox', path: 'inbox/' },
     { value: 'typography', label: 'Typography', path: 'typography/' },
