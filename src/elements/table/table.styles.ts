@@ -155,15 +155,11 @@ export const styles = css`
         background: color-mix(in srgb, var(--_selected), var(--_hover));
     }
 
-    /* The checkbox column: as narrow as its box, which sits on the text's
-       first line. */
+    /* The checkbox column: as narrow as its box, which sits in the middle
+       of its row, as the other cells' content does. */
     .select {
         width: 0;
         padding-inline-end: 0;
-        vertical-align: top;
-    }
-
-    .header.select {
         vertical-align: middle;
     }
 

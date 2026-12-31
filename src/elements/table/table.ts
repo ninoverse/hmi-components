@@ -273,8 +273,8 @@ const sortableIcon = html`<svg
  * button, a checkbox or a link focuses it; Enter in a cell of `actions` moves
  * into its buttons, the arrow keys between them, and Escape back out. Shift
  * with Space selects the row of a `selectable` table. The cells of a column
- * with `editable: true` open an editor on Enter, F2, a double click or a
- * typed character. Their values carry a dotted underline, and a pencil shows
+ * with `editable: true` open an editor on Enter, F2, a double click, a touch
+ * on the cell that has focus, or a typed character. Their values carry a dotted underline, and a pencil shows
  * on the cell under the pointer or with focus. The editor holds a cancel and
  * a save button, the save one dimmed until the value is new and passes its
  * checks. Enter, Tab or the save button saves the value, and Tab also moves
@@ -1379,6 +1379,8 @@ export class HmiTable extends LitElement {
                 @keydown=${(event: KeyboardEvent) => this.#onKeydown(event)}
                 @focusin=${(event: FocusEvent) => this.#onFocusin(event)}
                 @dblclick=${(event: MouseEvent) => this.#onDblclick(event)}
+                @pointerdown=${(event: PointerEvent) => this.#onPointerdown(event)}
+                @click=${(event: MouseEvent) => this.#onClick(event)}
             >
                 <caption
                     part="caption"
@@ -1422,6 +1424,29 @@ export class HmiTable extends LitElement {
                 </tbody>
             </table>
         </div>`;
+    }
+
+    /* A phone gives no reliable double click, so a touch or a pen opens the
+       editor of the cell that already had focus as it went down: the first
+       tap moves focus, the second edits. */
+    #tapped: HTMLTableCellElement | undefined;
+
+    #onPointerdown(event: PointerEvent): void {
+        const cell = this.#cellOf(event);
+        this.#tapped =
+            event.pointerType !== 'mouse' &&
+            cell !== undefined &&
+            this.shadowRoot?.activeElement === cell
+                ? cell
+                : undefined;
+    }
+
+    #onClick(event: MouseEvent): void {
+        const tapped = this.#tapped;
+        this.#tapped = undefined;
+        if (tapped !== undefined && this.#cellOf(event) === tapped) {
+            this.#onDblclick(event);
+        }
     }
 
     #onDblclick(event: MouseEvent): void {

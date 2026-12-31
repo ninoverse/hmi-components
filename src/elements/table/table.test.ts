@@ -1639,6 +1639,31 @@ describe('hmi-table', () => {
             expect(el.shadowRoot?.activeElement).toBe(editor(el));
         });
 
+        it('starts an edit with a touch on the cell that has focus', async () => {
+            const el = await grid();
+            const tap = async (target: HTMLElement, pointerType: string) => {
+                target.dispatchEvent(
+                    new PointerEvent('pointerdown', {
+                        pointerType,
+                        bubbles: true,
+                        composed: true,
+                    }),
+                );
+                target.focus();
+                target.click();
+                await el.updateComplete;
+            };
+            const target = cell(el, 2, 2);
+            await tap(target, 'touch');
+            expect(editor(el)).toBeNull();
+            expect(el.shadowRoot?.activeElement).toBe(target);
+            await tap(target, 'mouse');
+            expect(editor(el)).toBeNull();
+            await tap(target, 'touch');
+            expect(editor(el)).not.toBeNull();
+            expect(el.shadowRoot?.activeElement).toBe(editor(el));
+        });
+
         it('cancels on Escape without an event, and keeps Escape inside', async () => {
             const el = await grid();
             const listener = vi.fn();
