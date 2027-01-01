@@ -143,16 +143,19 @@ export const styles = css`
         transition: background var(--duration-short-3) var(--easing-standard);
     }
 
-    .row:hover {
-        background: var(--_hover);
-    }
-
     .row[data-selected] {
         background: var(--_selected);
     }
 
-    .row[data-selected]:hover {
-        background: color-mix(in srgb, var(--_selected), var(--_hover));
+    /* Only under a pointer that hovers: a touch would leave its row tinted. */
+    @media (hover: hover) {
+        .row:hover {
+            background: var(--_hover);
+        }
+
+        .row[data-selected]:hover {
+            background: color-mix(in srgb, var(--_selected), var(--_hover));
+        }
     }
 
     /* The checkbox column: as narrow as its box, which sits in the middle
@@ -202,7 +205,8 @@ export const styles = css`
 
     /* An editable table is a grid: its focused cell draws the ring inside
        its edges, where the frame can't clip it. */
-    .table[role='grid'] :is(.cell, .header, .select):focus-visible {
+    .table[role='grid'] :is(.cell, .header, .select):focus {
+        outline: calc(var(--_base) * 0.25) solid var(--_focus-ring);
         outline-offset: calc(var(--_base) * -0.25);
         border-radius: 0;
     }
@@ -217,16 +221,21 @@ export const styles = css`
         text-underline-offset: 0.3em;
     }
 
-    .cell[data-editable]:not([data-editing]):focus-visible::before {
-        content: '';
-        float: inline-start;
-        inline-size: calc(var(--_base) * 1.75);
-        block-size: calc(var(--_base) * 1.75);
-        margin-block-start: 0.15em;
-        margin-inline-end: var(--space-4);
+    /* In the cell's padding, so it never moves the value. */
+    .cell[data-editable]:not([data-editing])::before {
+        content: none;
+        position: absolute;
+        inset-block: 0;
+        inset-inline-start: calc(var(--_base) * 0.375);
+        inline-size: calc(var(--_base) * 1.5);
         background: currentColor;
         opacity: 0.7;
         mask: var(--_pencil) center / contain no-repeat;
+        pointer-events: none;
+    }
+
+    .cell[data-editable]:not([data-editing]):focus::before {
+        content: '';
     }
 
     @media (hover: hover) {
@@ -238,14 +247,6 @@ export const styles = css`
 
         .cell[data-editable]:not([data-editing]):hover::before {
             content: '';
-            float: inline-start;
-            inline-size: calc(var(--_base) * 1.75);
-            block-size: calc(var(--_base) * 1.75);
-            margin-block-start: 0.15em;
-            margin-inline-end: var(--space-4);
-            background: currentColor;
-            opacity: 0.7;
-            mask: var(--_pencil) center / contain no-repeat;
         }
     }
 
@@ -424,7 +425,7 @@ export const styles = css`
         }
 
         .cell:is([data-changed], [data-invalid]):not([data-editing])::after,
-        .cell[data-editable]:not([data-editing]):is(:hover, :focus-visible)::before {
+        .cell[data-editable]:not([data-editing]):is(:hover, :focus)::before {
             forced-color-adjust: none;
             background: CanvasText;
         }
@@ -437,7 +438,7 @@ export const styles = css`
             outline-style: dashed;
         }
 
-        .cell[data-editable]:not([data-editing]):hover {
+        .cell[data-editable]:not([data-editing], :focus):hover {
             outline: calc(var(--_base) * 0.125) solid CanvasText;
             outline-offset: calc(var(--_base) * -0.125);
         }
@@ -503,6 +504,11 @@ export const styles = css`
     :host([variant='plain']) .caption,
     :host([variant='plain']) :is(.header, .cell, .select):first-child {
         padding-inline-start: 0;
+    }
+
+    /* Flush with the panel, so its pencil goes in the padding it has left. */
+    :host([variant='plain']) .cell[data-editable]:first-child::before {
+        inset-inline: auto calc(var(--_base) * 0.375);
     }
 
     :host([variant='plain']) :is(.header, .cell):last-child {

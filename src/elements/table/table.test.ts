@@ -1652,6 +1652,27 @@ describe('hmi-table', () => {
             expect(el.shadowRoot?.activeElement).toBe(editor(el));
         });
 
+        it('frames the cell a pointer focused, with a pencil where it can be edited', async () => {
+            const el = await grid();
+            el.style.setProperty('--focus-ring', 'rgb(1 2 3)');
+            const shown = (target: HTMLElement) => ({
+                frame: getComputedStyle(target).outlineStyle,
+                pencil: getComputedStyle(target, '::before').content !== 'none',
+            });
+            const note = cell(el, 2, 2);
+            const width = note.getBoundingClientRect().width;
+            expect(shown(note)).toEqual({ frame: 'none', pencil: false });
+            await userEvent.click(note);
+            expect(note.matches(':focus-visible')).toBe(false);
+            expect(shown(note)).toEqual({ frame: 'solid', pencil: true });
+            expect(note.getBoundingClientRect().width).toBe(width);
+            await userEvent.click(cell(el, 0, 0));
+            expect(shown(cell(el, 0, 0))).toEqual({
+                frame: 'solid',
+                pencil: false,
+            });
+        });
+
         it('starts an edit with a touch on the cell that has focus', async () => {
             const el = await grid();
             const tap = async (target: HTMLElement, pointerType: string) => {
