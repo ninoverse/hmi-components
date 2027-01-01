@@ -355,7 +355,7 @@ const RECIPES: TableRow[] = [
     { id: 'f', recipe: 'Filling', temp: 55, time: -5, note: '' },
 ];
 
-/** `editable` makes a grid with one Tab stop and the arrow keys. A column with `editable: true` edits on Enter, F2, a double click, a touch on the focused cell or typing; Enter or Tab saves, Escape cancels. `min`, `max`, `step`, `required`, `pattern` and `validate` check a value: one that fails is refused, and one in `rows` that fails is marked, as the filling's time is. An edited cell stays marked until `clearChanges()`. */
+/** `editable` makes a grid with one Tab stop and the arrow keys. A column with `editable: true` edits on Enter, F2, a double click, a touch on the focused cell or typing, in a card under the cell, or a bottom sheet on a phone; Enter or Tab saves, Escape cancels. `min`, `max`, `step`, `required`, `pattern` and `validate` check a value: one that fails is refused, and one in `rows` that fails is marked, as the filling's time is. An edited cell stays marked until `clearChanges()`. */
 export const Editable: Story = {
     args: { editable: true, columns: [], rows: RECIPES },
     render: (args) =>

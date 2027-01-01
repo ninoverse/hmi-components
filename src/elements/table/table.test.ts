@@ -1,8 +1,16 @@
 import { html, render } from 'lit';
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
-import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cdp, userEvent } from 'vitest/browser';
+import {
+    afterAll,
+    afterEach,
+    beforeAll,
+    describe,
+    expect,
+    it,
+    vi,
+} from 'vitest';
+import { cdp, page, userEvent } from 'vitest/browser';
 import type { HmiBadge } from '../badge/badge.js';
 import type { HmiButton } from '../button/button.js';
 import type { HmiCheckbox } from '../checkbox/checkbox.js';
@@ -1437,6 +1445,11 @@ describe('hmi-table', () => {
     });
 
     describe('editing', () => {
+        // Wider than a phone, where the editor is a card; the sheet's own
+        // tests narrow it.
+        beforeAll(() => page.viewport(1000, 800));
+        afterAll(() => page.viewport(414, 896));
+
         const RECIPES: TableRow[] = [
             { id: 'a', recipe: 'Base A', temp: 72, note: 'ok' },
             { id: 'b', recipe: 'Base B', temp: 78, note: 'hot' },
@@ -1988,8 +2001,8 @@ describe('hmi-table', () => {
             await toTemp(el, 0);
             await press(el, '{Enter}');
             const save = () => parts(el, 'edit-save')[0];
-            expect(save()?.getAttribute('label')).toBe('Save');
-            expect(parts(el, 'edit-cancel')[0]?.getAttribute('label')).toBe(
+            expect(save()?.textContent?.trim()).toBe('Save');
+            expect(parts(el, 'edit-cancel')[0]?.textContent?.trim()).toBe(
                 'Cancel',
             );
             // The value it opened with.
@@ -2046,31 +2059,124 @@ describe('hmi-table', () => {
             el.setAttribute('save-edit-label', 'Salva');
             await toTemp(el, 0);
             await press(el, '{Enter}');
-            expect(parts(el, 'edit-cancel')[0]?.getAttribute('label')).toBe(
+            expect(parts(el, 'edit-cancel')[0]?.textContent?.trim()).toBe(
                 'Annulla',
             );
-            expect(parts(el, 'edit-save')[0]?.getAttribute('label')).toBe(
+            expect(parts(el, 'edit-save')[0]?.textContent?.trim()).toBe(
                 'Salva',
             );
         });
 
-        it("floats a refused value's message in the top layer, under its field and as wide", async () => {
+        it('opens a card under its cell in the top layer, named after its row', async () => {
             const el = await grid();
             await toTemp(el, 0);
-            await press(el, '{Enter}0');
             const row =
                 el.shadowRoot?.querySelector<HTMLElement>('[part~="row"]');
             const height = row?.getBoundingClientRect().height;
-            await press(el, '{Enter}');
-            const error = parts(el, 'edit-error')[0] as HTMLElement;
-            expect(error.matches(':popover-open')).toBe(true);
-            const box = error.getBoundingClientRect();
-            const anchor = editor(el)?.getBoundingClientRect() as DOMRect;
-            expect(box.top).toBeGreaterThanOrEqual(anchor.bottom);
-            expect(Math.abs(box.left - anchor.left)).toBeLessThan(2);
-            expect(box.width).toBeGreaterThanOrEqual(anchor.width - 1);
+            await press(el, '{Enter}0{Enter}');
+            const card = parts(el, 'edit-card')[0] as HTMLElement;
+            expect(card.matches(':popover-open')).toBe(true);
+            expect(card.getAttribute('role')).toBe('group');
+            expect(card.getAttribute('aria-label')).toBe('Base A');
+            expect(card.contains(editor(el))).toBe(true);
+            expect(card.contains(parts(el, 'edit-error')[0] ?? null)).toBe(
+                true,
+            );
+            const target = cell(el, 0, 1);
+            expect(target.hasAttribute('data-editing')).toBe(true);
+            expect(target.textContent?.trim()).toBe('72');
+            expect(card.getBoundingClientRect().top).toBeGreaterThanOrEqual(
+                target.getBoundingClientRect().bottom,
+            );
             // Its row keeps its height.
             expect(row?.getBoundingClientRect().height).toBe(height);
+            await press(el, '{Escape}');
+            expect(parts(el, 'edit-card')).toHaveLength(0);
+        });
+
+        it("shows the text around the value in its column's format beside the field", async () => {
+            const el = await grid(
+                [
+                    { key: 'recipe', label: 'Recipe' },
+                    {
+                        key: 'temp',
+                        label: 'Temp',
+                        editable: true,
+                        format: '~{value} {unit}',
+                    },
+                ],
+                RECIPES.map((r) => ({ ...r, unit: '°C' })),
+            );
+            await toTemp(el, 0);
+            await press(el, '{Enter}');
+            const affixes = el.shadowRoot?.querySelectorAll('.edit-affix');
+            expect([...(affixes ?? [])].map((a) => a.textContent)).toEqual([
+                '~',
+                '°C',
+            ]);
+            expect(editor(el)?.getAttribute('aria-describedby')).toBe(
+                'edit-prefix edit-suffix',
+            );
+        });
+
+        describe('on a phone', () => {
+            beforeAll(() => page.viewport(414, 896));
+            afterAll(() => page.viewport(1000, 800));
+
+            const sheet = (el: HmiTable) =>
+                parts(el, 'edit-sheet')[0] as
+                    | (HTMLElement & { open: boolean })
+                    | undefined;
+
+            it('opens a bottom sheet titled with its row', async () => {
+                const el = await grid();
+                await toTemp(el, 0);
+                await press(el, '{Enter}');
+                const drawer = sheet(el);
+                expect(drawer?.tagName).toBe('HMI-DRAWER');
+                expect(drawer?.getAttribute('side')).toBe('bottom');
+                expect(drawer?.getAttribute('heading')).toBe('Base A');
+                expect(drawer?.open).toBe(true);
+                expect(drawer?.contains(editor(el))).toBe(true);
+                expect(parts(el, 'edit-card')).toHaveLength(0);
+                await vi.waitFor(() =>
+                    expect(el.shadowRoot?.activeElement).toBe(editor(el)),
+                );
+            });
+
+            it('saves on Enter and its save button, and not when the field loses focus', async () => {
+                const el = await grid();
+                await toTemp(el, 0);
+                await press(el, '{Enter}{Control>}a{/Control}50');
+                editor(el)?.blur();
+                await el.updateComplete;
+                expect(sheet(el)).toBeDefined();
+                expect(el.rows[0]?.temp).toBe(72);
+                await userEvent.click(parts(el, 'edit-save')[0] as HTMLElement);
+                await el.updateComplete;
+                expect(sheet(el)).toBeUndefined();
+                expect(el.rows[0]?.temp).toBe(50);
+                await press(el, '{Enter}{Control>}a{/Control}40{Enter}');
+                expect(sheet(el)).toBeUndefined();
+                expect(el.rows[0]?.temp).toBe(40);
+            });
+
+            it('cancels from its close button', async () => {
+                const el = await grid();
+                const listener = vi.fn();
+                el.addEventListener('hmi-cell-change', listener);
+                await toTemp(el, 0);
+                await press(el, '{Enter}{Control>}a{/Control}50');
+                const close =
+                    sheet(el)?.shadowRoot?.querySelector<HTMLElement>(
+                        '[part~="close"]',
+                    );
+                await userEvent.click(close as HTMLElement);
+                await el.updateComplete;
+                expect(sheet(el)).toBeUndefined();
+                expect(listener).not.toHaveBeenCalled();
+                expect(el.rows[0]?.temp).toBe(72);
+            });
         });
     });
 

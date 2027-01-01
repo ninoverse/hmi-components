@@ -15,6 +15,7 @@ import type { BadgeVariant } from '../badge/badge.js';
 import '../button/button.js';
 import type { HmiButton } from '../button/button.js';
 import '../checkbox/checkbox.js';
+import '../drawer/drawer.js';
 import '../link/link.js';
 import { HostAriaController } from '../shared/aria.js';
 import { baseStyles } from '../shared/base.styles.js';
@@ -169,16 +170,14 @@ const missing = (value: unknown) => value == null || value === '';
 const editorValue = (input: HTMLInputElement, number: boolean): unknown =>
     number ? (input.value === '' ? null : input.valueAsNumber) : input.value;
 
-/* A press on an editor button leaves focus in the editor, so its blur
-   doesn't save the value first. */
-const keepFocus = (event: Event) => event.preventDefault();
+/* A press anywhere in the editor's card or sheet but its field leaves focus
+   in the field, so its blur doesn't save the value first. */
+const keepFocus = (event: Event) => {
+    if (!(event.target instanceof HTMLInputElement)) event.preventDefault();
+};
 
-const cancelIcon = html`<svg class="edit-icon" viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M6 6l12 12M18 6L6 18" />
-</svg>`;
-const saveIcon = html`<svg class="edit-icon" viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M5 12.5l4.5 4.5L19 7.5" />
-</svg>`;
+/** Below this width, a phone's, the editor is a bottom sheet rather than a card. */
+const SHEET_QUERY = '(max-width: 599.98px)';
 
 /* Numbers and dates by their value, booleans false first, and anything else
    as text in the page's language, with the digits in it read as numbers, so
@@ -274,14 +273,20 @@ const sortableIcon = html`<svg
  * into its buttons, the arrow keys between them, and Escape back out. Shift
  * with Space selects the row of a `selectable` table. The cells of a column
  * with `editable: true` open an editor on Enter, F2, a double click, a touch
- * on the cell that has focus, or a typed character. Their values carry a dotted underline, and a pencil shows
- * on the cell under the pointer or with focus. The editor holds a cancel and
- * a save button, the save one dimmed until the value is new and passes its
- * checks. Enter, Tab or the save button saves the value, and Tab also moves
- * on; Escape or the cancel button cancels. A value is checked against the column's `required`, `min`,
- * `max`, `step` and `pattern`, then its `validate`: one that fails is refused,
- * the editor stays open with the message under its field, and a value in `rows` that fails is
- * marked. An accepted value goes into a copy of its row, which replaces it in
+ * on the cell that has focus, or a typed character. Their values carry a
+ * dotted underline, and a pencil shows on the cell under the pointer or with
+ * focus. The editor is a card under its cell, pointing at it, or a bottom
+ * sheet, an `hmi-drawer`, on a screen narrower than 600px. Either is titled
+ * with the row's name and holds a field named after the column, with the
+ * text around `{value}` in the column's `format`, such as its unit, on either
+ * side, and a cancel and a save button, the save one dimmed until the value
+ * is new and passes its checks. Enter or the save button saves the value, and
+ * in the card Tab also saves and moves on, and so does leaving the field;
+ * Escape or the cancel button cancels, as the sheet's close button and its
+ * scrim do. A value is checked against the column's `required`, `min`, `max`,
+ * `step` and `pattern`, then its `validate`: one that fails is refused, the
+ * editor stays open with the message under its field, and a value in `rows`
+ * that fails is marked. An accepted value goes into a copy of its row, which replaces it in
  * a copy of `rows`, so the page's own objects never change, and fires the
  * cancelable `hmi-cell-change`; cancel it, or set `rows` from the listener,
  * to keep the old value. Each edited cell is marked as changed until
@@ -315,11 +320,14 @@ const sortableIcon = html`<svg
  * @csspart select-box - A checkbox of the checkbox column.
  * @csspart bulk - The bar above a `selectable` table, shown while a row is selected.
  * @csspart bulk-count - The count in the bar.
- * @csspart editor - The input of the cell being edited.
+ * @csspart edit-card - The editor's card under its cell, floating above the page, wider than a phone.
+ * @csspart edit-sheet - The editor's bottom sheet, an `hmi-drawer`, on a phone.
+ * @csspart edit-field - The box around the editor's input and the text either side of it.
+ * @csspart editor - The editor's input.
  * @csspart edit-button - The cancel and the save button in the editor.
  * @csspart edit-cancel - The cancel button.
  * @csspart edit-save - The save button: `aria-disabled` until the value is new and passes its checks.
- * @csspart edit-error - The message under the field whose value was refused, at least as wide as it, floating above the page.
+ * @csspart edit-error - The message under the field whose value was refused.
  * @fires {CustomEvent<TableSortDetail>} hmi-sort - The user sorted a column, or put back the order of `rows`, and `sortKey` and `sortDir` already hold it. Cancelable: `preventDefault()` puts the old sort back. `detail` is `{ key, dir }`, `key` `null` for the order of `rows`. Not fired when `sort-key` or `sort-dir` is set from code.
  * @fires {CustomEvent<TableActionDetail>} hmi-action - The user activated an `actions` button. `detail` is `{ value, row }`.
  * @fires {CustomEvent<TableCellChangeDetail>} hmi-cell-change - The user edited a cell, and `rows` already holds the new value, in a copy of its row. Cancelable: `preventDefault()` puts the old `rows` back. `detail` is `{ key, rowKey, value, previous, row }`. Not fired when `rows` is set from code, or for a value that didn't change.
@@ -419,7 +427,7 @@ export class HmiTable extends LitElement {
 
     @state() private accessor captionSlotted = false;
 
-    /** The cell being edited: its row, its column, what the editor holds, whether it can be saved as a new value, and why a value was refused. */
+    /** The cell being edited: its row, its column, what the editor holds, whether it can be saved as a new value, why a value was refused, and whether the editor is a sheet. */
     @state() private accessor editing:
         | {
               row: string;
@@ -427,6 +435,7 @@ export class HmiTable extends LitElement {
               draft: string;
               ready: boolean;
               error: string;
+              sheet: boolean;
           }
         | undefined;
 
@@ -447,21 +456,26 @@ export class HmiTable extends LitElement {
 
     #observer: ResizeObserver | undefined;
 
-    /** Keeps a refused value's message under its field, at least as wide, in the top layer. */
-    readonly #errorPosition = new PositionController(this, {
-        anchor: () => this.#editor(),
-        panel: () => this.renderRoot.querySelector<HTMLElement>('.edit-error'),
+    /** Keeps the editor's card against its cell, in the top layer: under it, or above when there is no room below. */
+    readonly #cardPosition = new PositionController(this, {
+        anchor: () =>
+            this.renderRoot.querySelector<HTMLElement>('[data-editing]'),
+        panel: () => this.renderRoot.querySelector<HTMLElement>('.edit-card'),
+        align: () => {
+            const key = this.editing?.key;
+            const align = this.columns.find((c) => c.key === key)?.align;
+            return align === 'end' ? 'end' : 'start';
+        },
         offset: 8,
-        matchWidth: true,
         onAnchorHidden: (hidden) => {
             this.renderRoot
-                .querySelector('.edit-error')
+                .querySelector('.edit-card')
                 ?.toggleAttribute('data-hidden', hidden);
         },
     });
 
-    /** Whether the message is placed and followed. */
-    #errorShown = false;
+    /** Whether the card is placed and followed. */
+    #cardShown = false;
 
     /** The keys of the rows, in the order last shown. */
     #shown: string[] = [];
@@ -503,27 +517,26 @@ export class HmiTable extends LitElement {
             this.#checkRows();
         }
         this.#tabStops();
-        this.#placeError();
+        this.#placeCard();
     }
 
-    /* A refused value's message floats in the top layer, so the frame
-       doesn't clip it, against its cell. */
-    #placeError(): void {
-        const bubble =
-            this.renderRoot.querySelector<HTMLElement>('.edit-error');
-        if (!bubble) {
-            if (this.#errorShown) this.#errorPosition.stop();
-            this.#errorShown = false;
+    /* The editor's card floats in the top layer, so the frame doesn't clip
+       it, against its cell. */
+    #placeCard(): void {
+        const card = this.renderRoot.querySelector<HTMLElement>('.edit-card');
+        if (!card) {
+            if (this.#cardShown) this.#cardPosition.stop();
+            this.#cardShown = false;
             return;
         }
         // A table taken out of the page before its update lands shows nothing.
-        if (!bubble.isConnected) return;
-        if (supportsPopover() && !bubble.matches(':popover-open')) {
-            bubble.showPopover();
+        if (!card.isConnected) return;
+        if (supportsPopover() && !card.matches(':popover-open')) {
+            card.showPopover();
         }
-        if (!this.#errorShown) this.#errorPosition.start();
-        else this.#errorPosition.update();
-        this.#errorShown = true;
+        if (!this.#cardShown) this.#cardPosition.start();
+        else this.#cardPosition.update();
+        this.#cardShown = true;
     }
 
     /* Each value in `rows` that an editor would refuse is marked. In the
@@ -883,6 +896,7 @@ export class HmiTable extends LitElement {
             draft: typed ?? (value == null ? '' : String(value)),
             ready: false,
             error: '',
+            sheet: !isServer && matchMedia(SHEET_QUERY).matches,
         };
         this.updateComplete.then(() => {
             const input = this.#editor();
@@ -1013,57 +1027,94 @@ export class HmiTable extends LitElement {
         }
     }
 
-    /* Leaving the editor saves its value; one that is refused keeps it open. */
+    /* Leaving the card's field saves its value; one that is refused keeps it
+       open. The sheet saves only on Enter or its save button: a press on its
+       scrim cancels. */
     #onEditorBlur(): void {
-        if (this.editing) this.#commitEdit();
+        if (this.editing && !this.editing.sheet) this.#commitEdit();
     }
 
-    #renderEditor(column: TableColumn, row: TableRow) {
+    /* The sheet's close button, its scrim and Escape cancel the edit. The
+       sheet goes with the edit, so it isn't closed first. */
+    #onSheetClose(event: Event): void {
+        event.preventDefault();
+        this.#cancelEdit();
+    }
+
+    /** The text either side of `{value}` in the column's `format`, such as a unit. */
+    #affixes(column: TableColumn, row: TableRow): [string, string] {
+        const parts = column.format?.split('{value}');
+        if (parts?.length !== 2) return ['', ''];
+        const tokens = this.#tokens(row, row[column.key]);
+        return [
+            applyTemplate(parts[0] ?? '', tokens).trim(),
+            applyTemplate(parts[1] ?? '', tokens).trim(),
+        ];
+    }
+
+    /* The editor: the row's name, the field with the column's name and the
+       text around its value, a refused value's message under it, and the
+       cancel and save buttons; in a card against its cell or in a bottom
+       sheet. */
+    #renderEditor() {
         const edit = this.editing;
-        if (!edit) return nothing;
+        const column = edit && this.columns.find((c) => c.key === edit.key);
+        const entry = edit && this.#entry(edit.row);
+        if (!edit || !column || !entry) return nothing;
+        const { row } = entry;
         const number = this.#isNumber(column, row);
-        return html`<input
-                part="editor"
-                class="editor"
-                type=${number ? 'number' : 'text'}
-                .value=${live(edit.draft)}
-                ?required=${column.required === true}
-                min=${ifDefined(number ? column.min : undefined)}
-                max=${ifDefined(number ? column.max : undefined)}
-                step=${ifDefined(number ? String(column.step ?? 'any') : undefined)}
-                pattern=${ifDefined(number ? undefined : column.pattern)}
-                aria-label=${column.label}
-                aria-invalid=${edit.error ? 'true' : nothing}
-                aria-describedby=${edit.error ? 'edit-error' : nothing}
-                @input=${(event: Event) =>
-                    this.#onEditorInput(event.target as HTMLInputElement)}
-                @keydown=${(event: KeyboardEvent) => this.#onEditorKeydown(event)}
-                @blur=${() => this.#onEditorBlur()}
-            /><span class="edit-tools"
-                ><hmi-button
-                    part="edit-button edit-cancel"
-                    class="edit-button edit-cancel"
-                    variant="ghost"
-                    size="small"
-                    as-icon
-                    .tabStop=${false}
-                    label=${this.cancelEditLabel}
-                    @pointerdown=${keepFocus}
-                    @click=${() => this.#cancelEdit()}
-                    >${cancelIcon}</hmi-button
-                ><hmi-button
-                    part="edit-button edit-save"
-                    class="edit-button edit-save"
-                    variant=${edit.ready ? 'primary' : 'ghost'}
-                    size="small"
-                    as-icon
-                    .tabStop=${false}
-                    label=${this.saveEditLabel}
-                    aria-disabled=${edit.ready ? nothing : 'true'}
-                    @pointerdown=${keepFocus}
-                    @click=${() => this.#onSave()}
-                    >${saveIcon}</hmi-button
-                ></span
+        const [prefix, suffix] = this.#affixes(column, row);
+        const title = this.#rowText(
+            row,
+            this.#rowHeaderIndex(),
+            Math.max(0, this.#shown.indexOf(edit.row)),
+        );
+        const described = [
+            prefix ? 'edit-prefix' : '',
+            suffix ? 'edit-suffix' : '',
+            edit.error ? 'edit-error' : '',
+        ]
+            .filter(Boolean)
+            .join(' ');
+        const body = html`<span class="edit-label" aria-hidden="true"
+                >${column.label}</span
+            ><span
+                part="edit-field"
+                class="edit-field"
+                ?data-invalid=${edit.error !== ''}
+                >${
+                    prefix
+                        ? html`<span class="edit-affix" id="edit-prefix"
+                              >${prefix}</span
+                          >`
+                        : nothing
+                }<input
+                    part="editor"
+                    class="editor"
+                    type=${number ? 'number' : 'text'}
+                    inputmode=${number ? 'decimal' : nothing}
+                    enterkeyhint="done"
+                    autofocus
+                    .value=${live(edit.draft)}
+                    ?required=${column.required === true}
+                    min=${ifDefined(number ? column.min : undefined)}
+                    max=${ifDefined(number ? column.max : undefined)}
+                    step=${ifDefined(number ? String(column.step ?? 'any') : undefined)}
+                    pattern=${ifDefined(number ? undefined : column.pattern)}
+                    aria-label=${column.label}
+                    aria-invalid=${edit.error ? 'true' : nothing}
+                    aria-describedby=${described || nothing}
+                    @input=${(event: Event) =>
+                        this.#onEditorInput(event.target as HTMLInputElement)}
+                    @keydown=${(event: KeyboardEvent) => this.#onEditorKeydown(event)}
+                    @blur=${() => this.#onEditorBlur()}
+                />${
+                    suffix
+                        ? html`<span class="edit-affix" id="edit-suffix"
+                              >${suffix}</span
+                          >`
+                        : nothing
+                }</span
             >${
                 edit.error
                     ? html`<span
@@ -1071,13 +1122,53 @@ export class HmiTable extends LitElement {
                           class="edit-error"
                           id="edit-error"
                           role="alert"
-                          popover="manual"
-                          >${statusIcon('danger')}<span class="edit-error-text"
-                              >${edit.error}</span
-                          ></span
+                          >${statusIcon('danger')}<span>${edit.error}</span></span
                       >`
                     : nothing
             }`;
+        const cancel = html`<hmi-button
+            part="edit-button edit-cancel"
+            class="edit-button edit-cancel"
+            slot=${edit.sheet ? 'actions' : nothing}
+            variant="ghost"
+            .tabStop=${false}
+            @click=${() => this.#cancelEdit()}
+            >${this.cancelEditLabel}</hmi-button
+        >`;
+        const save = html`<hmi-button
+            part="edit-button edit-save"
+            class="edit-button edit-save"
+            slot=${edit.sheet ? 'actions' : nothing}
+            variant="primary"
+            .tabStop=${false}
+            aria-disabled=${edit.ready ? nothing : 'true'}
+            @click=${() => this.#onSave()}
+            >${this.saveEditLabel}</hmi-button
+        >`;
+        if (edit.sheet) {
+            return html`<hmi-drawer
+                part="edit-sheet"
+                class="edit-sheet"
+                side="bottom"
+                open
+                heading=${title}
+                @pointerdown=${keepFocus}
+                @hmi-close=${(event: Event) => this.#onSheetClose(event)}
+                ><span class="edit-body">${body}</span>${cancel}${save}</hmi-drawer
+            >`;
+        }
+        return html`<div
+            part="edit-card"
+            class="edit-card"
+            popover="manual"
+            role="group"
+            aria-label=${title}
+            @pointerdown=${keepFocus}
+        >
+            <span class="edit-title" aria-hidden="true">${title}</span>
+            <span class="edit-body">${body}</span>
+            <span class="edit-actions">${cancel}${save}</span>
+        </div>`;
     }
 
     /* The frame resizes with the page and the table with its rows: either can
@@ -1423,7 +1514,7 @@ export class HmiTable extends LitElement {
                     }
                 </tbody>
             </table>
-        </div>`;
+        </div>${this.#renderEditor()}`;
     }
 
     /* A phone gives no reliable double click, so a touch or a pen opens the
@@ -1550,11 +1641,9 @@ export class HmiTable extends LitElement {
                     this.editing?.row === name &&
                     this.editing.key === column.key;
                 const grid = this.editable;
-                const content = edited
-                    ? this.#renderEditor(column, row)
-                    : html`<slot name=${`cell-${name}-${column.key}`}
-                          >${this.#cell(column, row, headerId)}</slot
-                      >`;
+                const content = html`<slot name=${`cell-${name}-${column.key}`}
+                    >${this.#cell(column, row, headerId)}</slot
+                >`;
                 const invalid = grid ? this.invalid.get(ref) : undefined;
                 const changed = grid && this.changed.has(ref);
                 const editable = grid && this.#canEdit(column);

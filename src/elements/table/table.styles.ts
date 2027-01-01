@@ -282,38 +282,107 @@ export const styles = css`
         font-weight: 600;
     }
 
-    /* The cell being edited holds a field: the value, a cancel and a save
-       button, its edge in the primary colour, or the error colour once a
-       value was refused. */
+    /* The cell being edited keeps its value, framed in the primary colour,
+       while its card or sheet is open. */
     .cell[data-editing] {
-        padding: calc(var(--_base) * 0.5);
-        text-decoration: none;
+        background: color-mix(in srgb, var(--primary) 8%, transparent);
+        outline: calc(var(--_base) * 0.25) solid var(--primary);
+        outline-offset: calc(var(--_base) * -0.25);
     }
 
-    .editor {
-        display: block;
-        /* The field takes the cell's width, and widens only a column too
-           narrow for a value and its two buttons. */
-        width: 0;
-        min-width: max(100%, calc(var(--_base) * 17));
+    /* The editor's card: under its cell, or above when there is no room
+       below, with the shared bubble's arrow at the cell's middle. */
+    .edit-card {
+        --_arrow: calc(var(--_base) * 1.5);
+        position: fixed;
+        inset: auto;
         margin: 0;
-        padding: calc(var(--space-6) - var(--_base) * 0.625)
-            calc(var(--space-8) - var(--_base) * 0.625);
-        padding-inline-end: calc(var(--_base) * 9.75);
+        overflow: visible;
+        box-sizing: border-box;
+        display: grid;
+        gap: var(--space-6);
+        width: min(calc(var(--_base) * 40), calc(100vw - 16px));
+        padding: var(--space-8);
+        border: 0;
+        border-radius: var(--corner-medium);
+        background: var(--surface-container-lowest);
+        color: var(--on-surface);
+        box-shadow: var(--elevation-3);
+        font-family: var(--font-default);
+        font-size: calc(var(--_base) * 1.75);
+        font-weight: 400;
+        line-height: 1.4;
+        text-align: start;
+        white-space: normal;
+    }
+
+    .edit-card[data-hidden] {
+        visibility: hidden;
+    }
+
+    @supports not selector(:popover-open) {
+        .edit-card {
+            z-index: 1000;
+        }
+    }
+
+    .edit-title {
+        font-weight: 600;
+    }
+
+    .edit-body {
+        display: grid;
+        gap: var(--space-4);
+    }
+
+    .edit-label {
+        color: var(--on-surface-variant);
+        font-size: calc(var(--_base) * 1.625);
+        font-weight: 600;
+    }
+
+    /* The field: its input, and the text around the value, such as a unit,
+       either side of it. */
+    .edit-field {
+        display: flex;
+        align-items: center;
+        gap: var(--space-4);
+        min-height: calc(var(--_base) * 6);
+        box-sizing: border-box;
+        padding-inline: var(--space-8);
         border: calc(var(--_base) * 0.125) solid var(--outline);
         border-radius: var(--corner-extra-small);
         background: var(--surface-container-lowest);
         color: var(--on-surface);
-        font: inherit;
-        text-align: inherit;
-        outline: calc(var(--_base) * 0.25) solid var(--primary);
-        outline-offset: calc(var(--_base) * -0.125);
-        appearance: textfield;
+        font-size: calc(var(--_base) * 2.25);
     }
 
-    .editor[aria-invalid] {
+    .edit-field:focus-within {
+        border-color: var(--primary);
+        outline: calc(var(--_base) * 0.125) solid var(--primary);
+    }
+
+    .edit-field[data-invalid] {
         border-color: var(--error);
         outline-color: var(--error);
+    }
+
+    .edit-affix {
+        flex: none;
+        color: var(--on-surface-variant);
+    }
+
+    .editor {
+        flex: 1;
+        min-width: 0;
+        margin: 0;
+        padding: var(--space-4) 0;
+        border: 0;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        outline: none;
+        appearance: textfield;
     }
 
     .editor::-webkit-inner-spin-button,
@@ -322,96 +391,30 @@ export const styles = css`
         margin: 0;
     }
 
-    /* The buttons sit inside the field's edge, as tall as it less the same
-       gap on every side, so a filled save never reaches the edge. The gap
-       is the cell's padding, the field's border and --_tool-gap. */
-    .edit-tools {
-        --_tool-gap: calc(var(--_base) * 0.375);
-        position: absolute;
-        inset-block: calc(var(--_base) * 0.625 + var(--_tool-gap));
-        inset-inline-end: calc(var(--_base) * 0.625 + var(--_tool-gap));
-        display: flex;
-        align-items: stretch;
-        gap: var(--_tool-gap);
-    }
-
-    .edit-button {
-        display: block;
-        height: 100%;
-    }
-
-    .edit-button::part(base) {
-        width: auto;
-        height: 100%;
-        min-height: 0;
-        aspect-ratio: 1;
-    }
-
-    /* Save waits, dimmed, until the value is new and passes its checks. */
-    .edit-save[aria-disabled='true'] {
-        opacity: 0.38;
-    }
-
-    .edit-icon {
-        inline-size: calc(var(--_base) * 2);
-        block-size: calc(var(--_base) * 2);
-        fill: none;
-        stroke: currentColor;
-        stroke-width: 2.4;
-        stroke-linecap: round;
-        stroke-linejoin: round;
-    }
-
-    /* A refused value's message, floating under its field in the top layer,
-       so it covers the row under it rather than moving it: at least as wide
-       as the field, its start lined up with the field's, and the shared
-       bubble's arrow at the field's middle. Above the field when there is no
-       room below. */
     .edit-error {
-        --_arrow: calc(var(--_base) * 1.25);
-        position: fixed;
-        inset: auto;
-        margin: 0;
-        overflow: visible;
-        box-sizing: border-box;
         display: flex;
         align-items: flex-start;
         gap: var(--space-4);
-        width: max-content;
-        min-width: var(--_anchor-width, 0px);
-        max-width: min(
-            max(var(--_anchor-width, 0px), calc(var(--_base) * 30)),
-            calc(100vw - 16px)
-        );
-        padding: var(--space-4) var(--space-6);
-        border: 0;
-        border-radius: var(--corner-extra-small);
-        background: var(--error-container);
-        color: var(--on-error-container);
-        box-shadow: var(--elevation-2);
-        font-family: var(--font-default);
+        color: var(--error);
         font-size: calc(var(--_base) * 1.625);
-        font-weight: 400;
         line-height: 1.35;
-        text-align: start;
-        text-decoration: none;
     }
 
     .edit-error > svg {
         flex: none;
         inline-size: calc(var(--_base) * 2.25);
         block-size: calc(var(--_base) * 2.25);
-        color: var(--error);
     }
 
-    .edit-error[data-hidden] {
-        visibility: hidden;
+    .edit-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: var(--space-4);
     }
 
-    @supports not selector(:popover-open) {
-        .edit-error {
-            z-index: 1000;
-        }
+    /* Save waits, dimmed, until the value is new and passes its checks. */
+    .edit-save[aria-disabled='true'] {
+        opacity: 0.38;
     }
 
     @media (forced-colors: active) {
@@ -426,8 +429,12 @@ export const styles = css`
             background: CanvasText;
         }
 
-        .editor {
+        .edit-field:focus-within {
             outline-color: Highlight;
+        }
+
+        .edit-field[data-invalid] {
+            outline-style: dashed;
         }
 
         .cell[data-editable]:not([data-editing]):hover {
@@ -443,8 +450,6 @@ export const styles = css`
             color: GrayText;
             border-color: GrayText;
         }
-
-
     }
 
     .empty {
@@ -513,5 +518,5 @@ export const styles = css`
         }
     }
 
-    ${bubbleStyles(css`.edit-error`)}
+    ${bubbleStyles(css`.edit-card`)}
 `;

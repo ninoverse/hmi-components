@@ -351,7 +351,7 @@ const view = () => {
 
         <hmi-banner variant="info">
             <span slot="title">Edits stay here until you send them</span>
-            Click a limit, or move to it and press Enter, to change it. A low limit must stay under its high
+            Double-click a limit, tap it twice on a phone, or move to it and press Enter, to change it. A low limit must stay under its high
             one. Select rows to switch their alarms on or off together.
         </hmi-banner>
 
