@@ -1658,31 +1658,42 @@ describe('hmi-table', () => {
             el.style.setProperty('--outline', 'rgb(4 5 6)');
             const shown = (target: HTMLElement) => {
                 const { outlineStyle, outlineColor } = getComputedStyle(target);
+                const pencil = getComputedStyle(target, '::before');
                 return {
                     frame: outlineStyle === 'none' ? null : outlineColor,
-                    tab:
-                        getComputedStyle(target, '::before').content !== 'none',
+                    pencil:
+                        pencil.content === 'none'
+                            ? null
+                            : pencil.opacity === '1'
+                              ? 'tab'
+                              : 'faint',
                 };
             };
             const note = cell(el, 2, 2);
             const width = note.getBoundingClientRect().width;
-            expect(shown(note)).toEqual({ frame: null, tab: false });
+            expect(shown(note)).toEqual({ frame: null, pencil: 'faint' });
             await userEvent.click(note);
             expect(note.matches(':focus-visible')).toBe(false);
-            expect(shown(note)).toEqual({ frame: 'rgb(1, 2, 3)', tab: true });
+            expect(shown(note)).toEqual({
+                frame: 'rgb(1, 2, 3)',
+                pencil: 'tab',
+            });
             expect(note.getBoundingClientRect().width).toBe(width);
             // A cell that can't be edited: a grey frame, and no tab.
             const recipe = cell(el, 0, 0);
             await userEvent.click(recipe);
             expect(shown(recipe)).toEqual({
                 frame: 'rgb(4, 5, 6)',
-                tab: false,
+                pencil: null,
             });
             // The cell keeps its own while its editor is open.
             await userEvent.dblClick(note);
             await el.updateComplete;
             expect(editor(el)).not.toBeNull();
-            expect(shown(note)).toEqual({ frame: 'rgb(1, 2, 3)', tab: true });
+            expect(shown(note)).toEqual({
+                frame: 'rgb(1, 2, 3)',
+                pencil: 'tab',
+            });
         });
 
         it('starts an edit with a touch on the cell that has focus', async () => {
@@ -2211,6 +2222,22 @@ describe('hmi-table', () => {
                 expect(el.rows[0]?.temp).toBe(72);
             });
         });
+    });
+
+    it('draws lines between the columns with column-lines', async () => {
+        const el = await plain();
+        el.style.setProperty('--outline-variant', 'rgb(1 2 3)');
+        const lines = () =>
+            [header(el, 'Name'), cell(el, 0, 0), cell(el, 0, 1)].map(
+                (c) =>
+                    getComputedStyle(c as HTMLElement).borderInlineStartStyle,
+            );
+        expect(lines()).toEqual(['none', 'none', 'none']);
+        el.columnLines = true;
+        await el.updateComplete;
+        expect(el.hasAttribute('column-lines')).toBe(true);
+        // None before the first column.
+        expect(lines()).toEqual(['none', 'none', 'solid']);
     });
 
     it('exposes a table with column headers', async () => {

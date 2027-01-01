@@ -273,10 +273,10 @@ const sortableIcon = html`<svg
  * into its buttons, the arrow keys between them, and Escape back out. Shift
  * with Space selects the row of a `selectable` table. The cells of a column
  * with `editable: true` open an editor on Enter, F2, a double click, a touch
- * on the cell that has focus, or a typed character. Their values carry a
- * dotted underline, and the cell under the pointer or with focus is tinted,
- * with a pencil on a tab in its corner; a cell that can't be edited takes
- * focus with a grey frame. The editor is a card under its cell, pointing at it, or a bottom
+ * on the cell that has focus, or a typed character. A faint pencil in
+ * their corner says so, and the one under the pointer or with focus is tinted,
+ * with the pencil on a solid tab; a cell that can't be edited takes focus with
+ * a grey frame. The editor is a card under its cell, pointing at it, or a bottom
  * sheet, an `hmi-drawer`, on a screen narrower than 600px. Either is titled
  * with the row's name and holds a field named after the column, with the
  * text around `{value}` in the column's `format`, such as its unit, on either
@@ -358,6 +358,10 @@ export class HmiTable extends LitElement {
 
     /** `framed`, on its own surface, or `plain`, with no frame or surface, in the colours of the panel it sits in. @default 'framed' */
     @property({ reflect: true }) accessor variant: TableVariant = 'framed';
+
+    /** Draw lines between the columns, as well as between the rows. @default false */
+    @property({ type: Boolean, attribute: 'column-lines', reflect: true })
+    accessor columnLines = false;
 
     /** The columns, left to right. Set it as a property. @default [] */
     @property({ type: Array, attribute: false })

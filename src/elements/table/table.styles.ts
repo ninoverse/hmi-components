@@ -54,6 +54,11 @@ export const styles = css`
         border-bottom: calc(var(--_base) * 0.125) solid var(--_rule);
     }
 
+    /* Lines between the columns too. */
+    :host([column-lines]) :is(.header, .cell, .select):not(:first-child) {
+        border-inline-start: calc(var(--_base) * 0.125) solid var(--_rule);
+    }
+
     .row-header {
         font-weight: inherit;
     }
@@ -166,6 +171,10 @@ export const styles = css`
         vertical-align: middle;
     }
 
+    :host([column-lines]) .select {
+        padding-inline-end: var(--space-8);
+    }
+
     .row:last-child .select {
         border-bottom: 0;
     }
@@ -214,31 +223,25 @@ export const styles = css`
         border-radius: 0;
     }
 
-    /* A cell that opens an editor: its value underlined with dots, and, under
-       the pointer, with focus or while its editor is open, a tint and a
-       pencil on a tab in its corner. */
+    /* A cell that opens an editor: a faint pencil in its corner, and, under
+       the pointer, with focus or while its editor is open, a tint, with the
+       pencil cut out of a solid tab. Both are as wide as the cell's padding,
+       so they never cover the value. */
     .cell[data-editable] {
         position: relative;
-        text-decoration: underline dotted
-            color-mix(in srgb, currentColor 55%, transparent);
-        text-decoration-thickness: calc(var(--_base) * 0.1875);
-        text-underline-offset: 0.3em;
     }
 
-    /* The tab is as wide as the cell's padding, so it never covers the value,
-       and the pencil is cut out of it. */
     .cell[data-editable]::before {
-        content: none;
+        content: '';
         position: absolute;
         inset-block-start: 0;
         inset-inline-start: 0;
         inline-size: var(--space-8);
         block-size: var(--space-8);
         border-end-end-radius: var(--corner-extra-small);
-        background: var(--on-panel-outline, var(--outline));
-        mask:
-            var(--_pencil) center / 68% no-repeat exclude,
-            linear-gradient(#000 0 0);
+        background: currentColor;
+        opacity: 0.35;
+        mask: var(--_pencil) center / 68% no-repeat;
         pointer-events: none;
     }
 
@@ -251,7 +254,9 @@ export const styles = css`
         }
 
         .cell[data-editable]:hover::before {
-            content: '';
+            background: var(--on-panel-outline, var(--outline));
+            mask: var(--_tab);
+            opacity: 1;
         }
     }
 
@@ -261,12 +266,16 @@ export const styles = css`
     }
 
     .cell[data-editable]:is(:focus, [data-editing])::before {
-        content: '';
         background: var(--_focus-ring);
+        mask: var(--_tab);
+        opacity: 1;
     }
 
     .base {
         --_pencil: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20h4L19 9l-4-4L4 16z'/%3E%3Cpath d='M13.5 6.5l4 4'/%3E%3C/svg%3E");
+        --_tab:
+            var(--_pencil) center / 68% no-repeat exclude,
+            linear-gradient(#000 0 0);
     }
 
     /* A cell edited and not yet saved, and one whose value fails its checks:
@@ -432,9 +441,11 @@ export const styles = css`
         }
 
         .cell:is([data-changed], [data-invalid]):not([data-editing])::after,
+        .cell[data-editable]::before,
         .cell[data-editable]:is(:hover, :focus, [data-editing])::before {
             forced-color-adjust: none;
             background: CanvasText;
+            opacity: 1;
         }
 
         .edit-field:focus-within {

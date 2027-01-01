@@ -16,6 +16,7 @@ type Args = Pick<
     | 'columns'
     | 'rows'
     | 'rowKey'
+    | 'columnLines'
     | 'noSort'
     | 'sortKey'
     | 'sortDir'
@@ -72,6 +73,7 @@ const meta = {
         columns: COLUMNS,
         rows: ROWS,
         rowKey: 'id',
+        columnLines: false,
         noSort: false,
         sortKey: null,
         sortDir: 'asc',
@@ -86,6 +88,7 @@ const meta = {
         columns: { control: 'object' },
         rows: { control: 'object' },
         rowKey: { control: 'text' },
+        columnLines: { control: 'boolean' },
         noSort: { control: 'boolean' },
         sortKey: { control: 'text' },
         sortDir: { control: 'inline-radio', options: ['asc', 'desc'] },
@@ -107,6 +110,7 @@ const meta = {
             label=${ifDefined(args.label)}
             empty-label=${args.emptyLabel}
             variant=${args.variant}
+            ?column-lines=${args.columnLines}
             ?selectable=${args.selectable}
             .selected=${args.selected}
             ?editable=${args.editable}
@@ -269,6 +273,9 @@ export const Caption: Story = {
 export const Empty: Story = {
     args: { rows: [], emptyLabel: 'No contributors yet' },
 };
+
+/** `column-lines` draws lines between the columns too. */
+export const ColumnLines: Story = { args: { columnLines: true } };
 
 /** `variant="plain"` drops the frame and the surface, for a table inside a card, and takes the card's colours. */
 export const PlainInACard: Story = {

@@ -359,6 +359,7 @@ const view = () => {
             <hmi-card>
                 <hmi-heading slot="header" level="2" size="small">Signals</hmi-heading>
                 <hmi-table
+                    column-lines
                     editable
                     selectable
                     row-key="tag"
