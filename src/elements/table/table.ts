@@ -274,8 +274,9 @@ const sortableIcon = html`<svg
  * with Space selects the row of a `selectable` table. The cells of a column
  * with `editable: true` open an editor on Enter, F2, a double click, a touch
  * on the cell that has focus, or a typed character. Their values carry a
- * dotted underline, and a pencil shows on the cell under the pointer or with
- * focus. The editor is a card under its cell, pointing at it, or a bottom
+ * dotted underline, and the cell under the pointer or with focus is tinted,
+ * with a pencil on a tab in its corner; a cell that can't be edited takes
+ * focus with a grey frame. The editor is a card under its cell, pointing at it, or a bottom
  * sheet, an `hmi-drawer`, on a screen narrower than 600px. Either is titled
  * with the row's name and holds a field named after the column, with the
  * text around `{value}` in the column's `format`, such as its unit, on either

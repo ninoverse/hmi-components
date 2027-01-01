@@ -203,16 +203,20 @@ export const styles = css`
         border-bottom: 0;
     }
 
-    /* An editable table is a grid: its focused cell draws the ring inside
-       its edges, where the frame can't clip it. */
-    .table[role='grid'] :is(.cell, .header, .select):focus {
-        outline: calc(var(--_base) * 0.25) solid var(--_focus-ring);
+    /* An editable table is a grid: its focused cell draws a frame inside its
+       edges, where the table's own can't clip it: grey, or in the focus
+       ring's colour on a cell that opens an editor. */
+    .table[role='grid'] :is(.cell, .header, .select):focus,
+    .cell[data-editing] {
+        outline: calc(var(--_base) * 0.25) solid
+            var(--on-panel-outline, var(--outline));
         outline-offset: calc(var(--_base) * -0.25);
         border-radius: 0;
     }
 
-    /* A cell that opens an editor: its value underlined with dots, and a
-       pencil at its start under the pointer or with focus. */
+    /* A cell that opens an editor: its value underlined with dots, and, under
+       the pointer, with focus or while its editor is open, a tint and a
+       pencil on a tab in its corner. */
     .cell[data-editable] {
         position: relative;
         text-decoration: underline dotted
@@ -221,33 +225,44 @@ export const styles = css`
         text-underline-offset: 0.3em;
     }
 
-    /* In the cell's padding, so it never moves the value. */
-    .cell[data-editable]:not([data-editing])::before {
+    /* The tab is as wide as the cell's padding, so it never covers the value,
+       and the pencil is cut out of it. */
+    .cell[data-editable]::before {
         content: none;
         position: absolute;
-        inset-block: 0;
-        inset-inline-start: calc(var(--_base) * 0.375);
-        inline-size: calc(var(--_base) * 1.5);
-        background: currentColor;
-        opacity: 0.7;
-        mask: var(--_pencil) center / contain no-repeat;
+        inset-block-start: 0;
+        inset-inline-start: 0;
+        inline-size: var(--space-8);
+        block-size: var(--space-8);
+        border-end-end-radius: var(--corner-extra-small);
+        background: var(--on-panel-outline, var(--outline));
+        mask:
+            var(--_pencil) center / 68% no-repeat exclude,
+            linear-gradient(#000 0 0);
         pointer-events: none;
     }
 
-    .cell[data-editable]:not([data-editing]):focus::before {
-        content: '';
-    }
-
     @media (hover: hover) {
-        .cell[data-editable]:not([data-editing]):hover {
-            background: color-mix(in srgb, var(--primary) 8%, transparent);
-            box-shadow: inset 0 0 0 calc(var(--_base) * 0.125) var(--outline);
+        .cell[data-editable]:hover {
+            background: color-mix(in srgb, var(--_focus-ring) 8%, transparent);
+            box-shadow: inset 0 0 0 calc(var(--_base) * 0.125)
+                var(--on-panel-outline, var(--outline));
             cursor: text;
         }
 
-        .cell[data-editable]:not([data-editing]):hover::before {
+        .cell[data-editable]:hover::before {
             content: '';
         }
+    }
+
+    .table[role='grid'] .cell[data-editable]:is(:focus, [data-editing]) {
+        background: color-mix(in srgb, var(--_focus-ring) 8%, transparent);
+        outline-color: var(--_focus-ring);
+    }
+
+    .cell[data-editable]:is(:focus, [data-editing])::before {
+        content: '';
+        background: var(--_focus-ring);
     }
 
     .base {
@@ -281,14 +296,6 @@ export const styles = css`
         --_mark: var(--error);
         color: var(--error);
         font-weight: 600;
-    }
-
-    /* The cell being edited keeps its value, framed in the primary colour,
-       while its card or sheet is open. */
-    .cell[data-editing] {
-        background: color-mix(in srgb, var(--primary) 8%, transparent);
-        outline: calc(var(--_base) * 0.25) solid var(--primary);
-        outline-offset: calc(var(--_base) * -0.25);
     }
 
     /* The editor's card: under its cell, or above when there is no room
@@ -425,7 +432,7 @@ export const styles = css`
         }
 
         .cell:is([data-changed], [data-invalid]):not([data-editing])::after,
-        .cell[data-editable]:not([data-editing]):is(:hover, :focus)::before {
+        .cell[data-editable]:is(:hover, :focus, [data-editing])::before {
             forced-color-adjust: none;
             background: CanvasText;
         }
@@ -506,9 +513,13 @@ export const styles = css`
         padding-inline-start: 0;
     }
 
-    /* Flush with the panel, so its pencil goes in the padding it has left. */
+    /* No padding before the value: the pencil's tab takes the opposite
+       corner, clear of the changed and failing marks. */
     :host([variant='plain']) .cell[data-editable]:first-child::before {
-        inset-inline: auto calc(var(--_base) * 0.375);
+        inset-block: auto 0;
+        inset-inline: auto 0;
+        border-radius: 0;
+        border-start-start-radius: var(--corner-extra-small);
     }
 
     :host([variant='plain']) :is(.header, .cell):last-child {

@@ -1652,25 +1652,37 @@ describe('hmi-table', () => {
             expect(el.shadowRoot?.activeElement).toBe(editor(el));
         });
 
-        it('frames the cell a pointer focused, with a pencil where it can be edited', async () => {
+        it('frames the cell a pointer focused, with a tint and a pencil tab where it can be edited', async () => {
             const el = await grid();
             el.style.setProperty('--focus-ring', 'rgb(1 2 3)');
-            const shown = (target: HTMLElement) => ({
-                frame: getComputedStyle(target).outlineStyle,
-                pencil: getComputedStyle(target, '::before').content !== 'none',
-            });
+            el.style.setProperty('--outline', 'rgb(4 5 6)');
+            const shown = (target: HTMLElement) => {
+                const { outlineStyle, outlineColor } = getComputedStyle(target);
+                return {
+                    frame: outlineStyle === 'none' ? null : outlineColor,
+                    tab:
+                        getComputedStyle(target, '::before').content !== 'none',
+                };
+            };
             const note = cell(el, 2, 2);
             const width = note.getBoundingClientRect().width;
-            expect(shown(note)).toEqual({ frame: 'none', pencil: false });
+            expect(shown(note)).toEqual({ frame: null, tab: false });
             await userEvent.click(note);
             expect(note.matches(':focus-visible')).toBe(false);
-            expect(shown(note)).toEqual({ frame: 'solid', pencil: true });
+            expect(shown(note)).toEqual({ frame: 'rgb(1, 2, 3)', tab: true });
             expect(note.getBoundingClientRect().width).toBe(width);
-            await userEvent.click(cell(el, 0, 0));
-            expect(shown(cell(el, 0, 0))).toEqual({
-                frame: 'solid',
-                pencil: false,
+            // A cell that can't be edited: a grey frame, and no tab.
+            const recipe = cell(el, 0, 0);
+            await userEvent.click(recipe);
+            expect(shown(recipe)).toEqual({
+                frame: 'rgb(4, 5, 6)',
+                tab: false,
             });
+            // The cell keeps its own while its editor is open.
+            await userEvent.dblClick(note);
+            await el.updateComplete;
+            expect(editor(el)).not.toBeNull();
+            expect(shown(note)).toEqual({ frame: 'rgb(1, 2, 3)', tab: true });
         });
 
         it('starts an edit with a touch on the cell that has focus', async () => {
