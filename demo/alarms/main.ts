@@ -167,7 +167,7 @@ const NOWRAP = { whiteSpace: 'nowrap' };
 
 const columns: TableColumn[] = [
     { key: 'tag', label: 'Tag', style: { whiteSpace: 'nowrap' } },
-    { key: 'signal', label: 'Signal' },
+    { key: 'signal', label: 'Signal', rowHeader: true },
     {
         key: 'now',
         label: 'Now',
