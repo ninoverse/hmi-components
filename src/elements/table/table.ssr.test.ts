@@ -78,3 +78,47 @@ it('renders the empty slot and its label for a table with no rows', async () => 
     expect(out).toContain('name="empty"');
     expect(out).toContain('Nobody yet');
 });
+
+it('renders the checkbox column, the selected rows and the bar on the server', async () => {
+    const out = await collectResult(
+        render(
+            html`<hmi-table
+                selectable
+                row-key="id"
+                .selected=${['ada']}
+                .columns=${[{ key: 'name', label: 'Name' }]}
+                .rows=${[
+                    { id: 'ada', name: 'Ada' },
+                    { id: 'alan', name: 'Alan' },
+                ]}
+            ></hmi-table>`,
+        ),
+    );
+    expect(out).toContain('<hmi-checkbox');
+    expect(out).toContain('aria-label="Select all rows"');
+    expect(out).toContain('aria-label="Select Ada"');
+    expect(out).toContain('data-selected');
+    expect(out).toContain('1 of 2 selected');
+    expect(out).toContain('name="bulk-actions"');
+});
+
+it('renders an editable table as a grid on the server', async () => {
+    const out = await collectResult(
+        render(
+            html`<hmi-table
+                editable
+                label="Recipes"
+                .columns=${[
+                    { key: 'recipe', label: 'Recipe' },
+                    { key: 'temp', label: 'Temp', editable: true, min: 1 },
+                ]}
+                .rows=${[{ recipe: 'Filling', temp: -5 }]}
+            ></hmi-table>`,
+        ),
+    );
+    expect(out).toContain('role="grid"');
+    expect(out).toContain('aria-readonly="true"');
+    expect(out).toContain('-5');
+    // The checks run in the browser, after hydration.
+    expect(out).not.toContain('aria-invalid="true"');
+});

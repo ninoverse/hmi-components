@@ -63,6 +63,7 @@ export default defineConfig({
                 index: resolve(dirname, 'demo/index.html'),
                 dashboard: resolve(dirname, 'demo/dashboard/index.html'),
                 control: resolve(dirname, 'demo/control/index.html'),
+                alarms: resolve(dirname, 'demo/alarms/index.html'),
                 settings: resolve(dirname, 'demo/settings/index.html'),
                 inbox: resolve(dirname, 'demo/inbox/index.html'),
                 typography: resolve(dirname, 'demo/typography/index.html'),

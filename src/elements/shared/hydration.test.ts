@@ -210,6 +210,10 @@ const cases: Case[] = [
         ><hmi-stepper-item value="pay" href="/pay">Pay</hmi-stepper-item
         ><hmi-stepper-item value="done">Done</hmi-stepper-item></hmi-stepper>`,
     row('hmi-switch')`<hmi-switch>Wi-<b>Fi</b></hmi-switch>`,
+    row('hmi-table')`<hmi-table selectable row-key="id" .selected=${['p3']}
+        .columns=${[{ key: 'alarm', label: 'Alarm' }]}
+        .rows=${[{ id: 'p3', alarm: 'Pump P-3 overheat' }, { id: 'd4', alarm: 'Door 4 open' }]}
+        ><b slot="caption">Alarms</b><button slot="bulk-actions">Acknowledge</button></hmi-table>`,
     row('hmi-tabs')`<hmi-tabs value="all"
         ><hmi-tab value="all"><span slot="icon">◎</span>All<i slot="badge">9</i></hmi-tab
         ><hmi-tab value="mine">Mine</hmi-tab

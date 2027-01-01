@@ -1,0 +1,47 @@
+.alm-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: calc(var(--hmi-base) * 1.5);
+}
+
+.alm-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: calc(var(--hmi-base) * 3);
+}
+
+.alm-side {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--hmi-base) * 3);
+}
+
+.alm-bulk,
+.alm-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--hmi-base);
+}
+
+.alm-actions {
+    margin-top: calc(var(--hmi-base) * 2);
+}
+
+.alm-actions hmi-text {
+    margin-inline-end: auto;
+}
+
+.alm-checks {
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--hmi-base) * 1.5);
+}
+
+/* The checks and the log beside the table where there is room for both. */
+@media (min-width: 100em) {
+    .alm-grid {
+        grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+    }
+}

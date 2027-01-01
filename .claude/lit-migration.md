@@ -76,8 +76,9 @@ stem (`AreaChart`), the tag is `hmi-<kebab>`, the class is `Hmi<Pascal>`,
   itself. Setting the property back from a listener vetoes too, except in React,
   where a prop that did not change does not re-render, so React consumers
   cancel. This is `hmi-pagination`, `hmi-tabs`, `hmi-stepper`, `hmi-list`,
-  `hmi-accordion-item`, `hmi-carousel`, `hmi-tree` and `hmi-table`'s sort, as it is
-  `hmi-chip`, `hmi-banner` and `hmi-toast`. A click that changes nothing, such
+  `hmi-accordion-item`, `hmi-carousel`, `hmi-tree` and `hmi-table`'s sort,
+  selection and cell edits, as it is `hmi-chip`, `hmi-banner` and `hmi-toast`.
+  A click that changes nothing, such
   as on the tab or tree node already selected, fires nothing.
   `shared/state-events.test.ts` checks each of these events, a row each: a new
   one adds its row.

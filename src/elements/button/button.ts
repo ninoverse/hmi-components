@@ -37,8 +37,8 @@ const submitsOnEnter = new Set([
  * shadow root.
  *
  * ARIA set on the host reaches the inner button: `aria-label`,
- * `aria-description`, `aria-expanded`, `aria-haspopup`, `aria-pressed` and
- * `aria-current` as they are, and `aria-labelledby`, `aria-describedby`,
+ * `aria-description`, `aria-expanded`, `aria-haspopup`, `aria-pressed`,
+ * `aria-current` and `aria-disabled` as they are, and `aria-labelledby`, `aria-describedby`,
  * `aria-controls` and `aria-details` as references to the elements they name
  * in the host's own document or shadow root, or to the elements set on the
  * host's `ariaDescribedByElements` and the like. So `aria-pressed` makes a
@@ -242,6 +242,7 @@ export class HmiButton extends LitElement {
                 aria-haspopup=${aria('aria-haspopup')}
                 aria-pressed=${aria('aria-pressed')}
                 aria-current=${aria('aria-current')}
+                aria-disabled=${aria('aria-disabled')}
                 ?disabled=${this.#inactive}
             >
                 <slot name="left-icon"></slot>

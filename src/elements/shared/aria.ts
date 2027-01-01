@@ -13,6 +13,7 @@ export const hostAriaAttributes = [
     'aria-haspopup',
     'aria-pressed',
     'aria-current',
+    'aria-disabled',
 ] as const;
 
 /* The host's ID references. An ID can't point from a shadow root into the
